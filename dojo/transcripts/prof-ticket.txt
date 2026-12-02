@@ -7,7 +7,9 @@ round 1/1 · ticket · debug                                     l1 otter pup ·
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Devin keeps saying `node: command not found`, but node works in my terminal.
 
-investigate with shell commands · hint (-10 xp) · ticket · solve · quit
+you have 8 investigation turns. you can solve the ticket early.
+type a shell command · ticket rereads the report · hint (-10 xp)
+solve gives your diagnosis · quit
 ❭ dev@laptop ~/app$ type node
 node is aliased to `~/.nvm/versions/node/v20.11.1/bin/node' [sim]
 evidence ●○○○ · combo x1 · turns 1/8
@@ -25,7 +27,7 @@ evidence ●●○○ · combo x2 · turns 2/8
 
 1-4 to choose or type the answer
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ 1
+❭ choice: 1
 ──────────────────────────────────────────────────────────────────────────────────────────
 
 ✱ fix  What should you change?
@@ -37,7 +39,7 @@ evidence ●●○○ · combo x2 · turns 2/8
 
 1-4 to choose or type the answer
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ 1
+❭ choice: 1
 ──────────────────────────────────────────────────────────────────────────────────────────
 ● root cause
 ● remedy accepted +25 xp

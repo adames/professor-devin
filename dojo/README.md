@@ -36,6 +36,9 @@ under `next time:` in the session header.
 | 7 | How to play: the rules on one screen | — |
 | q | Quit | — |
 
+The topic picker accepts a number or a name. Press Enter to go back. If you
+mistype a topic, the picker may suggest a match; it won't choose for you.
+
 ## A round, line by line
 
 ![A training round](../assets/train.png)
@@ -45,7 +48,8 @@ under `next time:` in the session header.
 - `✱` marks the task to do.
 - The muted footer (`? hint · skip · quit` or `1-4 to choose · ...`) lists
   the keys that work right now.
-- You type on the `❭ ` line between the hairlines.
+- The prompt is labeled `❭ command:`, `❭ choice:`, or `❭ answer:`. An empty
+  submission in a command round or flashcard doesn't count as an attempt.
 - `● well reasoned +15 xp` is a correct command answer. A miss shows `not quite`, then
   `answer`/`command`, the `devin --help` lines the answer came from, the
   explanation, and `❭ count it as correct? y/n` — answer `y` if you were
@@ -67,7 +71,8 @@ under `next time:` in the session header.
 ![A mystery ticket](../assets/ticket.png)
 
 A broken setup, one shell command at a time — realistic, but simulated: nothing
-runs for real. Type shell commands at the `❭ dev@… $` prompt. New
+runs for real. The ticket shows how many turns you have. Type shell commands
+at the `❭ dev@… $` prompt; an empty command doesn't spend a turn. New
 evidence commands fill the evidence dots (`●○○○`) and build the combo
 multiplier (up to x3). `ticket` reprints the message, `hint` shows the next
 optimal command and costs 10 XP, `solve` moves to the diagnosis questions,
@@ -80,8 +85,9 @@ Drills run real `devin` commands on your machine inside
 `$PROFESSOR_HOME/arena/<drill-id>/`. A drill is skipped when your platform or
 a required program is missing, when `devin auth status` reports
 `Not logged in`, when it may use credits without `--allow-credits`, or under
-`--no-live`. Inside a drill, `!<command>` runs a shell command in the arena
-as often as you like; `give up` shows the explanation.
+`--no-live`. If no drill is available, the game tells you why and tries a
+flashcard. Inside a drill, `!<command>` runs a shell command in the arena as
+often as you like; `give up` shows the explanation and `quit` ends the session.
 
 ## Spaced repetition
 

@@ -213,6 +213,16 @@ class FlashSessionTests(unittest.TestCase):
         self.assertIn("The explanation.", output.getvalue())
         self.assertNotIn("Count it?", output.getvalue())
 
+    def test_blank_flash_answer_keeps_the_same_card(self):
+        item = self.items[0]
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=["", item["answers"][0]]) as read, redirect_stdout(output):
+            self.assertTrue(self.game.play_flash(item))
+        self.assertEqual(read.call_count, 2)
+        self.assertIn("enter an answer", output.getvalue())
+        self.assertEqual(self.game.round_attempts, 1)
+        self.assertFalse(self.game.flash_requeues)
+
     def test_missed_reveal_suppresses_duplicate_explanation(self):
         item = {
             "id": "duplicate-reveal",
@@ -284,6 +294,17 @@ class ScenarioTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_ticket_shows_budget_and_blank_command_does_not_spend_it(self):
+        scenario = self.content["combo"][0]
+        engine = self.game.new_combo_state()
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=[" ", "solve"]), redirect_stdout(output):
+            self.game.show_combo_intro(scenario)
+            self.assertTrue(self.game.run_combo_turns(scenario, engine))
+        self.assertIn("%d investigation turns" % scenario["turns"], output.getvalue())
+        self.assertIn("enter a shell command", output.getvalue())
+        self.assertEqual(engine["turns_used"], 0)
 
     def test_matching_unknown_turn_cost_and_repeat_evidence(self):
         scenario = next(item for item in self.content["combo"] if item["id"] == "s1-hooks-wrapper")
@@ -543,6 +564,13 @@ class EndToEndTests(unittest.TestCase):
 
 
 class PresentationTests(unittest.TestCase):
+    def test_fresh_stats_offer_a_first_lesson_instead_of_zero_accuracy(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            dojo.show_stats(dojo.default_state())
+        self.assertIn("professor-devin train --rounds 3", out.getvalue())
+        self.assertNotIn("0/0", out.getvalue())
+
     def make_game(self, home, item):
         return dojo.Dojo(Path(home), {
             "flash": [item],
@@ -590,6 +618,8 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("[not quite]", result.stdout)
         self.assertIn("professor devin %s play" % dojo.glyph("separator"), result.stdout)
         self.assertRegex(result.stdout, r"round \d+/\d+")
+        self.assertEqual(result.stdout.count("live drills are off (--no-live)"), 1)
+        self.assertIn("using flashcards for the drill rounds", result.stdout)
 
     def test_color_wrong_flash_uses_inverse_danger_and_accent_marker_only(self):
         item = {

@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 from collections import Counter
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -446,6 +446,32 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertIn(card["explain"], output.getvalue())
         self.assertNotIn("command must start with devin", output.getvalue())
         self.assertNotIn("Count it?", output.getvalue())
+
+    def test_blank_command_reprompts_without_grading(self):
+        card = next(card for card in self.content["commands"] if card["kind"] == "write")
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=["  ", card["answers"][0]]) as read, redirect_stdout(output):
+            self.assertTrue(self.game.ask_command_card(card, [card], "recall"))
+        self.assertEqual(self.game.round_attempts, 1)
+        self.assertEqual(self.game.round_correct, 1)
+        self.assertEqual(read.call_count, 2)
+        self.assertTrue(all("command:" in call.args[0] for call in read.call_args_list))
+        self.assertIn("enter an answer, or type skip", output.getvalue())
+
+    def test_live_drill_reports_progress_only_in_a_terminal(self):
+        command = "devin --version"
+        completed = subprocess.CompletedProcess(command, 0, "3000.15.14\n", "")
+        for tty in (True, False):
+            with self.subTest(tty=tty):
+                output, status = io.StringIO(), io.StringIO()
+                with patch.object(dojo, "interactive_terminal", return_value=tty):
+                    with patch.object(dojo, "run_shell", return_value=completed) as shell:
+                        with redirect_stdout(output), redirect_stderr(status):
+                            action = self.game.handle_drill_answer({}, self.home, "!" + command, None)
+                self.assertEqual(action, ("continue", False))
+                shell.assert_called_once_with(command, self.home)
+                self.assertEqual(output.getvalue(), "3000.15.14\n")
+                self.assertEqual(status.getvalue(), "running in the drill arena...\n" if tty else "")
 
     def test_command_reveal_displays_confidence(self):
         card = next(
@@ -1080,6 +1106,38 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertEqual(result, 0)
         train.assert_called_once_with(["mcp"], 10, 3, None)
 
+    def test_menu_retries_in_place_and_suggests_topic(self):
+        with patch.object(dojo.Dojo, "train") as train:
+            result, text = self.run_main(["invalid", "2", "sessons", "sessions", "q"])
+        self.assertEqual(result, 0)
+        self.assertEqual(text.count("Which lesson shall we tackle?"), 1)
+        self.assertEqual(text.count("Which topic merits a closer look?"), 1)
+        self.assertIn("choose a lesson from 1 to 7", text)
+        self.assertIn("did you mean sessions?", text)
+        train.assert_called_once_with(["sessions"], 10, 3, None)
+
+    def test_bad_cli_topic_suggests_without_running_training(self):
+        output, errors = io.StringIO(), io.StringIO()
+        with patch.dict(os.environ, {"PROFESSOR_HOME": str(self.home)}):
+            with redirect_stdout(output), redirect_stderr(errors), self.assertRaises(SystemExit) as failure:
+                dojo.main(["train", "sessons"])
+        self.assertEqual(failure.exception.code, 2)
+        self.assertEqual(output.getvalue(), "")
+        self.assertIn("did you mean 'sessions'?", errors.getvalue())
+        self.assertFalse((self.home / "state.json").exists())
+
+    def test_help_examples_are_available_without_loading_the_deck(self):
+        output = io.StringIO()
+        with patch.object(dojo, "load_content", side_effect=AssertionError), redirect_stdout(output):
+            self.assertEqual(dojo.main(["help", "train"]), 0)
+        self.assertIn("Examples:", output.getvalue())
+        self.assertIn("professor-devin train auth --rounds 3", output.getvalue())
+
+    def test_misspelled_subcommand_suggests_a_command(self):
+        result = self.run_cli(["trian"])
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("unknown command 'trian'; did you mean 'train'?", result.stdout)
+
     def run_cli(self, argv, stdin=""):
         env = {
             **os.environ,
@@ -1128,6 +1186,8 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertIn("❭", result.stdout)
         self.assertIn("class dismissed", result.stdout)
         self.assertIn("lesson notes", result.stdout)
+        self.assertIn("no rounds graded this lesson", result.stdout)
+        self.assertNotIn("0/0", result.stdout)
 
     def test_first_run_wizard_offers_profiles_and_saves(self):
         with patch.object(dojo.Dojo, "train") as train:
@@ -1168,9 +1228,11 @@ class MenuAndCliTests(unittest.TestCase):
     def test_setup_subcommand_and_help(self):
         output = io.StringIO()
         with patch.dict(os.environ, {"PROFESSOR_HOME": str(self.home)}):
-            with patch("builtins.input", side_effect=["1", ""]):
+            with patch("builtins.input", return_value="1") as read:
                 with redirect_stdout(output):
                     self.assertEqual(dojo.main(["setup"]), 0)
+        self.assertEqual(read.call_count, 1)
+        self.assertIn("start a lesson with professor-devin train", output.getvalue())
         state = json.loads((self.home / "state.json").read_text())
         self.assertEqual(state["profile"], "beginner")
 
