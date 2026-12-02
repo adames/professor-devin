@@ -56,15 +56,15 @@
   {
     "id": "card-05",
     "topic": "sessions",
-    "q": "Resume a specific session / open the picker",
+    "q": "Open the session monitor or resume a known session",
     "answers": [
       "devin -r"
     ],
     "keywords": [
       "devin -r"
     ],
-    "hint": "devin -r <id>",
-    "explain": "devin -r <id>  /  devin -r"
+    "hint": "devin -r",
+    "explain": "devin ls, devin -r, and /resume open the session monitor ordered by last activity; provide an ID to resume a specific session."
   },
   {
     "id": "card-06",
@@ -216,18 +216,20 @@
   {
     "id": "card-17",
     "topic": "modes",
-    "q": "Permission modes accepted by --permission-mode in v3000.11.92",
+    "q": "What permission modes does --permission-mode accept, and what is its default?",
     "answers": [
-      "auto (default), accept-edits, smart, dangerous  (env DEVIN_PERMISSION_MODE)"
+      "auto, accept-edits, smart, dangerous; defaults to config permission_mode, then auto (env DEVIN_PERMISSION_MODE)"
     ],
     "keywords": [
       "auto",
       "accept-edits",
       "smart",
-      "dangerous"
+      "dangerous",
+      "permission_mode",
+      "devin_permission_mode"
     ],
-    "hint": "auto (default), accept-edits, smart, dangerous",
-    "explain": "auto (default), accept-edits, smart, dangerous  (env DEVIN_PERMISSION_MODE)"
+    "hint": "Modes: auto, accept-edits, smart, dangerous",
+    "explain": "Modes: auto, accept-edits, smart, dangerous. Defaults to `permission_mode` from the config file, then \"auto\". (env DEVIN_PERMISSION_MODE)"
   },
   {
     "id": "card-18",
@@ -312,19 +314,6 @@
     ],
     "hint": "/btw <prompt>",
     "explain": "/btw <prompt>"
-  },
-  {
-    "id": "card-24",
-    "topic": "slash",
-    "q": "Implement, then auto-review the diff in a loop",
-    "answers": [
-      "/loop <prompt>"
-    ],
-    "keywords": [
-      "/loop"
-    ],
-    "hint": "/loop <prompt>",
-    "explain": "/loop <prompt>"
   },
   {
     "id": "card-25",
@@ -475,19 +464,22 @@
   {
     "id": "card-36",
     "topic": "hooks",
-    "q": "Hook events (name 6)",
+    "q": "What are the eight documented hook lifecycle events?",
     "answers": [
-      "PreToolUse, PostToolUse, UserPromptSubmit, Stop, SessionStart, (+ others in lifecycle docs)"
+      "PreToolUse, PostToolUse, PermissionRequest, UserPromptSubmit, Stop, PostCompaction, SessionStart, SessionEnd"
     ],
     "keywords": [
       "PreToolUse",
       "PostToolUse",
+      "PermissionRequest",
       "UserPromptSubmit",
       "Stop",
-      "SessionStart"
+      "PostCompaction",
+      "SessionStart",
+      "SessionEnd"
     ],
-    "hint": "PreToolUse, PostToolUse, UserPromptSubmit, Stop, SessionStart, (+ others in lifecycle docs",
-    "explain": "PreToolUse, PostToolUse, UserPromptSubmit, Stop, SessionStart, (+ others in lifecycle docs)"
+    "hint": "PreToolUse, PostToolUse, PermissionRequest, UserPromptSubmit, Stop, PostCompaction, SessionStart, SessionEnd",
+    "explain": "PreToolUse, PostToolUse, PermissionRequest, UserPromptSubmit, Stop, PostCompaction, SessionStart, SessionEnd"
   },
   {
     "id": "card-37",
@@ -666,58 +658,6 @@
     "explain": "--respect-workspace-trust false"
   },
   {
-    "id": "card-50",
-    "topic": "acp",
-    "q": "Run the agent as an ACP server for an IDE",
-    "answers": [
-      "devin acp  (--agent-type review|summarizer)"
-    ],
-    "keywords": [
-      "devin acp"
-    ],
-    "hint": "devin acp",
-    "explain": "devin acp  (--agent-type review|summarizer)"
-  },
-  {
-    "id": "card-51",
-    "topic": "hooks",
-    "q": "Migrate Windsurf hooks to Devin hooks",
-    "answers": [
-      "devin migrate hooks"
-    ],
-    "keywords": [
-      "devin migrate hooks"
-    ],
-    "hint": "devin migrate hooks",
-    "explain": "devin migrate hooks"
-  },
-  {
-    "id": "card-52",
-    "topic": "cloud",
-    "q": "Manage environment blueprints/builds from the CLI",
-    "answers": [
-      "devin cloud drs (blueprint-list, build, build-logs, sandbox-create, run...)"
-    ],
-    "keywords": [
-      "devin cloud drs"
-    ],
-    "hint": "devin cloud drs (blueprint-list, build, build-logs, sandbox-create, run...)",
-    "explain": "devin cloud drs (blueprint-list, build, build-logs, sandbox-create, run...)"
-  },
-  {
-    "id": "card-53",
-    "topic": "debug",
-    "q": "Env var for models to fall back to on provider refusal",
-    "answers": [
-      "DEVIN_REFUSAL_FALLBACK (comma-separated)"
-    ],
-    "keywords": [
-      "DEVIN_REFUSAL_FALLBACK"
-    ],
-    "hint": "DEVIN_REFUSAL_FALLBACK (comma-separated)",
-    "explain": "DEVIN_REFUSAL_FALLBACK (comma-separated)"
-  },
-  {
     "id": "card-54",
     "topic": "config",
     "q": "Disable importing Claude Code config",
@@ -729,175 +669,6 @@
     ],
     "hint": "read_config_from.claude = false in user config",
     "explain": "read_config_from.claude = false in user config"
-  },
-  {
-    "id": "card-55",
-    "topic": "logs",
-    "q": "CLI: follow the newest log live",
-    "answers": [
-      "tail -F \"$(ls -t ~/.local/share/devin/cli/logs/*.log | head -1)\""
-    ],
-    "keywords": [
-      "tail -F",
-      "ls -t"
-    ],
-    "hint": "tail -F \"$(ls -t ~/.local/share/devin/cli/logs/*.log | head -1)\"",
-    "explain": "tail -F \"$(ls -t ~/.local/share/devin/cli/logs/*.log | head -1)\""
-  },
-  {
-    "id": "card-56",
-    "topic": "general-cli",
-    "q": "CLI: list every path a process opens or stats",
-    "answers": [
-      "sudo fs_usage -w -f pathname <cmd-name>"
-    ],
-    "keywords": [
-      "fs_usage",
-      "-f pathname"
-    ],
-    "hint": "sudo fs_usage -w -f pathname <cmd-name>",
-    "explain": "sudo fs_usage -w -f pathname <cmd-name>"
-  },
-  {
-    "id": "card-57",
-    "topic": "general-cli",
-    "q": "CLI: show a running process's env vars",
-    "answers": [
-      "ps eww <pid> | tr ' ' '\\n'"
-    ],
-    "keywords": [
-      "ps eww"
-    ],
-    "hint": "ps eww <pid> | tr ' ' '\\n'",
-    "explain": "ps eww <pid> | tr ' ' '\\n'"
-  },
-  {
-    "id": "card-58",
-    "topic": "general-cli",
-    "q": "CLI: show doctor checks that did not pass",
-    "answers": [
-      "devin doctor --json | jq -r '.checks[]|select(.status!=\"pass\")|.check'"
-    ],
-    "keywords": [
-      "devin doctor --json",
-      "jq -r"
-    ],
-    "hint": "devin doctor --json | jq -r '.checks[]|select(.status!=\"pass\")|.check'",
-    "explain": "devin doctor --json | jq -r '.checks[]|select(.status!=\"pass\")|.check'"
-  },
-  {
-    "id": "card-59",
-    "topic": "general-cli",
-    "q": "CLI: diff two JSON configs ignoring key order",
-    "answers": [
-      "diff <(jq -S . a.json) <(jq -S . b.json)"
-    ],
-    "keywords": [
-      "diff <(jq -S"
-    ],
-    "hint": "diff <(jq -S . a.json) <(jq -S . b.json)",
-    "explain": "diff <(jq -S . a.json) <(jq -S . b.json)"
-  },
-  {
-    "id": "card-60",
-    "topic": "general-cli",
-    "q": "CLI: open SQLite DB safely read-only and list tables",
-    "answers": [
-      "sqlite3 -readonly file.db '.tables'"
-    ],
-    "keywords": [
-      "sqlite3 -readonly"
-    ],
-    "hint": "sqlite3 -readonly file.db '.tables'",
-    "explain": "sqlite3 -readonly file.db '.tables'"
-  },
-  {
-    "id": "card-61",
-    "topic": "general-cli",
-    "q": "CLI: compare interactive-login PATH vs current",
-    "answers": [
-      "bash -lic 'echo $PATH'  vs  echo $PATH"
-    ],
-    "keywords": [
-      "bash -lic",
-      "echo $PATH"
-    ],
-    "hint": "bash -lic 'echo $PATH'",
-    "explain": "bash -lic 'echo $PATH'  vs  echo $PATH"
-  },
-  {
-    "id": "card-62",
-    "topic": "general-cli",
-    "q": "CLI: find every devin on PATH, in order",
-    "answers": [
-      "type -a devin",
-      "which -a devin"
-    ],
-    "keywords": [
-      "type -a devin",
-      "which -a devin"
-    ],
-    "hint": "type -a devin",
-    "explain": "type -a devin   (or which -a devin)"
-  },
-  {
-    "id": "card-63",
-    "topic": "general-cli",
-    "q": "CLI: process tree for a PID",
-    "answers": [
-      "ps -o pid,ppid,command -p <pid>   (or pstree -p <pid> from Homebrew)"
-    ],
-    "keywords": [
-      "ps -o pid,ppid,command"
-    ],
-    "hint": "ps -o pid,ppid,command -p <pid>",
-    "explain": "ps -o pid,ppid,command -p <pid>   (or pstree -p <pid> from Homebrew)"
-  },
-  {
-    "id": "card-64",
-    "topic": "general-cli",
-    "q": "CLI: files/sockets held by a process",
-    "answers": [
-      "lsof -p <pid>  ;  lsof -iTCP -P -n -a -p <pid>"
-    ],
-    "keywords": [
-      "lsof -iTCP"
-    ],
-    "hint": "lsof -p <pid>",
-    "explain": "lsof -p <pid>  ;  lsof -iTCP -P -n -a -p <pid>"
-  },
-  {
-    "id": "card-65",
-    "topic": "debug",
-    "q": "Where does the CLI cache team settings / model configs / flags?",
-    "answers": [
-      "~/.cache/devin/ (team_settings.bin, model_configs.bin, cli/unleash_definitions.*.bin)"
-    ],
-    "keywords": [
-      "~/.cache/devin",
-      "team_settings.bin",
-      "model_configs.bin"
-    ],
-    "hint": "~/.cache/devin/ (team_settings.bin, model_configs.bin, cli/unleash_definitions.*.bin)",
-    "explain": "~/.cache/devin/ (team_settings.bin, model_configs.bin, cli/unleash_definitions.*.bin)"
-  },
-  {
-    "id": "card-66",
-    "topic": "config",
-    "q": "MDM-managed system policy file (Linux)",
-    "answers": [
-      "/etc/devin/system.json"
-    ],
-    "keywords": [
-      "/etc/devin/system.json"
-    ],
-    "hint": "/etc/devin/system.json",
-    "explain": "Managed policy file found via strace; not in public troubleshooting docs. Also check ~/.config/devin/config.json and ~/.cache/devin/.",
-    "tags": [
-      "support"
-    ],
-    "source": "S-MASTER",
-    "confidence": "confirmed (strace)"
   },
   {
     "id": "mc-config-precedence",
@@ -1081,16 +852,17 @@
   {
     "id": "card-68",
     "topic": "modes",
-    "q": "Message a running turn without cancelling it",
+    "q": "How do you interrupt a running turn without losing progress?",
     "answers": [
-      "just type and press Enter (steering); Cmd+Enter / Ctrl+Enter queues it for after the turn"
+      "A new message interrupts the turn immediately without losing progress on long-running commands."
     ],
     "keywords": [
-      "enter",
-      "steering"
+      "new message",
+      "interrupts",
+      "without losing progress"
     ],
-    "hint": "just type and press Enter (steering); Cmd+Enter / Ctrl+Enter queues it for after the turn",
-    "explain": "just type and press Enter (steering); Cmd+Enter / Ctrl+Enter queues it for after the turn"
+    "hint": "A new message interrupts the turn without losing progress.",
+    "explain": "A new message interrupts the turn immediately without losing progress on long-running commands."
   },
   {
     "id": "card-69",
@@ -1109,42 +881,19 @@
   {
     "id": "card-70",
     "topic": "sessions",
-    "q": "Move the session history database off a network home directory",
+    "q": "For shared NFS/SMB homes, what does DEVIN_SESSION_STORE=files do, and how does DEVIN_SESSIONS_DIR differ?",
     "answers": [
-      "DEVIN_SESSIONS_DIR=<dir>"
+      "Experimental DEVIN_SESSION_STORE=files uses a folder of files instead of SQLite; DEVIN_SESSIONS_DIR=<dir> moves the database."
     ],
     "keywords": [
+      "devin_session_store=files",
+      "experimental",
+      "folder of files",
+      "sqlite",
       "devin_sessions_dir"
     ],
-    "hint": "DEVIN_SESSIONS_DIR=<dir>",
-    "explain": "DEVIN_SESSIONS_DIR=<dir>"
-  },
-  {
-    "id": "card-71",
-    "topic": "config",
-    "q": "Config key for the model that subagent_explore and custom subagents use",
-    "answers": [
-      "agent.subagent_model"
-    ],
-    "keywords": [
-      "agent.subagent_model"
-    ],
-    "hint": "agent.subagent_model",
-    "explain": "agent.subagent_model"
-  },
-  {
-    "id": "card-72",
-    "topic": "hooks",
-    "q": "Hooks that run around context compaction",
-    "answers": [
-      "PreCompact / PostCompact (matchers: manual, auto)"
-    ],
-    "keywords": [
-      "precompact",
-      "postcompact"
-    ],
-    "hint": "PreCompact / PostCompact (matchers: manual, auto)",
-    "explain": "PreCompact / PostCompact (matchers: manual, auto)"
+    "hint": "One setting changes the storage format; the other changes its location.",
+    "explain": "Experimental `DEVIN_SESSION_STORE=files` uses a folder of files instead of SQLite for shared NFS/SMB homes; `DEVIN_SESSIONS_DIR=<dir>` moves the session store."
   },
   {
     "id": "card-73",
@@ -1161,43 +910,56 @@
     "explain": "devin mcp list / devin mcp get <name> show a Source: line"
   },
   {
-    "id": "card-74",
-    "topic": "skills",
-    "q": "Install a GitHub repo that only ships skills/<name>/SKILL.md",
+    "id": "card-77",
+    "topic": "sessions",
+    "q": "What happens to a local session when its CLI or Desktop client closes?",
     "answers": [
-      "devin plugins install owner/repo  (installs as a skills-only plugin named after the repo)"
+      "It keeps running in a shared background daemon, other clients can join, and devin -r reopens it; the daemon exits about 10 minutes after its last session and client are gone."
     ],
     "keywords": [
-      "devin plugins install"
+      "shared background daemon",
+      "other clients",
+      "devin -r",
+      "10 minutes"
     ],
-    "hint": "devin plugins install owner/repo  (installs as a skills-only plugin named after the repo)",
-    "explain": "devin plugins install owner/repo  (installs as a skills-only plugin named after the repo)"
+    "hint": "The session is separate from the client process.",
+    "explain": "A local session keeps running in a shared background daemon after its client closes; other clients can join and `devin -r` reopens it. The daemon exits about 10 minutes after its last session and client are gone."
   },
   {
-    "id": "card-75",
-    "topic": "debug",
-    "q": "Proxy cannot handle compressed API requests",
+    "id": "card-78",
+    "topic": "permissions",
+    "q": "What choices does an interactive tool approval prompt offer?",
     "answers": [
-      "\"proxy\": {\"gzip\": false} in config.json"
+      "Allow, Bypass mode, or Deny; left or right on Allow (or keys 1-4) selects Once, Session, Project, or Always; press e to edit the command before approving."
     ],
     "keywords": [
-      "gzip",
-      "proxy"
+      "allow",
+      "bypass mode",
+      "deny",
+      "once",
+      "session",
+      "project",
+      "always",
+      "edit the command"
     ],
-    "hint": "\"proxy\": {\"gzip\": false} in config.json",
-    "explain": "\"proxy\": {\"gzip\": false} in config.json"
+    "hint": "Remember both the decision and duration choices.",
+    "explain": "Choose Allow, Bypass mode, or Deny. On Allow, left or right (or keys 1-4) selects Once, Session, Project, or Always; press `e` to edit the command before approving."
   },
   {
-    "id": "card-76",
-    "topic": "cloud",
-    "q": "Start a cloud session with a subcommand instead of a flag",
+    "id": "card-79",
+    "topic": "permissions",
+    "q": "With sandboxing enabled, what does an enterprise domain allowlist do?",
     "answers": [
-      "devin cloud  (same as --cloud; never asks for directory trust)"
+      "It is a hard limit: domains outside the enterprise allowlist are blocked, not prompted."
     ],
     "keywords": [
-      "devin cloud"
+      "sandbox",
+      "enterprise",
+      "allowlist",
+      "blocked",
+      "not prompted"
     ],
-    "hint": "devin cloud  (same as --cloud; never asks for directory trust)",
-    "explain": "devin cloud  (same as --cloud; never asks for directory trust)"
+    "hint": "This policy is stricter than an interactive approval prompt.",
+    "explain": "With the sandbox on, an enterprise domain allowlist is a hard limit: domains outside the list are blocked, not prompted."
   }
 ]

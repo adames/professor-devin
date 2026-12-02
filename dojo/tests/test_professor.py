@@ -16,8 +16,6 @@ import dojo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-COVERAGE_EXEMPT = ()
-
 _columns_patch = None
 _margin_patch = None
 _cli_version_patch = None
@@ -30,7 +28,7 @@ def setUpModule():
     _margin_patch = patch.object(dojo, "LEGACY_CONSOLE_MARGIN", 0)
     _margin_patch.start()
     _cli_version_patch = patch.object(
-        dojo, "installed_cli_version", return_value="3000.11.92"
+        dojo, "installed_cli_version", return_value="3000.15.14"
     )
     _cli_version_patch.start()
 
@@ -123,9 +121,13 @@ class DevinCommandParserTests(unittest.TestCase):
         self.assertFalse(dojo.command_answer_matches("/ask what changed", slash_card))
         self.assertFalse(dojo.command_answer_matches("/not-a-command x", slash_card))
 
-        shell_card = self.card("shell-open-files")
-        self.assertTrue(dojo.command_answer_matches("lsof -p 1234", shell_card))
-        self.assertFalse(dojo.command_answer_matches("devin lsof -p 1234", shell_card))
+        shell_card = self.card("shell-latest-log")
+        self.assertTrue(
+            dojo.command_answer_matches("ls -t ~/.local/share/devin/cli/logs | head -1", shell_card)
+        )
+        self.assertFalse(
+            dojo.command_answer_matches("devin ls -t ~/.local/share/devin/cli/logs", shell_card)
+        )
 
 
 class ProfessorContentTests(unittest.TestCase):
@@ -154,11 +156,6 @@ class ProfessorContentTests(unittest.TestCase):
         identifiers = (
             "sup-cmd-bypass-headless",
             "sup-fix-invented-flags",
-            "sup-cmd-model-id",
-            "sup-shell-detach",
-            "sup-shell-grep-quota",
-            "sup-shell-where-bash",
-            "sup-shell-pgrep",
         )
         cards_by_id = {card["id"]: card for card in self.cards}
         for identifier in identifiers:
@@ -167,16 +164,6 @@ class ProfessorContentTests(unittest.TestCase):
                 self.assertTrue(dojo.command_answer_matches(card["answers"][0], card))
                 if card["category"] not in ("slash", "shell"):
                     dojo.parse_devin_command(card["answers"][0], self.index)
-        grep_card = cards_by_id["sup-shell-grep-quota"]
-        self.assertTrue(dojo.command_answer_matches(
-            "grep -iE 'resource_exhausted|rate limit' repro-*.log",
-            grep_card,
-        ))
-        detach_card = cards_by_id["sup-shell-detach"]
-        self.assertTrue(dojo.command_answer_matches(
-            'nohup devin -p "summarize this incident" </dev/null >devin.log 2>&1 &',
-            detach_card,
-        ))
 
     def test_command_prompts_address_the_user_not_a_support_role(self):
         framed = re.compile(r"\b(customer|support (engineer|case|investigation|script|tool|team))\b", re.IGNORECASE)
@@ -196,47 +183,6 @@ class ProfessorContentTests(unittest.TestCase):
             {card["category"] for card in self.cards},
             set(dojo.CATEGORIES),
         )
-
-        parsed_paths = {()}
-        parsed_flags = set()
-        for card in self.cards:
-            if card["category"] in ("slash", "shell"):
-                continue
-            for answer in card["answers"]:
-                parsed = dojo.parse_devin_command(answer, self.index)
-                parsed_paths.update(
-                    parsed["path"][:depth]
-                    for depth in range(len(parsed["path"]) + 1)
-                )
-                parsed_flags.update(flag for flag, _ in parsed["flags"])
-
-        expected_paths = {()}
-        for parent, children in self.index["commands"].items():
-            if "help" not in parent:
-                expected_paths.add(parent)
-                expected_paths.update(
-                    parent + (child,)
-                    for child in children
-                    if child != "help"
-                )
-        self.assertFalse(expected_paths - parsed_paths)
-
-        expected_flags = {
-            specification["long"]
-            for options in self.index["options"].values()
-            for specification in options.values()
-            if specification["long"] != "--help"
-        }
-        self.assertFalse(expected_flags - parsed_flags - set(COVERAGE_EXEMPT))
-
-        slash_names = set(dojo.slash_commands())
-        deck_slash_names = {
-            answer.split()[0]
-            for card in self.cards
-            if card["category"] == "slash"
-            for answer in card["answers"]
-        }
-        self.assertFalse(slash_names - deck_slash_names)
 
         tier_one = {
             card["answers"][0]
@@ -272,25 +218,39 @@ class ProfessorContentTests(unittest.TestCase):
             if card["category"] == "slash" and card["tier"] == 1
         }
         self.assertEqual(tier_one_slash, {"/shortcuts", "/handoff", "/ask <question>", "/plan", "/model"})
-        tier_three = {
-            answer
-            for card in self.cards
-            if card["tier"] == 3
-            for answer in card["answers"]
+        core_answers = {
+            "devin", "devin -- <prompt>", "devin -p <prompt>", "devin -c",
+            "devin -r <session>", "devin list", "devin rm <target>",
+            "devin auth login", "devin auth status", "devin auth logout",
+            "devin rules list", "devin skills list", "devin mcp add <name> <url>",
+            "devin mcp list", "devin mcp get <name>", "devin mcp remove <name>",
+            "devin mcp login <name>", "devin plugins install <source>",
+            "devin plugins list", "devin plugins remove <name>", "devin models list",
+            "devin doctor", "devin update", "devin --version",
+            "devin sandbox setup", "devin daemon status", "devin cloud", "devin --cloud",
+            "devin ssh", "devin forward <session> <ports>", "/mode <mode>", "/model",
+            "/resume <session>", "/handoff", "/context", "/compact", "/mcp",
+            "/hooks", "/help", "/goal <objective>",
         }
-        self.assertTrue(any(answer.startswith("devin cloud drs ") for answer in tier_three))
-        self.assertTrue(any(answer.startswith("devin migrate ") for answer in tier_three))
-        for answer in ("devin acp", "devin uninstall", "devin setup", "devin desktop"):
-            self.assertIn(answer, tier_three)
-        self.assertTrue(any(answer.startswith("devin plugins prune") for answer in tier_three))
-        tier_three_flags = {
-            flag
-            for answer in tier_three
-            if not answer.startswith("/")
-            for flag, _ in dojo.parse_devin_command(answer, self.index)["flags"]
+        answers = {answer for card in self.cards for answer in card["answers"]}
+        self.assertTrue(core_answers <= answers)
+        slash_names = {
+            line.split("\t", 1)[0]
+            for line in (ROOT / "content" / "help" / "slash.txt").read_text(
+                encoding="utf-8"
+            ).splitlines()
         }
-        self.assertTrue({"--gateway", "--config", "--env", "--header"} <= tier_three_flags)
-        self.assertTrue(any(flag.startswith("--oauth-") for flag in tier_three_flags))
+        for card in self.cards:
+            if card["category"] == "slash":
+                for answer in card["answers"]:
+                    self.assertIn(answer.split()[0], slash_names, card["id"])
+            for answer in card["answers"]:
+                self.assertNotIn("/loop", answer)
+        for item in self.content["flash"]:
+            for answer in item["answers"]:
+                self.assertNotIn("/loop", answer)
+        self.assertGreaterEqual(len(self.cards), 90)
+        self.assertLessEqual(len(self.cards), 130)
 
     def test_deck_tasks_hints_explanations_and_removed_help_subcommands(self):
         tasks = [card["task"] for card in self.cards]
@@ -303,7 +263,7 @@ class ProfessorContentTests(unittest.TestCase):
         source_files += list((ROOT.parent / "docs").glob("*.md"))
         source_files.append(ROOT.parent / "GUIDE.md")
         source_lines = {
-            line.strip()
+            " ".join(line.split())
             for source_file in source_files
             for line in source_file.read_text(encoding="utf-8").splitlines()
         }
@@ -334,7 +294,7 @@ class ProfessorContentTests(unittest.TestCase):
             self.assertNotEqual(card["explain"], task, card["id"])
             self.assertNotIn(card["explain"], card["answers"], card["id"])
             self.assertEqual(len(explanation_lines), 2, card["id"])
-            self.assertIn(explanation_lines[0], source_lines, card["id"])
+            self.assertIn(" ".join(explanation_lines[0].split()), source_lines, card["id"])
             self.assertTrue(explanation_lines[1].startswith("Use it when "), card["id"])
 
             for answer in card["answers"]:
@@ -379,9 +339,6 @@ class ProfessorContentTests(unittest.TestCase):
             for answer in card["answers"]
         })
         self.assertIn("session", cards_by_id["cmd-flag-list-format"]["task"].casefold())
-        self.assertIn("model", cards_by_id["cmd-flag-models-list-format"]["task"].casefold())
-        self.assertIn("forward", cards_by_id["cmd-flag-forward-gateway"]["task"].casefold())
-        self.assertIn("ssh", cards_by_id["cmd-flag-ssh-gateway"]["task"].casefold())
         self.assertEqual(
             permission_mode_values,
             {"auto", "accept-edits", "smart", "dangerous"},
@@ -492,13 +449,13 @@ class ProfessorEngineTests(unittest.TestCase):
 
     def test_command_reveal_displays_confidence(self):
         card = next(
-            card for card in self.content["commands"] if card["id"] == "sup-cmd-model-id"
+            card for card in self.content["commands"] if card["id"] == "sup-cmd-bypass-headless"
         )
         output = io.StringIO()
         with patch.object(dojo, "use_color", return_value=False):
             with patch("builtins.input", return_value="skip"), redirect_stdout(output):
                 self.game.ask_command_card(card, [card], "recall")
-        self.assertIn("confidence  confirmed in S-RE; not re-run here (needs auth)", output.getvalue())
+        self.assertIn("confidence  confirmed", output.getvalue())
 
     def test_fill_in_shows_task_before_command_template(self):
         card = next(
@@ -643,7 +600,7 @@ class ProfessorEngineTests(unittest.TestCase):
                 "dojo.shutil.get_terminal_size",
                 return_value=os.terminal_size((50, 24)),
             ):
-                with patch.object(dojo, "installed_cli_version", return_value="3000.11.92"):
+                with patch.object(dojo, "installed_cli_version", return_value="3000.15.14"):
                     with redirect_stdout(output):
                         render()
             for line in output.getvalue().splitlines():
@@ -961,7 +918,7 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("\x1b", result.stdout)
         self.assertIn("categories", result.stdout)
-        self.assertIn("integration", result.stdout)
+        self.assertNotIn("integration", result.stdout)
 
     def test_no_subcommand_defaults_to_ten_round_train(self):
         with tempfile.TemporaryDirectory() as directory:

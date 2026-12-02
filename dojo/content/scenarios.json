@@ -21,7 +21,7 @@
         "match": [
           "^devin --version$"
         ],
-        "output": "devin 3000.11.3 (9c803229faa4)",
+        "output": "devin 3000.15.14 (cfa79668e1a5)",
         "evidence": false,
         "source": "simulated"
       },
@@ -167,7 +167,7 @@
         "match": [
           "^devin --version$"
         ],
-        "output": "devin 3000.11.3 (9c803229faa4)",
+        "output": "devin 3000.15.14 (cfa79668e1a5)",
         "evidence": false,
         "source": "simulated"
       }
@@ -259,7 +259,7 @@
         "match": [
           "^devin --version$"
         ],
-        "output": "devin 3000.11.3 (9c803229faa4)",
+        "output": "devin 3000.15.14 (cfa79668e1a5)",
         "evidence": false,
         "source": "simulated"
       }
@@ -314,7 +314,7 @@
         "match": [
           "^devin --version$"
         ],
-        "output": "devin 3000.11.3 (9c803229faa4)",
+        "output": "devin 3000.15.14 (cfa79668e1a5)",
         "evidence": false,
         "source": "simulated"
       },
@@ -371,7 +371,7 @@
       "devin --help | grep -A3 trust",
       "devin -p \"summarize the repo\""
     ],
-    "explain": "Print mode cannot show the workspace-trust prompt, so in a fresh clone it refuses to run (recorded from devin 3000.11.3). CI should pass --respect-workspace-trust false."
+    "explain": "Print mode cannot show the workspace-trust prompt, so in a fresh clone it refuses to run (recorded from devin 3000.15.14). CI should pass --respect-workspace-trust false."
   },
   {
     "id": "s5-org-policy",
@@ -386,7 +386,7 @@
         "match": [
           "^devin --version$"
         ],
-        "output": "devin 3000.11.3 (9c803229faa4)",
+        "output": "devin 3000.15.14 (cfa79668e1a5)",
         "evidence": false,
         "source": "simulated"
       },
@@ -514,7 +514,7 @@
         "match": [
           "^~/.local/bin/devin --version$"
         ],
-        "output": "devin 3000.11.3 (9c803229faa4)",
+        "output": "devin 3000.15.14 (cfa79668e1a5)",
         "evidence": true,
         "source": "simulated"
       },
@@ -523,7 +523,7 @@
         "match": [
           "^ls ~/.local/share/devin/cli/_versions$"
         ],
-        "output": "3000.11.3\n_download\ncurrent",
+        "output": "3000.15.14\n_download\ncurrent",
         "evidence": false,
         "source": "recorded"
       },
@@ -614,7 +614,7 @@
         "match": [
           "^devin --version$"
         ],
-        "output": "devin 3000.11.3 (9c803229faa4)",
+        "output": "devin 3000.15.14 (cfa79668e1a5)",
         "evidence": false,
         "source": "simulated"
       }
@@ -695,7 +695,7 @@
         "match": [
           "^devin --version$"
         ],
-        "output": "devin 3000.11.3 (9c803229faa4)",
+        "output": "devin 3000.15.14 (cfa79668e1a5)",
         "evidence": false,
         "source": "simulated"
       }

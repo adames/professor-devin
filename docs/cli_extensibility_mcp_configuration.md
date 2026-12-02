@@ -1,10 +1,9 @@
-> ## Documentation Index
-> Fetch the complete documentation index at: https://docs.devin.ai/llms.txt
-> Use this file to discover all available pages before exploring further.
-
-# MCP Configuration
-
-> How to add, configure, authenticate, and troubleshoot MCP servers in Devin CLI, including stdio, Streamable HTTP, and SSE transports.
+---
+title: "MCP Configuration"
+description: "How to add, configure, authenticate, and troubleshoot MCP servers in Devin CLI, including stdio, Streamable HTTP, and SSE transports."
+icon: "gear"
+keywords: ["MCP", "Model Context Protocol", "MCP servers", "Streamable HTTP", "SSE transport", "Devin CLI"]
+---
 
 ## Adding MCP Servers
 
@@ -12,7 +11,7 @@
 
 The quickest way to add an MCP server:
 
-```bash theme={null}
+```bash
 # stdio server — just pass the command after --
 devin mcp add <name> -- <command> [args...]
 
@@ -29,14 +28,14 @@ The transport type is inferred automatically: a URL implies HTTP (Streamable HTT
 
 By default, servers are saved to **local** scope (`.devin/mcp_config.local.json`, gitignored). Use `-s`/`--scope` to change:
 
-```bash theme={null}
+```bash
 devin mcp add -s project <name> <URL>   # shared via .devin/mcp_config.json
 devin mcp add -s user <name> <URL>      # global (~/.config/devin/mcp_config.json; %APPDATA%\devin\mcp_config.json on Windows)
 ```
 
 You can also manage servers from the command line:
 
-```bash theme={null}
+```bash
 devin mcp list              # List all configured servers
 devin mcp get <name>        # Show details for a specific server
 devin mcp remove <name>     # Remove a configured server
@@ -51,12 +50,12 @@ devin mcp disable <name>    # Disable a server without removing it
 Add servers directly to your MCP config file's `mcpServers` section:
 
 <Note>
-  **The MCP config file location changed in v3000.3 (the Local 3.6 release).** Older versions (before v3000.3) store MCP servers in the `mcpServers` key of the main config files (`~/.config/devin/config.json`, `.devin/config.json`, `.devin/config.local.json`). Newer versions store them in dedicated files at the same locations: `~/.config/devin/mcp_config.json` (`%APPDATA%\devin\mcp_config.json` on Windows), `.devin/mcp_config.json`, and `.devin/mcp_config.local.json`. Any `mcpServers` entries found in the main config files are migrated to the dedicated files automatically on startup.
+**The MCP config file location changed in v3000.3 (the Local 3.6 release).** Older versions (before v3000.3) store MCP servers in the `mcpServers` key of the main config files (`~/.config/devin/config.json`, `.devin/config.json`, `.devin/config.local.json`). Newer versions store them in dedicated files at the same locations: `~/.config/devin/mcp_config.json` (`%APPDATA%\devin\mcp_config.json` on Windows), `.devin/mcp_config.json`, and `.devin/mcp_config.local.json`. Any `mcpServers` entries found in the main config files are migrated to the dedicated files automatically on startup.
 </Note>
 
 <Tabs>
   <Tab title="Project config">
-    ```json theme={null}
+    ```json
     // .devin/mcp_config.json
     {
       "mcpServers": {
@@ -70,12 +69,10 @@ Add servers directly to your MCP config file's `mcpServers` section:
       }
     }
     ```
-
     <Note>Project-level servers are shared with your team via version control.</Note>
   </Tab>
-
   <Tab title="User config">
-    ```json theme={null}
+    ```json
     // ~/.config/devin/mcp_config.json
     {
       "mcpServers": {
@@ -87,12 +84,10 @@ Add servers directly to your MCP config file's `mcpServers` section:
       }
     }
     ```
-
     <Note>User-level servers apply to all your projects.</Note>
   </Tab>
-
   <Tab title="Local override">
-    ```json theme={null}
+    ```json
     // .devin/mcp_config.local.json
     {
       "mcpServers": {
@@ -106,12 +101,11 @@ Add servers directly to your MCP config file's `mcpServers` section:
       }
     }
     ```
-
     <Note>Local configs are gitignored — use these for personal API keys.</Note>
   </Tab>
 </Tabs>
 
-***
+---
 
 ## Server Configuration Options
 
@@ -120,29 +114,33 @@ MCP servers can be configured in two ways: as a **local command** (stdio transpo
 ### Local Command (stdio)
 
 | Field | Type | Required | Description |
-| - | - | - | - |
+|-------|------|----------|-------------|
 | `command` | string | Yes | The executable to run |
-| `args` | string\[] | No | Command-line arguments |
+| `args` | string[] | No | Command-line arguments |
 | `env` | object | No | Environment variables to set |
 | `disabled` | boolean | No | Set to `true` to skip this server (see [Enabling and disabling servers](#enabling-and-disabling-servers)) |
 
 ### Remote Server (Streamable HTTP)
 
 | Field | Type | Required | Description |
-| - | - | - | - |
+|-------|------|----------|-------------|
 | `url` | string | Yes | The URL of the MCP server endpoint |
 | `transport` | string | No | `"http"` (Streamable HTTP, default for URL-based servers) or `"sse"` (legacy SSE). When set to `"http"` or omitted, the CLI tries Streamable HTTP first and falls back to SSE on non-authentication 4xx errors such as 404 or 405 ([per spec](https://spec.modelcontextprotocol.io/specification/2025-03-26/basic/transports/#backwards-compatibility)); 401 and insufficient-scope 403 responses with a `WWW-Authenticate` challenge are reported directly so you can authenticate. Set `"sse"` explicitly if the server's SSE endpoint is at a different path. |
 | `headers` | object | No | Custom HTTP headers to include in requests |
 | `oauthClientId` | string | No | Pre-registered OAuth client ID, for servers that don't support dynamic client registration (DCR), e.g. GitHub. See the "Pre-registered OAuth clients" section below. |
 | `oauthClientSecret` | string | No | OAuth client secret, for confidential clients. Pair with `oauthClientId`. |
 | `oauthResource` | string | No | Override the RFC 8707 `resource` parameter sent in OAuth requests (default: the MCP server URL). Set to an empty string (`""`) to omit the parameter entirely, for providers that reject it. See [OAuth resource override](#oauth-resource-override). |
+| `oauthScopes` | string[] | No | OAuth scopes to request when the server's 401 challenge names none. |
 | `disabled` | boolean | No | Set to `true` to skip this server (see [Enabling and disabling servers](#enabling-and-disabling-servers)) |
+| `disabledTools` | string[] | No | Tool names on this server to hide from the agent. Also accepted on stdio servers. |
+
+The same `mcpServers` shape is used by plugins in Devin cloud; the field reference and setups are at [Plugin MCP servers](/product-guides/plugin-mcp-setups).
 
 ### Examples
 
 <AccordionGroup>
   <Accordion title="GitHub (stdio)">
-    ```json theme={null}
+    ```json
     {
       "mcpServers": {
         "github": {
@@ -158,7 +156,7 @@ MCP servers can be configured in two ways: as a **local command** (stdio transpo
   </Accordion>
 
   <Accordion title="Notion (HTTP with OAuth)">
-    ```json theme={null}
+    ```json
     {
       "mcpServers": {
         "notion": {
@@ -168,12 +166,11 @@ MCP servers can be configured in two ways: as a **local command** (stdio transpo
       }
     }
     ```
-
     <Note>After adding an OAuth-based server, run `devin mcp login notion` to authenticate. See [Authentication](#authentication) below.</Note>
   </Accordion>
 
   <Accordion title="Linear (HTTP with OAuth)">
-    ```json theme={null}
+    ```json
     {
       "mcpServers": {
         "linear": {
@@ -186,7 +183,7 @@ MCP servers can be configured in two ways: as a **local command** (stdio transpo
   </Accordion>
 
   <Accordion title="Atlassian / Jira (HTTP with OAuth)">
-    ```json theme={null}
+    ```json
     {
       "mcpServers": {
         "atlassian": {
@@ -196,12 +193,11 @@ MCP servers can be configured in two ways: as a **local command** (stdio transpo
       }
     }
     ```
-
     <Note>After adding, run `devin mcp login atlassian` to authenticate. Each MCP client (Windsurf, Claude Code, Devin CLI) maintains its own OAuth session, so you must log in separately even if you've already authenticated in another tool.</Note>
   </Accordion>
 
   <Accordion title="Custom server (stdio)">
-    ```json theme={null}
+    ```json
     {
       "mcpServers": {
         "my-tools": {
@@ -217,19 +213,19 @@ MCP servers can be configured in two ways: as a **local command** (stdio transpo
   </Accordion>
 </AccordionGroup>
 
-***
+---
 
 ## Authentication
 
 Some remote MCP servers require OAuth authentication. After adding an OAuth-based server to your config, authenticate using the `login` command:
 
-```bash theme={null}
+```bash
 devin mcp login <server-name>
 ```
 
 For example:
 
-```bash theme={null}
+```bash
 devin mcp login notion    # Authenticate with Notion
 devin mcp login linear    # Authenticate with Linear
 ```
@@ -238,18 +234,18 @@ This opens a browser window where you can authorize access. The OAuth tokens are
 
 You can optionally request specific OAuth scopes:
 
-```bash theme={null}
+```bash
 devin mcp login notion --scopes read,write
 ```
 
 To remove stored OAuth credentials for a server:
 
-```bash theme={null}
+```bash
 devin mcp logout <server-name>
 ```
 
 <Note>
-  If the server supports OAuth, you will also be prompted to authenticate automatically when the server is first used.
+If the server supports OAuth, you will also be prompted to authenticate automatically when the server is first used.
 </Note>
 
 ### Re-authenticating
@@ -258,7 +254,7 @@ Stored OAuth credentials don't last forever — they expire, and an administrato
 
 To re-authenticate, clear the stored credentials and run the browser flow again:
 
-```bash theme={null}
+```bash
 devin mcp logout <server-name>
 devin mcp login <server-name>
 ```
@@ -266,7 +262,7 @@ devin mcp login <server-name>
 `logout` deletes the persisted tokens for that server; `login` re-runs the OAuth flow and stores fresh ones. Do the same after changing `oauthClientId`, `oauthClientSecret`, or `oauthResource` — credentials issued under the old settings are not reused.
 
 <Note>
-  Editor integrations that drive Devin CLI over ACP surface the same auth-required state, with a re-authenticate action that clears the stored credentials and reopens the browser flow — equivalent to the `logout` + `login` pair above.
+Editor integrations that drive Devin CLI over ACP surface the same auth-required state, with a re-authenticate action that clears the stored credentials and reopens the browser flow — equivalent to the `logout` + `login` pair above.
 </Note>
 
 ### Pre-registered OAuth clients
@@ -275,7 +271,7 @@ Most OAuth-based MCP servers support [dynamic client registration](https://datat
 
 Some providers (e.g. GitHub) don't support DCR and instead require a **pre-registered** OAuth client. For those, supply the client ID — and a client secret if it's a confidential client — via `oauthClientId` / `oauthClientSecret`:
 
-```json theme={null}
+```json
 {
   "mcpServers": {
     "my-server": {
@@ -292,24 +288,24 @@ When `oauthClientId` is set, Devin CLI skips dynamic client registration and use
 
 You can also set these from the command line when adding or logging into a server:
 
-```bash theme={null}
+```bash
 devin mcp add my-server <URL> --oauth-client-id <ID> --oauth-client-secret <SECRET>
 devin mcp login my-server --oauth-client-id <ID> --oauth-client-secret <SECRET>
 ```
 
 <Note>
-  `oauthClientId` / `oauthClientSecret` are OAuth client credentials used during the authorization flow. They are **not** generic per-request credentials — if a server expects a static token, use `headers` (HTTP) or `env` (stdio) instead.
+`oauthClientId` / `oauthClientSecret` are OAuth client credentials used during the authorization flow. They are **not** generic per-request credentials — if a server expects a static token, use `headers` (HTTP) or `env` (stdio) instead.
 </Note>
 
 <Warning>
-  Don't commit a client secret to a shared config. Reference it from an environment variable (`${env:VAR}`), read it from a file (`${file:/path}`), or put it in `.devin/mcp_config.local.json` (gitignored). See the "Managing Secrets" section below.
+Don't commit a client secret to a shared config. Reference it from an environment variable (`${env:VAR}`), read it from a file (`${file:/path}`), or put it in `.devin/mcp_config.local.json` (gitignored). See the "Managing Secrets" section below.
 </Warning>
 
 ### OAuth resource override
 
 During OAuth authorization and token exchange, Devin CLI sends an [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) `resource` parameter so the authorization server can issue audience-restricted tokens. By default the value is the MCP server's URL. Override it with `oauthResource`:
 
-```json theme={null}
+```json
 {
   "mcpServers": {
     "my-server": {
@@ -323,40 +319,40 @@ During OAuth authorization and token exchange, Devin CLI sends an [RFC 8707](htt
 
 The field has three behaviors:
 
-* **Unset** (default): sends `resource` set to the MCP server URL.
-* **Non-empty value**: replaces the default with your value (e.g. a specific application ID URI).
-* **Empty string (`""`)**: omits the `resource` parameter entirely from both the authorization URL and the token exchange.
+- **Unset** (default): sends `resource` set to the MCP server URL.
+- **Non-empty value**: replaces the default with your value (e.g. a specific application ID URI).
+- **Empty string (`""`)**: omits the `resource` parameter entirely from both the authorization URL and the token exchange.
 
 You can also set it from the command line when adding or logging into a server:
 
-```bash theme={null}
+```bash
 devin mcp add my-server <URL> --oauth-resource ""
 devin mcp login my-server --oauth-resource ""
 ```
 
 Like other OAuth fields, `oauthResource` supports `${env:VAR}` and `${file:/path}` expansion.
 
-***
+---
 
 ## Enabling and Disabling Servers
 
 You can temporarily disable an MCP server without removing its configuration. A disabled server is skipped during tool discovery — its tools won't appear and the server process won't be started.
 
-```bash theme={null}
+```bash
 devin mcp disable <name>    # Disable a server
 devin mcp enable <name>     # Re-enable it
 ```
 
 This sets the `"disabled": true` flag on the server entry in the config file. Use `-s`/`--scope` to target a specific scope:
 
-```bash theme={null}
+```bash
 devin mcp disable -s project my-server
 devin mcp enable -s user my-server
 ```
 
 You can also set the flag directly in your config file:
 
-```json theme={null}
+```json
 {
   "mcpServers": {
     "my-server": {
@@ -370,12 +366,12 @@ You can also set the flag directly in your config file:
 
 <Note>Disabling is useful when you want to keep a server's configuration (including environment variables and OAuth credentials) but temporarily stop using it — for example, to reduce startup time or isolate an issue.</Note>
 
-***
+---
 
 ## Managing Secrets
 
 <Warning>
-  Never commit API keys or secrets to version control. Use `.devin/mcp_config.local.json` for sensitive values.
+Never commit API keys or secrets to version control. Use `.devin/mcp_config.local.json` for sensitive values.
 </Warning>
 
 For team projects, the recommended pattern is:
@@ -385,13 +381,13 @@ For team projects, the recommended pattern is:
 
 The local config file is automatically excluded from git.
 
-***
+---
 
 ## MCP Permissions
 
 You can pre-approve, deny, or force-ask for specific MCP tools in your permissions config:
 
-```json theme={null}
+```json
 {
   "permissions": {
     "allow": [
@@ -411,24 +407,24 @@ You can pre-approve, deny, or force-ask for specific MCP tools in your permissio
 **Permission matcher patterns:**
 
 | Pattern | Matches |
-| - | - |
+|---------|---------|
 | `mcp__server__tool` | A specific tool on a specific server |
 | `mcp__server__*` | All tools on a specific server |
 | `mcp__*` | All MCP tools on all servers |
 
-***
+---
 
 ## Prompts
 
 Prompts need no configuration of their own: any connected server that declares the MCP `prompts` capability automatically contributes `/mcp__<server>__<prompt>` slash commands. Because the command name embeds the server name, renaming a server in `mcpServers` renames its prompt commands too. See [MCP Overview — Prompts as slash commands](/cli/extensibility/mcp/overview#prompts-as-slash-commands).
 
-***
+---
 
 ## Organization restrictions
 
 If you're on an enterprise team, your admin may restrict which MCP servers you can connect to. A server you've configured can be blocked if MCP is disabled for your team, or if it isn't on your team's allowlist or in an enforced **MCP registry** — in which case it won't connect and its tools won't be available. See [Team Settings — MCP Registry](/cli/enterprise/team-settings#mcp-registry) for details.
 
-***
+---
 
 ## Troubleshooting
 
@@ -437,16 +433,14 @@ If you're on an enterprise team, your admin may restrict which MCP servers you c
     If you see errors like `Auth required` or `AuthRequired` when connecting to a remote MCP server, the server requires OAuth authentication.
 
     Run:
-
-    ```bash theme={null}
+    ```bash
     devin mcp login <server-name>
     ```
 
     Each MCP client authenticates independently. Even if you've already authenticated in Windsurf or Claude Code, you need to run `devin mcp login` separately for Devin CLI.
 
     To verify your auth status, try removing and re-adding credentials:
-
-    ```bash theme={null}
+    ```bash
     devin mcp logout <server-name>
     devin mcp login <server-name>
     ```
@@ -454,11 +448,9 @@ If you're on an enterprise team, your admin may restrict which MCP servers you c
 
   <Accordion title="Server won't start">
     Verify the command works outside Devin CLI:
-
-    ```bash theme={null}
+    ```bash
     npx -y @modelcontextprotocol/server-github
     ```
-
     Check that all required environment variables are set.
   </Accordion>
 
@@ -473,7 +465,7 @@ If you're on an enterprise team, your admin may restrict which MCP servers you c
   <Accordion title="OAuth errors due to the resource parameter">
     Some authorization servers reject OAuth requests that include the RFC 8707 `resource` parameter. Set `oauthResource` to an empty string to omit the parameter:
 
-    ```json theme={null}
+    ```json
     {
       "mcpServers": {
         "my-server": {
@@ -485,15 +477,13 @@ If you're on an enterprise team, your admin may restrict which MCP servers you c
     ```
 
     Then re-authenticate:
-
-    ```bash theme={null}
+    ```bash
     devin mcp logout my-server
     devin mcp login my-server
     ```
 
     See [OAuth resource override](#oauth-resource-override) for the full set of `oauthResource` behaviors.
   </Accordion>
-
   <Accordion title="Legacy SSE fallback">
     When connecting to an HTTP server, Devin CLI tries **Streamable HTTP** first. If the server responds with a non-authentication HTTP 4xx error (e.g. 404 or 405), it automatically falls back to **legacy SSE** on the **same configured URL**. This follows the [MCP spec's backwards-compatibility guidance](https://spec.modelcontextprotocol.io/specification/2025-03-26/basic/transports/#backwards-compatibility).
 
@@ -504,6 +494,3 @@ If you're on an enterprise team, your admin may restrict which MCP servers you c
     If both transports fail, the error message includes details from both attempts to help with troubleshooting.
   </Accordion>
 </AccordionGroup>
-
-
-This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

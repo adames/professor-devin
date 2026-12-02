@@ -1,10 +1,11 @@
-> ## Documentation Index
-> Fetch the complete documentation index at: https://docs.devin.ai/llms.txt
-> Use this file to discover all available pages before exploring further.
+---
+title: "Devin Auth"
+description: "Authenticate to Devin CLI with your existing Devin account, and use custom roles with the Use Devin CLI permission to control enterprise access."
+keywords: ['Devin CLI', 'authentication', 'login', 'enterprise', 'custom roles', 'RBAC']
+icon: "key"
+---
 
-# Devin Auth
-
-> Authenticate to Devin CLI with your existing Devin account, and use custom roles with the Use Devin CLI permission to control enterprise access.
+import CredentialsFileLocation from "/snippets/credentials-file-location.mdx";
 
 ## Overview
 
@@ -30,25 +31,16 @@ Before using Devin authentication, ensure that:
 
 To authenticate with your Devin enterprise account:
 
-```bash theme={null}
+```bash
 devin auth login
 ```
 
 Follow the prompts and be sure to select the **Log in with Devin for Enterprise** button to authenticate through your organization's identity provider.
 
-### Credentials file location
-
-After `devin auth login`, Devin CLI stores your API token in `credentials.toml`. By default, this token is persistent and does not expire. You can copy the credentials file between your own machines to reuse the same authentication, but treat it as sensitive: anyone with this file can authenticate as you. Do not share it or commit it to source control.
-
-| Platform | Location |
-| - | - |
-| macOS / Linux | `$XDG_DATA_HOME/devin/credentials.toml` when `XDG_DATA_HOME` is set; otherwise `~/.local/share/devin/credentials.toml` |
-| Windows | `%APPDATA%\devin\credentials.toml` (typically `C:\Users\<you>\AppData\Roaming\devin\credentials.toml`) |
-
-Run `devin auth logout` to remove stored credentials.
+<CredentialsFileLocation />
 
 <Tip>
-  On MDM-managed devices, administrators can pin login to a specific enterprise host or account — skipping the login prompts entirely and rejecting out-of-policy accounts — with the [system configuration file](/cli/enterprise/system-config).
+On MDM-managed devices, administrators can pin login to a specific enterprise host or account — skipping the login prompts entirely and rejecting out-of-policy accounts — with the [system configuration file](/cli/enterprise/system-config).
 </Tip>
 
 ## Configuring Access
@@ -57,7 +49,7 @@ Devin CLI access is controlled through Devin's [custom roles and RBAC system](/e
 
 ### Creating an Access Role
 
-1. Navigate to **Enterprise Settings > Membership** and select the **Roles** tab
+1. Navigate to **Enterprise Settings \> Membership** and select the **Roles** tab
 2. Click **Create role**, then select **Create for enterprise** or **Create for organizations**
 3. Provide a descriptive name (e.g., "Devin CLI User")
 4. Select the **Use Devin CLI** permission
@@ -65,8 +57,8 @@ Devin CLI access is controlled through Devin's [custom roles and RBAC system](/e
 
 ### Assigning the Role
 
-* **Enterprise admins** or users with the **Manage Account Membership** permission can assign account-level roles in the **Members** tab of **Enterprise Settings > Membership**
-* **Organization admins** or users with the **Manage Organization Membership** permission can assign organization-level roles from that organization's **Settings > Membership** page
+- **Enterprise admins** or users with the **Manage Account Membership** permission can assign account-level roles in the **Members** tab of **Enterprise Settings \> Membership**
+- **Organization admins** or users with the **Manage Organization Membership** permission can assign organization-level roles from that organization's **Settings \> Membership** page
 
 <Tip>
   You can automatically assign roles based on SSO IdP groups. See the [custom roles documentation](/enterprise/security-access/custom-roles) for details.
@@ -84,10 +76,7 @@ For details about ACU billing and usage tracking, refer to your enterprise agree
 
 For more information about Devin enterprise features, see the [Devin Enterprise documentation](/enterprise/getting-started/get-started):
 
-* [Enterprise Setup](/enterprise/getting-started/get-started) — Initial configuration and onboarding
-* [SSO Configuration](/enterprise/security-access/sso/guide) — Single sign-on setup
-* [Custom Roles & RBAC](/enterprise/security-access/custom-roles) — Fine-grained access control
-* [Enterprise Security](/enterprise/security-access/security/enterprise-security) — Security policies and controls
-
-
-This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.
+- [Enterprise Setup](/enterprise/getting-started/get-started) — Initial configuration and onboarding
+- [SSO Configuration](/enterprise/security-access/sso/guide) — Single sign-on setup
+- [Custom Roles & RBAC](/enterprise/security-access/custom-roles) — Fine-grained access control
+- [Enterprise Security](/enterprise/security-access/security/enterprise-security) — Security policies and controls

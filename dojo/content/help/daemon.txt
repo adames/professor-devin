@@ -1,0 +1,22 @@
+Manage the background agent daemon that `acp` clients share
+
+Usage: devin daemon [OPTIONS] <COMMAND>
+
+Commands:
+  start   Start the daemon if it is not running
+  stop    Stop the daemon; its loaded sessions are saved and unloaded. Busy sessions are stopped only with `--force` or after asking
+  status  Show whether the daemon is running and how many sessions it holds
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+      --process-model <PROCESS_MODEL>
+          Where local agents run
+          
+          Overrides the `process_model` setting, or the default, for this run.
+
+          Possible values:
+          - daemon:     In the background daemon, shared by `devin` commands and started if needed
+          - in-process: Inside this command, with no background daemon
+
+  -h, --help
+          Print help (see a summary with '-h')

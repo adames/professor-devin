@@ -3,5 +3,17 @@ Diagnose the local Devin configuration
 Usage: devin doctor [OPTIONS]
 
 Options:
-      --json  Emit machine-readable JSON instead of the text table
-  -h, --help  Print help
+      --json
+          Emit machine-readable JSON instead of the text table
+
+      --process-model <PROCESS_MODEL>
+          Where local agents run
+          
+          Overrides the `process_model` setting, or the default, for this run.
+
+          Possible values:
+          - daemon:     In the background daemon, shared by `devin` commands and started if needed
+          - in-process: Inside this command, with no background daemon
+
+  -h, --help
+          Print help (see a summary with '-h')

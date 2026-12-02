@@ -1,10 +1,8 @@
-> ## Documentation Index
-> Fetch the complete documentation index at: https://docs.devin.ai/llms.txt
-> Use this file to discover all available pages before exploring further.
-
-# Rules & AGENTS.md
-
-> Provide always-on instructions and context that guide the agent in every session
+---
+title: "Rules & AGENTS.md"
+description: "Provide always-on instructions and context that guide the agent in every session"
+icon: "scroll"
+---
 
 Rules are persistent instructions that shape how Devin CLI behaves in your project. They're injected into the agent's context at the start of every session, ensuring consistent behavior across your team.
 
@@ -14,13 +12,13 @@ Common uses for rules include coding standards, architectural guidelines, prefer
 
 **Our recommended pattern** is to use a rule to reference skills that the model should use in particular scenarios.
 
-***
+---
 
 ## AGENTS.md
 
 The simplest way to add rules is with an `AGENTS.md` file at your project root:
 
-```markdown theme={null}
+```markdown
 # Project Rules
 
 - Use TypeScript for all new files
@@ -36,7 +34,7 @@ Devin CLI reads this file automatically.
   `AGENTS.md` is the recommended approach for project rules. It's easy to read, version-controlled, and works across multiple AI tools.
 </Tip>
 
-***
+---
 
 ## Global Rules
 
@@ -48,7 +46,6 @@ You can also create rules that apply to **every project** by placing an `AGENTS.
     ~/.config/devin/AGENTS.md
     ```
   </Tab>
-
   <Tab title="Windows">
     ```
     %APPDATA%\devin\AGENTS.md
@@ -58,7 +55,7 @@ You can also create rules that apply to **every project** by placing an `AGENTS.
 
 Global rules are loaded at the start of every session, regardless of which project you're working in. Use them for personal preferences that apply everywhere:
 
-```markdown theme={null}
+```markdown
 # My Global Rules
 
 - Always write commit messages in conventional commit format
@@ -72,13 +69,13 @@ Global rules work alongside project rules — both are loaded and active at the 
   If you use Claude Code, Devin CLI also reads `~/.claude/CLAUDE.md` as a global rule.
 </Tip>
 
-***
+---
 
 ## Personal Rules with AGENTS.local.md
 
 If you have personal instructions that shouldn't be shared with collaborators — such as preferred working style, testing habits, or review preferences — create an `AGENTS.local.md` file next to your `AGENTS.md`:
 
-```markdown theme={null}
+```markdown
 # My Personal Rules
 
 - Always start by writing failing tests before implementing a fix
@@ -88,7 +85,7 @@ If you have personal instructions that shouldn't be shared with collaborators �
 
 This file is loaded alongside `AGENTS.md` with the same always-on behavior. Add it to your `.gitignore` so it stays local:
 
-```gitignore theme={null}
+```gitignore
 AGENTS.local.md
 ```
 
@@ -96,14 +93,14 @@ AGENTS.local.md
   This follows the same convention as `.devin/config.local.json` — the `.local.` suffix signals a personal override that shouldn't be committed.
 </Tip>
 
-***
+---
 
 ## Supported File Names
 
 Devin CLI reads rules from any of these files:
 
 | File | Notes |
-| - | - |
+| --- | --- |
 | `AGENTS.md` | Recommended |
 | `AGENTS.local.md` | Personal rules (gitignored) |
 | `AGENT.md` | Singular alternative |
@@ -118,14 +115,14 @@ They can also be placed in the [global config directory](#global-rules) to apply
 
 Installed [plugins](/cli/extensibility/plugins/overview) can ship rules too: an always-on `AGENTS.md` at the plugin root plus `rules/*.md` files with `trigger` frontmatter.
 
-***
+---
 
 ## Rules in the .devin Directory
 
 Devin CLI also reads rules from the `.devin/` directory, one rule per file:
 
 | Path | Notes |
-| - | - |
+| --- | --- |
 | `.devin/rules/*.md` | One rule per file. Supports `trigger` frontmatter |
 | `.devin/global_rules.md` | Single always-on file |
 
@@ -135,7 +132,7 @@ These files use the same frontmatter as `.windsurf/rules/*.md`, so the `trigger`
 
 Like other project rules, these directories are read at the workspace root and in each directory between the workspace root and your current directory. You can also place them in your home directory (`~/.devin/rules/*.md`, `~/.devin/global_rules.md`) to apply them to every project.
 
-***
+---
 
 ## Rules From Other Tools
 
@@ -147,7 +144,7 @@ If you're coming from another AI coding tool, Devin CLI can read your existing r
 
     Cursor rules support frontmatter to control activation:
 
-    ```markdown theme={null}
+    ```markdown
     ---
     description: "React component guidelines"
     globs: "src/components/**/*.tsx"
@@ -159,10 +156,10 @@ If you're coming from another AI coding tool, Devin CLI can read your existing r
 
     **Activation behavior:**
 
-    * `alwaysApply: true` — Always active
-    * `globs` specified — Active when working with matching files
-    * `description` only — Agent decides when to apply
-    * None of the above — User must invoke manually
+    - `alwaysApply: true` — Always active
+    - `globs` specified — Active when working with matching files
+    - `description` only — Agent decides when to apply
+    - None of the above — User must invoke manually
   </Accordion>
 
   <Accordion title="Windsurf">
@@ -172,7 +169,7 @@ If you're coming from another AI coding tool, Devin CLI can read your existing r
 
     Windsurf rules support frontmatter:
 
-    ```markdown theme={null}
+    ```markdown
     ---
     description: "API design rules"
     trigger: always_on
@@ -193,13 +190,13 @@ If you're coming from another AI coding tool, Devin CLI can read your existing r
   Devin CLI does not support `.codeiumignore` files. If you use Codeium's autocomplete and have configured ignore patterns, those patterns will not apply to Devin CLI.
 </Warning>
 
-***
+---
 
 ## Controlling Imports
 
 You can enable or disable reading from specific tool formats in your config file (`~/.config/devin/config.json` — or `%APPDATA%\devin\config.json` on Windows — or `.devin/config.json`):
 
-```json theme={null}
+```json
 {
   "read_config_from": {
     "agents_standard": true,
@@ -212,14 +209,14 @@ You can enable or disable reading from specific tool formats in your config file
 
 Standard project rules from `AGENTS.md`, `AGENTS.local.md`, `AGENT.md`, and `.windsurfrules` are read by default. Set `"agents_standard": false` to disable importing them.
 
-***
+---
 
 ## Rule Activation Types
 
 Rules loaded from external formats may have different activation behaviors:
 
 | Type | Behavior |
-| - | - |
+| --- | --- |
 | **Always-on** | Active in every session, no user action needed |
 | **Glob-activated** | Active when the agent works with files matching specific patterns |
 | **Agent-decided** | The agent chooses when to apply based on the rule's description |
@@ -227,7 +224,7 @@ Rules loaded from external formats may have different activation behaviors:
 
 Rules from `AGENTS.md` are always "always-on".
 
-***
+---
 
 ## Best Practices
 
@@ -252,6 +249,3 @@ Rules from `AGENTS.md` are always "always-on".
 <Note>
   For most common types of rules, consider using skills instead. Skills give you more control over when and how they're applied.
 </Note>
-
-
-This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -8,7 +8,7 @@
       "devin -c"
     ],
     "blank": "-c",
-    "hint": "Review root help line 83 and identify the option starting with 'c'.",
+    "hint": "Check `devin --help` for the option starting with 'c': reopen the latest conversation from….",
     "explain": "-c, --continue\nUse it when the latest conversation should be reopened in its current directory.",
     "source_file": "devin.txt",
     "kind": "write",
@@ -23,7 +23,7 @@
       "devin --model opus"
     ],
     "blank": "--model",
-    "hint": "Review root help line 66 and identify the option starting with 'm'.",
+    "hint": "Check `devin --help` for the option starting with 'm': you want the opus model for your next….",
     "explain": "--model <MODEL>\nUse it when you want a particular model for the next session.",
     "source_file": "devin.txt",
     "kind": "write",
@@ -38,8 +38,23 @@
       "devin --permission-mode auto"
     ],
     "blank": "--permission-mode",
-    "hint": "Review root help line 46 and identify the option starting with 'p'.",
+    "hint": "Check `devin --help` for the option starting with 'p': session must use auto permission mode.",
     "explain": "--permission-mode <PERMISSION_MODE>\nUse it when the session must follow a specific permission behavior.",
+    "source_file": "devin.txt",
+    "kind": "write",
+    "topic": "launch"
+  },
+  {
+    "id": "cmd-flag-root-process-model",
+    "category": "launch",
+    "tier": 2,
+    "task": "You need this local agent to run inside the command itself with no shared daemon (in-process).",
+    "answers": [
+      "devin --process-model in-process"
+    ],
+    "blank": "in-process",
+    "hint": "Check `devin --help` for the available local process models.",
+    "explain": "--process-model <PROCESS_MODEL>\nUse it when you need this agent to run inside the command instead of a shared background process.",
     "source_file": "devin.txt",
     "kind": "write",
     "topic": "launch"
@@ -53,7 +68,7 @@
       "devin -p <prompt>"
     ],
     "blank": "-p",
-    "hint": "Review root help line 73 and identify the option starting with 'p'.",
+    "hint": "Check `devin --help` for the option starting with 'p': you need one prompt answered without….",
     "explain": "-p, --print [<PROMPT>]\nUse it when you need a single response rather than an interactive session.",
     "source_file": "devin.txt",
     "kind": "write",
@@ -68,7 +83,7 @@
       "devin -- <prompt>"
     ],
     "blank": "--",
-    "hint": "Review root help line 3 and identify the operation starting with 'd'.",
+    "hint": "For you want your initial instructions treated…, check `devin --help` for an option starting with 'd'.",
     "explain": "Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]\nUse it when you need to start an interactive Devin session.",
     "source_file": "devin.txt",
     "kind": "write",
@@ -83,8 +98,8 @@
       "devin -r <session>"
     ],
     "blank": "-r",
-    "hint": "Review root help line 86 and identify the option starting with 'r'.",
-    "explain": "-r, --resume [<SESSION_ID>]\nUse it when you know which saved session needs to be reopened.",
+    "hint": "Check `devin --help` for the option starting with 'r': the session ID of the conversation you….",
+    "explain": "-r, --resume [<SESSION_ID>]\nUse it when you want to browse the session monitor or resume a known session ID.",
     "source_file": "devin.txt",
     "kind": "write",
     "topic": "launch"
@@ -98,25 +113,10 @@
       "devin"
     ],
     "blank": "devin",
-    "hint": "Review root help line 3 and identify the operation starting with 'd'.",
+    "hint": "When starting an interactive session, check root help for a command starting with 'd'.",
     "explain": "Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]\nUse it when you need to start an interactive Devin session.",
     "source_file": "devin.txt",
     "kind": "write",
-    "topic": "launch"
-  },
-  {
-    "id": "cmd-flag-root-export",
-    "category": "launch",
-    "tier": 2,
-    "task": "You need the current conversation saved to a chosen file.",
-    "answers": [
-      "devin --export '<path>'"
-    ],
-    "blank": "--export",
-    "kind": "write",
-    "hint": "Review root help line 78 and identify the option starting with 'e'.",
-    "explain": "--export [<PATH>]\nUse it when you need a local copy of the conversation.",
-    "source_file": "devin.txt",
     "topic": "launch"
   },
   {
@@ -128,7 +128,7 @@
       "devin --prompt-file <file> <prompt>"
     ],
     "blank": "--prompt-file",
-    "hint": "Review root help line 38 and identify the option starting with 'p'.",
+    "hint": "Check `devin --help` for the option starting with 'p': you have initial instructions saved in….",
     "explain": "--prompt-file <FILE>\nUse it when the initial instructions already live in a file.",
     "source_file": "devin.txt",
     "kind": "write",
@@ -144,7 +144,7 @@
     ],
     "blank": "--sandbox",
     "kind": "write",
-    "hint": "Review root help line 54 and identify the option starting with 's'.",
+    "hint": "Check `devin --help` for the option starting with 's': you need tool processes isolated by….",
     "explain": "--sandbox\nUse it when tool execution needs the platform's sandbox isolation.",
     "source_file": "devin.txt",
     "topic": "launch"
@@ -160,7 +160,7 @@
     "broken": "devin --permisson-mode auto",
     "error": "error: unexpected argument '--permisson-mode' found\n\n  tip: a similar argument exists: '--permission-mode'\n  tip: to pass '--permisson-mode' as a value, use '-- --permisson-mode'\n\nUsage: devin --permission-mode <PERMISSION_MODE> [PATH]... [-- <PROMPT>...]\n\nFor more information, try '--help'.",
     "blank": "--permission-mode",
-    "hint": "Review root help line 46 and identify the option starting with 'p'.",
+    "hint": "Check `devin --help` for the option starting with 'p': you need auto permission behavior….",
     "explain": "--permission-mode <PERMISSION_MODE>\nUse it when the session must follow a specific permission behavior.",
     "source_file": "devin.txt",
     "source": "recorded installed-binary parse error in throwaway HOME",
@@ -178,7 +178,7 @@
     "broken": "devin -p --respect-workspace-trust false \"x\"",
     "error": "error: the argument '--print [<PROMPT>]' cannot be used with '[PATH]...'\n\nUsage: devin --print [<PROMPT>] --respect-workspace-trust [<RESPECT_WORKSPACE_TRUST>] [PATH]... [-- <PROMPT>...]\n\nFor more information, try '--help'.",
     "blank": "--respect-workspace-trust=false",
-    "hint": "Review root help line 91 and identify the option starting with 'r'.",
+    "hint": "Check `devin --help` for the option starting with 'r': you expect x to be the prompt while….",
     "explain": "--respect-workspace-trust [<RESPECT_WORKSPACE_TRUST>]\nUse it when you need this behavior for the current operation.",
     "source_file": "devin.txt",
     "source": "User-recorded against the installed binary while logged out in a throwaway directory; clap parse error, exit 2.",
@@ -196,7 +196,7 @@
     "broken": "devin -p \"x\"",
     "error": "Error: Refusing to run in an untrusted workspace: /home/dev/app\nStart `devin` interactively in this directory to trust it, or set `respect_workspace_trust: false` in your config to restore the previous behavior.",
     "blank": "--respect-workspace-trust=false",
-    "hint": "Review root help line 91 and identify the option starting with 'r'.",
+    "hint": "Check `devin --help` for the option starting with 'r': current directory is untrusted….",
     "explain": "--respect-workspace-trust [<RESPECT_WORKSPACE_TRUST>]\nUse it when a fresh CI checkout is untrusted; keep the false trust setting before the prompt flag.",
     "source_file": "devin.txt",
     "source": "transcripts/drill-d-print-pong-right.txt:4-5; S-MASTER, S-RE",
@@ -216,7 +216,7 @@
       "devin forward <session> <ports>"
     ],
     "blank": "forward",
-    "hint": "Review root help line 18 and identify the operation starting with 'f'.",
+    "hint": "For forward cloud-session ports to localhost, check `devin forward --help` for an option starting with 'f'.",
     "explain": "forward    Forward ports from a cloud Devin session's box to localhost\nUse it when you need to forward cloud-session ports to localhost.",
     "source_file": "forward.txt",
     "kind": "write",
@@ -226,15 +226,45 @@
     "id": "cmd-sessions-list",
     "category": "sessions",
     "tier": 1,
-    "task": "You need to review sessions created in the current directory.",
+    "task": "You need to review recent sessions in the current directory with the interactive session monitor.",
     "answers": [
       "devin list",
       "devin ls"
     ],
     "blank": "list",
-    "hint": "Review root help line 15 and identify the operation starting with 'l'.",
-    "explain": "list       List sessions in the current directory [aliases: ls]\nUse it when you need to review sessions created in the current directory.",
+    "hint": "For review recent sessions in the current directory with the interactive session monitor, check session help for an entry starting with 'l'.",
+    "explain": "list       List sessions in the current directory [aliases: ls]\nUse it when you want to browse recent sessions in the interactive monitor.",
     "source_file": "list.txt",
+    "kind": "write",
+    "topic": "sessions"
+  },
+  {
+    "id": "cmd-path-daemon-status",
+    "category": "sessions",
+    "tier": 2,
+    "task": "You need to check whether the shared agent process is running and how many sessions it holds.",
+    "answers": [
+      "devin daemon status"
+    ],
+    "blank": "status",
+    "hint": "Check the daemon subcommands for the status check.",
+    "explain": "Show whether the daemon is running and how many sessions it holds\nUse it when you need to check the shared background process.",
+    "source_file": "daemon-status.txt",
+    "kind": "write",
+    "topic": "sessions"
+  },
+  {
+    "id": "cmd-path-daemon-stop",
+    "category": "sessions",
+    "tier": 2,
+    "task": "You need to stop the shared background process after saving and unloading its sessions.",
+    "answers": [
+      "devin daemon stop"
+    ],
+    "blank": "stop",
+    "hint": "Check the daemon subcommands for the shutdown operation.",
+    "explain": "stop    Stop the daemon; its loaded sessions are saved and unloaded. Busy sessions are stopped only with `--force` or after asking\nUse it when you need to stop the shared process and unload its sessions.",
+    "source_file": "daemon-stop.txt",
     "kind": "write",
     "topic": "sessions"
   },
@@ -247,7 +277,7 @@
       "devin ssh"
     ],
     "blank": "ssh",
-    "hint": "Review root help line 17 and identify the operation starting with 's'.",
+    "hint": "For connect to a cloud session's machine, check session help for an entry starting with 's'.",
     "explain": "ssh        SSH into a cloud Devin session's box\nUse it when you need to connect to a cloud session's machine.",
     "source_file": "ssh.txt",
     "kind": "write",
@@ -262,24 +292,9 @@
       "devin list --format <format>"
     ],
     "blank": "--format",
-    "hint": "Review list.txt line 6 and identify the option starting with 'f'.",
+    "hint": "Check `devin list --help` for the option starting with 'f': your session list in a selected output….",
     "explain": "--format <FORMAT>\nUse it when another tool expects a particular output format.",
     "source_file": "list.txt",
-    "kind": "write",
-    "topic": "sessions"
-  },
-  {
-    "id": "cmd-flag-rm-force",
-    "category": "sessions",
-    "tier": 2,
-    "task": "You have approved deleting a stale session without an interactive confirmation.",
-    "answers": [
-      "devin rm --force <target>"
-    ],
-    "blank": "--force",
-    "hint": "Review rm.txt line 9 and identify the option starting with 'f'.",
-    "explain": "--force  Skip the confirmation prompt\nUse it when you explicitly approve continuing past the normal safeguard.",
-    "source_file": "rm.txt",
     "kind": "write",
     "topic": "sessions"
   },
@@ -292,39 +307,9 @@
       "devin rm <target>"
     ],
     "blank": "rm",
-    "hint": "Review root help line 16 and identify the operation starting with 'r'.",
+    "hint": "For delete a session by its identifier or name, check `devin rm --help` for an option starting with 'r'.",
     "explain": "rm         Delete a session by id or name\nUse it when you need to delete a session by its identifier or name.",
     "source_file": "rm.txt",
-    "kind": "write",
-    "topic": "sessions"
-  },
-  {
-    "id": "cmd-flag-forward-gateway",
-    "category": "sessions",
-    "tier": 3,
-    "task": "You need cloud-session ports forwarded through a specified SSH gateway.",
-    "answers": [
-      "devin forward --gateway <gateway> <session> <ports>"
-    ],
-    "blank": "--gateway",
-    "hint": "Review forward.txt line 15 and identify the option starting with 'g'.",
-    "explain": "--gateway <GATEWAY>\nUse it when the cloud session is reachable through a specified gateway.",
-    "source_file": "forward.txt",
-    "kind": "write",
-    "topic": "sessions"
-  },
-  {
-    "id": "cmd-flag-ssh-gateway",
-    "category": "sessions",
-    "tier": 3,
-    "task": "You need an SSH connection to a cloud session through a specified gateway.",
-    "answers": [
-      "devin ssh --gateway <gateway>"
-    ],
-    "blank": "--gateway",
-    "hint": "Review ssh.txt line 15 and identify the option starting with 'g'.",
-    "explain": "--gateway <GATEWAY>\nUse it when the cloud session is reachable through a specified gateway.",
-    "source_file": "ssh.txt",
     "kind": "write",
     "topic": "sessions"
   },
@@ -337,7 +322,7 @@
       "devin auth login"
     ],
     "blank": "login",
-    "hint": "Review auth.txt line 6 and identify the operation starting with 'l'.",
+    "hint": "For sign in to CLI on this machine, check authentication help for an entry starting with 'l'.",
     "explain": "login   Log in to Devin\nUse it when you need to sign in to Devin on this machine.",
     "source_file": "auth-login.txt",
     "kind": "write",
@@ -352,7 +337,7 @@
       "devin auth status"
     ],
     "blank": "status",
-    "hint": "Review auth.txt line 8 and identify the operation starting with 's'.",
+    "hint": "For confirm whether you are signed in, check authentication help for an entry starting with 's'.",
     "explain": "status  Check authentication status\nUse it when checking a 'Not authorized' report, then verify the role includes the 'Use Devin CLI' permission.",
     "source_file": "auth-status.txt",
     "kind": "write",
@@ -372,7 +357,7 @@
       "devin auth login --force-manual-token-flow"
     ],
     "blank": "--force-manual-token-flow",
-    "hint": "Review auth-login.txt line 6 and identify the option starting with 'f'.",
+    "hint": "Check `devin auth login --help` for the option starting with 'f': sign in by pasting a token instead of….",
     "explain": "--force-manual-token-flow\nUse it when signing in remotely by pasting a token; use the code from this CLI's printed PKCE link.",
     "source_file": "auth-login.txt",
     "kind": "write",
@@ -392,7 +377,7 @@
       "devin auth logout"
     ],
     "blank": "logout",
-    "hint": "Review auth.txt line 7 and identify the operation starting with 'l'.",
+    "hint": "For clear your stored CLI credentials, check authentication help for an entry starting with 'l'.",
     "explain": "logout  Log out and remove stored credentials\nUse it when a revoked token needs replacement; the stored CLI token persists until logout.",
     "source_file": "auth-logout.txt",
     "kind": "write",
@@ -412,23 +397,8 @@
       "devin rules list"
     ],
     "blank": "list",
-    "hint": "Review rules.txt line 6 and identify the operation starting with 'l'.",
+    "hint": "For review your available agent rules, check rules help for an entry starting with 'l'.",
     "explain": "list   List all available rules\nUse it when you need to review your available agent rules.",
-    "source_file": "rules-list.txt",
-    "kind": "write",
-    "topic": "config-rules"
-  },
-  {
-    "id": "cmd-flag-rules-list-provider",
-    "category": "config-rules",
-    "tier": 2,
-    "task": "You need agent rules filtered to one provider.",
-    "answers": [
-      "devin rules list --provider <provider>"
-    ],
-    "blank": "--provider",
-    "hint": "Review rules-list.txt line 6 and identify the option starting with 'p'.",
-    "explain": "--provider <PROVIDER>\nUse it when only rules from one provider matter.",
     "source_file": "rules-list.txt",
     "kind": "write",
     "topic": "config-rules"
@@ -442,7 +412,7 @@
       "devin rules paths"
     ],
     "blank": "paths",
-    "hint": "Review rules.txt line 8 and identify the operation starting with 'p'.",
+    "hint": "For find where your agent rules are stored, check rules help for an entry starting with 'p'.",
     "explain": "paths  Show rule directory locations\nUse it when you need to find where your agent rules are stored.",
     "source_file": "rules-paths.txt",
     "kind": "write",
@@ -457,7 +427,7 @@
       "devin rules show <name>"
     ],
     "blank": "show",
-    "hint": "Review rules.txt line 7 and identify the operation starting with 's'.",
+    "hint": "For inspect a named agent rule, check `devin rules show --help` for an option starting with 's'.",
     "explain": "show   Show details for a specific rule\nUse it when you need to inspect a named agent rule.",
     "source_file": "rules-show.txt",
     "kind": "write",
@@ -473,7 +443,7 @@
     ],
     "blank": "--config",
     "kind": "write",
-    "hint": "Review root help line 41 and identify the option starting with 'c'.",
+    "hint": "Check `devin --help` for the option starting with 'c': you need Devin to read a specific….",
     "explain": "--config <PATH>\nUse it when the CLI must use a particular configuration file.",
     "source_file": "devin.txt",
     "topic": "config-rules"
@@ -487,38 +457,8 @@
       "devin skills list"
     ],
     "blank": "list",
-    "hint": "Review skills.txt line 6 and identify the operation starting with 'l'.",
+    "hint": "For review your available skills, check skills help for an entry starting with 'l'.",
     "explain": "list   List all available skills\nUse it when you need to review your available skills.",
-    "source_file": "skills-list.txt",
-    "kind": "write",
-    "topic": "skills"
-  },
-  {
-    "id": "cmd-flag-skills-list-json",
-    "category": "skills",
-    "tier": 2,
-    "task": "A script needs your skill inventory as machine-readable JSON.",
-    "answers": [
-      "devin skills list --json"
-    ],
-    "blank": "--json",
-    "kind": "write",
-    "hint": "Review skills-list.txt line 13 and identify the option starting with 'j'.",
-    "explain": "--json\nUse it when a script needs structured diagnostic results.",
-    "source_file": "skills-list.txt",
-    "topic": "skills"
-  },
-  {
-    "id": "cmd-flag-skills-list-trigger",
-    "category": "skills",
-    "tier": 2,
-    "task": "You need skills filtered to the trigger that activates them.",
-    "answers": [
-      "devin skills list --trigger <trigger>"
-    ],
-    "blank": "--trigger",
-    "hint": "Review skills-list.txt line 6 and identify the option starting with 't'.",
-    "explain": "--trigger <TRIGGER>\nUse it when only skills activated by one trigger type matter.",
     "source_file": "skills-list.txt",
     "kind": "write",
     "topic": "skills"
@@ -532,7 +472,7 @@
       "devin skills paths"
     ],
     "blank": "paths",
-    "hint": "Review skills.txt line 8 and identify the operation starting with 'p'.",
+    "hint": "For find where your skills are stored, check skills help for an entry starting with 'p'.",
     "explain": "paths  Show skill directory locations\nUse it when you need to find where your skills are stored.",
     "source_file": "skills-paths.txt",
     "kind": "write",
@@ -547,7 +487,7 @@
       "devin skills show <name>"
     ],
     "blank": "show",
-    "hint": "Review skills.txt line 7 and identify the operation starting with 's'.",
+    "hint": "For inspect a named skill, check `devin skills show --help` for an option starting with 's'.",
     "explain": "show   Show details for a specific skill\nUse it when you need to inspect a named skill.",
     "source_file": "skills-show.txt",
     "kind": "write",
@@ -562,7 +502,7 @@
       "devin mcp add <name> <url>"
     ],
     "blank": "add",
-    "hint": "Review mcp.txt line 6 and identify the operation starting with 'a'.",
+    "hint": "For mCP server should be added with its provided…, check `devin mcp add --help` for an option starting with 'a'.",
     "explain": "add      Add a new MCP server\nUse it when you need to add a new MCP server.",
     "source_file": "mcp-add.txt",
     "kind": "write",
@@ -577,7 +517,7 @@
       "devin mcp list"
     ],
     "blank": "list",
-    "hint": "Review mcp.txt line 7 and identify the operation starting with 'l'.",
+    "hint": "For review your configured MCP servers, check MCP help for an entry starting with 'l'.",
     "explain": "list     List all configured MCP servers\nUse it when you need to review your configured MCP servers.",
     "source_file": "mcp-list.txt",
     "kind": "write",
@@ -593,7 +533,7 @@
     ],
     "blank": "--command",
     "kind": "write",
-    "hint": "Review mcp-add.txt line 48 and identify the option starting with 'c'.",
+    "hint": "Check `devin mcp add --help` for the option starting with 'c': mCP server must launch a local stdio….",
     "explain": "--command <COMMAND>\nUse it when a local stdio server must be launched as a process.",
     "source_file": "mcp-add.txt",
     "topic": "mcp"
@@ -608,7 +548,7 @@
     ],
     "blank": "--scope",
     "kind": "write",
-    "hint": "Review mcp-add.txt line 35 and identify the option starting with 's'.",
+    "hint": "Check `devin mcp add --help` for the option starting with 's': mCP server should apply only to this….",
     "explain": "-s, --scope <SCOPE>\nUse it when the same server can have configuration at more than one scope.",
     "source_file": "mcp-add.txt",
     "topic": "mcp"
@@ -622,69 +562,9 @@
       "devin mcp add --transport http <name> <url>"
     ],
     "blank": "--transport",
-    "hint": "Review mcp-add.txt line 27 and identify the option starting with 't'.",
+    "hint": "Check `devin mcp add --help` for the option starting with 't': mCP endpoint uses HTTP….",
     "explain": "-t, --transport <TRANSPORT>\nUse it when the server's connection method must match its endpoint or local process.",
     "source_file": "mcp-add.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-add-url",
-    "category": "mcp",
-    "tier": 2,
-    "task": "You supplied the MCP endpoint as a URL separate from the server name.",
-    "answers": [
-      "devin mcp add <name> --url <url>"
-    ],
-    "blank": "--url",
-    "kind": "write",
-    "hint": "Review mcp-add.txt line 45 and identify the option starting with 'u'.",
-    "explain": "--url <URL>\nUse it when the HTTP or SSE address is supplied separately from the server name.",
-    "source_file": "mcp-add.txt",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-disable-scope",
-    "category": "mcp",
-    "tier": 2,
-    "task": "You need an MCP server disabled, without removing it, in the selected configuration scope.",
-    "answers": [
-      "devin mcp disable --scope <scope> <name>"
-    ],
-    "blank": "--scope",
-    "hint": "Review mcp-disable.txt line 10 and identify the option starting with 's'.",
-    "explain": "-s, --scope <SCOPE>\nUse it when the same server can have configuration at more than one scope.",
-    "source_file": "mcp-disable.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-enable-scope",
-    "category": "mcp",
-    "tier": 2,
-    "task": "You need a disabled MCP server enabled in the selected configuration scope.",
-    "answers": [
-      "devin mcp enable --scope <scope> <name>"
-    ],
-    "blank": "--scope",
-    "hint": "Review mcp-enable.txt line 10 and identify the option starting with 's'.",
-    "explain": "-s, --scope <SCOPE>\nUse it when the same server can have configuration at more than one scope.",
-    "source_file": "mcp-enable.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-remove-scope",
-    "category": "mcp",
-    "tier": 2,
-    "task": "You need an MCP server removed from the selected configuration scope.",
-    "answers": [
-      "devin mcp remove --scope <scope> <name>"
-    ],
-    "blank": "--scope",
-    "hint": "Review mcp-remove.txt line 10 and identify the option starting with 's'.",
-    "explain": "-s, --scope <SCOPE>\nUse it when the same server can have configuration at more than one scope.",
-    "source_file": "mcp-remove.txt",
     "kind": "write",
     "topic": "mcp"
   },
@@ -697,7 +577,7 @@
       "devin mcp disable <name>"
     ],
     "blank": "disable",
-    "hint": "Review mcp.txt line 13 and identify the operation starting with 'd'.",
+    "hint": "For turn off an MCP server without removing it, check `devin mcp disable --help` for an option starting with 'd'.",
     "explain": "disable  Disable an MCP server without removing it\nUse it when you need to turn off an MCP server without removing it.",
     "source_file": "mcp-disable.txt",
     "kind": "write",
@@ -712,7 +592,7 @@
       "devin mcp enable <name>"
     ],
     "blank": "enable",
-    "hint": "Review mcp.txt line 12 and identify the operation starting with 'e'.",
+    "hint": "For restore a disabled MCP server, check `devin mcp enable --help` for an option starting with 'e'.",
     "explain": "enable   Enable a disabled MCP server\nUse it when you need to restore a disabled MCP server.",
     "source_file": "mcp-enable.txt",
     "kind": "write",
@@ -727,7 +607,7 @@
       "devin mcp get <name>"
     ],
     "blank": "get",
-    "hint": "Review mcp.txt line 8 and identify the operation starting with 'g'.",
+    "hint": "For inspect one configured MCP server's details, check `devin mcp get --help` for an option starting with 'g'.",
     "explain": "get      Get details for a specific MCP server\nUse it when you need to inspect one configured MCP server's details.",
     "source_file": "mcp-get.txt",
     "kind": "write",
@@ -742,7 +622,7 @@
       "devin mcp login <name>"
     ],
     "blank": "login",
-    "hint": "Review mcp.txt line 10 and identify the operation starting with 'l'.",
+    "hint": "For authenticate with your MCP server, check `devin mcp login --help` for an option starting with 'l'.",
     "explain": "login    Authenticate with an MCP server via OAuth\nUse it when the CLI needs its own server login; authentication in another client does not carry over.",
     "source_file": "mcp-login.txt",
     "kind": "write",
@@ -754,21 +634,6 @@
     ]
   },
   {
-    "id": "cmd-path-mcp-logout",
-    "category": "mcp",
-    "tier": 2,
-    "task": "You need to remove stored OAuth credentials for an MCP server.",
-    "answers": [
-      "devin mcp logout <name>"
-    ],
-    "blank": "logout",
-    "hint": "Review mcp.txt line 11 and identify the operation starting with 'l'.",
-    "explain": "logout   Remove stored OAuth credentials for an MCP server\nUse it when you need to remove stored OAuth credentials for an MCP server.",
-    "source_file": "mcp-logout.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
     "id": "cmd-path-mcp-remove",
     "category": "mcp",
     "tier": 2,
@@ -777,7 +642,7 @@
       "devin mcp remove <name>"
     ],
     "blank": "remove",
-    "hint": "Review mcp.txt line 9 and identify the operation starting with 'r'.",
+    "hint": "For remove your MCP server configuration, check `devin mcp remove --help` for an option starting with 'r'.",
     "explain": "remove   Remove an MCP server\nUse it when you need to remove your MCP server configuration.",
     "source_file": "mcp-remove.txt",
     "kind": "write",
@@ -794,26 +659,11 @@
     "broken": "devin mcp add",
     "error": "error: the following required arguments were not provided:\n  <NAME>\n\nUsage: devin mcp add --transport http <NAME> <URL>\n       devin mcp add <NAME> -- <COMMAND> [ARGS...]\n       devin mcp add <NAME> --url <URL>\n       devin mcp add <NAME> --transport <stdio|sse|http> [OPTIONS]\n\nFor more information, try '--help'.",
     "blank": "<name>",
-    "hint": "Review mcp.txt line 6 and identify the option starting with 't'.",
+    "hint": "Check `devin mcp add --help` for the option starting with 't': hTTP MCP server must be added with its….",
     "explain": "add      Add a new MCP server\nUse it when you need to add a new MCP server.",
     "source_file": "mcp-add.txt",
     "source": "recorded installed-binary parse error in throwaway HOME",
     "kind": "fix",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-add-env",
-    "category": "mcp",
-    "tier": 3,
-    "task": "Your HTTP MCP server needs environment variables passed to its process.",
-    "answers": [
-      "devin mcp add --transport http <name> <url> --env <key=value>"
-    ],
-    "blank": "--env",
-    "kind": "write",
-    "hint": "Review mcp-add.txt line 51 and identify the option starting with 'e'.",
-    "explain": "-e, --env <KEY=VALUE>\nUse it when the server requires environment values that are not part of its URL.",
-    "source_file": "mcp-add.txt",
     "topic": "mcp"
   },
   {
@@ -826,220 +676,10 @@
     ],
     "blank": "--header",
     "kind": "write",
-    "hint": "Review mcp-add.txt line 56 and identify the option starting with 'h'.",
+    "hint": "Check `devin mcp add --help` for the option starting with 'h': hTTP MCP endpoint requires an….",
     "explain": "-H, --header <HEADER: VALUE>\nUse it when the HTTP service requires an additional request header.",
     "source_file": "mcp-add.txt",
     "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-add-oauth-client-id",
-    "category": "mcp",
-    "tier": 3,
-    "task": "You have a pre-registered OAuth client ID for an HTTP MCP provider.",
-    "answers": [
-      "devin mcp add --transport http <name> <url> --oauth-client-id <id>"
-    ],
-    "blank": "--oauth-client-id",
-    "kind": "write",
-    "hint": "Review mcp-add.txt line 66 and identify the option starting with 'o'.",
-    "explain": "--oauth-client-id <ID>\nUse it when the provider uses a client registered in advance.",
-    "source_file": "mcp-add.txt",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-add-oauth-client-secret",
-    "category": "mcp",
-    "tier": 3,
-    "task": "Your HTTP MCP provider requires its confidential OAuth client secret.",
-    "answers": [
-      "devin mcp add --transport http <name> <url> --oauth-client-secret <secret>"
-    ],
-    "blank": "--oauth-client-secret",
-    "kind": "write",
-    "hint": "Review mcp-add.txt line 69 and identify the option starting with 'o'.",
-    "explain": "--oauth-client-secret <SECRET>\nUse it when the provider requires a confidential client credential.",
-    "source_file": "mcp-add.txt",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-add-oauth-resource",
-    "category": "mcp",
-    "tier": 3,
-    "task": "Your HTTP MCP provider requires a customized OAuth resource value.",
-    "answers": [
-      "devin mcp add --transport http <name> <url> --oauth-resource <resource>"
-    ],
-    "blank": "--oauth-resource",
-    "kind": "write",
-    "hint": "Review mcp-add.txt line 72 and identify the option starting with 'o'.",
-    "explain": "--oauth-resource <RESOURCE>\nUse it when the provider expects a resource value different from its default.",
-    "source_file": "mcp-add.txt",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-add-scopes",
-    "category": "mcp",
-    "tier": 3,
-    "task": "Your HTTP MCP provider needs a selected set of OAuth scopes requested.",
-    "answers": [
-      "devin mcp add --transport http <name> <url> --scopes <scope,scope>"
-    ],
-    "blank": "--scopes",
-    "kind": "write",
-    "hint": "Review mcp-add.txt line 61 and identify the option starting with 's'.",
-    "explain": "--scopes <SCOPE,SCOPE>\nUse it when the provider requires a specific set of OAuth permissions.",
-    "source_file": "mcp-add.txt",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-login-oauth-client-id",
-    "category": "mcp",
-    "tier": 3,
-    "task": "You must authenticate with an MCP provider using its pre-registered client ID.",
-    "answers": [
-      "devin mcp login --oauth-client-id <id> <name>"
-    ],
-    "blank": "--oauth-client-id",
-    "hint": "Review mcp-login.txt line 10 and identify the option starting with 'o'.",
-    "explain": "--oauth-client-id <ID>          Pre-registered OAuth client ID for servers that don't support dynamic client registration (e.g. GitHub)\nUse it when the provider uses a client registered in advance.",
-    "source_file": "mcp-login.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-login-oauth-client-secret",
-    "category": "mcp",
-    "tier": 3,
-    "task": "You must authenticate with an MCP provider using its confidential client secret.",
-    "answers": [
-      "devin mcp login --oauth-client-secret <secret> <name>"
-    ],
-    "blank": "--oauth-client-secret",
-    "hint": "Review mcp-login.txt line 11 and identify the option starting with 'o'.",
-    "explain": "--oauth-client-secret <SECRET>  OAuth client secret (for confidential clients)\nUse it when the provider requires a confidential client credential.",
-    "source_file": "mcp-login.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-login-oauth-resource",
-    "category": "mcp",
-    "tier": 3,
-    "task": "You must authenticate with an MCP provider that expects a custom OAuth resource.",
-    "answers": [
-      "devin mcp login --oauth-resource <resource> <name>"
-    ],
-    "blank": "--oauth-resource",
-    "hint": "Review mcp-login.txt line 12 and identify the option starting with 'o'.",
-    "explain": "--oauth-resource <RESOURCE>     Override the RFC 8707 `resource` parameter sent in OAuth requests (default: the MCP server URL). Pass an empty string to omit the parameter for providers that reject it (e.g. Microsoft Entra)\nUse it when the provider expects a resource value different from its default.",
-    "source_file": "mcp-login.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-login-scopes",
-    "category": "mcp",
-    "tier": 3,
-    "task": "You must request specific OAuth scopes while authenticating with an MCP provider.",
-    "answers": [
-      "devin mcp login --scopes <scope,scope> <name>"
-    ],
-    "blank": "--scopes",
-    "hint": "Review mcp-login.txt line 9 and identify the option starting with 's'.",
-    "explain": "--scopes <SCOPE,SCOPE>          OAuth scopes to request (comma-separated)\nUse it when the provider requires a specific set of OAuth permissions.",
-    "source_file": "mcp-login.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-plugins-install-local",
-    "category": "plugins",
-    "tier": 2,
-    "task": "You want a plugin installed on this machine, not added to personal plugins.",
-    "answers": [
-      "devin plugins install --local <source>"
-    ],
-    "blank": "--local",
-    "kind": "write",
-    "hint": "Review plugins-install.txt line 15 and identify the option starting with 'l'.",
-    "explain": "--local\nUse it when the plugin should remain on this machine.",
-    "source_file": "plugins-install.txt",
-    "topic": "plugins"
-  },
-  {
-    "id": "cmd-flag-plugins-install-yes",
-    "category": "plugins",
-    "tier": 2,
-    "task": "You have reviewed a plugin source and want its trust prompt skipped.",
-    "answers": [
-      "devin plugins install --yes <source>"
-    ],
-    "blank": "--yes",
-    "hint": "Review plugins-install.txt line 12 and identify the option starting with 'y'.",
-    "explain": "-y, --yes\nUse it when you have already approved the requested change.",
-    "source_file": "plugins-install.txt",
-    "kind": "write",
-    "topic": "plugins"
-  },
-  {
-    "id": "cmd-flag-plugins-remove-force",
-    "category": "plugins",
-    "tier": 2,
-    "task": "You explicitly want a plugin removed despite the usual protection.",
-    "answers": [
-      "devin plugins remove --force <name>"
-    ],
-    "blank": "--force",
-    "hint": "Review plugins-remove.txt line 9 and identify the option starting with 'f'.",
-    "explain": "--force  Remove even if another installed plugin or a governance config still requires it. A governance-required plugin is reinstalled on the next session in the requiring scope\nUse it when you explicitly approve continuing past the normal safeguard.",
-    "source_file": "plugins-remove.txt",
-    "kind": "write",
-    "topic": "plugins"
-  },
-  {
-    "id": "cmd-flag-plugins-remove-local",
-    "category": "plugins",
-    "tier": 2,
-    "task": "You want a machine-only plugin removed without changing personal plugins.",
-    "answers": [
-      "devin plugins remove --local <name>"
-    ],
-    "blank": "--local",
-    "hint": "Review plugins-remove.txt line 10 and identify the option starting with 'l'.",
-    "explain": "--local  Remove from this machine only. Fails for plugins that are in your personal plugins\nUse it when the plugin should remain on this machine.",
-    "source_file": "plugins-remove.txt",
-    "kind": "write",
-    "topic": "plugins"
-  },
-  {
-    "id": "cmd-flag-plugins-remove-yes",
-    "category": "plugins",
-    "tier": 2,
-    "task": "You have approved the cloud-plugin removal confirmation in advance.",
-    "answers": [
-      "devin plugins remove --yes <name>"
-    ],
-    "blank": "--yes",
-    "hint": "Review plugins-remove.txt line 11 and identify the option starting with 'y'.",
-    "explain": "-y, --yes    Skip the interactive cloud-removal confirmation\nUse it when you have already approved the requested change.",
-    "source_file": "plugins-remove.txt",
-    "kind": "write",
-    "topic": "plugins"
-  },
-  {
-    "id": "cmd-path-plugins-info",
-    "category": "plugins",
-    "tier": 2,
-    "task": "You need to inspect a plugin's skills, hooks, and rules.",
-    "answers": [
-      "devin plugins info <name>"
-    ],
-    "blank": "info",
-    "hint": "Review plugins.txt line 8 and identify the operation starting with 'i'.",
-    "explain": "info     Show a plugin's skills, hooks, rules, and its required/optional/forbidden lists\nUse it when you need to inspect a plugin's skills, hooks, and rules.",
-    "source_file": "plugins-info.txt",
-    "kind": "write",
-    "topic": "plugins"
   },
   {
     "id": "cmd-path-plugins-install",
@@ -1050,7 +690,7 @@
       "devin plugins install <source>"
     ],
     "blank": "install",
-    "hint": "Review plugins.txt line 6 and identify the operation starting with 'i'.",
+    "hint": "For install a plugin for your workflow, check `devin plugins install --help` for an option starting with 'i'.",
     "explain": "install  Install a plugin from a source (auto-installs its required plugins)\nUse it when you need to install a plugin for your workflow.",
     "source_file": "plugins-install.txt",
     "kind": "write",
@@ -1065,7 +705,7 @@
       "devin plugins list"
     ],
     "blank": "list",
-    "hint": "Review plugins.txt line 7 and identify the operation starting with 'l'.",
+    "hint": "For review installed plugins and their status, check plugin help for an entry starting with 'l'.",
     "explain": "list     List installed plugins with their version and blocked status\nUse it when you need to review installed plugins and their status.",
     "source_file": "plugins-list.txt",
     "kind": "write",
@@ -1080,39 +720,9 @@
       "devin plugins remove <name>"
     ],
     "blank": "remove",
-    "hint": "Review plugins.txt line 10 and identify the operation starting with 'r'.",
-    "explain": "remove   Remove an installed plugin (auto-installed requireds are left in place)\nUse it when you need to remove an installed plugin.",
+    "hint": "For remove an installed plugin, check `devin plugins remove --help` for an option starting with 'r'.",
+    "explain": "Remove an installed plugin (and the auto-installed requireds nothing else needs)\nUse it when you need to remove an installed plugin.",
     "source_file": "plugins-remove.txt",
-    "kind": "write",
-    "topic": "plugins"
-  },
-  {
-    "id": "cmd-path-plugins-update",
-    "category": "plugins",
-    "tier": 2,
-    "task": "You need to refresh a plugin from its latest source.",
-    "answers": [
-      "devin plugins update"
-    ],
-    "blank": "update",
-    "hint": "Review plugins.txt line 9 and identify the operation starting with 'u'.",
-    "explain": "update   Re-fetch and re-install a plugin (or all plugins) at the latest HEAD\nUse it when you need to refresh a plugin from its latest source.",
-    "source_file": "plugins-update.txt",
-    "kind": "write",
-    "topic": "plugins"
-  },
-  {
-    "id": "cmd-path-plugins-prune",
-    "category": "plugins",
-    "tier": 3,
-    "task": "You need to remove plugin requirements for repositories no longer on disk.",
-    "answers": [
-      "devin plugins prune"
-    ],
-    "blank": "prune",
-    "hint": "Review plugins.txt line 11 and identify the operation starting with 'p'.",
-    "explain": "prune    Prune plugin requirements from repos that no longer exist on disk, then garbage-collect any plugin content no live scope still requires\nUse it when you need to remove plugin requirements for repositories no longer on disk.",
-    "source_file": "plugins-prune.txt",
     "kind": "write",
     "topic": "plugins"
   },
@@ -1125,7 +735,7 @@
       "devin models list"
     ],
     "blank": "list",
-    "hint": "Review models.txt line 6 and identify the operation starting with 'l'.",
+    "hint": "For review the models available to your account, check model help for an entry starting with 'l'.",
     "explain": "list  List available models, organized by model family\nUse it when you need the CLI model ID rather than its display name.",
     "source_file": "models-list.txt",
     "kind": "write",
@@ -1137,21 +747,6 @@
     ]
   },
   {
-    "id": "cmd-flag-models-list-format",
-    "category": "models",
-    "tier": 2,
-    "task": "Another tool needs the available-model list in a selected output format.",
-    "answers": [
-      "devin models list --format <format>"
-    ],
-    "blank": "--format",
-    "hint": "Review models-list.txt line 6 and identify the option starting with 'f'.",
-    "explain": "--format <FORMAT>\nUse it when another tool expects a particular output format.",
-    "source_file": "models-list.txt",
-    "kind": "write",
-    "topic": "models"
-  },
-  {
     "id": "cmd-flag-root-cloud",
     "category": "cloud",
     "tier": 2,
@@ -1161,174 +756,9 @@
     ],
     "blank": "--cloud",
     "kind": "write",
-    "hint": "Review root help line 61 and identify the option starting with 'c'.",
+    "hint": "Check `devin --help` for the option starting with 'c': you need a new session to run through….",
     "explain": "--cloud\nUse it when the request needs the cloud agent rather than the local agent.",
     "source_file": "devin.txt",
-    "topic": "cloud"
-  },
-  {
-    "id": "cmd-path-cloud-drs-blueprint-create",
-    "category": "cloud",
-    "tier": 3,
-    "task": "You need to create a DRS environment blueprint.",
-    "answers": [
-      "devin cloud drs blueprint-create"
-    ],
-    "blank": "blueprint-create",
-    "hint": "Review cloud-drs.txt line 10 and identify the operation starting with 'b'.",
-    "explain": "blueprint-create  Create a new environment blueprint\nUse it when you need to create a DRS environment blueprint.",
-    "source_file": "cloud-drs.txt",
-    "kind": "write",
-    "topic": "cloud"
-  },
-  {
-    "id": "cmd-path-cloud-drs-blueprint-list",
-    "category": "cloud",
-    "tier": 3,
-    "task": "You need to review the organization's environment blueprints.",
-    "answers": [
-      "devin cloud drs blueprint-list"
-    ],
-    "blank": "blueprint-list",
-    "hint": "Review cloud-drs.txt line 9 and identify the operation starting with 'b'.",
-    "explain": "blueprint-list    List all environment blueprints for the organization\nUse it when you need to review the organization's environment blueprints.",
-    "source_file": "cloud-drs.txt",
-    "kind": "write",
-    "topic": "cloud"
-  },
-  {
-    "id": "cmd-path-cloud-drs-blueprint-write",
-    "category": "cloud",
-    "tier": 3,
-    "task": "You need to update an existing DRS environment blueprint.",
-    "answers": [
-      "devin cloud drs blueprint-write"
-    ],
-    "blank": "blueprint-write",
-    "hint": "Review cloud-drs.txt line 11 and identify the operation starting with 'b'.",
-    "explain": "blueprint-write   Update an existing environment blueprint\nUse it when you need to update an existing DRS environment blueprint.",
-    "source_file": "cloud-drs.txt",
-    "kind": "write",
-    "topic": "cloud"
-  },
-  {
-    "id": "cmd-path-cloud-drs-build",
-    "category": "cloud",
-    "tier": 3,
-    "task": "You need to start an environment build and wait for its result.",
-    "answers": [
-      "devin cloud drs build"
-    ],
-    "blank": "build",
-    "hint": "Review cloud-drs.txt line 12 and identify the operation starting with 'b'.",
-    "explain": "build             Trigger an environment build and wait for it to finish\nUse it when you need to start an environment build and wait for its result.",
-    "source_file": "cloud-drs.txt",
-    "kind": "write",
-    "topic": "cloud"
-  },
-  {
-    "id": "cmd-path-cloud-drs-build-logs",
-    "category": "cloud",
-    "tier": 3,
-    "task": "You need to retrieve the log stream for a build job.",
-    "answers": [
-      "devin cloud drs build-logs"
-    ],
-    "blank": "build-logs",
-    "hint": "Review cloud-drs.txt line 15 and identify the operation starting with 'b'.",
-    "explain": "build-logs        Fetch the log stream for a build job\nUse it when you need to retrieve the log stream for a build job.",
-    "source_file": "cloud-drs.txt",
-    "kind": "write",
-    "topic": "cloud"
-  },
-  {
-    "id": "cmd-path-cloud-drs-build-start",
-    "category": "cloud",
-    "tier": 3,
-    "task": "You need to start an environment build without waiting.",
-    "answers": [
-      "devin cloud drs build-start"
-    ],
-    "blank": "build-start",
-    "hint": "Review cloud-drs.txt line 13 and identify the operation starting with 'b'.",
-    "explain": "build-start       Trigger an environment build without waiting\nUse it when you need to start an environment build without waiting.",
-    "source_file": "cloud-drs.txt",
-    "kind": "write",
-    "topic": "cloud"
-  },
-  {
-    "id": "cmd-path-cloud-drs-build-wait",
-    "category": "cloud",
-    "tier": 3,
-    "task": "You need to wait for a previously started environment build.",
-    "answers": [
-      "devin cloud drs build-wait"
-    ],
-    "blank": "build-wait",
-    "hint": "Review cloud-drs.txt line 14 and identify the operation starting with 'b'.",
-    "explain": "build-wait        Wait for a previously started build to finish\nUse it when you need to wait for a previously started environment build.",
-    "source_file": "cloud-drs.txt",
-    "kind": "write",
-    "topic": "cloud"
-  },
-  {
-    "id": "cmd-path-cloud-drs-run",
-    "category": "cloud",
-    "tier": 3,
-    "task": "You need to run a shell command inside a sandbox session.",
-    "answers": [
-      "devin cloud drs run"
-    ],
-    "blank": "run",
-    "hint": "Review cloud-drs.txt line 8 and identify the operation starting with 'r'.",
-    "explain": "run               Run a shell command inside a sandbox session\nUse it when you need to run a shell command inside a sandbox session.",
-    "source_file": "cloud-drs.txt",
-    "kind": "write",
-    "topic": "cloud"
-  },
-  {
-    "id": "cmd-path-cloud-drs-sandbox-create",
-    "category": "cloud",
-    "tier": 3,
-    "task": "You need to create a sandbox session to test repository setup.",
-    "answers": [
-      "devin cloud drs sandbox-create"
-    ],
-    "blank": "sandbox-create",
-    "hint": "Review cloud-drs.txt line 7 and identify the operation starting with 's'.",
-    "explain": "sandbox-create    Create a sandbox Devin session for testing repo setup\nUse it when you need to create a sandbox session to test repository setup.",
-    "source_file": "cloud-drs.txt",
-    "kind": "write",
-    "topic": "cloud"
-  },
-  {
-    "id": "cmd-path-cloud-drs-secret-create",
-    "category": "cloud",
-    "tier": 3,
-    "task": "You need to create organization-level secrets.",
-    "answers": [
-      "devin cloud drs secret-create"
-    ],
-    "blank": "secret-create",
-    "hint": "Review cloud-drs.txt line 16 and identify the operation starting with 's'.",
-    "explain": "secret-create     Create organization-level secrets\nUse it when you need to create organization-level secrets.",
-    "source_file": "cloud-drs.txt",
-    "kind": "write",
-    "topic": "cloud"
-  },
-  {
-    "id": "cmd-path-cloud-drs-whoami",
-    "category": "cloud",
-    "tier": 3,
-    "task": "You need to inspect the current DRS organization, endpoint, and auth status.",
-    "answers": [
-      "devin cloud drs whoami"
-    ],
-    "blank": "whoami",
-    "hint": "Review cloud-drs.txt line 6 and identify the operation starting with 'w'.",
-    "explain": "whoami            Print the current DRS configuration (org, API endpoint, auth status)\nUse it when you need to inspect the current DRS organization, endpoint, and auth status.",
-    "source_file": "cloud-drs.txt",
-    "kind": "write",
     "topic": "cloud"
   },
   {
@@ -1340,7 +770,7 @@
       "devin doctor"
     ],
     "blank": "doctor",
-    "hint": "Review root help line 9 and identify the operation starting with 'd'.",
+    "hint": "For diagnose your local CLI configuration, check diagnostics help for an entry starting with 'd'.",
     "explain": "doctor     Diagnose the local Devin configuration\nUse it when you need to diagnose your local Devin configuration.",
     "source_file": "doctor.txt",
     "kind": "write",
@@ -1355,7 +785,7 @@
       "devin update"
     ],
     "blank": "update",
-    "hint": "Review root help line 19 and identify the operation starting with 'u'.",
+    "hint": "For check for and install a CLI CLI update, check diagnostics help for an entry starting with 'u'.",
     "explain": "update     Check for updates and optionally install them\nUse it when you need to check for and install a Devin CLI update.",
     "source_file": "update.txt",
     "kind": "write",
@@ -1370,7 +800,7 @@
       "devin --version"
     ],
     "blank": "--version",
-    "hint": "Review root help line 101 and identify the option starting with 'v'.",
+    "hint": "Check `devin --help` for the option starting with 'v': before digging into a problem, record….",
     "explain": "-V, --version\nUse it when recording the CLI release before a repro, alongside the OS, shell, model ID and exact invocation.",
     "source_file": "devin.txt",
     "kind": "write",
@@ -1390,129 +820,9 @@
       "devin doctor --json"
     ],
     "blank": "--json",
-    "hint": "Review doctor.txt line 6 and identify the option starting with 'j'.",
-    "explain": "--json  Emit machine-readable JSON instead of the text table\nUse it when a script needs structured diagnostic results.",
+    "hint": "Check `devin doctor --help` for the option starting with 'j': local configuration diagnostics as….",
+    "explain": "--json\nUse it when a script needs structured diagnostic results.",
     "source_file": "doctor.txt",
-    "kind": "write",
-    "topic": "maintenance"
-  },
-  {
-    "id": "cmd-flag-migrate-workflows-scope",
-    "category": "maintenance",
-    "tier": 2,
-    "task": "You need workflows migrated from the selected configuration scope.",
-    "answers": [
-      "devin migrate workflows --scope <scope>"
-    ],
-    "blank": "--scope",
-    "hint": "Review migrate-workflows.txt line 6 and identify the option starting with 's'.",
-    "explain": "--scope <SCOPE>\nUse it when the same server can have configuration at more than one scope.",
-    "source_file": "migrate-workflows.txt",
-    "kind": "write",
-    "topic": "maintenance"
-  },
-  {
-    "id": "cmd-flag-setup-force-manual-token-flow",
-    "category": "maintenance",
-    "tier": 2,
-    "task": "During first-time CLI setup, you need account sign-in completed by pasting a token.",
-    "answers": [
-      "devin setup --force-manual-token-flow"
-    ],
-    "blank": "--force-manual-token-flow",
-    "hint": "Review setup.txt line 8 and identify the option starting with 'f'.",
-    "explain": "--force-manual-token-flow\nUse it when browser-based sign-in is not the requested authentication flow.",
-    "source_file": "setup.txt",
-    "kind": "write",
-    "topic": "maintenance"
-  },
-  {
-    "id": "cmd-flag-uninstall-clean",
-    "category": "maintenance",
-    "tier": 2,
-    "task": "You explicitly want all user data removed with the CLI.",
-    "answers": [
-      "devin uninstall --clean"
-    ],
-    "blank": "--clean",
-    "hint": "Review uninstall.txt line 6 and identify the option starting with 'c'.",
-    "explain": "--clean\nUse it when you want stored user data removed as well.",
-    "source_file": "uninstall.txt",
-    "kind": "write",
-    "topic": "maintenance"
-  },
-  {
-    "id": "cmd-flag-uninstall-force",
-    "category": "maintenance",
-    "tier": 2,
-    "task": "You have approved uninstalling Devin without a final confirmation.",
-    "answers": [
-      "devin uninstall --force"
-    ],
-    "blank": "--force",
-    "kind": "write",
-    "hint": "Review uninstall.txt line 11 and identify the option starting with 'f'.",
-    "explain": "--force\nUse it when you explicitly approve continuing past the normal safeguard.",
-    "source_file": "uninstall.txt",
-    "topic": "maintenance"
-  },
-  {
-    "id": "cmd-flag-update-force",
-    "category": "maintenance",
-    "tier": 2,
-    "task": "You need the installed CLI release reinstalled even when it is already current.",
-    "answers": [
-      "devin update --force"
-    ],
-    "blank": "--force",
-    "hint": "Review update.txt line 6 and identify the option starting with 'f'.",
-    "explain": "--force  Force re-install even if already on the latest version\nUse it when you explicitly approve continuing past the normal safeguard.",
-    "source_file": "update.txt",
-    "kind": "write",
-    "topic": "maintenance"
-  },
-  {
-    "id": "cmd-path-version",
-    "category": "maintenance",
-    "tier": 2,
-    "task": "You need to check which Devin CLI version is installed.",
-    "answers": [
-      "devin version"
-    ],
-    "blank": "version",
-    "hint": "Review root help line 20 and identify the operation starting with 'v'.",
-    "explain": "version    Print the current version\nUse it when you need to check which Devin CLI version is installed.",
-    "source_file": "version.txt",
-    "kind": "write",
-    "topic": "maintenance"
-  },
-  {
-    "id": "cmd-path-migrate-hooks",
-    "category": "maintenance",
-    "tier": 3,
-    "task": "You need to move Windsurf hooks into Devin hooks.",
-    "answers": [
-      "devin migrate hooks"
-    ],
-    "blank": "hooks",
-    "hint": "Review migrate.txt line 6 and identify the operation starting with 'h'.",
-    "explain": "hooks      Migrate Windsurf hooks (.windsurf/hooks.json) to Devin hooks (.devin/hooks.v1.json)\nUse it when you need to move Windsurf hooks into Devin hooks.",
-    "source_file": "migrate-hooks.txt",
-    "kind": "write",
-    "topic": "maintenance"
-  },
-  {
-    "id": "cmd-path-migrate-workflows",
-    "category": "maintenance",
-    "tier": 3,
-    "task": "You need to move workflow files into skills and remove the originals.",
-    "answers": [
-      "devin migrate workflows"
-    ],
-    "blank": "workflows",
-    "hint": "Review migrate.txt line 7 and identify the operation starting with 'w'.",
-    "explain": "workflows  Migrate workflow files into skills and remove the originals\nUse it when you need to move workflow files into skills and remove the originals.",
-    "source_file": "migrate-workflows.txt",
     "kind": "write",
     "topic": "maintenance"
   },
@@ -1525,131 +835,11 @@
       "devin sandbox setup"
     ],
     "blank": "setup",
-    "hint": "Review sandbox.txt line 6 and identify the operation starting with 's'.",
+    "hint": "For check sandbox prerequisites for the current platform, check diagnostics help for an entry starting with 's'.",
     "explain": "setup  [Research Preview] Print the sandbox prerequisites for the current platform\nUse it when you need to check sandbox prerequisites for the current platform.",
     "source_file": "sandbox-setup.txt",
     "kind": "write",
     "topic": "maintenance"
-  },
-  {
-    "id": "cmd-path-setup",
-    "category": "maintenance",
-    "tier": 3,
-    "task": "You need to go through interactive CLI setup.",
-    "answers": [
-      "devin setup"
-    ],
-    "blank": "setup",
-    "hint": "Review root help line 23 and identify the operation starting with 's'.",
-    "explain": "setup      Interactive setup wizard\nUse it when you need to go through interactive CLI setup.",
-    "source_file": "setup.txt",
-    "kind": "write",
-    "topic": "maintenance"
-  },
-  {
-    "id": "cmd-path-uninstall",
-    "category": "maintenance",
-    "tier": 3,
-    "task": "You need to remove the Devin CLI and its data.",
-    "answers": [
-      "devin uninstall"
-    ],
-    "blank": "uninstall",
-    "hint": "Review root help line 24 and identify the operation starting with 'u'.",
-    "explain": "uninstall  Uninstall and remove data\nUse it when you need to remove the Devin CLI and its data.",
-    "source_file": "uninstall.txt",
-    "kind": "write",
-    "topic": "maintenance"
-  },
-  {
-    "id": "cmd-flag-acp-agent-type",
-    "category": "integration",
-    "tier": 2,
-    "task": "An editor host needs ACP to launch the requested agent type.",
-    "answers": [
-      "devin acp --agent-type <agent-type>"
-    ],
-    "blank": "--agent-type",
-    "hint": "Review acp.txt line 6 and identify the option starting with 'a'.",
-    "explain": "--agent-type <AGENT_TYPE>\nUse it when the editor host needs a specific ACP agent.",
-    "source_file": "acp.txt",
-    "kind": "write",
-    "topic": "integration"
-  },
-  {
-    "id": "cmd-flag-acp-cloud",
-    "category": "integration",
-    "tier": 2,
-    "task": "An editor host needs ACP requests relayed to Devin Cloud instead of a local agent.",
-    "answers": [
-      "devin acp --cloud"
-    ],
-    "blank": "--cloud",
-    "kind": "write",
-    "hint": "Review acp.txt line 27 and identify the option starting with 'c'.",
-    "explain": "--cloud\nUse it when the request needs the cloud agent rather than the local agent.",
-    "source_file": "acp.txt",
-    "topic": "integration"
-  },
-  {
-    "id": "cmd-flag-acp-model",
-    "category": "integration",
-    "tier": 2,
-    "task": "An editor host needs new ACP sessions to use a specific model by default.",
-    "answers": [
-      "devin acp --model '<model>'"
-    ],
-    "blank": "--model",
-    "kind": "write",
-    "hint": "Review acp.txt line 13 and identify the option starting with 'm'.",
-    "explain": "--model <MODEL>\nUse it when you want a particular model for the next session.",
-    "source_file": "acp.txt",
-    "topic": "integration"
-  },
-  {
-    "id": "cmd-flag-acp-refusal-fallback",
-    "category": "integration",
-    "tier": 2,
-    "task": "An ACP session needs alternate models tried when a provider refuses a request.",
-    "answers": [
-      "devin acp --refusal-fallback '<model>'"
-    ],
-    "blank": "--refusal-fallback",
-    "kind": "write",
-    "hint": "Review acp.txt line 20 and identify the option starting with 'r'.",
-    "explain": "--refusal-fallback <MODEL>\nUse it when you need a fallback when a provider refuses a request.",
-    "source_file": "acp.txt",
-    "topic": "integration"
-  },
-  {
-    "id": "cmd-path-acp",
-    "category": "integration",
-    "tier": 3,
-    "task": "You need to run Devin as an Agent Client Protocol server over standard input and output.",
-    "answers": [
-      "devin acp"
-    ],
-    "blank": "acp",
-    "hint": "Review root help line 25 and identify the operation starting with 'a'.",
-    "explain": "acp        Run as an ACP (Agent Client Protocol) server over stdio\nUse it when you need to run Devin as an Agent Client Protocol server over standard input and output.",
-    "source_file": "acp.txt",
-    "kind": "write",
-    "topic": "integration"
-  },
-  {
-    "id": "cmd-path-desktop",
-    "category": "integration",
-    "tier": 3,
-    "task": "You need to open Devin Desktop from the CLI.",
-    "answers": [
-      "devin desktop"
-    ],
-    "blank": "desktop",
-    "hint": "Review root help line 14 and identify the operation starting with 'd'.",
-    "explain": "desktop    Open Devin Desktop\nUse it when you need to open Devin Desktop from the CLI.",
-    "source_file": "desktop.txt",
-    "kind": "write",
-    "topic": "integration"
   },
   {
     "id": "cmd-slash-ask",
@@ -1660,12 +850,12 @@
       "/ask <question>"
     ],
     "blank": "/ask",
-    "hint": "Review cli_reference_commands.md line 456 and identify the slash action starting with 'a'.",
+    "hint": "Check the slash-command reference for the action starting with 'a': you need a one-off answer without….",
     "explain": "| `/ask <question>` | Ask a question without making code changes (oneshot) |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:456"
+    "source": "cli_reference_commands.md:493"
   },
   {
     "id": "cmd-slash-handoff",
@@ -1676,12 +866,12 @@
       "/handoff"
     ],
     "blank": "/handoff",
-    "hint": "Review cli_reference_commands.md line 540 and identify the slash action starting with 'h'.",
+    "hint": "Check the slash-command reference for the action starting with 'h': local work should continue in a cloud….",
     "explain": "| `/handoff [task]` | Local session: continue the task in a cloud session. Cloud session: check out the session's pull request branch and continue locally. See [Hand off to cloud Devins](/cli/handoff). |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:540"
+    "source": "cli_reference_commands.md:579"
   },
   {
     "id": "cmd-slash-model",
@@ -1693,12 +883,12 @@
       "/models"
     ],
     "blank": "/model",
-    "hint": "Review cli_reference_commands.md line 459 and identify the slash action starting with 'm'.",
+    "hint": "Check the slash-command reference for the action starting with 'm': inspect or change the model for this….",
     "explain": "| `/model [name]` | Show or change the current model |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:459"
+    "source": "cli_reference_commands.md:496"
   },
   {
     "id": "cmd-slash-plan",
@@ -1709,12 +899,12 @@
       "/plan"
     ],
     "blank": "/plan",
-    "hint": "Review cli_reference_commands.md line 455 and identify the slash action starting with 'p'.",
+    "hint": "Check the slash-command reference for the action starting with 'p': you want Devin to produce a read-only….",
     "explain": "| `/plan` | Switch to Plan mode (read-only planning) |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:455"
+    "source": "cli_reference_commands.md:492"
   },
   {
     "id": "cmd-slash-shortcuts",
@@ -1725,12 +915,12 @@
       "/shortcuts"
     ],
     "blank": "/shortcuts",
-    "hint": "Review cli_reference_commands.md line 512 and identify the slash action starting with 's'.",
+    "hint": "Check the slash-command reference for the action starting with 's': browse keyboard bindings and find an….",
     "explain": "| `/shortcuts` | Browse keyboard shortcuts in an interactive, searchable list grouped by category. Press `Enter` on a row to [rebind it](/cli/reference/keyboard-shortcuts#customizing-keybindings), and see each action's `context.action` identifier |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:512"
+    "source": "cli_reference_commands.md:549"
   },
   {
     "id": "cmd-slash-accept-edits",
@@ -1741,12 +931,12 @@
       "/accept-edits"
     ],
     "blank": "/accept-edits",
-    "hint": "Review cli_reference_commands.md line 453 and identify the slash action starting with 'a'.",
+    "hint": "Check the slash-command reference for the action starting with 'a': you want workspace edits approved….",
     "explain": "| `/accept-edits` | Switch to Accept Edits mode (auto-approve file edits in workspace) |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:453"
+    "source": "cli_reference_commands.md:490"
   },
   {
     "id": "cmd-slash-add-dir",
@@ -1757,44 +947,12 @@
       "/add-dir <path>"
     ],
     "blank": "/add-dir",
-    "hint": "Review cli_reference_commands.md line 489 and identify the slash action starting with 'a'.",
-    "explain": "| `/add-dir <path>` | Add an additional workspace directory |\nUse it when you need the workflow described above.",
+    "hint": "Check the slash-command reference for the action starting with 'a': second repository directory must be….",
+    "explain": "| `/add-dir [path]` | Add an additional workspace directory. With no path, list the directories you have added |\nUse it when the current workspace needs another directory or you want to list added directories.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:489"
-  },
-  {
-    "id": "cmd-slash-archive",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want a completed cloud session moved into the archive.",
-    "answers": [
-      "/archive"
-    ],
-    "blank": "/archive",
-    "hint": "Review cli_reference_commands.md line 547 and identify the slash action starting with 'a'.",
-    "explain": "| `/archive` | Archive this cloud session |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:547"
-  },
-  {
-    "id": "cmd-slash-autonomous",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want Devin to complete work independently inside the sandbox.",
-    "answers": [
-      "/autonomous"
-    ],
-    "blank": "/autonomous",
-    "hint": "Review cli_reference_commands.md line 458 and identify the slash action starting with 'a'.",
-    "explain": "| `/autonomous` | Switch to Autonomous mode (sandbox-enforced; requires `--sandbox`) |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:458"
+    "source": "cli_reference_commands.md:527"
   },
   {
     "id": "cmd-slash-btw",
@@ -1805,12 +963,12 @@
       "/btw <prompt>"
     ],
     "blank": "/btw",
-    "hint": "Review cli_reference_commands.md line 498 and identify the slash action starting with 'b'.",
+    "hint": "Check the slash-command reference for the action starting with 'b': you need a side question answered….",
     "explain": "| `/btw <prompt>` | Ask a quick side question. Runs a sidechain using the current conversation context and prints the answer in a box, without adding the question to the main conversation. |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:498"
+    "source": "cli_reference_commands.md:535"
   },
   {
     "id": "cmd-slash-bug",
@@ -1821,12 +979,12 @@
       "/bug <description>"
     ],
     "blank": "/bug",
-    "hint": "Review cli_reference_commands.md line 514 and identify the slash action starting with 'b'.",
+    "hint": "Check the slash-command reference for the action starting with 'b': you have a CLI defect to report to the….",
     "explain": "| `/bug [description]` | Report a bug to the Devin CLI developers |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:514"
+    "source": "cli_reference_commands.md:551"
   },
   {
     "id": "cmd-slash-bypass",
@@ -1837,12 +995,12 @@
       "/bypass"
     ],
     "blank": "/bypass",
-    "hint": "Review cli_reference_commands.md line 457 and identify the slash action starting with 'b'.",
-    "explain": "| `/bypass` | Switch to Bypass mode (auto-approve all actions) |\nUse it when you need the workflow described above.",
+    "hint": "Check the slash-command reference for the action starting with 'b': authorize automatic approval of all….",
+    "explain": "| `/bypass [prompt]` | Switch to Bypass mode (auto-approve all actions), or run a prompt in it |\nUse it when you trust all actions to run without approval.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:457"
+    "source": "cli_reference_commands.md:494"
   },
   {
     "id": "cmd-slash-clear",
@@ -1853,12 +1011,12 @@
       "/clear"
     ],
     "blank": "/clear",
-    "hint": "Review cli_reference_commands.md line 471 and identify the slash action starting with 'c'.",
+    "hint": "Check the slash-command reference for the action starting with 'c': you want earlier conversation context….",
     "explain": "| `/clear` | Clear conversation history and start a new session. Alias: `/new` |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:471"
+    "source": "cli_reference_commands.md:509"
   },
   {
     "id": "cmd-slash-cloud",
@@ -1869,12 +1027,12 @@
       "/cloud"
     ],
     "blank": "/cloud",
-    "hint": "Review cli_reference_commands.md line 539 and identify the slash action starting with 'c'.",
+    "hint": "Check the slash-command reference for the action starting with 'c': you want a fresh local session to run….",
     "explain": "| `/cloud` | Switch a fresh local session to run in Devin Cloud (before the first message; run `/clear` first otherwise) |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:539"
+    "source": "cli_reference_commands.md:578"
   },
   {
     "id": "cmd-slash-compact",
@@ -1885,12 +1043,12 @@
       "/compact"
     ],
     "blank": "/compact",
-    "hint": "Review cli_reference_commands.md line 527 and identify the slash action starting with 'c'.",
+    "hint": "Check the slash-command reference for the action starting with 'c': a long conversation needs its context….",
     "explain": "| `/compact` | Force conversation compaction |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:527"
+    "source": "cli_reference_commands.md:565"
   },
   {
     "id": "cmd-slash-config",
@@ -1901,12 +1059,12 @@
       "/config"
     ],
     "blank": "/config",
-    "hint": "Review cli_reference_commands.md line 513 and identify the slash action starting with 'c'.",
+    "hint": "Check the slash-command reference for the action starting with 'c': change an interactive CLI setting.",
     "explain": "| `/config` | Open the interactive config editor |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:513"
+    "source": "cli_reference_commands.md:550"
   },
   {
     "id": "cmd-slash-context",
@@ -1917,28 +1075,12 @@
       "/context"
     ],
     "blank": "/context",
-    "hint": "Review cli_reference_commands.md line 524 and identify the slash action starting with 'c'.",
+    "hint": "Check the slash-command reference for the action starting with 'c': know how much of the context window….",
     "explain": "| `/context` | Show context window usage |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:524"
-  },
-  {
-    "id": "cmd-slash-continue",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to reopen a previous session.",
-    "answers": [
-      "/continue <session>"
-    ],
-    "blank": "/continue",
-    "hint": "Review cli_reference_commands.md line 472 and identify the slash action starting with 'c'.",
-    "explain": "| `/continue [session-id]` | Resume a previous session |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:472"
+    "source": "cli_reference_commands.md:562"
   },
   {
     "id": "cmd-slash-copy",
@@ -1949,92 +1091,12 @@
       "/copy"
     ],
     "blank": "/copy",
-    "hint": "Review cli_reference_commands.md line 521 and identify the slash action starting with 'c'.",
+    "hint": "Check the slash-command reference for the action starting with 'c': you need the latest Devin response on….",
     "explain": "| `/copy` | Copy the last response to the clipboard |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:521"
-  },
-  {
-    "id": "cmd-slash-dangerous",
-    "category": "slash",
-    "tier": 2,
-    "task": "You explicitly approve automatic approval of all actions.",
-    "answers": [
-      "/dangerous"
-    ],
-    "blank": "/dangerous",
-    "hint": "Review cli_reference_commands.md line 464 and identify the slash action starting with 'd'.",
-    "explain": "`/bypass` has aliases `/yolo` and `/dangerous`. All three do the same thing.\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:464"
-  },
-  {
-    "id": "cmd-slash-exit",
-    "category": "slash",
-    "tier": 2,
-    "task": "You have finished and want to close the CLI application.",
-    "answers": [
-      "/exit"
-    ],
-    "blank": "/exit",
-    "hint": "Review cli_reference_commands.md line 482 and identify the slash action starting with 'e'.",
-    "explain": "| `/exit` | Exit the application (alias: `/quit`). You can also type `exit` or `quit` without the `/` prefix. |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:482"
-  },
-  {
-    "id": "cmd-slash-export",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want to know how conversation export is configured.",
-    "answers": [
-      "/export"
-    ],
-    "blank": "/export",
-    "hint": "Review cli_reference_commands.md line 481 and identify the slash action starting with 'e'.",
-    "explain": "| `/export` | Show export info. Use the `--export` CLI flag to enable conversation export. |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:481"
-  },
-  {
-    "id": "cmd-slash-fast",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want the current session to use the SWE-1.6 Fast model.",
-    "answers": [
-      "/fast"
-    ],
-    "blank": "/fast",
-    "hint": "Review cli_reference_commands.md line 460 and identify the slash action starting with 'f'.",
-    "explain": "| `/fast` | Switch to SWE-1.6 Fast |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:460"
-  },
-  {
-    "id": "cmd-slash-feedback",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want to rate Devin's most recent response.",
-    "answers": [
-      "/feedback <direction>"
-    ],
-    "blank": "/feedback",
-    "hint": "Review cli_reference_commands.md line 522 and identify the slash action starting with 'f'.",
-    "explain": "| `/feedback <up\\|down>` | Rate the last response |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:522"
+    "source": "cli_reference_commands.md:558"
   },
   {
     "id": "cmd-slash-fork",
@@ -2045,12 +1107,12 @@
       "/fork <step>"
     ],
     "blank": "/fork",
-    "hint": "Review cli_reference_commands.md line 473 and identify the slash action starting with 'f'.",
+    "hint": "Check the slash-command reference for the action starting with 'f': you want a separate session branching….",
     "explain": "| `/fork [step]` | Fork the current session to a new session. Optionally fork from a specific step (see `/steps`). |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:473"
+    "source": "cli_reference_commands.md:511"
   },
   {
     "id": "cmd-slash-help",
@@ -2061,12 +1123,12 @@
       "/help"
     ],
     "blank": "/help",
-    "hint": "Review cli_reference_commands.md line 511 and identify the slash action starting with 'h'.",
+    "hint": "Check the slash-command reference for the action starting with 'h': a new CLI user needs to find the….",
     "explain": "| `/help` | Show available slash commands |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:511"
+    "source": "cli_reference_commands.md:548"
   },
   {
     "id": "cmd-slash-hooks",
@@ -2077,45 +1139,12 @@
       "/hooks"
     ],
     "blank": "/hooks",
-    "hint": "Review cli_reference_commands.md line 504 and identify the slash action starting with 'h'.",
+    "hint": "Check the slash-command reference for the action starting with 'h': you need the loaded hook IDs, event….",
     "explain": "| `/hooks` | List all loaded hooks with their IDs, event types, and source paths |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:504"
-  },
-  {
-    "id": "cmd-slash-list-sessions",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need recent sessions from directories beyond the current one.",
-    "answers": [
-      "/list-sessions"
-    ],
-    "blank": "/list-sessions",
-    "hint": "Review cli_reference_commands.md line 477 and identify the slash action starting with 'l'.",
-    "explain": "| `/ls [--all]` | List recent sessions (current directory only by default). Alias: `/list-sessions` |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:477"
-  },
-  {
-    "id": "cmd-slash-login",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to authenticate the CLI with your account.",
-    "answers": [
-      "/login",
-      "/log-in"
-    ],
-    "blank": "/login",
-    "hint": "Review cli_reference_commands.md line 517 and identify the slash action starting with 'l'.",
-    "explain": "| `/login` | Authenticate with your account |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:517"
+    "source": "cli_reference_commands.md:541"
   },
   {
     "id": "cmd-slash-login-status",
@@ -2126,44 +1155,12 @@
       "/login-status"
     ],
     "blank": "/login-status",
-    "hint": "Review cli_reference_commands.md line 519 and identify the slash action starting with 'l'.",
+    "hint": "Check the slash-command reference for the action starting with 'l': confirm whether your account is….",
     "explain": "| `/login-status` | Show login and authentication status (advertised to ACP hosts as `/status`) |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:519"
-  },
-  {
-    "id": "cmd-slash-logout",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want the CLI's stored account credentials cleared.",
-    "answers": [
-      "/logout"
-    ],
-    "blank": "/logout",
-    "hint": "Review cli_reference_commands.md line 518 and identify the slash action starting with 'l'.",
-    "explain": "| `/logout` | Clear stored credentials and exit |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:518"
-  },
-  {
-    "id": "cmd-slash-loop",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want a prompt run repeatedly with an automatic diff review.",
-    "answers": [
-      "/loop <prompt>"
-    ],
-    "blank": "/loop",
-    "hint": "Review cli_reference_commands.md line 497 and identify the slash action starting with 'l'.",
-    "explain": "| `/loop <prompt>` | Run a prompt then auto-review the diff in a loop |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:497"
+    "source": "cli_reference_commands.md:556"
   },
   {
     "id": "cmd-slash-ls",
@@ -2174,28 +1171,12 @@
       "/ls"
     ],
     "blank": "/ls",
-    "hint": "Review cli_reference_commands.md line 477 and identify the slash action starting with 'l'.",
+    "hint": "Check the slash-command reference for the action starting with 'l': browse recent conversations from this….",
     "explain": "| `/ls [--all]` | List recent sessions (current directory only by default). Alias: `/list-sessions` |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:477"
-  },
-  {
-    "id": "cmd-slash-ls-all",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to review all recent sessions, including those outside the current directory.",
-    "answers": [
-      "/ls --all"
-    ],
-    "blank": "/ls",
-    "hint": "Review cli_reference_commands.md line 477 and identify the slash action starting with 'l'.",
-    "explain": "| `/ls [--all]` | List recent sessions (current directory only by default). Alias: `/list-sessions` |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md"
+    "source": "cli_reference_commands.md:515"
   },
   {
     "id": "cmd-slash-mcp",
@@ -2206,12 +1187,12 @@
       "/mcp"
     ],
     "blank": "/mcp",
-    "hint": "Review cli_reference_commands.md line 505 and identify the slash action starting with 'm'.",
+    "hint": "Check the slash-command reference for the action starting with 'm': inspect configured MCP servers and….",
     "explain": "| `/mcp` | List configured MCP servers and their status |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:505"
+    "source": "cli_reference_commands.md:542"
   },
   {
     "id": "cmd-slash-mode",
@@ -2222,44 +1203,12 @@
       "/mode <mode>"
     ],
     "blank": "/mode",
-    "hint": "Review cli_reference_commands.md line 451 and identify the slash action starting with 'm'.",
+    "hint": "Check the slash-command reference for the action starting with 'm': inspect or change the current….",
     "explain": "| `/mode [normal\\|accept-edits\\|smart\\|plan\\|bypass]` | Show or switch the current mode (`autonomous` is available in sandbox sessions) |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:451"
-  },
-  {
-    "id": "cmd-slash-mouse",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want mouse clicks, hover, and scrolling enabled or disabled in menus.",
-    "answers": [
-      "/mouse"
-    ],
-    "blank": "/mouse",
-    "hint": "Review cli_reference_commands.md line 523 and identify the slash action starting with 'm'.",
-    "explain": "| `/mouse` | Toggle mouse event capture (click/hover/scroll in menus) |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:523"
-  },
-  {
-    "id": "cmd-slash-new",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want a fresh conversation with no previous context.",
-    "answers": [
-      "/new"
-    ],
-    "blank": "/new",
-    "hint": "Review cli_reference_commands.md line 471 and identify the slash action starting with 'n'.",
-    "explain": "| `/clear` | Clear conversation history and start a new session. Alias: `/new` |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:471"
+    "source": "cli_reference_commands.md:487"
   },
   {
     "id": "cmd-slash-normal",
@@ -2270,12 +1219,12 @@
       "/normal"
     ],
     "blank": "/normal",
-    "hint": "Review cli_reference_commands.md line 452 and identify the slash action starting with 'n'.",
+    "hint": "Check the slash-command reference for the action starting with 'n': you want the default interaction mode….",
     "explain": "| `/normal` | Switch to Normal mode (default) |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:452"
+    "source": "cli_reference_commands.md:488"
   },
   {
     "id": "cmd-slash-open",
@@ -2286,44 +1235,12 @@
       "/open <target>"
     ],
     "blank": "/open",
-    "hint": "Review cli_reference_commands.md line 543 and identify the slash action starting with 'o'.",
+    "hint": "Check the slash-command reference for the action starting with 'o': choose whether the cloud session opens….",
     "explain": "| `/open [web\\|desktop]` | Open this cloud session in the web app (default) or Devin Desktop |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:543"
-  },
-  {
-    "id": "cmd-slash-open-desktop",
-    "category": "slash",
-    "tier": 2,
-    "task": "You specifically need the active cloud session opened in Devin Desktop.",
-    "answers": [
-      "/open desktop"
-    ],
-    "blank": "/open",
-    "hint": "Review cli_reference_commands.md line 543 and identify the slash action starting with 'o'.",
-    "explain": "| `/open [web\\|desktop]` | Open this cloud session in the web app (default) or Devin Desktop |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md"
-  },
-  {
-    "id": "cmd-slash-org",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to select the Devin organization for this session.",
-    "answers": [
-      "/org"
-    ],
-    "blank": "/org",
-    "hint": "Review cli_reference_commands.md line 520 and identify the slash action starting with 'o'.",
-    "explain": "| `/org` | Select your Devin organization |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:520"
+    "source": "cli_reference_commands.md:582"
   },
   {
     "id": "cmd-slash-pickup",
@@ -2334,60 +1251,12 @@
       "/pickup"
     ],
     "blank": "/pickup",
-    "hint": "Review cli_reference_commands.md line 545 and identify the slash action starting with 'p'.",
+    "hint": "Check the slash-command reference for the action starting with 'p': check out a cloud session's….",
     "explain": "| `/pickup` | Check out this cloud session's pull request branch and continue locally (same as `/handoff` in a cloud session) |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:545"
-  },
-  {
-    "id": "cmd-slash-platform",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to select the operating system for a cloud session.",
-    "answers": [
-      "/platform"
-    ],
-    "blank": "/platform",
-    "hint": "Review cli_reference_commands.md line 542 and identify the slash action starting with 'p'.",
-    "explain": "| `/platform` | Pick the platform (OS) for this cloud session |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:542"
-  },
-  {
-    "id": "cmd-slash-quit",
-    "category": "slash",
-    "tier": 2,
-    "task": "You are done investigating and want to close the CLI.",
-    "answers": [
-      "/quit"
-    ],
-    "blank": "/quit",
-    "hint": "Review cli_reference_commands.md line 482 and identify the slash action starting with 'q'.",
-    "explain": "| `/exit` | Exit the application (alias: `/quit`). You can also type `exit` or `quit` without the `/` prefix. |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:482"
-  },
-  {
-    "id": "cmd-slash-remove-dir",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want an extra workspace directory removed.",
-    "answers": [
-      "/remove-dir <path>"
-    ],
-    "blank": "/remove-dir",
-    "hint": "Review cli_reference_commands.md line 491 and identify the slash action starting with 'r'.",
-    "explain": "| `/remove-dir <path>` | Remove a workspace directory (second name for `/undo-add-dir`) |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:491"
+    "source": "cli_reference_commands.md:584"
   },
   {
     "id": "cmd-slash-rename",
@@ -2398,44 +1267,12 @@
       "/rename <title>"
     ],
     "blank": "/rename",
-    "hint": "Review cli_reference_commands.md line 546 and identify the slash action starting with 'r'.",
-    "explain": "| `/rename <new title>` | Rename this cloud session |\nUse it when you need the workflow described above.",
+    "hint": "Check the slash-command reference for the action starting with 'r': change the title of a cloud session.",
+    "explain": "| `/rename <new title>` | Rename this cloud session |\nUse it when you want to retitle the session; with no title, `/rename` generates one from the conversation.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:546"
-  },
-  {
-    "id": "cmd-slash-rename-session",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want to rename the active conversation.",
-    "answers": [
-      "/rename-session <title>"
-    ],
-    "blank": "/rename-session",
-    "hint": "Review cli_reference_commands.md line 479 and identify the slash action starting with 'r'.",
-    "explain": "| `/rename-session <new title>` | Rename the current session |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:479"
-  },
-  {
-    "id": "cmd-slash-repo",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to choose repositories for a cloud session.",
-    "answers": [
-      "/repo"
-    ],
-    "blank": "/repo",
-    "hint": "Review cli_reference_commands.md line 541 and identify the slash action starting with 'r'.",
-    "explain": "| `/repo` | Pick the repositories for this cloud session |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:541"
+    "source": "cli_reference_commands.md:585"
   },
   {
     "id": "cmd-slash-resume",
@@ -2446,12 +1283,12 @@
       "/resume <session>"
     ],
     "blank": "/resume",
-    "hint": "Review cli_reference_commands.md line 476 and identify the slash action starting with 'r'.",
-    "explain": "| `/resume [session-id]` | Open the interactive session picker, or resume a specific session by ID |\nUse it when you need the workflow described above.",
+    "hint": "Check the slash-command reference for the action starting with 'r': open the session picker or reopen a….",
+    "explain": "| `/resume [session-id]` | Open the interactive session picker (all sessions, newest first; `Alt+G` narrows it to the current directory), or resume a specific session by ID |\nUse it when you want to browse recent sessions or resume a known session ID.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:476"
+    "source": "cli_reference_commands.md:514"
   },
   {
     "id": "cmd-slash-revert",
@@ -2462,44 +1299,12 @@
       "/revert <step>"
     ],
     "blank": "/revert",
-    "hint": "Review cli_reference_commands.md line 475 and identify the slash action starting with 'r'.",
-    "explain": "| `/revert <step>` | Revert file changes from a specific step onwards and rewind the conversation to before that step |\nUse it when you need the workflow described above.",
+    "hint": "Check the slash-command reference for the action starting with 'r': you need file changes rolled back to a….",
+    "explain": "| `/revert [step]` | Open the interactive step picker, or revert file changes from a specific step onwards and rewind the conversation to before that step (see `/steps`) |\nUse it when you need to restore file changes from a conversation step.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:475"
-  },
-  {
-    "id": "cmd-slash-rm-session",
-    "category": "slash",
-    "tier": 2,
-    "task": "You have approved permanently deleting one session and all its data.",
-    "answers": [
-      "/rm-session <session>"
-    ],
-    "blank": "/rm-session",
-    "hint": "Review cli_reference_commands.md line 480 and identify the slash action starting with 'r'.",
-    "explain": "| `/rm-session <session-id>` | Irreversibly delete a session and all its data |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:480"
-  },
-  {
-    "id": "cmd-slash-session-stats",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need diagnostic statistics for the current session.",
-    "answers": [
-      "/session-stats"
-    ],
-    "blank": "/session-stats",
-    "hint": "Review cli_reference_commands.md line 526 and identify the slash action starting with 's'.",
-    "explain": "| `/session-stats` | Show session statistics (alias: `/stats`) |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:526"
+    "source": "cli_reference_commands.md:513"
   },
   {
     "id": "cmd-slash-smart",
@@ -2510,60 +1315,12 @@
       "/smart"
     ],
     "blank": "/smart",
-    "hint": "Review cli_reference_commands.md line 454 and identify the slash action starting with 's'.",
-    "explain": "| `/smart` | Switch to Smart mode (auto-approve actions a fast model judges safe). Rolling out gradually — it may not be available on your account yet. |\nUse it when you need the workflow described above.",
+    "hint": "Check the slash-command reference for the action starting with 's': you want a fast model to approve….",
+    "explain": "| `/smart [prompt]` | Switch to Smart mode (auto-approve actions a fast model judges safe), or run a prompt in it |\nUse it when a fast model should decide which actions are safe to approve.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:454"
-  },
-  {
-    "id": "cmd-slash-ssh",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need an SSH connection to the cloud session's virtual machine.",
-    "answers": [
-      "/ssh"
-    ],
-    "blank": "/ssh",
-    "hint": "Review cli_reference_commands.md line 544 and identify the slash action starting with 's'.",
-    "explain": "| `/ssh` | SSH into this cloud session's VM. See [SSH](/cli/ssh). |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:544"
-  },
-  {
-    "id": "cmd-slash-stats",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need a quick summary of session statistics.",
-    "answers": [
-      "/stats"
-    ],
-    "blank": "/stats",
-    "hint": "Review cli_reference_commands.md line 526 and identify the slash action starting with 's'.",
-    "explain": "| `/session-stats` | Show session statistics (alias: `/stats`) |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:526"
-  },
-  {
-    "id": "cmd-slash-status",
-    "category": "slash",
-    "tier": 2,
-    "task": "An ACP host needs the CLI's advertised account status.",
-    "answers": [
-      "/status"
-    ],
-    "blank": "/status",
-    "hint": "Review cli_reference_commands.md line 519 and identify the slash action starting with 's'.",
-    "explain": "| `/login-status` | Show login and authentication status (advertised to ACP hosts as `/status`) |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:519"
+    "source": "cli_reference_commands.md:491"
   },
   {
     "id": "cmd-slash-steps",
@@ -2574,108 +1331,12 @@
       "/steps"
     ],
     "blank": "/steps",
-    "hint": "Review cli_reference_commands.md line 474 and identify the slash action starting with 's'.",
+    "hint": "Check the slash-command reference for the action starting with 's': you need the conversation steps before….",
     "explain": "| `/steps` | List conversation steps (use with `/fork` and `/revert`) |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:474"
-  },
-  {
-    "id": "cmd-slash-theme",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want to change the terminal presentation theme.",
-    "answers": [
-      "/theme"
-    ],
-    "blank": "/theme",
-    "hint": "Review cli_reference_commands.md line 461 and identify the slash action starting with 't'.",
-    "explain": "| `/theme [dark\\|light\\|terminal-dark\\|terminal-light\\|no-color]` | Switch between themes (dark, light, terminal dark, terminal light, no color) |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:461"
-  },
-  {
-    "id": "cmd-slash-title",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want to rename the active session.",
-    "answers": [
-      "/title <title>"
-    ],
-    "blank": "/title",
-    "hint": "Review cli_reference_commands.md line 478 and identify the slash action starting with 't'.",
-    "explain": "| `/title <new title>` | Rename the current session |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:478"
-  },
-  {
-    "id": "cmd-slash-undo-add-dir",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want an added workspace directory removed.",
-    "answers": [
-      "/undo-add-dir <path>"
-    ],
-    "blank": "/undo-add-dir",
-    "hint": "Review cli_reference_commands.md line 490 and identify the slash action starting with 'u'.",
-    "explain": "| `/undo-add-dir <path>` | Remove a workspace directory |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:490"
-  },
-  {
-    "id": "cmd-slash-update",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to check for and install an available CLI update.",
-    "answers": [
-      "/update"
-    ],
-    "blank": "/update",
-    "hint": "Review cli_reference_commands.md line 515 and identify the slash action starting with 'u'.",
-    "explain": "| `/update [--force]` | Check for and install updates. Pass `--force` to re-install even when already on the latest version. |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:515"
-  },
-  {
-    "id": "cmd-slash-update-force",
-    "category": "slash",
-    "tier": 2,
-    "task": "A user at the interactive prompt needs the latest CLI release reinstalled even though it is already current.",
-    "answers": [
-      "/update --force"
-    ],
-    "blank": "/update",
-    "hint": "Review cli_reference_commands.md line 515 and identify the slash action starting with 'u'.",
-    "explain": "| `/update [--force]` | Check for and install updates. Pass `--force` to re-install even when already on the latest version. |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md"
-  },
-  {
-    "id": "cmd-slash-upgrade",
-    "category": "slash",
-    "tier": 2,
-    "task": "You are ready to change your subscription plan.",
-    "answers": [
-      "/upgrade"
-    ],
-    "blank": "/upgrade",
-    "hint": "Review cli_reference_commands.md line 516 and identify the slash action starting with 'u'.",
-    "explain": "| `/upgrade` | Upgrade your subscription plan |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:516"
+    "source": "cli_reference_commands.md:512"
   },
   {
     "id": "cmd-slash-usage",
@@ -2686,60 +1347,12 @@
       "/usage"
     ],
     "blank": "/usage",
-    "hint": "Review cli_reference_commands.md line 525 and identify the slash action starting with 'u'.",
+    "hint": "Check the slash-command reference for the action starting with 'u': you need estimated credit and ACU….",
     "explain": "| `/usage` | Show estimated credit/ACU usage for the session, including usage from previous openings of a resumed session |\nUse it when you need the workflow described above.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "cli_reference_commands.md:525"
-  },
-  {
-    "id": "cmd-slash-workspace",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to review the workspace directories available to the session.",
-    "answers": [
-      "/workspace"
-    ],
-    "blank": "/workspace",
-    "hint": "Review cli_reference_commands.md line 488 and identify the slash action starting with 'w'.",
-    "explain": "| `/workspace` | List workspace directories (alias: `/workspaces`) |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:488"
-  },
-  {
-    "id": "cmd-slash-workspaces",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want the workspace-directory listing through its alternate name.",
-    "answers": [
-      "/workspaces"
-    ],
-    "blank": "/workspaces",
-    "hint": "Review cli_reference_commands.md line 488 and identify the slash action starting with 'w'.",
-    "explain": "| `/workspace` | List workspace directories (alias: `/workspaces`) |\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:488"
-  },
-  {
-    "id": "cmd-slash-yolo",
-    "category": "slash",
-    "tier": 2,
-    "task": "A power user explicitly approves automatic approval of every action.",
-    "answers": [
-      "/yolo"
-    ],
-    "blank": "/yolo",
-    "hint": "Review cli_reference_commands.md line 464 and identify the slash action starting with 'y'.",
-    "explain": "`/bypass` has aliases `/yolo` and `/dangerous`. All three do the same thing.\nUse it when you need the workflow described above.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:464"
+    "source": "cli_reference_commands.md:563"
   },
   {
     "id": "shell-command-v-node",
@@ -2750,9 +1363,9 @@
       "command -v node"
     ],
     "blank": "command",
-    "hint": "Review GUIDE.md near line 153 and identify the command starting with 'c'.",
-    "explain": "13. Is it PATH? `bash -lic 'command -v node'` vs `command -v node` (Devin snapshots the *login* shell env once at startup)\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:170",
+    "hint": "Find the GUIDE.md comparison that checks Node in a login shell and the current shell.",
+    "explain": "9. Is it PATH? `bash -lic 'command -v node'` vs `command -v node` (Devin snapshots the *login* shell env once at startup)\nUse it when your investigation needs this evidence.",
+    "source": "../GUIDE.md:183",
     "kind": "write",
     "topic": "shell"
   },
@@ -2765,24 +1378,9 @@
       "curl -sv https://cli.devin.ai -o /dev/null 2>&1 | rg -i 'connected|ssl|HTTP/'"
     ],
     "blank": "curl",
-    "hint": "Review GUIDE.md near line 152 and identify the command starting with 'c'.",
-    "explain": "12. Is it the network? `curl -sv https://cli.devin.ai -o /dev/null 2>&1 | rg -i 'connected|ssl|HTTP/'`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:169",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-diff-json",
-    "category": "shell",
-    "tier": 2,
-    "task": "You need to compare a.json and b.json while ignoring JSON key order.",
-    "answers": [
-      "diff <(jq -S . a.json) <(jq -S . b.json)"
-    ],
-    "blank": "diff",
-    "hint": "Review GUIDE.md near line 147 and identify the command starting with 'd'.",
-    "explain": "7. Show the effective user config: `jq . ~/.config/devin/config.json`; diff two configs: `diff <(jq -S . a.json) <(jq -S . b.json)`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:164",
+    "hint": "Find the GUIDE.md check for CLI endpoint connectivity and TLS.",
+    "explain": "8. Is it the network? `curl -sv https://cli.devin.ai -o /dev/null 2>&1 | rg -i 'connected|ssl|HTTP/'`\nUse it when your investigation needs this evidence.",
+    "source": "../GUIDE.md:182",
     "kind": "write",
     "topic": "shell"
   },
@@ -2795,9 +1393,9 @@
       "devin doctor --json | jq -r '.checks[] | select(.status!=\"pass\") | \"\\(.check): \\(.detail)\"'"
     ],
     "blank": "devin",
-    "hint": "Review GUIDE.md near line 145 and identify the command starting with 'd'.",
+    "hint": "Use the GUIDE.md example that filters failed doctor checks.",
     "explain": "5. Doctor failures only: `devin doctor --json | jq -r '.checks[] | select(.status!=\"pass\") | \"\\(.check): \\(.detail)\"'`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:162",
+    "source": "../GUIDE.md:179",
     "kind": "write",
     "topic": "shell"
   },
@@ -2810,9 +1408,9 @@
       "jq . ~/.config/devin/config.json"
     ],
     "blank": "jq",
-    "hint": "Review GUIDE.md near line 147 and identify the command starting with 'j'.",
-    "explain": "7. Show the effective user config: `jq . ~/.config/devin/config.json`; diff two configs: `diff <(jq -S . a.json) <(jq -S . b.json)`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:164",
+    "hint": "Look in GUIDE.md for the command that prints and compares config JSON.",
+    "explain": "6. Show the effective user config: `jq . ~/.config/devin/config.json`; diff two configs: `diff <(jq -S . a.json) <(jq -S . b.json)`\nUse it when your investigation needs this evidence.",
+    "source": "../GUIDE.md:180",
     "kind": "write",
     "topic": "shell"
   },
@@ -2825,9 +1423,9 @@
       "ls -t ~/.local/share/devin/cli/logs | head -1"
     ],
     "blank": "ls",
-    "hint": "Review GUIDE.md near line 141 and identify the command starting with 'l'.",
+    "hint": "Look in GUIDE.md for the command that finds the newest CLI log.",
     "explain": "1. Find the newest Devin log: `ls -t ~/.local/share/devin/cli/logs | head -1`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:158",
+    "source": "../GUIDE.md:175",
     "kind": "write",
     "topic": "shell"
   },
@@ -2840,69 +1438,9 @@
       "bash -lic 'command -v node'"
     ],
     "blank": "bash",
-    "hint": "Review GUIDE.md near line 153 and identify the command starting with 'b'.",
-    "explain": "13. Is it PATH? `bash -lic 'command -v node'` vs `command -v node` (Devin snapshots the *login* shell env once at startup)\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:170",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-open-files",
-    "category": "shell",
-    "tier": 2,
-    "task": "A Devin process may hold a file or socket open; inspect the resources owned by its process ID.",
-    "answers": [
-      "lsof -p <pid>"
-    ],
-    "blank": "lsof",
-    "hint": "Review GUIDE.md near line 149 and identify the command starting with 'l'.",
-    "explain": "9. Which sockets and files does it hold? `lsof -p <pid>`, `lsof -iTCP -P -n -a -p <pid>`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:166",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-ps-environ",
-    "category": "shell",
-    "tier": 2,
-    "task": "A Devin process behaves differently from its shell; inspect its exported proxy and path variables.",
-    "answers": [
-      "ps eww <pid> | tr ' ' '\\n' | rg -i 'devin|proxy|path'"
-    ],
-    "blank": "ps",
-    "hint": "Review GUIDE.md near line 151 and identify the command starting with 'p'.",
-    "explain": "11. Which env vars does it see? `ps eww <pid> | tr ' ' '\\n' | rg -i 'devin|proxy|path'`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:168",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-process-tree",
-    "category": "shell",
-    "tier": 2,
-    "task": "You need to see which parent process launched the running Devin processes.",
-    "answers": [
-      "ps -o pid,ppid,command -p $(pgrep -d, -f devin)"
-    ],
-    "blank": "ps",
-    "hint": "Review GUIDE.md near line 148 and identify the command starting with 'p'.",
-    "explain": "8. What is Devin running right now? `pgrep -fl devin`; who launched it: `ps -o pid,ppid,command -p $(pgrep -d, -f devin)` (then `ps -p <ppid>` for the parent)\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:165",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-rg-count",
-    "category": "shell",
-    "tier": 2,
-    "task": "You need per-file error counts from the compressed Devin logs, ordered from lowest to highest.",
-    "answers": [
-      "rg -z -c -i error ~/.local/share/devin/cli/logs/ | sort -t: -k2 -n"
-    ],
-    "blank": "rg",
-    "hint": "Review GUIDE.md near line 144 and identify the command starting with 'r'.",
-    "explain": "4. Count errors per log file: `rg -z -c -i error ~/.local/share/devin/cli/logs/ | sort -t: -k2 -n`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:161",
+    "hint": "Use the GUIDE.md command that checks the login-shell PATH.",
+    "explain": "9. Is it PATH? `bash -lic 'command -v node'` vs `command -v node` (Devin snapshots the *login* shell env once at startup)\nUse it when your investigation needs this evidence.",
+    "source": "../GUIDE.md:183",
     "kind": "write",
     "topic": "shell"
   },
@@ -2915,9 +1453,9 @@
       "rg -z -i 'error|panic|denied' ~/.local/share/devin/cli/logs/"
     ],
     "blank": "rg",
-    "hint": "Review GUIDE.md near line 143 and identify the command starting with 'r'.",
+    "hint": "Find the GUIDE.md command that searches compressed and plain logs.",
     "explain": "3. Search every log, compressed or not: `rg -z -i 'error|panic|denied' ~/.local/share/devin/cli/logs/`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:160",
+    "source": "../GUIDE.md:177",
     "kind": "write",
     "topic": "shell"
   },
@@ -2930,54 +1468,9 @@
       "pgrep -fl devin"
     ],
     "blank": "pgrep",
-    "hint": "Review GUIDE.md near line 148 and identify the command starting with 'p'.",
-    "explain": "8. What is Devin running right now? `pgrep -fl devin`; who launched it: `ps -o pid,ppid,command -p $(pgrep -d, -f devin)` (then `ps -p <ppid>` for the parent)\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:165",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-sockets",
-    "category": "shell",
-    "tier": 2,
-    "task": "You suspect a network issue; find TCP sockets owned by Devin processes.",
-    "answers": [
-      "lsof -iTCP -P -n -a -p <pid>"
-    ],
-    "blank": "lsof",
-    "hint": "Review GUIDE.md near line 149 and identify the command starting with 'l'.",
-    "explain": "9. Which sockets and files does it hold? `lsof -p <pid>`, `lsof -iTCP -P -n -a -p <pid>`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:166",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-sqlite-tables",
-    "category": "shell",
-    "tier": 2,
-    "task": "You need to inspect the session database schema without modifying it.",
-    "answers": [
-      "sqlite3 -readonly ~/.local/share/devin/cli/sessions.db '.tables'"
-    ],
-    "blank": "sqlite3",
-    "hint": "Review GUIDE.md near line 146 and identify the command starting with 's'.",
-    "explain": "6. Explore the session DB read-only: `sqlite3 -readonly ~/.local/share/devin/cli/sessions.db '.tables'`, then `.schema <table>`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:163",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-fs-usage-files",
-    "category": "shell",
-    "tier": 2,
-    "task": "You may have conflicting configuration files; trace file lookups and extract candidate paths.",
-    "answers": [
-      "sudo fs_usage -w -f pathname devin | rg -i 'devin|claude|agents|windsurf|cursor|cognition'"
-    ],
-    "blank": "fs_usage",
-    "hint": "Review GUIDE.md near line 150 and identify the command starting with 'f'.",
-    "explain": "10. Which files does it probe (how you find undocumented config paths): in one pane run `sudo fs_usage -w -f pathname devin | rg -i 'devin|claude|agents|windsurf|cursor|cognition'`, then run `devin rules list` in another. Use `-f pathname`, which includes stat and access calls: most config lookups never open the file. (Needs sudo.)\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:167",
+    "hint": "Use the GUIDE.md command that lists Devin processes and their parent.",
+    "explain": "7. What is Devin running right now? `pgrep -fl devin`; who launched it: `ps -o pid,ppid,command -p $(pgrep -d, -f devin)` (then `ps -p <ppid>` for the parent)\nUse it when your investigation needs this evidence.",
+    "source": "../GUIDE.md:181",
     "kind": "write",
     "topic": "shell"
   },
@@ -2990,9 +1483,9 @@
       "tail -F \"$(ls -t ~/.local/share/devin/cli/logs/*.log | head -1)\""
     ],
     "blank": "tail",
-    "hint": "Review GUIDE.md near line 142 and identify the command starting with 't'.",
+    "hint": "Use the GUIDE.md example for following the active CLI log.",
     "explain": "2. Follow it live in a second pane: `tail -F \"$(ls -t ~/.local/share/devin/cli/logs/*.log | head -1)\"`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:159",
+    "source": "../GUIDE.md:176",
     "kind": "write",
     "topic": "shell"
   },
@@ -3008,7 +1501,7 @@
     "blank": "-a",
     "hint": "bash builtin that reports what a name resolves to; all matches",
     "explain": "- In terminals Devin creates, `type -a devin` shows `devin is a function` before `devin is ~/.local/bin/devin`; call the binary by path or with `command devin`.\nUse it when a command behaves unlike the installed binary: a shell function or alias may be shadowing it.",
-    "source": "../GUIDE.md:241",
+    "source": "../GUIDE.md:250",
     "topic": "shell",
     "confidence": "confirmed",
     "tags": [
@@ -3057,100 +1550,6 @@
     "confidence": "confirmed"
   },
   {
-    "id": "sup-cmd-model-id",
-    "category": "models",
-    "tier": 2,
-    "kind": "write",
-    "task": "The display name 'SWE-1.7 (medium)' returns 'Unknown model'; use the ID swe-1-7-medium instead.",
-    "answers": [
-      "devin --model swe-1-7-medium -p <prompt>"
-    ],
-    "blank": "--model",
-    "hint": "Use the model listing to distinguish an identifier from a display label.",
-    "explain": "--model <MODEL>\nUse it when a display name produces an Unknown model error; provide the CLI model ID instead.",
-    "source_file": "devin.txt",
-    "topic": "models",
-    "tags": [
-      "support"
-    ],
-    "source": "S-RE",
-    "confidence": "confirmed in S-RE; not re-run here (needs auth)"
-  },
-  {
-    "id": "sup-shell-detach",
-    "category": "shell",
-    "tier": 2,
-    "kind": "write",
-    "task": "A backgrounded one-shot Devin job is suspended by terminal output. Relaunch it detached and log to devin.log.",
-    "answers": [
-      "nohup devin -p <prompt> </dev/null >devin.log 2>&1 &"
-    ],
-    "hint": "Detach standard input and redirect both output streams.",
-    "explain": "- `nohup devin -p <prompt> </dev/null >devin.log 2>&1 &` — detach a prompted CLI job and capture output in devin.log.\nUse it when a backgrounded CLI job must not read from or write to the terminal.",
-    "topic": "shell",
-    "tags": [
-      "support"
-    ],
-    "source": "../GUIDE.md:243",
-    "confidence": "confirmed"
-  },
-  {
-    "id": "sup-shell-grep-quota",
-    "category": "shell",
-    "tier": 2,
-    "kind": "write",
-    "task": "Search the job logs repro-*.log case-insensitively for a quota or rate-limit denial.",
-    "answers": [
-      "grep -iE \"resource_exhausted|rate limit\" repro-*.log",
-      "grep -iE 'resource_exhausted|rate limit' repro-*.log"
-    ],
-    "hint": "Look for the extended expression that ignores case.",
-    "explain": "- `grep -iE \"resource_exhausted|rate limit\" repro-*.log` — search repro logs for quota and rate-limit messages.\nUse it when you need to find resource-exhausted or rate-limit messages in repro logs.",
-    "topic": "shell",
-    "tags": [
-      "support"
-    ],
-    "source": "../GUIDE.md:244",
-    "confidence": "confirmed"
-  },
-  {
-    "id": "sup-shell-where-bash",
-    "category": "shell",
-    "tier": 2,
-    "kind": "write",
-    "task": "On Windows, find which bash.exe Devin Local will run first from PATH.",
-    "answers": [
-      "where bash"
-    ],
-    "hint": "Use the Windows command that searches PATH for executables.",
-    "explain": "- `where bash` — show Windows bash executables resolved from PATH in search order.\nUse it when a Windows problem depends on which bash.exe resolves first.",
-    "topic": "shell",
-    "tags": [
-      "support",
-      "windows"
-    ],
-    "source": "../GUIDE.md:242",
-    "confidence": "confirmed"
-  },
-  {
-    "id": "sup-shell-pgrep",
-    "category": "shell",
-    "tier": 2,
-    "kind": "write",
-    "task": "List every running language-server process with its full command line on macOS.",
-    "answers": [
-      "pgrep -fl language_server"
-    ],
-    "hint": "Choose the process lookup that prints full commands.",
-    "explain": "- `pgrep -fl language_server` — list matching language-server processes with full command lines.\nUse it when you need to compare per-window language-server processes.",
-    "topic": "shell",
-    "tags": [
-      "support"
-    ],
-    "source": "../GUIDE.md:245",
-    "confidence": "confirmed"
-  },
-  {
     "id": "cmd-cloud-session",
     "category": "cloud",
     "tier": 2,
@@ -3174,40 +1573,8 @@
       "/goal <objective>"
     ],
     "blank": "/goal",
-    "hint": "Review slash-help.txt line 31 and identify the slash action starting with 'g'.",
+    "hint": "Check the slash-command reference for the action starting with 'g': keep Devin working on an objective….",
     "explain": "/goal [<objective>|resume|clear]  Set a goal the agent keeps working on until it is done\nUse it when you want Devin to keep going on a goal until it finishes or gets blocked.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "slash-help.txt:31"
-  },
-  {
-    "id": "slash-goal-resume",
-    "category": "slash",
-    "tier": 3,
-    "task": "After an interrupt, resume the objective Devin was pursuing across turns.",
-    "answers": [
-      "/goal resume"
-    ],
-    "blank": "resume",
-    "hint": "Review slash-help.txt line 31 and identify the goal form that continues it.",
-    "explain": "/goal [<objective>|resume|clear]  Set a goal the agent keeps working on until it is done\nUse it when you interrupted Devin and want the same goal continued.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "slash-help.txt:31"
-  },
-  {
-    "id": "slash-goal-clear",
-    "category": "slash",
-    "tier": 3,
-    "task": "Drop the objective Devin keeps working toward and clear it from the session.",
-    "answers": [
-      "/goal clear"
-    ],
-    "blank": "clear",
-    "hint": "Review slash-help.txt line 31 and identify the goal form that drops it.",
-    "explain": "/goal [<objective>|resume|clear]  Set a goal the agent keeps working on until it is done\nUse it when you want to abandon the active goal entirely.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
@@ -3222,60 +1589,12 @@
       "/recap"
     ],
     "blank": "/recap",
-    "hint": "Review slash-help.txt line 44 and identify the slash action starting with 'r'.",
-    "explain": "/recap                            Recap the session so far with a short summary\nUse it when you want a quick recap of where the session stands.",
+    "hint": "Check the slash-command reference for the action starting with 'r': get a short summary of the session so far.",
+    "explain": "| `/recap` | Recap the session so far with a short summary |\nUse it when you want a concise summary of the current session.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "slash-help.txt:44"
-  },
-  {
-    "id": "slash-share",
-    "category": "slash",
-    "tier": 2,
-    "task": "Share this conversation with your team on Devin.",
-    "answers": [
-      "/share"
-    ],
-    "blank": "/share",
-    "hint": "Review slash-help.txt line 52 and identify the slash action starting with 's'.",
-    "explain": "/share                            Share this conversation with your team on Devin\nUse it when you want teammates to see the current conversation.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "slash-help.txt:52"
-  },
-  {
-    "id": "slash-fusion",
-    "category": "slash",
-    "tier": 2,
-    "task": "Open the Fusion model picker from the REPL.",
-    "answers": [
-      "/fusion"
-    ],
-    "blank": "/fusion",
-    "hint": "Review slash-help.txt line 30 and identify the slash action starting with 'f'.",
-    "explain": "/fusion                           Choose a Fusion model (same as /model fusion)\nUse it when you want to pick a Fusion model without typing the model name.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "slash-help.txt:30"
-  },
-  {
-    "id": "slash-billing",
-    "category": "slash",
-    "tier": 3,
-    "task": "Show or switch whether a provider plan such as a ChatGPT plan pays for those models.",
-    "answers": [
-      "/billing"
-    ],
-    "blank": "/billing",
-    "hint": "Review slash-help.txt line 15 and identify the slash action starting with 'b'.",
-    "explain": "/billing [on|off]                 Choose whether a provider plan (e.g. ChatGPT) pays for its models\nUse it when you want a provider plan, not credits, to pay for the models.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "slash-help.txt:15"
+    "source": "cli_reference_commands.md:517"
   },
   {
     "id": "slash-code",
@@ -3286,11 +1605,11 @@
       "/code"
     ],
     "blank": "/code",
-    "hint": "Review slash-help.txt line 20 and identify the slash action starting with 'c'.",
-    "explain": "/code [prompt]                    Switch to Code mode, or run a prompt in it\nUse it when you left Code mode and want it back.",
+    "hint": "Check the slash-command reference for the action starting with 'c': switch back to Code mode after running….",
+    "explain": "| `/code [prompt]` | Switch to Code mode (write and edit code), or run a prompt in it |\nUse it when you want to return to Code mode or run a prompt in that mode.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "slash",
-    "source": "slash-help.txt:20"
+    "source": "cli_reference_commands.md:489"
   }
 ]

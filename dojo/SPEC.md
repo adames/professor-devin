@@ -4,6 +4,12 @@ Professor Devin is one terminal game for anyone learning the Devin CLI and
 general CLI work. It combines command writing, flashcards, live drills, and
 mystery tickets under one progress and XP system.
 
+Content is pinned to Devin CLI 3000.15.14. The curated core has 101 command
+cards in 12 categories: launch, sessions, auth, config-rules, skills, mcp,
+plugins, models, cloud, maintenance, slash, and shell. The flashcard pool has
+71 cards, including support cards; there are 11 mystery tickets and 13 live
+drills. This is not exhaustive CLI coverage.
+
 The engine stays in one file, `dojo.py`. It uses Python 3.8 or newer and the
 standard library only. It runs on macOS and Linux; Windows support is
 best-effort.
@@ -35,6 +41,9 @@ flashcards.
 Progress is stored in `$PROFESSOR_HOME`, then `$DOJO_HOME`, then
 `~/.professor-devin/`. The state is in `state.json`; live-drill work areas are
 under `arena/<drill-id>/`.
+
+State loading preserves item IDs that are no longer in the active deck, so
+history for a removed category such as `integration` remains readable.
 
 ## Running the game
 
@@ -236,8 +245,8 @@ Python for JSON checks.
 
 The current drill set covers CLI version, newest log, doctor checks, auth
 status, project skills, rules, hooks, local deny rules, MCP setup, session
-counts, log searches, invalid JSON, a local port, system policy tracing, and
-print mode. Each drill must be checked against the installed CLI. If its
+counts, log searches, invalid JSON, and print mode. Each drill must be checked
+against the installed CLI. If its
 described behavior isn't true, fix or remove it and record why.
 
 ## Mystery tickets
@@ -292,7 +301,7 @@ The ticket is: “I added a PreToolUse hook in `.devin/hooks.v1.json` to block
 `{"hooks":{"PreToolUse":[...]}}`.
 
 Commands: `cat .devin/hooks.v1.json` (evidence, simulated file), `devin
---version` (simulated `devin 3000.11.3 (9c803229faa4)`), `devin doctor`
+--version` (simulated `devin 3000.15.14 (cfa79668e1a5)`), `devin doctor`
 (record in a project with the file), `ls -la .devin` (simulated),
 `python3 -m json.tool .devin/hooks.v1.json` or `jq . .devin/hooks.v1.json`
 (evidence, simulated pretty JSON), and `devin rules list` (record). If a

@@ -49,9 +49,8 @@ KNOWN_COMMANDS = {
 }
 CATEGORIES = (
     "launch", "sessions", "auth", "config-rules", "skills", "mcp", "plugins",
-    "models", "cloud", "maintenance", "integration", "slash", "shell",
+    "models", "cloud", "maintenance", "slash", "shell",
 )
-COVERAGE_EXEMPT = ()
 COMMAND_HELP_DIR = BASE_DIR / "content" / "help"
 CONTENT_TOPICS = {
     "launch", "sessions", "auth", "config", "permissions", "modes", "slash",

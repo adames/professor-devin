@@ -2,7 +2,7 @@ Start a one-shot, non-interactive run that prints the answer and exits	devin -p 
 Start the REPL with an initial prompt	devin -- your prompt
 Load the initial prompt from a file	devin --prompt-file task.md
 Continue the most recent session in the current dir	devin -c  (--continue)
-Resume a specific session / open the picker	devin -r <id>  /  devin -r
+Open the session monitor or resume a known session	devin ls, devin -r, and /resume open the session monitor ordered by last activity; provide an ID to resume a specific session.
 List sessions as JSON	devin list --format json
 Delete a session without confirmation	devin rm <id> --force
 Log in over SSH where the localhost redirect fails	devin auth login --force-manual-token-flow
@@ -14,14 +14,13 @@ Override the user config file for one run	devin --config <path>
 Project config vs personal project config	.devin/config.json (shared) vs .devin/config.local.json (gitignored)
 Config precedence, highest to lowest	Org/team > session approvals > .devin/config.local.json > .devin/config.json > ~/.config/devin/config.json
 Can dangerous/bypass mode override org deny rules?	No. Org deny/ask rules always apply
-Permission modes accepted by --permission-mode in v3000.11.92	auto (default), accept-edits, smart, dangerous  (env DEVIN_PERMISSION_MODE)
+What permission modes does --permission-mode accept, and what is its default?	Modes: auto, accept-edits, smart, dangerous. Defaults to `permission_mode` from the config file, then "auto". (env DEVIN_PERMISSION_MODE)
 What does Smart mode do?	Auto-approves workspace edits; a fast model judges other actions; prompts if unsafe or unsure
 Which mode requires --sandbox?	autonomous (/autonomous)
 Read-only planning mode / one-shot read-only question	/plan  /  /ask <question>
 List conversation steps, fork from one, revert from one	/steps, /fork [step], /revert <step>
 What does /revert undo?	File changes from that step onward AND rewinds the conversation to before it
 Ask a side question without derailing the task	/btw <prompt>
-Implement, then auto-review the diff in a loop	/loop <prompt>
 Show context window usage / force compaction	/context  /  /compact
 Show session credit/ACU usage	/usage
 List loaded hooks with source paths	/hooks
@@ -33,7 +32,7 @@ Drive cloud sessions from the terminal	devin --cloud
 SSH into a cloud session VM	devin ssh [session-id-or-url] [ssh args]
 Forward cloud VM port 3000 to local 8080	devin forward <session> 8080:3000
 Standalone project hooks file (and its shape)	.devin/hooks.v1.json. The entire file is the hooks object (no "hooks" wrapper)
-Hook events (name 6)	PreToolUse, PostToolUse, UserPromptSubmit, Stop, SessionStart, (+ others in lifecycle docs)
+What are the eight documented hook lifecycle events?	PreToolUse, PostToolUse, PermissionRequest, UserPromptSubmit, Stop, PostCompaction, SessionStart, SessionEnd
 Rewrite a tool's input from a hook	Return hookSpecificOutput.updatedInput in a PreToolUse hook
 Inject context from a hook	hookSpecificOutput.additionalContext (UserPromptSubmit, SessionStart, PostToolUse)
 Project rules file recommended by docs	AGENTS.md at project root (global: ~/.config/devin/AGENTS.md)
@@ -47,30 +46,12 @@ Enable full HTTP/TLS trace logging	RUST_LOG="chisel=trace,windsurf_api_client=tr
 Why can't the agent find a tool that works in my terminal?	Env is snapshotted from $SHELL as an interactive login shell at startup; alias/function-only or later changes are missed. Restart Devin
 Where does the CLI get trusted CAs for TLS-inspecting proxies?	The OS certificate store
 Print mode fails in an untrusted directory. Fix?	--respect-workspace-trust false
-Run the agent as an ACP server for an IDE	devin acp  (--agent-type review|summarizer)
-Migrate Windsurf hooks to Devin hooks	devin migrate hooks
-Manage environment blueprints/builds from the CLI	devin cloud drs (blueprint-list, build, build-logs, sandbox-create, run...)
-Env var for models to fall back to on provider refusal	DEVIN_REFUSAL_FALLBACK (comma-separated)
 Disable importing Claude Code config	read_config_from.claude = false in user config
-CLI: follow the newest log live	tail -F "$(ls -t ~/.local/share/devin/cli/logs/*.log | head -1)"
-CLI: list every path a process opens or stats	sudo fs_usage -w -f pathname <cmd-name>
-CLI: show a running process's env vars	ps eww <pid> | tr ' ' '\n'
-CLI: show doctor checks that did not pass	devin doctor --json | jq -r '.checks[]|select(.status!="pass")|.check'
-CLI: diff two JSON configs ignoring key order	diff <(jq -S . a.json) <(jq -S . b.json)
-CLI: open SQLite DB safely read-only and list tables	sqlite3 -readonly file.db '.tables'
-CLI: compare interactive-login PATH vs current	bash -lic 'echo $PATH'  vs  echo $PATH
-CLI: find every devin on PATH, in order	type -a devin   (or which -a devin)
-CLI: process tree for a PID	ps -o pid,ppid,command -p <pid>   (or pstree -p <pid> from Homebrew)
-CLI: files/sockets held by a process	lsof -p <pid>  ;  lsof -iTCP -P -n -a -p <pid>
-Where does the CLI cache team settings / model configs / flags?	~/.cache/devin/ (team_settings.bin, model_configs.bin, cli/unleash_definitions.*.bin)
-MDM-managed system policy file (Linux)	/etc/devin/system.json
 Keep Devin working on an objective across turns until it reports done or blocked	/goal <objective>   (then /goal resume · /goal clear; pauses after 50 turns)
-Message a running turn without cancelling it	just type and press Enter (steering); Cmd+Enter / Ctrl+Enter queues it for after the turn
+How do you interrupt a running turn without losing progress?	A new message interrupts the turn immediately without losing progress on long-running commands.
 Ctrl+C with text in the input vs with an empty input	clears the draft vs cancels the running task
-Move the session history database off a network home directory	DEVIN_SESSIONS_DIR=<dir>
-Config key for the model that subagent_explore and custom subagents use	agent.subagent_model
-Hooks that run around context compaction	PreCompact / PostCompact (matchers: manual, auto)
+For shared NFS/SMB homes, what does DEVIN_SESSION_STORE=files do, and how does DEVIN_SESSIONS_DIR differ?	Experimental `DEVIN_SESSION_STORE=files` uses a folder of files instead of SQLite for shared NFS/SMB homes; `DEVIN_SESSIONS_DIR=<dir>` moves the session store.
 Find which config file or plugin an MCP server came from	devin mcp list / devin mcp get <name> show a Source: line
-Install a GitHub repo that only ships skills/<name>/SKILL.md	devin plugins install owner/repo  (installs as a skills-only plugin named after the repo)
-Proxy cannot handle compressed API requests	"proxy": {"gzip": false} in config.json
-Start a cloud session with a subcommand instead of a flag	devin cloud  (same as --cloud; never asks for directory trust)
+What happens to a local session when its CLI or Desktop client closes?	A local session keeps running in a shared background daemon after its client closes; other clients can join and `devin -r` reopens it. The daemon exits about 10 minutes after its last session and client are gone.
+What choices does an interactive tool approval prompt offer?	Choose Allow, Bypass mode, or Deny. On Allow, left or right (or keys 1-4) selects Once, Session, Project, or Always; press `e` to edit the command before approving.
+With sandboxing enabled, what does an enterprise domain allowlist do?	With the sandbox on, an enterprise domain allowlist is a hard limit: domains outside the list are blocked, not prompted.

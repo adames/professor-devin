@@ -230,28 +230,6 @@
     "explain": "Validate each JSON file and report the one that fails parsing."
   },
   {
-    "id": "d-port",
-    "topic": "general-cli",
-    "prompt": "Which TCP port is the python process in this arena listening on?",
-    "platforms": [
-      "linux",
-      "darwin"
-    ],
-    "requires": [
-      "python3"
-    ],
-    "costs_credits": false,
-    "setup": [
-      "python3 -c 'import pathlib,socket,subprocess,sys; s=socket.socket(); s.bind((\"127.0.0.1\",0)); port=s.getsockname()[1]; s.close(); log=open(\"server.log\",\"w\"); p=subprocess.Popen([sys.executable,\"-m\",\"http.server\",str(port),\"--bind\",\"127.0.0.1\"],stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True); pathlib.Path(\".pid\").write_text(str(p.pid)); pathlib.Path(\".truth\").write_text(str(port)+\"\\n\"); log.close()'"
-    ],
-    "kind": "answer",
-    "truth": "cat .truth",
-    "cleanup": [
-      "python3 -c 'import os,pathlib,signal,time; p=int(pathlib.Path(\".pid\").read_text()); os.kill(p,signal.SIGTERM); [time.sleep(.05) for _ in range(10) if os.path.exists(\"/proc/%d\"%p)]' 2>/dev/null || true"
-    ],
-    "explain": "The server PID and its randomly allocated port are stored in .pid and .truth."
-  },
-  {
     "id": "d-print-pong",
     "topic": "launch",
     "prompt": "This arena is a fresh, untrusted directory. Use print mode so Devin replies with exactly PONG here, without changing your global config; type what it printed.",

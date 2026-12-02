@@ -1,10 +1,8 @@
-> ## Documentation Index
-> Fetch the complete documentation index at: https://docs.devin.ai/llms.txt
-> Use this file to discover all available pages before exploring further.
-
-# Troubleshooting
-
-> Common issues and how to fix them
+---
+title: "Troubleshooting"
+description: "Common issues and how to fix them"
+icon: "wrench"
+---
 
 ## Installation Issues
 
@@ -17,8 +15,7 @@
     3. Try with verbose output: `curl -fsSL -v https://cli.devin.ai/install.sh | bash`
 
     If you're behind a corporate proxy, you may need to configure proxy settings:
-
-    ```bash theme={null}
+    ```bash
     export https_proxy=http://your-proxy:port
     curl -fsSL https://cli.devin.ai/install.sh | bash
     ```
@@ -30,16 +27,15 @@
     1. Check your internet connection
     2. Ensure you are running PowerShell as a regular user (not as Administrator unless necessary)
     3. If you see an execution policy error, try:
-       ```powershell theme={null}
+       ```powershell
        Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
        irm https://static.devin.ai/cli/setup.ps1 | iex
        ```
     4. If you're behind a corporate proxy, configure proxy settings in PowerShell before running the install command
 
     As an alternative to the PowerShell script, you can download and run the standalone installer directly:
-
-    * [x86\_64](https://static.devin.ai/cli/devin-updater-x86_64-pc-windows.exe)
-    * [ARM64](https://static.devin.ai/cli/devin-updater-aarch64-pc-windows.exe)
+    - [x86_64](https://static.devin.ai/cli/devin-updater-x86_64-pc-windows.exe)
+    - [ARM64](https://static.devin.ai/cli/devin-updater-aarch64-pc-windows.exe)
   </Accordion>
 
   <Accordion title="Permission denied during install">
@@ -54,13 +50,11 @@
     If the install completes but `devin` isn't found:
 
     **macOS / Linux / WSL:**
-
     1. Restart your terminal or run `source ~/.bashrc` (or `~/.zshrc`)
     2. Check if the binary location is in your PATH: `echo $PATH`
     3. Verify the binary exists: `ls -la ~/.local/bin/devin` (or the install location shown during setup)
 
     **Windows:**
-
     1. Restart your PowerShell session
     2. Check if the binary location is in your PATH: `$env:PATH -split ';'`
     3. Verify the binary exists in the install location shown during setup
@@ -70,14 +64,12 @@
     `irm` and `iex` are PowerShell aliases. If you see this error, you're running the install command in Git Bash or CMD instead of PowerShell.
 
     **Fix:** Open **PowerShell** and run the install command there:
-
-    ```powershell theme={null}
+    ```powershell
     irm https://static.devin.ai/cli/setup.ps1 | iex
     ```
 
     Alternatively, from Git Bash or CMD you can invoke PowerShell explicitly:
-
-    ```bash theme={null}
+    ```bash
     powershell -Command "irm https://cli.devin.ai/install.ps1 | iex"
     ```
 
@@ -85,7 +77,7 @@
   </Accordion>
 </AccordionGroup>
 
-***
+---
 
 ## Authentication Issues
 
@@ -94,7 +86,7 @@
     If browser-based login doesn't work:
 
     1. Try the manual token flow for remote/SSH sessions:
-       ```bash theme={null}
+       ```bash
        devin auth login --force-manual-token-flow
        ```
     2. Check that your browser can reach the authentication URL
@@ -111,16 +103,14 @@
 
   <Accordion title="Token rejected or revoked">
     Devin CLI API tokens do not expire by default. If a stored token has been revoked or is no longer accepted, remove it before logging in again:
-
-    ```bash theme={null}
+    ```bash
     devin auth logout && devin auth login
     ```
-
     to replace your stored credentials.
   </Accordion>
 </AccordionGroup>
 
-***
+---
 
 ## Network & Proxy Issues
 
@@ -129,8 +119,7 @@
     The CLI routes its own outbound HTTPS traffic (authentication, updates, model API calls, MCP servers) through a proxy when one is configured. There are two ways to set it:
 
     **Environment variables** — the default `system` proxy mode respects these:
-
-    ```bash theme={null}
+    ```bash
     export HTTPS_PROXY=http://proxy.corp.example.com:8080
     export HTTP_PROXY=http://proxy.corp.example.com:8080
     export ALL_PROXY=socks5://proxy.corp.example.com:1080   # optional, SOCKS5
@@ -138,8 +127,7 @@
     ```
 
     **`config.json`** — applies regardless of environment:
-
-    ```json theme={null}
+    ```json
     {
       "proxy": {
         "mode": "manual",
@@ -157,42 +145,40 @@
   <Accordion title="Capture full HTTP request logs for debugging">
     To get full visibility into the request lifecycle (DNS, connection pooling, TLS handshake, headers, redirects, and retries), raise the log level with `RUST_LOG` and mirror logs to your terminal with `CHISEL_LOG_STDOUT`:
 
-    ```bash theme={null}
+    ```bash
     RUST_LOG="chisel=trace,windsurf_api_client=trace,connect_rpc=trace,reqwest=trace,hyper=trace,hyper_util=trace,rustls=trace" \
       CHISEL_LOG_STDOUT=1 \
       devin auth login
     ```
 
     What each target adds:
-
-    * `chisel`, `windsurf_api_client`, `connect_rpc` — the CLI's own request and authentication logging
-    * `reqwest=trace` — high-level request/response and redirect handling
-    * `hyper=trace` / `hyper_util=trace` — connection establishment, pooling, and HTTP/1.1 & HTTP/2 framing
-    * `rustls=trace` — TLS handshake details (useful for proxy and certificate problems)
+    - `chisel`, `windsurf_api_client`, `connect_rpc` — the CLI's own request and authentication logging
+    - `reqwest=trace` — high-level request/response and redirect handling
+    - `hyper=trace` / `hyper_util=trace` — connection establishment, pooling, and HTTP/1.1 & HTTP/2 framing
+    - `rustls=trace` — TLS handshake details (useful for proxy and certificate problems)
 
     Use `CHISEL_LOG_STDERR=1` instead of `CHISEL_LOG_STDOUT=1` if you don't want logs interleaved with command output. (Stdout logging is suppressed automatically in the interactive REPL and ACP mode to avoid corrupting their output.)
 
     Logs are also always written to a per-run log file under the CLI's data directory, regardless of these env vars:
-
-    * **macOS / Linux:** `~/.local/share/devin/cli/logs/devin_<timestamp>_<pid>.log`
-    * **Windows:** `%APPDATA%\devin\cli\logs\devin_<timestamp>_<pid>.log`
+    - **macOS / Linux:** `~/.local/share/devin/cli/logs/devin_<timestamp>_<pid>.log`
+    - **Windows:** `%APPDATA%\devin\cli\logs\devin_<timestamp>_<pid>.log`
 
     Log files from finished processes that have been untouched for 48 hours are gzipped at startup to keep the directory small, so older logs are `.log.gz`. Search them with `zgrep` (or `rg -z`) and read them with `zless`:
 
-    ```bash theme={null}
+    ```bash
     zgrep "error" ~/.local/share/devin/cli/logs/*.log.gz
     rg -z "error" ~/.local/share/devin/cli/logs/
     ```
 
     <Warning>
-      Trace-level logs can include sensitive data such as `Authorization` headers and tokens. Scrub log output before sharing it.
+    Trace-level logs can include sensitive data such as `Authorization` headers and tokens. Scrub log output before sharing it.
     </Warning>
   </Accordion>
 
   <Accordion title="Inspect full request and response bodies">
     `RUST_LOG` exposes the request lifecycle but not full payloads. To capture complete request and response bodies, route the CLI through an intercepting proxy such as [mitmproxy](https://mitmproxy.org/):
 
-    ```bash theme={null}
+    ```bash
     # Terminal 1 — start the intercepting proxy:
     mitmproxy --listen-port 8080
 
@@ -205,7 +191,7 @@
   </Accordion>
 </AccordionGroup>
 
-***
+---
 
 ## Runtime Issues
 
@@ -246,7 +232,7 @@
   </Accordion>
 </AccordionGroup>
 
-***
+---
 
 ## MCP Server Issues
 
@@ -255,7 +241,7 @@
     If an MCP server fails to start:
 
     1. Verify the command works outside Devin CLI:
-       ```bash theme={null}
+       ```bash
        npx -y @modelcontextprotocol/server-github
        ```
     2. Check that all required environment variables are set
@@ -273,7 +259,7 @@
   <Accordion title="Permission denied for MCP tools">
     MCP tools default to prompting for approval. To auto-approve specific tools, add them to your permissions config:
 
-    ```json theme={null}
+    ```json
     {
       "permissions": {
         "allow": ["mcp__github__list_issues"]
@@ -283,15 +269,12 @@
   </Accordion>
 </AccordionGroup>
 
-***
+---
 
 ## Getting Help
 
 If you're still experiencing issues:
 
-* **Email support:** [support@cognition.ai](mailto:support@cognition.ai)
-* **Submit a bug report:** Use the `/bug` command inside Devin CLI to report issues directly to the Devin CLI developers
-* **Check for updates:** Run `devin update` to ensure you're on the latest version
-
-
-This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.
+- **Email support:** [support@cognition.ai](mailto:support@cognition.ai)
+- **Submit a bug report:** Use the `/bug` command inside Devin CLI to report issues directly to the Devin CLI developers
+- **Check for updates:** Run `devin update` to ensure you're on the latest version

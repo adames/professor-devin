@@ -1,6 +1,6 @@
 Manage Declarative Repo Setup (environment blueprints, sandbox sessions, and builds)
 
-Usage: devin cloud drs <COMMAND>
+Usage: devin cloud drs [OPTIONS] <COMMAND>
 
 Commands:
   whoami            Print the current DRS configuration (org, API endpoint, auth status)
@@ -17,4 +17,14 @@ Commands:
   help              Print this message or the help of the given subcommand(s)
 
 Options:
-  -h, --help  Print help
+      --process-model <PROCESS_MODEL>
+          Where local agents run
+          
+          Overrides the `process_model` setting, or the default, for this run.
+
+          Possible values:
+          - daemon:     In the background daemon, shared by `devin` commands and started if needed
+          - in-process: Inside this command, with no background daemon
+
+  -h, --help
+          Print help (see a summary with '-h')

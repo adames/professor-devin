@@ -1,9 +1,20 @@
 Remove stored OAuth credentials for an MCP server
 
-Usage: devin mcp logout <NAME>
+Usage: devin mcp logout [OPTIONS] <NAME>
 
 Arguments:
-  <NAME>  Server name to logout from
+  <NAME>
+          Server name to logout from
 
 Options:
-  -h, --help  Print help
+      --process-model <PROCESS_MODEL>
+          Where local agents run
+          
+          Overrides the `process_model` setting, or the default, for this run.
+
+          Possible values:
+          - daemon:     In the background daemon, shared by `devin` commands and started if needed
+          - in-process: Inside this command, with no background daemon
+
+  -h, --help
+          Print help (see a summary with '-h')
