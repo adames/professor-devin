@@ -3,5 +3,17 @@ Check for updates and optionally install them
 Usage: devin update [OPTIONS]
 
 Options:
-      --force  Force re-install even if already on the latest version
-  -h, --help   Print help
+      --force
+          Force re-install even if already on the latest version
+
+      --process-model <PROCESS_MODEL>
+          Where local agents run
+          
+          Overrides the `process_model` setting, or the default, for this run.
+
+          Possible values:
+          - daemon:     In the background daemon, shared by `devin` commands and started if needed
+          - in-process: Inside this command, with no background daemon
+
+  -h, --help
+          Print help (see a summary with '-h')

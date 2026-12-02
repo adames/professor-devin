@@ -1,15 +1,25 @@
 Manage plugins (install, list, info, update, remove)
 
-Usage: devin plugins <COMMAND>
+Usage: devin plugins [OPTIONS] <COMMAND>
 
 Commands:
   install  Install a plugin from a source (auto-installs its required plugins)
   list     List installed plugins with their version and blocked status
   info     Show a plugin's skills, hooks, rules, and its required/optional/forbidden lists
   update   Re-fetch and re-install a plugin (or all plugins) at the latest HEAD
-  remove   Remove an installed plugin (auto-installed requireds are left in place)
+  remove   Remove an installed plugin (and the auto-installed requireds nothing else needs)
   prune    Prune plugin requirements from repos that no longer exist on disk, then garbage-collect any plugin content no live scope still requires
   help     Print this message or the help of the given subcommand(s)
 
 Options:
-  -h, --help  Print help
+      --process-model <PROCESS_MODEL>
+          Where local agents run
+          
+          Overrides the `process_model` setting, or the default, for this run.
+
+          Possible values:
+          - daemon:     In the background daemon, shared by `devin` commands and started if needed
+          - in-process: Inside this command, with no background daemon
+
+  -h, --help
+          Print help (see a summary with '-h')

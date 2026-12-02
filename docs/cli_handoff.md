@@ -1,10 +1,9 @@
-> ## Documentation Index
-> Fetch the complete documentation index at: https://docs.devin.ai/llms.txt
-> Use this file to discover all available pages before exploring further.
-
-# Hand off to cloud Devins
-
-> Hand off a task from the Devin CLI to a cloud Devin session with /handoff, and bring a cloud session's pull request back to your machine.
+---
+title: "Hand off to cloud Devins"
+description: "Hand off a task from the Devin CLI to a cloud Devin session with /handoff, and bring a cloud session's pull request back to your machine."
+keywords: ["Devin CLI handoff", "/handoff", "hand off to cloud", "cloud to local", "Devin Cloud session"]
+icon: "share-from-square"
+---
 
 When a task outgrows your local machine — or you want Devin to keep working while you step away — use the built-in `/handoff` command to transfer the current session to a cloud [Devin session](/get-started/first-run). The cloud session gets its own VM with a shell, browser, and full repo access, so it can keep going after you close your laptop.
 
@@ -22,26 +21,26 @@ The Devin CLI packages up the conversation context and your current git branch, 
 
 Hand a task off when it needs more than your local terminal, or when you want it to run in the background:
 
-* **VM or server** — running a dev server, hitting endpoints, Docker builds
-* **Browser** — screenshots, OAuth flows, end-to-end tests, scraping
-* **CI/CD** — pipeline debugging, deployments, infrastructure changes
-* **Long-running work** — migrations, batch jobs, large refactors
-* **Parallel execution** — offload work to the cloud while you keep coding locally
+- **VM or server** — running a dev server, hitting endpoints, Docker builds
+- **Browser** — screenshots, OAuth flows, end-to-end tests, scraping
+- **CI/CD** — pipeline debugging, deployments, infrastructure changes
+- **Long-running work** — migrations, batch jobs, large refactors
+- **Parallel execution** — offload work to the cloud while you keep coding locally
 
 ## What carries over
 
 The cloud session starts in a fresh VM, so the CLI includes everything it needs to pick up the thread:
 
-* **Repo and branch** — so the cloud session clones the right repo and checks out the branch you're on.
-* **Conversation context** — what you and Devin have been working on in the current session.
-* **Uncommitted changes** — your work-in-progress diff carries over. Commit or stash anything you don't want sent.
+- **Repo and branch** — so the cloud session clones the right repo and checks out the branch you're on.
+- **Conversation context** — what you and Devin have been working on in the current session.
+- **Uncommitted changes** — your work-in-progress diff carries over. Commit or stash anything you don't want sent.
 
 ## Hand off back to local
 
 `/handoff` also works the other way. In a [cloud session](/cli/cloud) — started with `devin --cloud` or resumed with `devin --cloud --resume <url>` — `/handoff` fetches the session's pull request branch, switches your checkout to it, and starts a local session on that code, so you can finish the last mile on your machine.
 
 <Note>
-  Not using the Devin CLI? You can hand off from Claude Code, Codex, Cursor, or any coding agent — and from plain shell scripts — with the open-source [Devin Handoff](https://github.com/club-cog/devin-handoff) plugin. See [Hand off to Devin](/work-with-devin/devin-handoff) for setup and usage across every agent.
+  Not using the Devin CLI? Claude Code, Codex, Cursor, or any coding agent can hand off through the Devin API. See [Hand off to Devin](/work-with-devin/devin-handoff) for setup and the prompt to use.
 </Note>
 
 ## Related resources
@@ -50,15 +49,7 @@ The cloud session starts in a fresh VM, so the CLI includes everything it needs 
   <Card title="Cloud CLI" icon="cloud" href="/cli/cloud">
     Create, steer, and resume cloud sessions from the terminal
   </Card>
-
   <Card title="Hand off to Devin" icon="share-from-square" href="/work-with-devin/devin-handoff">
     Hand off from any coding agent, not just the Devin CLI
   </Card>
-
-  <Card title="Devin Handoff on GitHub" icon="github" href="https://github.com/club-cog/devin-handoff">
-    Source, install guides, and the full script reference
-  </Card>
 </CardGroup>
-
-
-This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

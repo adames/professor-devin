@@ -48,7 +48,7 @@
         ],
         "evidence": false,
         "source": "recorded",
-        "output": "devin 3000.11.3 (9c803229faa4)"
+        "output": "devin 3000.15.14 (cfa79668e1a5)"
       },
       {
         "id": "ls",
@@ -145,7 +145,7 @@
         ],
         "evidence": false,
         "source": "recorded",
-        "output": "devin 3000.11.3 (9c803229faa4)"
+        "output": "devin 3000.15.14 (cfa79668e1a5)"
       }
     ],
     "unknown_output": "(no useful output)",
@@ -255,75 +255,5 @@
     "explain": "Generalized from a real case. Did NOT reproduce with Git Bash; MKS is the leading suspect, unconfirmed. Say so when you report it.",
     "source": "R-WIN-BASH",
     "confidence": "hypothesis"
-  },
-  {
-    "id": "sup-s-ws-transition",
-    "topic": "debug",
-    "title": "Workspace disappears, two windows next launch",
-    "ticket": "I open my saved .code-workspace, start a Devin Local chat, and the title changes to 'Untitled (Workspace)'. Next time I open Devin I get two windows.",
-    "prompt": "PS C:\\Users\\dev> ",
-    "turns": 6,
-    "commands": [
-      {
-        "id": "grep-transition",
-        "match": [
-          "rg .*workspace transition.*",
-          "grep .*workspace transition.*",
-          "select-string .*workspace transition.*",
-          "findstr .*workspace transition.*"
-        ],
-        "evidence": true,
-        "source": "recorded",
-        "output": "renderer.log: ChatSessionStore: Workspace transition c0edaf53... -> 6de94059..."
-      },
-      {
-        "id": "tasklist-acp",
-        "match": [
-          "tasklist.*"
-        ],
-        "evidence": true,
-        "source": "simulated",
-        "output": "(4 devin ACP processes: 2 per window)"
-      },
-      {
-        "id": "ls-logs",
-        "match": [
-          "ls .*logs.*",
-          "dir .*logs.*",
-          "get-childitem .*logs.*"
-        ],
-        "evidence": false,
-        "source": "simulated",
-        "output": "20260929T181900\\window1\\  20260929T181900\\window2\\"
-      }
-    ],
-    "unknown_output": "(no useful output)",
-    "root_cause": {
-      "q": "What triggers the workspace switch?",
-      "choices": [
-        "Sending the first Devin Local message (chat init)",
-        "Pressing Ctrl+G to change mode",
-        "A corrupt .code-workspace file",
-        "Two Desktop installs"
-      ],
-      "answer": 0
-    },
-    "fix": {
-      "q": "Best response today?",
-      "choices": [
-        "Report it with renderer.log 'Workspace transition' lines + repro steps; workaround: reopen the saved workspace",
-        "Delete %APPDATA%\\Devin",
-        "Disable ACP",
-        "Reinstall Windows"
-      ],
-      "answer": 0
-    },
-    "optimal": [
-      "rg -i \"workspace transition\" logs",
-      "tasklist"
-    ],
-    "explain": "Generalized from a real case, reproduced 2/2. Trigger confirmed; internal mechanism not confirmed from source. The 'recorded' log line is from the real repro (ids truncated there).",
-    "source": "R-WS-TRANSITION",
-    "confidence": "trigger confirmed; mechanism hypothesis"
   }
 ]

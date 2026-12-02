@@ -1,12 +1,29 @@
-Remove an installed plugin (auto-installed requireds are left in place)
+Remove an installed plugin (and the auto-installed requireds nothing else needs)
 
 Usage: devin plugins remove [OPTIONS] <NAME>
 
 Arguments:
-  <NAME>  The installed plugin name (or a disambiguated `owner/repo` label when several installed plugins share the same name)
+  <NAME>
+          The installed plugin name (or a disambiguated `owner/repo` label when several installed plugins share the same name)
 
 Options:
-      --force  Remove even if another installed plugin or a governance config still requires it. A governance-required plugin is reinstalled on the next session in the requiring scope
-      --local  Remove from this machine only. Fails for plugins that are in your personal plugins
-  -y, --yes    Skip the interactive cloud-removal confirmation
-  -h, --help   Print help
+      --force
+          Remove even if a governance config still requires it; it is reinstalled on the next session in the requiring scope. A plugin another installed plugin requires stays until that plugin is removed
+
+      --local
+          Remove from this machine only. Fails for plugins that are in your personal plugins
+
+  -y, --yes
+          Skip the interactive cloud-removal confirmation
+
+      --process-model <PROCESS_MODEL>
+          Where local agents run
+          
+          Overrides the `process_model` setting, or the default, for this run.
+
+          Possible values:
+          - daemon:     In the background daemon, shared by `devin` commands and started if needed
+          - in-process: Inside this command, with no background daemon
+
+  -h, --help
+          Print help (see a summary with '-h')

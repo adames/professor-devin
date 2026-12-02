@@ -1,14 +1,13 @@
-> ## Documentation Index
-> Fetch the complete documentation index at: https://docs.devin.ai/llms.txt
-> Use this file to discover all available pages before exploring further.
-
-# Creating Skills
-
-> Full reference for the Devin CLI SKILL.md format: frontmatter options, allowed-tools auto-approval, permissions, and subagent skills.
+---
+title: "Creating Skills"
+description: "Full reference for the Devin CLI SKILL.md format: frontmatter options, allowed-tools auto-approval, permissions, and subagent skills."
+icon: "plus"
+keywords: ["Devin CLI skills", "SKILL.md", "allowed-tools", "skill permissions", "subagent skills", "skill frontmatter"]
+---
 
 Skills are defined as `SKILL.md` files inside a named directory. This page covers everything you need to know to write effective skills.
 
-***
+---
 
 ## File Structure
 
@@ -35,14 +34,14 @@ Place skills in the appropriate directory depending on scope:
 The directory name is the skill's identifier (used for `/my-skill` invocation). The `SKILL.md` file contains optional YAML frontmatter and the skill's prompt content.
 
 <Note>
-  On Windows, `%APPDATA%` typically resolves to `C:\Users\<YourUser>\AppData\Roaming`.
+On Windows, `%APPDATA%` typically resolves to `C:\Users\<YourUser>\AppData\Roaming`.
 </Note>
 
-***
+---
 
 ## Frontmatter Reference
 
-```yaml theme={null}
+```yaml
 ---
 name: my-skill
 description: What this skill does (shown in completions)
@@ -71,7 +70,7 @@ Your prompt content goes here...
 ### All Frontmatter Fields
 
 | Field | Type | Default | Description |
-| - | - | - | - |
+|-------|------|---------|-------------|
 | `name` | string | directory name | Display name of the skill |
 | `description` | string | none | Shown in slash command completions |
 | `argument-hint` | string | none | Hint shown after the command name (e.g., `[filename]`) |
@@ -82,13 +81,13 @@ Your prompt content goes here...
 | `permissions` | object | inherit | Permission overrides for this skill. Not applied when the skill runs as a subagent |
 | `triggers` | list | `[user, model]` | How the skill can be invoked |
 
-***
+---
 
 ## Model Override
 
 Use the `model` field to run a skill with a different model than the one active in the current session. This is useful for using a faster model for simple tasks or a more capable model for complex ones:
 
-```yaml theme={null}
+```yaml
 ---
 name: quick-fix
 description: Fast lint fix using a lightweight model
@@ -100,12 +99,12 @@ Fix the lint errors in the current file.
 
 The model name uses the same values as the `--model` CLI flag (e.g., `opus`, `sonnet`, `swe`, `codex`). See [Models](/cli/models) for the full list.
 
-***
+---
 
 ## Running Skills as Subagents
 
 <Warning>
-  Running skills as subagents is **experimental**. The `subagent` and `agent` frontmatter fields may change in future releases.
+Running skills as subagents is **experimental**. The `subagent` and `agent` frontmatter fields may change in future releases.
 </Warning>
 
 By default, a skill's prompt is injected into the current conversation — the agent processes it inline. You can instead run a skill as a **subagent**, which spawns an independent worker with its own context window. This is useful for skills that perform focused, self-contained tasks where you don't want the output to clutter the main conversation.
@@ -116,7 +115,7 @@ There are two ways to run a skill as a subagent:
 
 Set `subagent: true` to run the skill as a subagent using the default `subagent_general` profile:
 
-```yaml theme={null}
+```yaml
 ---
 name: deep-research
 description: Thorough codebase research on a topic
@@ -133,14 +132,14 @@ Report all findings with specific file paths and line numbers.
 When invoked, this skill spawns a foreground subagent that runs the skill's prompt as its task. The parent agent waits for the subagent to complete, then reads and summarizes the results.
 
 <Warning>
-  When a skill runs as a subagent, its `allowed-tools` and `permissions` frontmatter are **not** applied. The subagent runs with the tool set of its profile — `subagent_general` has access to all tools. To limit which tools a subagent skill can use, define a [custom subagent profile](/cli/subagents#custom-subagents) with `allowed-tools` and reference it with `agent:` instead of `subagent: true`.
+When a skill runs as a subagent, its `allowed-tools` and `permissions` frontmatter are **not** applied. The subagent runs with the tool set of its profile — `subagent_general` has access to all tools. To limit which tools a subagent skill can use, define a [custom subagent profile](/cli/subagents#custom-subagents) with `allowed-tools` and reference it with `agent:` instead of `subagent: true`.
 </Warning>
 
 ### `agent: <profile>`
 
 Use the `agent` field to run the skill as a subagent with a specific [custom subagent profile](/cli/subagents#custom-subagents):
 
-```yaml theme={null}
+```yaml
 ---
 name: review-pr
 description: Review the current PR using the reviewer subagent
@@ -153,11 +152,11 @@ Review the staged changes for correctness, security, and style issues.
 The `agent` value must match the name of a registered subagent profile (either built-in like `subagent_explore` / `subagent_general`, or a custom profile you've defined). The subagent inherits the profile's system prompt, tool restrictions, and model — while the skill's content becomes the task. A custom profile's `allowed-tools` is a true restriction (unlisted tools are unavailable to the subagent), so this is the way to run a skill with a limited tool set.
 
 <Note>
-  If both `agent` and `subagent` are set, `agent` takes precedence. The `model` field on the skill overrides the subagent profile's model when both are specified.
+If both `agent` and `subagent` are set, `agent` takes precedence. The `model` field on the skill overrides the subagent profile's model when both are specified.
 </Note>
 
 <Note>
-  Skills running as subagents do not spawn nested subagents — if the skill is already executing inside a subagent, it runs inline instead to prevent infinite recursion.
+Skills running as subagents do not spawn nested subagents — if the skill is already executing inside a subagent, it runs inline instead to prevent infinite recursion.
 </Note>
 
 ### Orchestrating Subagents Using Skills
@@ -166,7 +165,7 @@ Because skills can run as subagents, you can use them to orchestrate multi-step 
 
 For example, here are two subagent skills and an orchestrator that coordinates them:
 
-```markdown theme={null}
+```markdown
 ---
 name: research-changes
 description: Research recent code changes and their impact
@@ -182,7 +181,7 @@ Analyze the recent changes in this repository:
 Report your findings with specific file paths and commit references.
 ```
 
-```markdown theme={null}
+```markdown
 ---
 name: validate-tests
 description: Run tests and validate coverage for recent changes
@@ -199,7 +198,7 @@ Validate the test suite for the project:
 Report which tests pass, which fail, and any coverage gaps.
 ```
 
-```markdown theme={null}
+```markdown
 ---
 name: health-check
 description: Full project health check — research changes then validate tests
@@ -219,19 +218,19 @@ Invoking `/health-check` runs the orchestrator in the main agent. It calls `/res
 
 A subagent skill will **never** use a subagent when calling other skills, even if those skills have `subagent: true` — they run inline instead. This means you don't need to worry about unbounded nesting. The orchestration pattern is always one level deep: the orchestrator spawns subagents, and those subagents execute everything else inline.
 
-***
+---
 
 ## Prompt Content
 
 The body of the SKILL.md file (after the frontmatter) is the prompt that gets injected when the skill is invoked.
 
-***
+---
 
 ## Permissions
 
 Skills can define their own permission scope using the same syntax as the main permissions config:
 
-```yaml theme={null}
+```yaml
 permissions:
   allow:
     - Read(src/**)
@@ -244,28 +243,27 @@ permissions:
 ```
 
 **How skill permissions work:**
-
-* `allow` — These scopes are auto-approved during skill execution
-* `deny` — These scopes are blocked during skill execution
-* `ask` — These scopes always prompt the user
+- `allow` — These scopes are auto-approved during skill execution
+- `deny` — These scopes are blocked during skill execution
+- `ask` — These scopes always prompt the user
 
 `deny` is the way to hard-block a tool for an inline skill. Tool-name entries such as `exec` or `edit` block the entire tool, and `mcp__server__tool` patterns block MCP tools — see [Tool-Based Permissions](/cli/reference/permissions#tool-based-permissions).
 
 <Note>
-  Skill permissions are additive to (not replacing) the session's base permissions. A skill cannot grant permissions that are denied at a higher level (project or organization config).
+Skill permissions are additive to (not replacing) the session's base permissions. A skill cannot grant permissions that are denied at a higher level (project or organization config).
 </Note>
 
 <Note>
-  Skill permissions apply only when the skill runs inline. They are not applied when the skill runs as a subagent (`subagent: true` or `agent:`).
+Skill permissions apply only when the skill runs inline. They are not applied when the skill runs as a subagent (`subagent: true` or `agent:`).
 </Note>
 
-***
+---
 
 ## Auto-Approved Tools
 
 `allowed-tools` lists tools that are auto-approved while the skill runs, so the agent can use them without a permission prompt:
 
-```yaml theme={null}
+```yaml
 allowed-tools:
   - read
   - grep
@@ -276,7 +274,7 @@ Each entry is equivalent to a `permissions.allow` entry for that tool name. Avai
 
 You can also auto-approve MCP tools:
 
-```yaml theme={null}
+```yaml
 allowed-tools:
   - read
   - mcp__github__list_issues
@@ -284,21 +282,21 @@ allowed-tools:
 ```
 
 <Warning>
-  `allowed-tools` is **not** a restriction. Tools that are not listed remain available to the skill and go through the normal permission checks (prompting the user, or running without a prompt if the session's permissions already allow them). Omitting `allowed-tools` changes nothing about which tools the skill can use — it only means no tool is pre-approved.
+`allowed-tools` is **not** a restriction. Tools that are not listed remain available to the skill and go through the normal permission checks (prompting the user, or running without a prompt if the session's permissions already allow them). Omitting `allowed-tools` changes nothing about which tools the skill can use — it only means no tool is pre-approved.
 
-  To actually prevent a skill from using a tool:
+To actually prevent a skill from using a tool:
 
-  * For inline skills, add the tool name to `permissions.deny` (see [Permissions](#permissions)).
-  * For subagent skills, define a [custom subagent profile](/cli/subagents#custom-subagents) with `allowed-tools` and run the skill with `agent: <profile>`. On a subagent profile, `allowed-tools` restricts the tool set; on a skill, it does not.
+- For inline skills, add the tool name to `permissions.deny` (see [Permissions](#permissions)).
+- For subagent skills, define a [custom subagent profile](/cli/subagents#custom-subagents) with `allowed-tools` and run the skill with `agent: <profile>`. On a subagent profile, `allowed-tools` restricts the tool set; on a skill, it does not.
 </Warning>
 
-***
+---
 
 ## Examples
 
 ### Code Review Skill
 
-```markdown theme={null}
+```markdown
 ---
 name: review
 description: Review staged changes for issues
@@ -326,7 +324,7 @@ Provide a summary with specific line references.
 
 ### Component Generator
 
-```markdown theme={null}
+```markdown
 ---
 name: component
 description: Generate a React component from a description
@@ -353,7 +351,7 @@ Create a new React component using the name the user provides:
 
 ### Deployment Checklist
 
-```markdown theme={null}
+```markdown
 ---
 name: deploy
 description: Run through the deployment checklist
@@ -382,7 +380,7 @@ Report the status of each step. If anything fails, stop and explain the issue.
 
 ### Search Expert
 
-```markdown theme={null}
+```markdown
 ---
 name: find
 description: Find relevant code across the project
@@ -403,7 +401,7 @@ Provide relevant file paths and code snippets.
 Explain how the pieces connect.
 ```
 
-***
+---
 
 ## Tips
 
@@ -411,19 +409,13 @@ Explain how the pieces connect.
   <Card title="Keep prompts focused" icon="bullseye">
     A skill should do one thing well. Create multiple skills rather than one mega-skill.
   </Card>
-
   <Card title="Include examples" icon="lightbulb">
     Show the agent what good output looks like in your prompt.
   </Card>
-
   <Card title="Deny what a skill must not do" icon="shield">
     Use `permissions.deny` (or a custom subagent profile) to block tools. `allowed-tools` only skips prompts.
   </Card>
-
   <Card title="Test with /skill-name" icon="play">
     Invoke your skill and iterate on the prompt until the output is what you want.
   </Card>
 </CardGroup>
-
-
-This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

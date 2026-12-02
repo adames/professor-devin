@@ -8,7 +8,7 @@ facts come from and how to add more practice.
 ## Where the facts come from
 
 I use the captured help files in `content/help/` for Devin commands and flags.
-They come from Devin CLI 3000.11.92. If I update the CLI version, I capture its
+They come from Devin CLI 3000.15.14. If I update the CLI version, I capture its
 help again and save the version output in `content/help/VERSION`.
 
 Slash-command facts come from the documentation snapshots under `../docs/`,
@@ -58,7 +58,7 @@ A command card has these fields:
 
 - `id`: unique name for the card.
 - `category`: one of `launch`, `sessions`, `auth`, `config-rules`, `skills`,
-  `mcp`, `plugins`, `models`, `cloud`, `maintenance`, `integration`, `slash`,
+  `mcp`, `plugins`, `models`, `cloud`, `maintenance`, `slash`,
   or `shell`.
 - `tier`: 1, 2, or 3.
 - `task`: a concrete goal in plain English. Don't put the answer flag,
@@ -102,37 +102,28 @@ Here is a command-card example. Change its ID and task before adding a copy:
 
 ### Tiers and deck coverage
 
-Tier 1 is the daily core: `devin`, `devin -- <prompt>`, `-p`, `-c`, `-r`,
-`--model`, `--permission-mode`, `devin list`, `devin auth status`,
-`devin auth login`, `devin doctor`, `devin --version`, `devin update`,
-`devin mcp list`, `devin mcp add`, `devin rules list`, `devin skills list`,
-`devin ssh`, `devin forward`, `devin models list`, the five most common
-documented slash commands, and `type -a devin`.
+The command deck is a curated core for Devin CLI 3000.15.14: 101 cards across
+12 categories. It is not meant to list every command or flag, and a new flag
+does not need a card just because it exists. Add one when it teaches a useful
+workflow, recurring decision, or likely mistake that fits the course.
 
-Tier 2 holds other useful commands. Tier 3 completes the less common parts:
-`cloud drs`, `migrate`, `acp`, `uninstall`, `setup`, `desktop`, `plugins
-prune`, MCP OAuth/header/environment options, `--gateway`, and `--config`.
+Tier 1 covers starting and resuming sessions, printing a response, common
+authentication and diagnostics, MCP setup, rules and skills, cloud access,
+and a small set of slash commands. Tier 2 adds useful secondary workflows,
+including the shared daemon and common plugin or slash operations. Tier 3 is
+reserved for the few advanced cases that round out the curated core.
 
-Tests check that every top-level command, subcommand, and help-listed flag has
-at least one card. The only automatic exclusions are `-h` and `--help`, plus
-items listed in `COVERAGE_EXEMPT`. That list is empty now. Keep it short and
-document any exception in the test.
+Tests check every answer against captured help, the selected core workflows,
+card-source citations, and curated category coverage. They do not require a
+card for every help-listed flag or path. Keep fix cards for useful traps such
+as print-mode option ordering, workspace trust, misspelled flags, and an MCP
+server with a missing name. Every corrected answer must parse, and its broken
+command must not match the answer.
 
-The deck must have cards in every category. It also includes fix cards for
-known traps: the print/trust option-order error, print mode in an untrusted
-directory, a misspelled flag, and `mcp add` without its required name.
-Every fix card's corrected answer must parse, and its broken command must not
-match the answer.
-
-The `shell` category is for general diagnostic work from `../GUIDE.md`. Current
-cards cover log lookup, live log search, JSON and config checks, process and
-socket inspection, file tracing, environment inspection, PATH checks, HTTP
-connectivity, print-mode scripting, and the diagnostic one-liners. That includes
-`type -a`, `command -v`, `rg -z`, `sudo fs_usage -w -f pathname`, `lsof -p`,
-`sqlite3 -readonly`, `jq`, `tail -F`, and `ps eww` checks. The
-diagnostic one-liners include `where bash`, `nohup`, quota-log search, and
-`pgrep -fl language_server`. I keep each answer tied to its cited GUIDE line;
-I don't add a command that the guide doesn't show.
+The `shell` category is for the focused diagnostic examples in `../GUIDE.md`:
+log lookup and search, doctor and config JSON, Devin process lookup, login-shell
+PATH checks, endpoint connectivity, and `type -a devin`. I keep each answer
+tied to its cited GUIDE line; I don't add a command that the guide doesn't show.
 
 ### How command answers are checked
 
@@ -231,7 +222,7 @@ Here is a ticket example. Replace the sample ID before saving it:
     {
       "id": "show-version",
       "match": ["devin --version"],
-      "output": "devin 3000.11.92 (7f4e64980e22)",
+      "output": "devin 3000.15.14 (cfa79668e1a5)",
       "evidence": true,
       "source": "recorded"
     }
@@ -289,9 +280,9 @@ state under `$PROFESSOR_HOME`, then `$DOJO_HOME`, then
 
 I run the tests with `python3 -m unittest discover -s tests -v` and lint with
 `flake8 --max-line-length 120 dojo.py tests/`. The tests cover parser aliases
-and option ordering, deck coverage, every command answer and fix, answer forms,
-spaced repetition, combo behavior, categories, saved state, the install
-symlink, and terminal output.
+and option ordering, curated core coverage, every retained command answer and
+fix, answer forms, spaced repetition, combo behavior, categories, saved state,
+the install symlink, and terminal output.
 
 I keep review captures in `transcripts/`:
 

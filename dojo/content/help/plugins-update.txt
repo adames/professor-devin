@@ -1,9 +1,20 @@
 Re-fetch and re-install a plugin (or all plugins) at the latest HEAD
 
-Usage: devin plugins update [NAME]
+Usage: devin plugins update [OPTIONS] [NAME]
 
 Arguments:
-  [NAME]  The plugin to update; omit to update all installed plugins
+  [NAME]
+          The plugin to update; omit to update all installed plugins
 
 Options:
-  -h, --help  Print help
+      --process-model <PROCESS_MODEL>
+          Where local agents run
+          
+          Overrides the `process_model` setting, or the default, for this run.
+
+          Possible values:
+          - daemon:     In the background daemon, shared by `devin` commands and started if needed
+          - in-process: Inside this command, with no background daemon
+
+  -h, --help
+          Print help (see a summary with '-h')

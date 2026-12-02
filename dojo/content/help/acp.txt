@@ -9,6 +9,7 @@ Options:
           Possible values:
           - summarizer: A summarizer agent with no tools. The model outputs the full summary as text and a `PostAgentIteration` cog persists it to `~/.local/share/devin/summaries/<session_id>.md` (i.e. `$XDG_DATA_HOME/devin/summaries/`)
           - review:     A code-review agent with read-only + shell tools. Reviews diffs and provides actionable feedback on correctness, style, security, performance, and completeness
+          - codemap:    A code-map generation agent with read-only tools. Explores a codebase and emits the structured `<CODEMAP>` / trace output the Windsurf code map viewer parses; routes inference to the codemap model
 
       --model <MODEL>
           Default model for every new ACP session, overriding the enterprise-configured default. Accepts the same fuzzy names as `/model` (family slug, alias, or partial name), e.g. `--model opus`.
@@ -28,6 +29,15 @@ Options:
           Relay to Devin cloud instead of running the local agent.
           
           Proxies the stdio ACP transport to the Devin cloud ACP WebSocket, so the connected host drives cloud Devin sessions. Requires a Devin account (sign in with `auth login`). `--agent-type` and `--model` only apply to the local agent and are ignored.
+
+      --process-model <PROCESS_MODEL>
+          Where local agents run
+          
+          Overrides the `process_model` setting, or the default, for this run.
+
+          Possible values:
+          - daemon:     In the background daemon, shared by `devin` commands and started if needed
+          - in-process: Inside this command, with no background daemon
 
   -h, --help
           Print help (see a summary with '-h')

@@ -3,11 +3,30 @@ Authenticate with an MCP server via OAuth
 Usage: devin mcp login [OPTIONS] <NAME>
 
 Arguments:
-  <NAME>  Server name to authenticate with
+  <NAME>
+          Server name to authenticate with
 
 Options:
-      --scopes <SCOPE,SCOPE>          OAuth scopes to request (comma-separated)
-      --oauth-client-id <ID>          Pre-registered OAuth client ID for servers that don't support dynamic client registration (e.g. GitHub)
-      --oauth-client-secret <SECRET>  OAuth client secret (for confidential clients)
-      --oauth-resource <RESOURCE>     Override the RFC 8707 `resource` parameter sent in OAuth requests (default: the MCP server URL). Pass an empty string to omit the parameter for providers that reject it (e.g. Microsoft Entra)
-  -h, --help                          Print help
+      --scopes <SCOPE,SCOPE>
+          OAuth scopes to request (comma-separated)
+
+      --oauth-client-id <ID>
+          Pre-registered OAuth client ID for servers that don't support dynamic client registration (e.g. GitHub)
+
+      --oauth-client-secret <SECRET>
+          OAuth client secret (for confidential clients)
+
+      --oauth-resource <RESOURCE>
+          Override the RFC 8707 `resource` parameter sent in OAuth requests (default: the MCP server URL). Pass an empty string to omit the parameter for providers that reject it (e.g. Microsoft Entra)
+
+      --process-model <PROCESS_MODEL>
+          Where local agents run
+          
+          Overrides the `process_model` setting, or the default, for this run.
+
+          Possible values:
+          - daemon:     In the background daemon, shared by `devin` commands and started if needed
+          - in-process: Inside this command, with no background daemon
+
+  -h, --help
+          Print help (see a summary with '-h')

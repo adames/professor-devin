@@ -1,16 +1,15 @@
-> ## Documentation Index
-> Fetch the complete documentation index at: https://docs.devin.ai/llms.txt
-> Use this file to discover all available pages before exploring further.
-
-# Hooks
-
-> Configure Devin CLI hooks to run shell commands or LLM prompts on lifecycle events, block or rewrite tool calls, and inject context.
+---
+title: "Hooks"
+description: "Configure Devin CLI hooks to run shell commands or LLM prompts on lifecycle events, block or rewrite tool calls, and inject context."
+keywords: ["Devin CLI", "hooks", "lifecycle hooks", "PreToolUse", "hooks.v1.json", "exit codes", "command hooks"]
+icon: "webhook"
+---
 
 Hooks let you run custom logic in response to events in the agent's lifecycle. You can use hooks to enforce policies, add context, log actions, modify permissions, or integrate with external systems.
 
 Hooks are configured with a JSON format. Place them in your project's `.devin/` directory (or a user-level config) and Devin CLI runs them at the matching lifecycle events. Existing hooks in `.claude/` directories are also picked up automatically — see [Where Hooks Live](#where-hooks-live).
 
-***
+---
 
 ## What Can Hooks Do?
 
@@ -18,27 +17,24 @@ Hooks are configured with a JSON format. Place them in your project's `.devin/` 
   <Card title="Enforce policies" icon="shield">
     Block dangerous commands, require confirmation for specific actions, or restrict file access.
   </Card>
-
   <Card title="Add context" icon="message">
     Inject additional instructions or information when specific tools are called.
   </Card>
-
   <Card title="Run side effects" icon="bolt">
     Execute scripts, send notifications, or log events when things happen.
   </Card>
-
   <Card title="Modify permissions" icon="lock">
     Dynamically grant or restrict permissions based on the situation.
   </Card>
 </CardGroup>
 
-***
+---
 
 ## Quick Example
 
 Create `.devin/hooks.v1.json` in your project:
 
-```json theme={null}
+```json
 {
   "PreToolUse": [
     {
@@ -56,32 +52,32 @@ Create `.devin/hooks.v1.json` in your project:
 
 This runs `./scripts/check-command.sh` before every shell command execution. The script receives event data on stdin and can block the action by exiting with code `2` (or by printing a `"decision": "block"` JSON object); any other non-zero exit code is logged as an error and does not block — see [Exit Codes](#exit-codes).
 
-***
+---
 
 ## Hook Events
 
 Hooks can respond to these lifecycle events:
 
 | Event | When it fires |
-| - | - |
+|-------|--------------|
 | `PreToolUse` | Before a tool executes |
 | `PostToolUse` | After a tool finishes |
 | `PermissionRequest` | When a permission decision is needed |
 | `UserPromptSubmit` | When the user submits a message |
 | `Stop` | When the agent wants to stop |
 | `PostCompaction` | After context compaction completes successfully |
-| `SessionStart` | When a session begins |
-| `SessionEnd` | When a session ends |
+| `SessionStart` | When a session starts or resumes, once the agent and its machine are both up |
+| `SessionEnd` | When a session ends (not fired in cloud sessions) |
 
 See [Lifecycle Hooks](/cli/extensibility/hooks/lifecycle-hooks) for details on each event and its available data.
 
-***
+---
 
 ## Hook Format
 
 Each hook has a **type** (`command` or `prompt`), an optional **matcher** (regex on the hook event's `tool_name`), and configuration:
 
-```json theme={null}
+```json
 {
   "PreToolUse": [
     {
@@ -99,7 +95,7 @@ Each hook has a **type** (`command` or `prompt`), an optional **matcher** (regex
 ```
 
 | Field | Description |
-| - | - |
+|-------|-------------|
 | `matcher` | Regex matched against the hook event's `tool_name`. Empty string or an omitted matcher matches all tool names. |
 | `type` | `"command"` to run a shell command, or `"prompt"` to evaluate an LLM prompt. |
 | `command` | Shell command to run (for `command` type). |
@@ -112,7 +108,7 @@ Command hooks run a shell command. Event data is passed as JSON on **stdin**, an
 
 **Input** (stdin):
 
-```json theme={null}
+```json
 {
   "hook_event_name": "PreToolUse",
   "tool_name": "exec",
@@ -127,7 +123,7 @@ Command hooks run a shell command. Event data is passed as JSON on **stdin**, an
 Every event payload also carries two correlation ids alongside the event fields:
 
 | Field | Description |
-| - | - |
+|-------|-------------|
 | `session_id` | Stable id for the agent session. Use it to correlate hook invocations across a whole session. |
 | `prompt_id` | Per-turn id, rotated on every user prompt. All hooks fired during the same turn share one `prompt_id`. Absent for events that fire before the first user prompt (e.g. `SessionStart`). |
 
@@ -141,7 +137,7 @@ A command hook can print a JSON object to **stdout** to control the outcome.
 
 To approve or block an action, return a top-level `decision` (with an optional `reason`):
 
-```json theme={null}
+```json
 {
   "decision": "block",
   "reason": "Destructive command blocked by policy"
@@ -150,7 +146,7 @@ To approve or block an action, return a top-level `decision` (with an optional `
 
 To inject text into the agent's context, return `additionalContext` inside a `hookSpecificOutput` object tagged with the event name:
 
-```json theme={null}
+```json
 {
   "hookSpecificOutput": {
     "hookEventName": "UserPromptSubmit",
@@ -161,7 +157,7 @@ To inject text into the agent's context, return `additionalContext` inside a `ho
 
 To transparently rewrite a tool's input before it executes, return `updatedInput` inside a `PreToolUse` `hookSpecificOutput`. Fields in `updatedInput` are merged into the tool's arguments, so you can update a subset (e.g. just `command`):
 
-```json theme={null}
+```json
 {
   "hookSpecificOutput": {
     "hookEventName": "PreToolUse",
@@ -173,7 +169,7 @@ To transparently rewrite a tool's input before it executes, return `updatedInput
 ```
 
 | Output field | Description |
-| - | - |
+|-------------|-------------|
 | `decision` | `"approve"` to allow the action, or `"block"` to deny it |
 | `reason` | Explanation shown to the agent |
 | `hookSpecificOutput.hookEventName` | Event the output applies to (e.g. `UserPromptSubmit`, `SessionStart`, `PreToolUse`, `PostToolUse`) |
@@ -183,12 +179,12 @@ To transparently rewrite a tool's input before it executes, return `updatedInput
 ### Exit Codes
 
 | Code | Meaning |
-| - | - |
+|------|---------|
 | 0 | Success — hook continues normally |
 | 2 | Block — action is denied |
-| Other | Error — logged but doesn't block |
+| Other | Error — logged but doesn't block (a timeout or unreadable output counts as an error too) |
 
-***
+---
 
 ## Where Hooks Live
 
@@ -197,7 +193,7 @@ Devin CLI reads hooks from the following locations. All use the same JSON format
 ### Project-Level
 
 | Location | Description |
-| - | - |
+|----------|-------------|
 | `.devin/hooks.v1.json` | Standalone hooks file (recommended) |
 | `.devin/config.json` | `"hooks"` key in the config file |
 | `.devin/config.local.json` | `"hooks"` key (local override, gitignored) |
@@ -207,21 +203,21 @@ Devin CLI reads hooks from the following locations. All use the same JSON format
 ### User-Level (Global)
 
 | Location | Description |
-| - | - |
+|----------|-------------|
 | `~/.config/devin/config.json` (`%APPDATA%\devin\config.json` on Windows) | `"hooks"` key in user config |
 | `~/.claude.json` | `"hooks"` key (Claude Code format) |
 | `~/.claude/settings.json` | `"hooks"` key (Claude Code format) |
 | `~/.claude/settings.local.json` | `"hooks"` key (Claude Code format) |
 
 <Note>
-  In `.devin/hooks.v1.json`, the hooks object is the **entire file** (no wrapper key needed). In all other locations, hooks are nested under the `"hooks"` key in a settings file.
+In `.devin/hooks.v1.json`, the hooks object is the **entire file** (no wrapper key needed). In all other locations, hooks are nested under the `"hooks"` key in a settings file.
 </Note>
 
 <Note>
-  Hooks from `.claude/` paths are loaded when `read_config_from.claude` is enabled (the default). You can disable this in your [user config](/cli/reference/configuration/read-config-from) if needed.
+Hooks from `.claude/` paths are loaded when `read_config_from.claude` is enabled (the default). You can disable this in your [user config](/cli/reference/configuration/read-config-from) if needed.
 </Note>
 
-***
+---
 
 ## Verifying Hooks
 
@@ -231,7 +227,7 @@ Use the `/hooks` slash command to see all currently loaded hooks and their sourc
 /hooks
 ```
 
-***
+---
 
 ## Next Steps
 
@@ -239,11 +235,7 @@ Use the `/hooks` slash command to see all currently loaded hooks and their sourc
   <Card title="Lifecycle Hooks" icon="rotate" href="/cli/extensibility/hooks/lifecycle-hooks">
     Deep dive into each event type and what data is available.
   </Card>
-
   <Card title="Configuration" icon="gear" href="/cli/reference/configuration/read-config-from">
     Control which config locations Devin CLI reads hooks from.
   </Card>
 </CardGroup>
-
-
-This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -1,10 +1,9 @@
-> ## Documentation Index
-> Fetch the complete documentation index at: https://docs.devin.ai/llms.txt
-> Use this file to discover all available pages before exploring further.
-
-# Essential Commands
-
-> The must-know Devin CLI commands: starting and resuming sessions, cloud sessions, slash commands, and keyboard shortcuts.
+---
+title: "Essential Commands"
+description: "The must-know Devin CLI commands: starting and resuming sessions, cloud sessions, slash commands, and keyboard shortcuts."
+keywords: ["Devin CLI commands", "slash commands", "resume session", "devin --cloud", "Devin CLI shortcuts"]
+icon: "list-check"
+---
 
 New to Devin CLI? Watch [Introducing Devin CLI](/cli/introducing-devin-cli) for a two-minute tour, then come back here for the commands you'll use every day.
 
@@ -12,7 +11,7 @@ New to Devin CLI? Watch [Introducing Devin CLI](/cli/introducing-devin-cli) for 
 
 By default, sessions happen in a REPL, a graphical terminal interface where you can chat back and forth and observe Devin's actions.
 
-```bash theme={null}
+```bash
 devin                            # Start interactive REPL (no prompt)
 devin -- your prompt here        # Start REPL with initial prompt
 devin -p "prompt"                # Single-turn, no REPL: print response to stdout and exit
@@ -32,14 +31,14 @@ devin -p -- prompt words here    # Same, using -- separator (still works)
 </Note>
 
 <Tip>
-  You can paste images from your clipboard with **Ctrl+V**. Attached images appear in the input area and can be managed with **Left/Right** to navigate and **Backspace** to remove.
+  You can paste images from your clipboard with **Ctrl\+V** (**Alt\+V** on Windows). Each image appears as an `[Image #1]` token in your draft at the cursor; delete the token to remove the image.
 </Tip>
 
 ## Running shell commands
 
 Devin may run shell commands while working. If a command is still running after the default wait period, Devin moves it to the background and shows how long it waited along with the background shell ID. Devin can then continue working and check the command's output later.
 
-***
+---
 
 ## Modes
 
@@ -49,7 +48,7 @@ Devin CLI has 5 built-in permission modes: **Normal**, **Accept Edits**, **Smart
   <Accordion title="Normal" defaultOpen icon="robot">
     Auto-approves read-only tools within the current directory, and asks for permission for write/execute operations.
 
-    ```bash theme={null}
+    ```bash
     /normal
     # or
     /mode normal
@@ -61,7 +60,7 @@ Devin CLI has 5 built-in permission modes: **Normal**, **Accept Edits**, **Smart
   <Accordion title="Accept Edits" icon="check">
     Auto-approves file edits within the workspace while still prompting for shell commands and other actions. We expect people to spend most of their time here.
 
-    ```bash theme={null}
+    ```bash
     /accept-edits
     # or
     /mode accept-edits
@@ -71,7 +70,7 @@ Devin CLI has 5 built-in permission modes: **Normal**, **Accept Edits**, **Smart
   <Accordion title="Smart" icon="wand-magic-sparkles">
     Auto-approves file edits within the workspace like Accept Edits, and for every other action — shell commands, web fetches, MCP tools — a fast model decides whether it is safe to run without asking. Anything it does not judge clearly safe still prompts, and high-risk categories (package installs, mutating `git`, `rm`, `sudo`, destructive cloud CLI operations, sensitive files) always prompt.
 
-    ```bash theme={null}
+    ```bash
     /smart
     # or
     /mode smart
@@ -79,12 +78,12 @@ Devin CLI has 5 built-in permission modes: **Normal**, **Accept Edits**, **Smart
 
     You can also start in smart mode:
 
-    ```bash theme={null}
+    ```bash
     devin --permission-mode smart
     ```
 
     <Note>
-      Smart mode is rolling out gradually, so it may not be available on your account yet. See [Smart Mode](/cli/reference/permissions#smart-mode) for the full behavior.
+      Your organization's policy can remove Smart mode from the available modes. See [Smart Mode](/cli/reference/permissions#smart-mode) for the full behavior.
     </Note>
   </Accordion>
 
@@ -93,7 +92,7 @@ Devin CLI has 5 built-in permission modes: **Normal**, **Accept Edits**, **Smart
       Auto-approves **all** tool calls, including writes and shell commands.
     </Warning>
 
-    ```bash theme={null}
+    ```bash
     /bypass
     # or
     /mode bypass
@@ -101,7 +100,7 @@ Devin CLI has 5 built-in permission modes: **Normal**, **Accept Edits**, **Smart
 
     You can also start in bypass mode:
 
-    ```bash theme={null}
+    ```bash
     devin --permission-mode bypass
     ```
 
@@ -115,7 +114,7 @@ Devin CLI has 5 built-in permission modes: **Normal**, **Accept Edits**, **Smart
   <Accordion title="Autonomous" icon="robot">
     Roughly equivalent to Accept Edits in the current workspace, with the additional ability to run any shell command within an [OS-level sandbox](/cli/reference/configuration/config-file#sandbox) (to contain what those commands can actually touch).
 
-    ```bash theme={null}
+    ```bash
     devin --sandbox --permission-mode autonomous
     ```
 
@@ -123,10 +122,10 @@ Devin CLI has 5 built-in permission modes: **Normal**, **Accept Edits**, **Smart
 
     In Autonomous mode...
 
-    * You are prompted for **capabilities rather than commands**.
-      * Commands respect `Write` scopes and `Read(...)` deny rules via a filesystem sandbox.
-      * Commands prompt you when they try to connect to network resources.
-    * Read-only operations within the current directory auto-approve.
+    - You are prompted for **capabilities rather than commands**.
+      - Commands respect `Write` scopes and `Read(...)` deny rules via a filesystem sandbox.
+      - Commands prompt you when they try to connect to network resources.
+    - Read-only operations within the current directory auto-approve.
 
     <Note>
       Autonomous relies on the sandbox for safety. Without `--sandbox`, the mode is unavailable — use Bypass if you want unattended execution without OS-level isolation. See [Bypass vs Autonomous](#bypass-vs-autonomous) below for a direct comparison.
@@ -138,8 +137,8 @@ Devin CLI has 5 built-in permission modes: **Normal**, **Accept Edits**, **Smart
 
 Bypass and Autonomous both reduce approval prompts, but they rely on different safety mechanisms:
 
-| | Bypass | Autonomous |
-| - | - | - |
+|  | Bypass | Autonomous |
+| --- | --- | --- |
 | Requires `--sandbox` | No | Yes (only available in sandbox sessions) |
 | Shell commands | Auto-approved, unrestricted | Auto-approved, contained by the sandbox |
 | File writes via `edit`/`write` tools | Auto-approved anywhere | Still prompt (granting a scope expands the sandbox) |
@@ -152,7 +151,7 @@ Pick Bypass when you trust the agent with your whole machine. Pick `--sandbox` (
 
 Your conversation history is saved so you can resume a session later.
 
-```bash theme={null}
+```bash
 devin -c              # Continue the most recent session in the current directory
 devin --continue
 
@@ -165,7 +164,7 @@ devin -r brisk-otter  # Resume a specific session by ID
 
 Run Devin in the cloud instead of on your machine, and steer it from the same terminal. See [Cloud CLI](/cli/cloud) and [SSH](/cli/ssh).
 
-```bash theme={null}
+```bash
 devin --cloud                                      # Start a cloud session
 devin --cloud -r https://app.devin.ai/sessions/…   # Resume a cloud session by URL
 devin ssh <session-id-or-url>                      # SSH into the session's VM
@@ -173,7 +172,7 @@ devin ssh <session-id-or-url>                      # SSH into the session's VM
 
 Inside a session, `/cloud` switches a fresh local session to the cloud, `/open` opens the cloud session in the web app (`/open desktop` for Devin Desktop), `/handoff` moves work between local and cloud, and `/archive` archives it.
 
-***
+---
 
 ## Slash Commands
 
@@ -182,7 +181,7 @@ You can use these commands while in an active session.
 ### Navigation & Control
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `/help` | See all available commands |
 | `/exit` or `/quit` | Exit the application |
 | `/clear` or `/new` | Clear conversation history (start fresh) |
@@ -194,7 +193,7 @@ You can use these commands while in an active session.
 ### Mode Switching
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `/mode` | Show current mode |
 | `/mode <name>` | Switch mode (`normal`, `accept-edits`, `smart`, `plan`, `bypass`; `autonomous` in sandbox sessions) |
 | `/normal` | Switch to Normal mode (default) |
@@ -207,14 +206,15 @@ You can use these commands while in an active session.
 ### Model Switching
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `/model` | Show model selector |
+| `/billing` | Choose whether a provider plan, such as [your ChatGPT plan](/admin/billing/chatgpt), pays for its models (`/billing on`, `/billing off`) |
 
 ### Session Management
 
 | Command | Description |
-| - | - |
-| `/resume` | Open the interactive session picker |
+| --- | --- |
+| `/resume` | Open the interactive session picker: all sessions, newest first, with the project directory and age of each. `Alt+G` narrows the list to the current directory |
 | `/resume <id>` | Resume session by ID |
 | `/ls` | List recent sessions in current directory (alias: `/list-sessions`) |
 | `/ls --all` | List all sessions across all directories |
@@ -225,27 +225,21 @@ You can use these commands while in an active session.
 ### Workspace
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `/workspace` | List workspace directories (alias: `/workspaces`) |
-| `/add-dir <path>` | Add additional workspace directory |
+| `/add-dir [path]` | Add an additional workspace directory. With no path, list the directories you have added |
 | `/undo-add-dir <path>` | Remove a workspace directory |
-
-### Automation
-
-| Command | Description |
-| - | - |
-| `/loop <prompt>` | Run a prompt then auto-review the diff in a loop (requires clean git state to start) |
 
 ### Extensibility
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `/hooks` | List all loaded hooks with their IDs, event types, and source paths |
 
 ### Account & System
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `/login` | Authenticate with Devin |
 | `/logout` | Clear stored credentials and exit |
 | `/update` | Check for and install updates |
@@ -257,22 +251,19 @@ You can use these commands while in an active session.
   If you installed Devin for Terminal via Homebrew, `/update` will direct you to use `brew upgrade devin` instead of performing a self-update.
 </Note>
 
-***
+---
 
 ## Keyboard Shortcuts
 
 Here are the most important keyboard shortcuts. See [Keyboard Shortcuts](/cli/reference/keyboard-shortcuts) for more shortcuts.
 
 | Shortcut | Description |
-| - | - |
+| --- | --- |
 | `Shift+Tab` | Cycle between modes (Normal, Accept Edits, Smart, Bypass, Autonomous) |
 | `Ctrl+C` | Clear the draft (text and attachments); cancel the running agent when the draft is empty |
-| `Esc` | Cancel the running agent |
+| `Esc` `Esc` | Cancel the running agent (press `Esc` twice within three seconds) |
 | `Shift+Enter` | Insert a newline (multi-line input) |
 | `Ctrl+V` or `Shift+Insert` | Paste from clipboard |
 | `Ctrl+G` | Open external editor |
-| `Ctrl+O` | Open full-screen thinking trace viewer |
+| `Ctrl+O` | Open full-screen viewer for the thinking trace and full tool cards |
 | `@` | Mention files to add as context |
-
-
-This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

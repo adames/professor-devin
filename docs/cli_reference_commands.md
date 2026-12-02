@@ -1,14 +1,13 @@
-> ## Documentation Index
-> Fetch the complete documentation index at: https://docs.devin.ai/llms.txt
-> Use this file to discover all available pages before exploring further.
-
-# Commands & Flags
-
-> Complete Devin CLI reference for global flags, subcommands such as devin auth, mcp, ssh, and forward, and interactive slash commands.
+---
+title: "Commands & Flags"
+description: "Complete Devin CLI reference for global flags, subcommands such as devin auth, mcp, ssh, and forward, and interactive slash commands."
+keywords: ["Devin CLI reference", "devin flags", "devin subcommands", "slash commands", "devin ssh", "devin forward"]
+icon: "terminal"
+---
 
 ## Usage
 
-```bash theme={null}
+```bash
 devin [OPTIONS] [prompt]
 ```
 
@@ -16,23 +15,23 @@ Pass an optional prompt to start a session with an initial message, or launch in
 
 You can also read these from your terminal with `man devin`.
 
-***
+---
 
 ## Global Flags
 
 | Flag | Short | Env var | Description |
-| - | - | - | - |
-| `--model <MODEL>` | | `DEVIN_MODEL` | Set the AI model for this session |
-| `--permission-mode <MODE>` | | `DEVIN_PERMISSION_MODE` | Permission mode: `normal` (alias `auto`, the default), `accept-edits`, `smart`, `dangerous` (aliases `yolo`, `bypass`), or `autonomous` (requires `--sandbox`). See [Permissions](/cli/reference/permissions). |
-| `--sandbox` | | `DEVIN_SANDBOX` | \[Research Preview] Sandbox exec-tool processes (macOS seatbelt / Linux bwrap+seccomp). See [Sandbox](/cli/sandbox). |
-| `--cloud` | | | Drive [Devin Cloud sessions](/cli/cloud) instead of the local agent. Requires a Devin account. |
-| `--continue` | `-c` | | Resume the most recent session in the current directory |
-| `--resume <SESSION_ID>` | `-r` | | Resume a specific session by ID. With `--cloud`, accepts a cloud session ID or URL. |
-| `--print [PROMPT]` | `-p` | | Print response and exit (non-interactive mode). Optionally accepts an inline prompt. |
-| `--prompt-file <FILE>` | | | Load the initial prompt from a file |
-| `--config <PATH>` | | | Configuration file path |
-| `--export [PATH]` | | | Export conversation to a file after each turn (ATIF format). Uses a default path if none is provided. |
-| `--respect-workspace-trust [true\|false]` | | | Whether to respect workspace trust settings. Defaults to `true`. |
+| --- | --- | --- | --- |
+| `--model <MODEL>` |  | `DEVIN_MODEL` | Set the AI model for this session |
+| `--permission-mode <MODE>` |  | `DEVIN_PERMISSION_MODE` | Permission mode: `normal` (alias `auto`, the default), `accept-edits`, `smart`, `dangerous` (aliases `yolo`, `bypass`), or `autonomous` (requires `--sandbox`). See [Permissions](/cli/reference/permissions). |
+| `--sandbox` |  | `DEVIN_SANDBOX` | \[Research Preview] Sandbox exec-tool processes (macOS seatbelt / Linux bwrap+seccomp). See [Sandbox](/cli/sandbox). |
+| `--cloud` |  |  | Drive [Devin Cloud sessions](/cli/cloud) instead of the local agent. Requires a Devin account. |
+| `--continue` | `-c` |  | Resume the most recent session in the current directory |
+| `--resume [SESSION_ID]` | `-r` |  | Resume a specific session by ID. Omit the ID to select a session interactively. With `--cloud`, accepts a cloud session ID or URL. |
+| `--print [PROMPT]` | `-p` |  | Print response and exit (non-interactive mode). Optionally accepts an inline prompt. |
+| `--prompt-file <FILE>` |  |  | Load the initial prompt from a file |
+| `--config <PATH>` |  |  | Configuration file path |
+| `--export [PATH]` |  |  | Export conversation to a file after each turn (ATIF format). Uses a default path if none is provided. |
+| `--respect-workspace-trust [true\|false]` |  |  | Whether to respect workspace trust settings. Defaults to `true`. |
 
 <Note>
   Non-interactive `--print` mode cannot show the workspace trust prompt, so it fails in an untrusted directory. Pass `--respect-workspace-trust false` to skip the check in scripts and CI.
@@ -40,7 +39,7 @@ You can also read these from your terminal with `man devin`.
 
 **Examples:**
 
-```bash theme={null}
+```bash
 devin -- add a login page
 devin --model opus -- refactor the auth module
 devin --permission-mode accept-edits -- fix the failing tests
@@ -55,7 +54,7 @@ devin --export -- fix the tests                    # Export conversation to defa
 devin --export out.json -- fix tests               # Export to a specific file
 ```
 
-***
+---
 
 ## Subcommands
 
@@ -64,21 +63,21 @@ devin --export out.json -- fix tests               # Export to a specific file
 Authentication related commands.
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `devin auth login` | Log in to your account |
 | `devin auth logout` | Log out and remove stored credentials |
 | `devin auth status` | Check authentication status |
 
 **Options for `devin auth login`:**
 
-* `--force-manual-token-flow` — Skip browser-based auth and manually paste a token (useful for remote/SSH sessions)
+- `--force-manual-token-flow` — Skip browser-based auth and manually paste a token (useful for remote/SSH sessions)
 
 ### devin mcp
 
 Connect and log in to Model Context Protocol servers.
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `devin mcp add <name>` | Add a new MCP server |
 | `devin mcp list` | List all configured MCP servers |
 | `devin mcp get <name>` | Show details for a specific MCP server |
@@ -90,16 +89,16 @@ Connect and log in to Model Context Protocol servers.
 
 **Options for `devin mcp add`:**
 
-* `-t, --transport <stdio|http>` — Transport type (optional; inferred from URL → http, trailing args → stdio)
-* `-s, --scope <local|project|user>` — Configuration scope (default: `local`)
-* `--url <URL>` — URL for HTTP transport (can also be passed as a positional argument after the name)
-* `--command <CMD>` — Command for stdio transport (optional when trailing args are provided)
-* `-e, --env <KEY=VALUE>` — Environment variables (repeatable)
-* `-H, --header <HEADER: VALUE>` — HTTP headers (repeatable)
-* `--scopes <SCOPE,SCOPE>` — OAuth scopes to request (comma-separated)
-* `--oauth-resource <RESOURCE>` — Override the RFC 8707 `resource` parameter sent in OAuth requests (default: the MCP server URL; pass an empty string to omit it for providers that reject it)
-* `<URL>` — Positional URL argument for HTTP (alternative to `--url`)
-* `-- <COMMAND> [ARGS...]` — Command and arguments for stdio (first arg is the command when `--command` is omitted)
+- `-t, --transport <stdio|sse|http>` — Transport type (optional; inferred from URL → http, trailing args → stdio)
+- `-s, --scope <local|project|user>` — Configuration scope (default: `local`)
+- `--url <URL>` — URL for HTTP transport (can also be passed as a positional argument after the name)
+- `--command <CMD>` — Command for stdio transport (optional when trailing args are provided)
+- `-e, --env <KEY=VALUE>` — Environment variables (repeatable)
+- `-H, --header <HEADER: VALUE>` — HTTP headers (repeatable)
+- `--scopes <SCOPE,SCOPE>` — OAuth scopes to request (comma-separated)
+- `--oauth-resource <RESOURCE>` — Override the RFC 8707 `resource` parameter sent in OAuth requests (default: the MCP server URL; pass an empty string to omit it for providers that reject it)
+- `<URL>` — Positional URL argument for HTTP (alternative to `--url`)
+- `-- <COMMAND> [ARGS...]` — Command and arguments for stdio (first arg is the command when `--command` is omitted)
 
 <Note>
   HTTP servers try Streamable HTTP first and fall back to legacy SSE on non-authentication 4xx errors such as 404 or 405 (per the [MCP spec](https://spec.modelcontextprotocol.io/specification/2025-03-26/basic/transports/#backwards-compatibility)). 401 and insufficient-scope 403 responses with a `WWW-Authenticate` challenge are reported directly so you can authenticate. You can also set `"transport": "sse"` explicitly. See [MCP Configuration → Troubleshooting](/cli/extensibility/mcp/configuration#troubleshooting).
@@ -107,7 +106,7 @@ Connect and log in to Model Context Protocol servers.
 
 **Examples:**
 
-```bash theme={null}
+```bash
 # stdio server
 devin mcp add my-server -- npx @company/mcp-server --port 3000
 
@@ -125,20 +124,20 @@ devin mcp add -s project sentry https://mcp.sentry.dev/mcp
 
 **Options for `devin mcp remove`:**
 
-* `-s, --scope <local|project|user>` — Configuration scope (default: `local`)
+- `-s, --scope <local|project|user>` — Configuration scope (default: `local`)
 
 **Options for `devin mcp login`:**
 
-* `--scopes <SCOPE,SCOPE>` — OAuth scopes to request (comma-separated)
-* `--oauth-resource <RESOURCE>` — Override the RFC 8707 `resource` parameter sent in OAuth requests (default: the MCP server URL; pass an empty string to omit it for providers that reject it)
+- `--scopes <SCOPE,SCOPE>` — OAuth scopes to request (comma-separated)
+- `--oauth-resource <RESOURCE>` — Override the RFC 8707 `resource` parameter sent in OAuth requests (default: the MCP server URL; pass an empty string to omit it for providers that reject it)
 
 **Options for `devin mcp enable`:**
 
-* `-s, --scope <local|project|user>` — Configuration scope (default: `local`)
+- `-s, --scope <local|project|user>` — Configuration scope (default: `local`)
 
 **Options for `devin mcp disable`:**
 
-* `-s, --scope <local|project|user>` — Configuration scope (default: `local`)
+- `-s, --scope <local|project|user>` — Configuration scope (default: `local`)
 
 See [MCP Configuration](/cli/extensibility/mcp/configuration) for details.
 
@@ -147,9 +146,11 @@ See [MCP Configuration](/cli/extensibility/mcp/configuration) for details.
 List the models available to your account.
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `devin models list` | List available models, organized by model family |
 | `devin models list --format json` | Output the model list as JSON (for scripts) |
+
+`devin models` with no subcommand does the same as `devin models list`.
 
 See [Models](/cli/models) for details.
 
@@ -158,14 +159,14 @@ See [Models](/cli/models) for details.
 Manage agent rules (always-on context blobs).
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `devin rules list` | List all available rules |
 | `devin rules show <name>` | Show details for a specific rule |
 | `devin rules paths` | Show rule directory locations |
 
 **Options for `devin rules list`:**
 
-* `--provider <cursor\|windsurf>` — Filter by rule provider
+- `--provider <cursor\|windsurf>` — Filter by rule provider
 
 See [Rules](/cli/extensibility/rules) for details.
 
@@ -174,14 +175,14 @@ See [Rules](/cli/extensibility/rules) for details.
 Manage agent skills (slash commands and agent-triggered context blobs).
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `devin skills list` | List all available skills |
 | `devin skills show <name>` | Show details for a specific skill |
 | `devin skills paths` | Show skill directory locations |
 
 **Options for `devin skills list`:**
 
-* `--trigger <user\|model>` — Filter by trigger type
+- `--trigger <user\|model>` — Filter by trigger type
 
 See [Skills](/cli/extensibility/skills/overview) for details.
 
@@ -190,7 +191,7 @@ See [Skills](/cli/extensibility/skills/overview) for details.
 Manage plugins — bundles that ship skills, rules, hooks, MCP servers, and subagents together.
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `devin plugins install <source>` | Install a plugin and its required plugins |
 | `devin plugins list` | List installed plugins with their version and blocked status |
 | `devin plugins info <name>` | Show a plugin's skills, hooks, rules, and its required/optional/forbidden lists |
@@ -202,10 +203,10 @@ A source is a GitHub `owner/repo`, a git URL, or a local path. Append `#path/to/
 
 **Options:**
 
-* `-y, --yes` (`install`) — Skip the interactive trust prompt
-* `--force` (`remove`) — Remove even when another plugin or a governance config still requires it
+- `-y, --yes` (`install`) — Skip the interactive trust prompt
+- `--force` (`remove`) — Remove even when another plugin or a governance config still requires it
 
-```bash theme={null}
+```bash
 devin plugins install acme/review-tools
 devin plugins install acme/vendor-plugins#plugins/stripe
 devin plugins info review-tools
@@ -218,13 +219,13 @@ See [Plugins](/cli/extensibility/plugins/overview) for details.
 Migrate configuration from other tools into Devin's own formats.
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `devin migrate hooks` | Migrate Windsurf hooks (`.windsurf/hooks.json`) to Devin hooks (`.devin/hooks.v1.json`) |
 | `devin migrate workflows` | Migrate workflow files into skills and remove the originals |
 
 **Options for `devin migrate workflows`:**
 
-* `--scope <all\|workspace\|global>` — Which workflows to migrate (default: `all`)
+- `--scope <all\|workspace\|global>` — Which workflows to migrate (default: `all`)
 
 Migration is a one-time copy. Configuration that Devin CLI reads in place — rules, skills, and MCP servers from Cursor, Windsurf, Claude Code, Copilot, and others — needs no migration; see [Configuration Import](/cli/reference/configuration/read-config-from).
 
@@ -233,7 +234,7 @@ Migration is a one-time copy. Configuration that Devin CLI reads in place — ru
 List sessions in the current directory. Alias: `devin ls`
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `devin list` | Interactive session picker (default) |
 | `devin list --format json` | Output sessions as JSON |
 | `devin list --format csv` | Output sessions as CSV |
@@ -247,7 +248,7 @@ Manage Devin Cloud resources from the terminal. Commands use the credentials sto
 Manage [Declarative Repo Setup](/onboard-devin/environment/blueprints): environment blueprints, sandbox sessions for testing repo setup, and snapshot builds.
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `devin cloud drs whoami` | Print the current configuration (org, API endpoint, auth status) |
 | `devin cloud drs sandbox-create --repo <owner/repo>` | Create a sandbox Devin session attached to a repository for testing repo setup |
 | `devin cloud drs run --devin-id <id> --command <cmd>` | Run a shell command inside a sandbox session and block until it finishes |
@@ -258,40 +259,75 @@ Manage [Declarative Repo Setup](/onboard-devin/environment/blueprints): environm
 | `devin cloud drs build-start` | Trigger a build and return immediately with the build job ID |
 | `devin cloud drs build-wait --build-job-id <id>` | Wait for a previously started build to finish |
 | `devin cloud drs build-logs --build-job-id <id>` | Stream a build job's logs as NDJSON — useful for diagnosing `partial` or `failed` builds |
-| `devin cloud drs secret-create --key <KEY> --value <VALUE>` | Create an organization-level secret |
+| `devin cloud drs secret-create --key <KEY> --from-env <VAR>` | Create an organization-level secret; the value is read from an env var, a file, a dotenv file, or stdin, never from the command line |
+| `devin cloud drs secret-create --from-dotenv <PATH>` | Create one organization-level secret per entry in a dotenv file |
 
 **Options for `devin cloud drs sandbox-create`:**
 
-* `--repo <owner/repo>` — Repository to attach the sandbox to (required)
-* `--prompt <PROMPT>` — Initial prompt for the sandbox session
-* `--secret <KEY=VALUE>` — Per-session secret (repeatable)
+- `--repo <owner/repo>` — Repository to attach the sandbox to (required)
+- `--prompt <PROMPT>` — Initial prompt for the sandbox session
+- `--secret <KEY=VALUE>` — Per-session secret (repeatable)
 
 **Options for `devin cloud drs run`:**
 
-* `--devin-id <ID>` — Devin session ID (e.g. `devin-abc123…`) (required)
-* `--command <CMD>` — Shell command to execute (required)
-* `--timeout <SECONDS>` — Server-side timeout (default: `600`)
+- `--devin-id <ID>` — Devin session ID (e.g. `devin-abc123…`) (required)
+- `--command <CMD>` — Shell command to execute (required)
+- `--timeout <SECONDS>` — Server-side timeout (default: `600`)
 
 **Options for `devin cloud drs blueprint-create`:**
 
-* `--repo <owner/repo>` — Repository to scope the blueprint to; omit for an org-wide blueprint
-* `--from-file <FILE>` — YAML file with the initial blueprint contents
+- `--repo <owner/repo>` — Repository to scope the blueprint to; omit for an org-wide blueprint
+- `--from-file <FILE>` — YAML file with the initial blueprint contents
 
-```bash theme={null}
+**Options for `devin cloud drs secret-create`:**
+
+Give exactly one value source. The CLI reads the value itself. The value does not go on the command line, so it does not appear in shell history, `ps` output, or an agent transcript.
+
+The command creates an organization-level secret. This is the same type of secret you add under **Settings > Secrets**. All Devin Cloud sessions in the organization can use it. A running session sees it the next time Devin lists secrets. You need the permission to manage organization secrets. The command fails if a secret with the same name exists.
+
+- `--key <KEY>` — Secret name (required unless `--from-dotenv` is used alone)
+- `--from-env <VAR>` — Read the value from this environment variable of the CLI process
+- `--from-file <PATH>` — Read the value from this file (entire contents, trailing newline trimmed)
+- `--from-dotenv <PATH>` — Read the value for `--key` from this dotenv file. Without `--key`, upload every entry in the file
+- `--stdin` — Read the value from stdin (entire input, trailing newline trimmed)
+- `--only <KEY>` — Upload only these keys (repeatable; `--from-dotenv` without `--key`)
+- `--exclude <KEY>` — Skip these keys (repeatable; `--from-dotenv` without `--key`)
+- `--dry-run` — Print the keys that would be uploaded without uploading them (`--from-dotenv` without `--key`)
+
+```bash
 devin cloud drs whoami
 devin cloud drs blueprint-create --repo acme/api --from-file environment.yaml
 devin cloud drs sandbox-create --repo acme/api --secret NPM_TOKEN=abc123
 devin cloud drs run --devin-id devin-abc123 --command "npm test"
 devin cloud drs build
+devin cloud drs secret-create --key NPM_TOKEN --from-env NPM_TOKEN
+devin cloud drs secret-create --key GCP_SA_JSON --from-file ./sa.json
+op read "op://vault/item/token" | devin cloud drs secret-create --key API_TOKEN --stdin
+devin cloud drs secret-create --key GH_TOKEN --from-dotenv .env
+devin cloud drs secret-create --from-dotenv .env --exclude LOCAL_DB_URL --dry-run
 ```
 
 See [Blueprint reference](/onboard-devin/environment/blueprint-reference) for the `environment.yaml` format these commands read and write.
+
+### devin connect
+
+Connect this machine to a Devin Cloud session so the session can run commands and work with files here. The session shows the pairing code when Devin requests access. The command is hidden from `devin --help`. See [Local Hands](/work-with-devin/local-hands).
+
+```bash
+devin connect <CODE>
+```
+
+Running the command approves the connection. It stays in the foreground until the session ends or you press `Ctrl+C`. Each tool call still needs your approval in the session unless you turn on bypass.
+
+**Options:**
+
+- `--public` — Leave the session's privacy unchanged. By default, a session you own becomes private (only you can send it messages) when your machine connects.
 
 ### devin version
 
 Print the current version and exit.
 
-```bash theme={null}
+```bash
 devin version
 ```
 
@@ -301,7 +337,7 @@ This is equivalent to `devin --version`.
 
 Run Devin as an [Agent Client Protocol (ACP)](https://agentclientprotocol.com/) server over stdio. This subcommand is intended to be invoked by an ACP-aware editor or IDE (such as Windsurf or Zed) as a subprocess — it speaks JSON-RPC over stdin/stdout and is not meant to be run interactively.
 
-```bash theme={null}
+```bash
 devin acp
 ```
 
@@ -310,11 +346,11 @@ The ACP server reads credentials from `WINDSURF_API_KEY` if set, otherwise from 
 **Options:**
 
 | Flag | Env var | Description |
-| - | - | - |
-| `--agent-type <TYPE>` | | The type of agent to run. Omit to run the default agent. |
+| --- | --- | --- |
+| `--agent-type <TYPE>` |  | The type of agent to run. Omit to run the default agent. |
 | `--model <MODEL>` | `DEVIN_MODEL` | Default model for every new ACP session, overriding the enterprise-configured default. Accepts the same fuzzy names as `/model` (family slug, alias, or partial name), e.g. `--model opus`. |
 
-```bash theme={null}
+```bash
 devin acp --model opus
 ```
 
@@ -323,33 +359,33 @@ devin acp --model opus
 The ACP server advertises its full slash-command set over the protocol, so the commands show up in the host's own command palette with descriptions, argument hints, and categories:
 
 | Category | Commands |
-| - | - |
+| --- | --- |
 | Account | `/login [api-key]`, `/logout`, `/status` (the ACP name for the CLI's `/login-status`) |
-| Session | `/ask [question]`, `/plan [prompt]`, `/compact`, `/context`, `/fast`, `/loop <prompt>`, `/btw <prompt>`, `/session-stats` (alias `/stats`), `/help` |
-| System | `/workspace` (alias `/workspaces`), `/add-dir <path>`, `/remove-dir <path>`, `/mcp`, `/bug <description>` |
+| Session | `/ask [question]`, `/plan [prompt]`, `/compact`, `/context`, `/fast`, `/btw <prompt>`, `/session-stats` (alias `/stats`), `/help` |
+| System | `/workspace` (alias `/workspaces`), `/add-dir [path]`, `/undo-add-dir <path>`, `/remove-dir <path>`, `/mcp`, `/bug <description>` |
 
 Some commands are gated by the host and your account:
 
-* `/login` and `/logout` are hidden when the host manages authentication itself.
-* The workspace-directory commands (`/workspace`, `/add-dir`, `/remove-dir`) only appear when the host asks the agent to own the workspace roots. Hosts that manage their own roots never see them.
+- `/login` and `/logout` are hidden when the host manages authentication itself.
+- Three commands change the workspace directories: `/add-dir`, `/undo-add-dir`, and `/remove-dir`. They only appear when the host asks the agent to own the workspace roots. Hosts that manage their own roots never see them. `/workspace` only lists the directories, so it is always available.
 
 ### devin update
 
 Check for updates and optionally install them.
 
-```bash theme={null}
+```bash
 devin update
 ```
 
 Use `--force` to re-install even if already on the latest version:
 
-```bash theme={null}
+```bash
 devin update --force
 ```
 
 ### devin sandbox
 
-\[Research Preview] Manage OS-level process sandboxing for the exec tool. Pass the global `--sandbox` flag to run a session with the sandbox enforced.
+[Research Preview] Manage OS-level process sandboxing for the exec tool. Pass the global `--sandbox` flag to run a session with the sandbox enforced.
 
 #### devin sandbox setup
 
@@ -357,11 +393,11 @@ Print the sandbox prerequisites for the current platform.
 
 Requirements to run with `--sandbox`:
 
-* **Linux**: requires bubblewrap (`bwrap`) and `socat`. A sandbox session fails to start with install instructions if either is missing — including in a fresh WSL distribution.
-* **macOS**: works out of the box via Seatbelt; no extra packages needed.
-* **Windows**: native Windows cannot run the sandbox. [Install WSL 2](https://learn.microsoft.com/windows/wsl/install) and run Devin inside your WSL distribution.
+- **Linux**: requires bubblewrap (`bwrap`) and `socat`. A sandbox session fails to start with install instructions if either is missing — including in a fresh WSL distribution.
+- **macOS**: works out of the box via Seatbelt; no extra packages needed.
+- **Windows**: native Windows cannot run the sandbox. [Install WSL 2](https://learn.microsoft.com/windows/wsl/install) and run Devin inside your WSL distribution.
 
-```bash theme={null}
+```bash
 devin sandbox setup
 ```
 
@@ -369,7 +405,7 @@ devin sandbox setup
 
 Interactive setup wizard for authentication and MCP configuration.
 
-```bash theme={null}
+```bash
 devin setup
 devin setup --force-manual-token-flow  # For remote/SSH sessions
 ```
@@ -378,7 +414,7 @@ devin setup --force-manual-token-flow  # For remote/SSH sessions
 
 Diagnose the local Devin configuration. It reports which [custom subagent](/cli/subagents#custom-subagents) profiles loaded, flags any `AGENT.md` definition whose frontmatter could not be parsed (such definitions are skipped at runtime), and warns about frontmatter keys Devin ignores. The command exits with a non-zero status if any check fails.
 
-```bash theme={null}
+```bash
 devin doctor
 devin doctor --json   # Machine-readable output
 ```
@@ -387,7 +423,7 @@ devin doctor --json   # Machine-readable output
 
 Diagnose air-gapped configuration and model endpoint connectivity. In addition to the custom subagent check from `devin doctor`, it checks the license, local configuration paths, and the models file, and probes each configured model endpoint.
 
-```bash theme={null}
+```bash
 devin airgap doctor
 devin airgap doctor --json   # Machine-readable output
 ```
@@ -400,12 +436,12 @@ devin airgap doctor --json   # Machine-readable output
 
 SSH into a [cloud session's](/cli/cloud) VM. Wraps the system `ssh` to the Devin SSH gateway and approves the connection with your logged-in credentials, so no browser round-trip is needed. See [SSH](/cli/ssh).
 
-```bash theme={null}
-devin ssh <session> [--gateway <host[:port]>] [ssh options...]
+```bash
+devin ssh [session] [--gateway <host[:port]>] [ssh options...]
 ```
 
 | Argument | Description |
-| - | - |
+| --- | --- |
 | `<session>` | Session ID or session URL |
 | `--gateway <host[:port]>` | SSH gateway host (defaults to the `ssh.` host of your Devin API, e.g. `ssh.devin.ai`) |
 | `[ssh options...]` | Extra options passed through to `ssh`, e.g. `-L 8080:localhost:8080` |
@@ -414,13 +450,13 @@ devin ssh <session> [--gateway <host[:port]>] [ssh options...]
 
 Forward ports from a cloud session's VM to localhost so a dev server running on the box can be opened at `http://localhost:<port>`. Runs until Ctrl-C.
 
-```bash theme={null}
+```bash
 devin forward <session> <port>... [--gateway <host[:port]>]
 ```
 
 Each port is `<port>` or `<local>:<port>`:
 
-```bash theme={null}
+```bash
 devin forward devin-abc123 3000          # http://localhost:3000
 devin forward devin-abc123 8080:3000     # local 8080 → box 3000
 ```
@@ -434,11 +470,11 @@ Runs the CLI as an [Outposts](/cloud/outposts/overview) worker. It is hidden fro
 Uninstall Devin CLI and optionally remove all data.
 
 | Option | Description |
-| - | - |
+| --- | --- |
 | `--clean` | Remove all data including configuration, history, and custom data |
 | `--force` | Skip confirmation prompt |
 
-***
+---
 
 ## Slash Commands
 
@@ -447,18 +483,20 @@ These commands are available inside an interactive session. Type them at the pro
 ### Mode & Model
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `/mode [normal\|accept-edits\|smart\|plan\|bypass]` | Show or switch the current mode (`autonomous` is available in sandbox sessions) |
 | `/normal` | Switch to Normal mode (default) |
+| `/code [prompt]` | Switch to Code mode (write and edit code), or run a prompt in it |
 | `/accept-edits` | Switch to Accept Edits mode (auto-approve file edits in workspace) |
-| `/smart` | Switch to Smart mode (auto-approve actions a fast model judges safe). Rolling out gradually — it may not be available on your account yet. |
+| `/smart [prompt]` | Switch to Smart mode (auto-approve actions a fast model judges safe), or run a prompt in it |
 | `/plan` | Switch to Plan mode (read-only planning) |
 | `/ask <question>` | Ask a question without making code changes (oneshot) |
-| `/bypass` | Switch to Bypass mode (auto-approve all actions) |
+| `/bypass [prompt]` | Switch to Bypass mode (auto-approve all actions), or run a prompt in it |
 | `/autonomous` | Switch to Autonomous mode (sandbox-enforced; requires `--sandbox`) |
 | `/model [name]` | Show or change the current model |
 | `/fast` | Switch to SWE-1.6 Fast |
 | `/theme [dark\|light\|terminal-dark\|terminal-light\|no-color]` | Switch between themes (dark, light, terminal dark, terminal light, no color) |
+| `/fusion` | Choose a [Fusion](/cli/fusion) model (same as `/model fusion`) |
 
 <Note>
   `/bypass` has aliases `/yolo` and `/dangerous`. All three do the same thing.
@@ -467,16 +505,16 @@ These commands are available inside an interactive session. Type them at the pro
 ### Session Management
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `/clear` | Clear conversation history and start a new session. Alias: `/new` |
 | `/continue [session-id]` | Resume a previous session |
 | `/fork [step]` | Fork the current session to a new session. Optionally fork from a specific step (see `/steps`). |
 | `/steps` | List conversation steps (use with `/fork` and `/revert`) |
-| `/revert <step>` | Revert file changes from a specific step onwards and rewind the conversation to before that step |
-| `/resume [session-id]` | Open the interactive session picker, or resume a specific session by ID |
+| `/revert [step]` | Open the interactive step picker, or revert file changes from a specific step onwards and rewind the conversation to before that step (see `/steps`) |
+| `/resume [session-id]` | Open the interactive session picker (all sessions, newest first; `Alt+G` narrows it to the current directory), or resume a specific session by ID |
 | `/ls [--all]` | List recent sessions (current directory only by default). Alias: `/list-sessions` |
-| `/title <new title>` | Rename the current session |
-| `/rename-session <new title>` | Rename the current session |
+| `/rename [new title]` | Rename the current session. With no title, generates one from the conversation so far. Aliases: `/title`, `/rename-session` |
+| `/recap` | Recap the session so far with a short summary |
 | `/rm-session <session-id>` | Irreversibly delete a session and all its data |
 | `/export` | Show export info. Use the `--export` CLI flag to enable conversation export. |
 | `/exit` | Exit the application (alias: `/quit`). You can also type `exit` or `quit` without the `/` prefix. |
@@ -484,30 +522,29 @@ These commands are available inside an interactive session. Type them at the pro
 ### Workspace
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `/workspace` | List workspace directories (alias: `/workspaces`) |
-| `/add-dir <path>` | Add an additional workspace directory |
+| `/add-dir [path]` | Add an additional workspace directory. With no path, list the directories you have added |
 | `/undo-add-dir <path>` | Remove a workspace directory |
 | `/remove-dir <path>` | Remove a workspace directory (second name for `/undo-add-dir`) |
 
 ### Automation
 
 | Command | Description |
-| - | - |
-| `/loop <prompt>` | Run a prompt then auto-review the diff in a loop |
+| --- | --- |
 | `/btw <prompt>` | Ask a quick side question. Runs a sidechain using the current conversation context and prints the answer in a box, without adding the question to the main conversation. |
 
 ### Extensibility
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `/hooks` | List all loaded hooks with their IDs, event types, and source paths |
 | `/mcp` | List configured MCP servers and their status |
 
 ### Utilities
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `/help` | Show available slash commands |
 | `/shortcuts` | Browse keyboard shortcuts in an interactive, searchable list grouped by category. Press `Enter` on a row to [rebind it](/cli/reference/keyboard-shortcuts#customizing-keybindings), and see each action's `context.action` identifier |
 | `/config` | Open the interactive config editor |
@@ -521,10 +558,12 @@ These commands are available inside an interactive session. Type them at the pro
 | `/copy` | Copy the last response to the clipboard |
 | `/feedback <up\|down>` | Rate the last response |
 | `/mouse` | Toggle mouse event capture (click/hover/scroll in menus) |
+| `/vim [on\|off]` | Toggle [Vim mode](/cli/reference/keyboard-shortcuts#vim-mode) in the prompt input. With no argument it switches the current state; the setting is saved to your user config |
 | `/context` | Show context window usage |
 | `/usage` | Show estimated credit/ACU usage for the session, including usage from previous openings of a resumed session |
 | `/session-stats` | Show session statistics (alias: `/stats`) |
 | `/compact` | Force conversation compaction |
+| `/confetti` | Celebrate with a burst of confetti |
 
 #### Session statistics
 
@@ -535,7 +574,7 @@ These commands are available inside an interactive session. Type them at the pro
 See [Cloud CLI](/cli/cloud) for a guide to running Devin Cloud sessions from the terminal.
 
 | Command | Description |
-| - | - |
+| --- | --- |
 | `/cloud` | Switch a fresh local session to run in Devin Cloud (before the first message; run `/clear` first otherwise) |
 | `/handoff [task]` | Local session: continue the task in a cloud session. Cloud session: check out the session's pull request branch and continue locally. See [Hand off to cloud Devins](/cli/handoff). |
 | `/repo` | Pick the repositories for this cloud session |
@@ -546,7 +585,7 @@ See [Cloud CLI](/cli/cloud) for a guide to running Devin Cloud sessions from the
 | `/rename <new title>` | Rename this cloud session |
 | `/archive` | Archive this cloud session |
 
-***
+---
 
 ## Modes
 
@@ -556,65 +595,58 @@ Modes control the agent's autonomy level by combining a permission mode with an 
   <Tab title="Normal (default)">
     Full autonomy for complex coding tasks. The agent can read, write, and execute commands with normal permission checks.
 
-    * **Permission mode:** Normal
-    * **Profile:** Normal
-    * **Use for:** Multi-file refactoring, feature implementation, bug fixes
+    - **Permission mode:** Normal
+    - **Profile:** Normal
+    - **Use for:** Multi-file refactoring, feature implementation, bug fixes
   </Tab>
-
   <Tab title="Plan">
     Planning only — the agent proposes changes without making them. Read-only tool access ensures no code is modified.
 
-    * **Permission mode:** Normal
-    * **Profile:** Plan (read-only tools)
-    * **Use for:** Architecture design, understanding codebases, planning before implementation
+    - **Permission mode:** Normal
+    - **Profile:** Plan (read-only tools)
+    - **Use for:** Architecture design, understanding codebases, planning before implementation
   </Tab>
-
   <Tab title="Smart">
     Workspace edits are auto-approved like Accept Edits, and a fast model decides whether other actions are safe to auto-run, falling back to the normal prompt otherwise.
 
-    * **Permission mode:** Smart
-    * **Profile:** Normal
-    * **Use for:** Routine development work (building, testing, linting) with fewer interruptions
+    - **Permission mode:** Smart
+    - **Profile:** Normal
+    - **Use for:** Routine development work (building, testing, linting) with fewer interruptions
 
     <Note>
-      Smart mode is rolling out gradually and may not be available on your account yet. See [Permissions](/cli/reference/permissions).
+      An organization policy can make Smart mode unavailable. See [Permissions](/cli/reference/permissions).
     </Note>
   </Tab>
-
   <Tab title="Bypass">
     All permission prompts are auto-approved. The agent executes freely without asking for confirmation.
 
-    * **Permission mode:** Dangerous
-    * **Profile:** Normal
-    * **Use for:** Trusted tasks where interruptions slow you down
+    - **Permission mode:** Dangerous
+    - **Profile:** Normal
+    - **Use for:** Trusted tasks where interruptions slow you down
 
     <Warning>
       Use Bypass mode only for tasks you fully trust. All tool calls (including destructive commands) are auto-approved.
     </Warning>
   </Tab>
-
   <Tab title="Autonomous">
     Everything except file writes is auto-approved and the OS sandbox enforces the boundary instead of prompts.
 
-    * **Permission mode:** Autonomous (requires `--sandbox`)
-    * **Profile:** Normal
-    * **Use for:** Long unattended runs inside a [sandboxed](/cli/sandbox) session
+    - **Permission mode:** Autonomous (requires `--sandbox`)
+    - **Profile:** Normal
+    - **Use for:** Long unattended runs inside a [sandboxed](/cli/sandbox) session
   </Tab>
 </Tabs>
 
 Cycle between modes with `/mode`, or switch directly with `/normal`, `/accept-edits`, `/smart`, `/plan`, `/bypass`, or `/autonomous`. Use `/ask <question>` as a oneshot command to ask questions without switching modes.
 
-***
+---
 
 ## Profiles
 
 Profiles determine the agent's available tools and behavior. Profiles are automatically set when you switch modes.
 
 | Profile | Description | Tool Access |
-| - | - | - |
+| --- | --- | --- |
 | `normal` | Full coding assistant (used by Normal, Accept Edits, Smart, Bypass, and Autonomous modes) | All tools |
 | `plan` | Structured planning workflow (used by Plan mode) | Read-only tools (grep, glob, read, todo, ask\_user\_question, exit\_plan\_mode) |
 | `ask` | Question answering (used by the `/ask` command) | Read-only tools (grep, glob, read, todo, ask\_user\_question) |
-
-
-This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

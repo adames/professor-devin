@@ -30,7 +30,7 @@ def setUpModule():
     _margin_patch = patch.object(dojo, "LEGACY_CONSOLE_MARGIN", 0)
     _margin_patch.start()
     _cli_version_patch = patch.object(
-        dojo, "installed_cli_version", return_value="3000.11.92"
+        dojo, "installed_cli_version", return_value="3000.15.14"
     )
     _cli_version_patch.start()
 
@@ -379,8 +379,8 @@ class ContentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             content = dojo.load_content(Path(directory))
         self.assertTrue(dojo.validate_content(content))
-        self.assertEqual(len(content["flash"]), 101)
-        self.assertEqual(sum("choices" in item for item in content["flash"]), 11)
+        self.assertEqual(len(content["flash"]), 71)
+        self.assertEqual(sum("choices" in item for item in content["flash"]), 9)
         source_rows = [
             line.split("\t", 1)
             for line in (ROOT.parent / "cards.tsv").read_text(encoding="utf-8").splitlines()
@@ -388,24 +388,15 @@ class ContentTests(unittest.TestCase):
         plain_cards = [
             item for item in content["flash"]
             if "choices" not in item
-            and item["id"] not in ("devin-shadow-function", "card-66")
+            and item["id"] != "devin-shadow-function"
             and not item["id"].startswith("sup-")
         ]
         source_cards = {
             (item["q"], item["explain"])
             for item in plain_cards
         }
-        self.assertEqual(len(source_rows), 76)
-        self.assertEqual(len(plain_cards), 75)
-        policy = next(item for item in content["flash"] if item["id"] == "card-66")
-        self.assertTrue(all(
-            tuple(row) in source_cards
-            for row in source_rows
-            if row[0] != policy["q"]
-        ))
-        self.assertIn("Managed policy file found via strace", policy["explain"])
-        self.assertEqual(policy["source"], "S-MASTER")
-        self.assertEqual(policy["confidence"], "confirmed (strace)")
+        self.assertEqual(len(source_rows), 57)
+        self.assertTrue(all(tuple(row) in source_cards for row in source_rows))
         shadow = next(item for item in content["flash"] if item["id"] == "devin-shadow-function")
         self.assertEqual(shadow["topic"], "debug")
         self.assertEqual(shadow["answers"], ["type -a devin"])
@@ -458,7 +449,6 @@ class ContentTests(unittest.TestCase):
         ]
         self.assertEqual([item["id"] for item in content["flash"]], expected_flash)
         self.assertEqual([item["id"] for item in content["combo"]], expected_combos)
-        self.assertNotIn("sup-policy-file", [item["id"] for item in content["flash"]])
         self.assertIn("S-MASTER", dojo.support_source_keys())
 
         for category, identifier in (("flash", "sup-acp-is-cli"), ("combo", "sup-s-win-bash")):
@@ -477,11 +467,32 @@ class ContentTests(unittest.TestCase):
                 item.pop("confidence", None)
         self.assertTrue(dojo.validate_content(optional))
 
-    def test_flash_hypothesis_confidence_is_shown_on_reveal(self):
+    def test_old_integration_history_still_loads(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            home.mkdir(exist_ok=True)
+            (home / "state.json").write_text(
+                json.dumps({"items": {"integration-old-card": {"box": 3}}}),
+                encoding="utf-8",
+            )
+            state = dojo.load_state(home)
+        self.assertNotIn("integration", dojo.CATEGORIES)
+        self.assertEqual(state["items"]["integration-old-card"]["box"], 3)
+
+    def test_removed_flash_hypothesis_confidence_is_shown_on_synthetic_card(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             content = dojo.load_content(home)
-            item = next(card for card in content["flash"] if card["id"] == "sup-conn-banner-quota")
+            item = {
+                "id": "synthetic-hypothesis",
+                "topic": "debug",
+                "q": "What confidence label should this support answer show?",
+                "answers": ["hypothesis"],
+                "keywords": ["hypothesis"],
+                "hint": "A tentative finding.",
+                "explain": "This is a synthetic confidence-display fixture.",
+                "confidence": "hypothesis",
+            }
             game = dojo.Dojo(home, content)
             output = io.StringIO()
             with patch.object(dojo, "use_color", return_value=False):
@@ -714,7 +725,7 @@ class PresentationTests(unittest.TestCase):
             game = self.make_game(directory, item)
             game.state["profile"] = "beginner"
             with patch.object(dojo, "use_color", return_value=False):
-                with patch.object(dojo, "installed_cli_version", return_value="3000.11.92"):
+                with patch.object(dojo, "installed_cli_version", return_value="3000.15.14"):
                     with redirect_stdout(output):
                         dojo.print_banner(None)
                         dojo.footer("%s continue" % dojo.glyph("enter"))
