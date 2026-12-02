@@ -5,8 +5,8 @@
 
 ✱ A placement question: how well do you know the Devin CLI?
 
-❭ 1 new to it         multiple choice first, with short tips in your first rounds
-  2 already using it  every card asks for the full command from the start; no tips
+❭ 1 new to it         start with multiple choice and short tips
+  2 already using it  write full commands from the start; no tips
 
-1-2 to choose · ↵ new to it · change later with professor-devin setup
-❭
+1-2 to choose · ↵ new to it · q cancel
+❭ profile:

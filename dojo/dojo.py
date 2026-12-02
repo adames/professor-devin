@@ -320,6 +320,14 @@ def read_answer(label=None):
     return read_input(input_prompt(label))
 
 
+def read_round_answer(label):
+    while True:
+        response = read_answer(label)
+        if response.strip():
+            return response
+        say(muted(chrome("Enter an answer, or type skip to move on")))
+
+
 def read_input(prompt):
     try:
         return input(prompt)
@@ -846,9 +854,9 @@ def _child_for(index, path, word):
     return alias_path[-1] if alias_path else None
 
 
-def _suggestion(value, options):
+def _suggestion(value, options, cutoff=0.55):
     choices = sorted(set(options))
-    match = difflib.get_close_matches(value, choices, n=1, cutoff=0.55)
+    match = difflib.get_close_matches(value, choices, n=1, cutoff=cutoff)
     return match[0] if match else None
 
 
@@ -1896,8 +1904,9 @@ class Dojo:
         footer(*self.COMMAND_FOOTERS[form])
         print(rule())
         hint_used = False
+        label = "Choice:" if choices else "Command:"
         while True:
-            response = read_answer()
+            response = read_round_answer(label)
             action, correct, hint_used = self.handle_command_special_input(
                 card,
                 form,
@@ -2113,6 +2122,8 @@ class Dojo:
         if value.lower().startswith("!"):
             command = value[1:].strip()
             if command:
+                if interactive_terminal():
+                    print(chrome("Running in the drill arena..."), file=sys.stderr, flush=True)
                 print_process_output(run_shell(command, arena))
             return "continue", False
         if value.lower() == "quit":
@@ -2144,9 +2155,10 @@ class Dojo:
         resolved = False
         try:
             started = self.prepare_drill(drill, arena)
-            footer("!command runs a shell command", "give up")
+            action = "%s check work" % glyph("enter") if drill["kind"] == "check" else "type your answer"
+            footer(action, "!command runs in the arena", "give up", "quit")
             while True:
-                answer = read_answer()
+                answer = read_answer("Drill:")
                 action, correct = self.handle_drill_answer(
                     drill,
                     arena,
@@ -2191,8 +2203,9 @@ class Dojo:
         footer(*hints)
         print(rule())
         hint_used = False
+        label = "Choice:" if displayed_choices else "Answer:"
         while True:
-            response = read_answer()
+            response = read_round_answer(label)
             stripped = response.strip()
             if stripped == "?":
                 if not hint_used:
@@ -2298,7 +2311,7 @@ class Dojo:
         footer("1-4 to choose or type the answer")
         print(rule())
         while True:
-            response = read_answer()
+            response = read_answer("Choice:")
             selected = parse_choice(response, choices)
             if selected is not None:
                 break
@@ -2315,11 +2328,14 @@ class Dojo:
         print(rule(is_strong=True))
         say(scenario["ticket"])
         print()
+        say(muted(chrome(
+            "You have %d investigation turns. You can solve the ticket early." % scenario["turns"]
+        )))
         footer(
-            "investigate with shell commands",
+            "type a shell command",
+            "ticket rereads the report",
             "hint (-10 xp)",
-            "ticket",
-            "solve",
+            "solve gives your diagnosis",
             "quit",
         )
 
@@ -2358,6 +2374,9 @@ class Dojo:
         while state["turns_used"] < scenario["turns"]:
             command = read_input(input_prompt(scenario["prompt"], is_content=True))
             lowered = command.strip().lower()
+            if not lowered:
+                say(muted(chrome("Enter a shell command, or type ticket, hint, solve, or quit")))
+                continue
             if lowered == "ticket":
                 say(scenario["ticket"])
                 continue
@@ -2476,7 +2495,7 @@ class Dojo:
         items = available if available else options["flash"]
         item = self.choose_item(category, items)
         if item is None:
-            print(muted(chrome("No %s items available for this lesson" % category)))
+            say(muted(chrome("No more %s items available. Try a different topic or mode." % category)))
             return False
         self.new_seen.add(item["id"])
         self.header(item, category, round_number, total)
@@ -2509,7 +2528,7 @@ class Dojo:
         try:
             topic_filter = re.compile(topic, re.IGNORECASE) if topic else None
         except re.error as error:
-            raise ValueError("invalid topic regex: %s" % error)
+            raise ValueError("invalid --topic regex (%s); try a plain topic such as auth" % error) from error
         self.begin_session(seed)
         flash = [
             item for item in self.content["flash"]
@@ -2525,23 +2544,36 @@ class Dojo:
             self.eligible_drills(topic_filter, no_live, allow_credits)
             if "drill" in plan else []
         )
+        if "drill" in plan and not drills:
+            if no_live:
+                reason = "Live drills are off (--no-live)."
+            elif topic_filter:
+                reason = "No live drills match the current topic and requirements. Try omitting --topic."
+            elif not shutil.which("devin"):
+                reason = "No live drills are available. Install the Devin CLI to use the built-in drills."
+            else:
+                reason = "No live drills meet the current platform, sign-in, or credit requirements."
+            say(muted(chrome(reason)))
+            if flash:
+                say(muted(chrome("Using flashcards for the drill rounds.")))
+        if "combo" in plan and not combos:
+            say(muted(chrome(
+                "No mystery tickets match this lesson. Using a flashcard instead." if flash
+                else "No mystery tickets match this lesson. Try a different topic."
+            )))
         options = {"flash": flash, "drill": drills, "combo": combos}
         self.run_play_rounds(plan, options)
 
     def print_summary_header(self):
-        accuracy = (
-            100 * self.round_correct / self.round_attempts
-            if self.round_attempts
-            else 0
-        )
         print()
         print(strong(chrome("Lesson notes")))
         print(rule(is_strong=True))
         print(kv("XP gained", self.session_xp))
-        print(kv(
-            "Accuracy",
-            "%d/%d  %.1f%%" % (self.round_correct, self.round_attempts, accuracy),
-        ))
+        if self.round_attempts:
+            accuracy = 100 * self.round_correct / self.round_attempts
+            print(kv("Accuracy", "%d/%d  %.1f%%" % (self.round_correct, self.round_attempts, accuracy)))
+        else:
+            say(muted(chrome("No rounds graded this lesson.")))
 
     def print_summary_tables(self, training):
         if training and self.category_totals:
@@ -2604,9 +2636,10 @@ class Dojo:
         print(kv("Best combo", "x%d" % self.best_combo))
         if training and next_up:
             count, tier, category = next_up
-            say(muted(chrome(
-                "Next up: %d new tier-%d cards in %s" % (count, tier, category)
-            )))
+            if count:
+                say(muted(chrome("Next up: %d new tier-%d cards in %s" % (count, tier, category))))
+            else:
+                say(muted(chrome("No unseen cards in this selection. Due cards can still come back for review.")))
 
     def print_summary(self, training=False, next_up=None):
         self.print_summary_header()
@@ -2704,7 +2737,10 @@ def show_stats(state):
     print(kv("Profile", state.get("profile") or "not set"))
     items = state.get("items", {})
     correct, seen, percent = stats_accuracy(items)
-    print(kv("Accuracy", "%d/%d  %.1f%%" % (correct, seen, percent)))
+    if not seen:
+        say(muted(chrome("No rounds graded yet. Start with professor-devin train --rounds 3.")))
+    else:
+        print(kv("Accuracy", "%d/%d  %.1f%%" % (correct, seen, percent)))
     now = dt.datetime.now().astimezone()
     boxes, due_today = stats_leitner_boxes(items, now)
     print(muted(chrome("Leitner boxes")))
@@ -2835,8 +2871,8 @@ MENU_LOGO = (
 
 MENU_OPTIONS = (
     ("Quick start", "10 command rounds, then a mystery ticket"),
-    ("Pick a topic", "take a closer look at one part of the cli"),
-    ("Flashcards", "a short oral exam, minus the oral part"),
+    ("Pick a topic", "practice commands in one cli category"),
+    ("Flashcards", "short questions, no commands run"),
     ("Mystery ticket", "follow the evidence, one shell command at a time"),
     ("Live drills", "take the lab to your terminal; these commands are real"),
     ("Progress", "your level, xp, topic scores, and cards due"),
@@ -2966,24 +3002,29 @@ def choose_topic_menu(content, state):
         ), hang=19)
     print()
     footer(
-        "1-%d to choose" % len(CATEGORIES),
-        "name also works",
+        "number or topic name to choose",
         "%s back" % glyph("enter"),
     )
-    response = read_answer().strip().lower()
-    if not response:
-        return None
-    if response.isdigit() and 1 <= int(response) <= len(CATEGORIES):
-        return CATEGORIES[int(response) - 1]
-    if response in CATEGORIES:
-        return response
-    print(muted(chrome("Enter a topic name or a number from 1 to %d" % len(CATEGORIES))))
-    return None
+    numbered = {str(index): category for index, category in enumerate(CATEGORIES, 1)}
+    while True:
+        response = read_answer("Topic:").strip().lower()
+        if not response:
+            return None
+        if response.lstrip("0") in numbered:
+            return numbered[response.lstrip("0")]
+        if response in CATEGORIES:
+            return response
+        suggestion = _suggestion(response, CATEGORIES, cutoff=0.7)
+        if not suggestion:
+            suggestion = "enter a number from 1 to %d or a topic name" % len(CATEGORIES)
+        else:
+            suggestion = "did you mean %s? type it to select that topic" % suggestion
+        say(muted(chrome(suggestion)))
 
 
 SETUP_OPTIONS = (
-    ("New to it", "multiple choice first, with short tips in your first rounds"),
-    ("Already using it", "every card asks for the full command from the start; no tips"),
+    ("New to it", "start with multiple choice and short tips"),
+    ("Already using it", "write full commands from the start; no tips"),
 )
 
 HOW_IT_WORKS = (
@@ -2994,8 +3035,6 @@ HOW_IT_WORKS = (
     "  ?      hint",
     "  skip   show the answer and move on",
     "  quit   stop and save (ctrl-c works too)",
-    "",
-    "Pick 1 on the next screen for a 10-round quick start. No otter prerequisites.",
 )
 
 
@@ -3037,11 +3076,11 @@ def setup_wizard(home, state, first_run):
     footer(
         "1-2 to choose",
         "%s new to it" % glyph("enter"),
-        "change later with professor-devin setup",
+        "q cancel",
     )
     while True:
         try:
-            choice = read_answer().strip().lower()
+            choice = read_answer("Profile:").strip().lower()
         except EOFError:
             print()
             return
@@ -3055,8 +3094,10 @@ def setup_wizard(home, state, first_run):
         save_state(home, state)
         print("%s %s" % (
             strong("%s %s" % (glyph("found"), chrome("Veteran profile saved"))),
-            muted(chrome("every card asks for the full command; no tips")),
+            muted(chrome("full commands from the start; no tips")),
         ))
+        if not first_run:
+            say(muted(chrome("Start a lesson with professor-devin train.")))
         return
     state["profile"] = "beginner"
     save_state(home, state)
@@ -3065,14 +3106,20 @@ def setup_wizard(home, state, first_run):
     print(rule(is_strong=True))
     say_help(HOW_IT_WORKS)
     print()
-    footer("%s continue" % glyph("enter"))
-    try:
-        read_answer()
-    except EOFError:
-        print()
+    if first_run:
+        say(muted(chrome("Pick 1 in the menu for a quick start. No otter prerequisites.")))
+        say(muted(chrome("Change your profile with professor-devin setup.")))
+        footer("%s menu" % glyph("enter"))
+        try:
+            read_answer()
+        except EOFError:
+            print()
+    else:
+        say(muted(chrome("Start a lesson with professor-devin train.")))
 
 
 def home_menu(home, content):
+    lesson_numbers = {str(index) for index in range(1, len(MENU_OPTIONS) + 1)}
     state = load_state(home)
     if state.get("profile") is None:
         setup_wizard(home, state, first_run=True)
@@ -3080,9 +3127,11 @@ def home_menu(home, content):
     while True:
         state = load_state(home)
         print_home_menu(state)
-        choice = read_answer().strip().lower()
-        if not choice:
-            choice = "1"
+        while True:
+            choice = read_answer("Lesson:").strip().lower() or "1"
+            if choice in lesson_numbers or choice in ("q", "quit"):
+                break
+            say(muted(chrome("Choose a lesson from 1 to 7, or press q to leave")))
         if choice in ("q", "quit"):
             return
         if choice in ("1", "2"):
@@ -3104,13 +3153,8 @@ def home_menu(home, content):
         elif choice == "6":
             show_stats(state)
             show_categories(content, state)
-        elif choice == "7":
-            print_how_to_play()
         else:
-            print()
-            print(muted(chrome("Choose a lesson from 1 to 7, or press q to leave")))
-            print()
-            continue
+            print_how_to_play()
         print()
         footer("%s menu" % glyph("enter"), "q quit")
         again = read_answer().strip().lower()
@@ -3136,7 +3180,12 @@ Commands:
 
 Options:
   -h, --help     Print help
-  -V, --version  Print version"""
+  -V, --version  Print version
+
+Examples:
+  professor-devin train --rounds 3
+  professor-devin play --mode flash
+  professor-devin help play"""
 
 TRAIN_HELP = """Command rounds: write real devin commands, then a mystery-ticket boss
 
@@ -3149,7 +3198,11 @@ Options:
       --rounds <N>     Number of command rounds [default: 10]
       --tier <1|2|3>   Highest card tier [default: 3]
       --seed <N>       Shuffle seed for a repeatable session
-  -h, --help           Print help"""
+  -h, --help           Print help
+
+Examples:
+  professor-devin train auth --rounds 3
+  professor-devin train mcp --tier 1"""
 
 PLAY_HELP = """Mixed session: flashcards, live drills, and a mystery ticket
 
@@ -3162,7 +3215,12 @@ Options:
       --seed <N>                   Shuffle seed for a repeatable session
       --no-live                    Skip live drills
       --allow-credits              Allow drills that may use credits
-  -h, --help                       Print help"""
+  -h, --help                       Print help
+
+Examples:
+  professor-devin play --mode combo
+  professor-devin play --mode flash --topic auth
+  professor-devin play --no-live"""
 
 MENU_HELP = """Open the home menu (default in a terminal)
 
@@ -3292,6 +3350,10 @@ def parse_cli_arguments(argv, parser):
         argv[0] not in commands
         and argv[0] not in ("-h", "--help", "-V", "--version")
     ):
+        if argv[0] not in CATEGORIES and not argv[0].startswith("-"):
+            suggestion = _suggestion(argv[0].lower(), commands, cutoff=0.75)
+            if suggestion and not _suggestion(argv[0].lower(), CATEGORIES, cutoff=0.7):
+                parser.error("unknown command %r; did you mean %r?" % (argv[0], suggestion))
         args = parser.parse_args(["train"] + argv)
     else:
         args = parser.parse_args(argv)
@@ -3309,10 +3371,12 @@ def validate_training_arguments(args, parser):
         category for category in args.categories if category not in CATEGORIES
     ))
     if unknown:
-        parser.error(
-            "unknown category %s; valid categories: %s" %
-            (", ".join(unknown), ", ".join(CATEGORIES))
-        )
+        message = "unknown category: %s" % ", ".join(unknown)
+        if len(unknown) == 1:
+            suggestion = _suggestion(unknown[0].lower(), CATEGORIES, cutoff=0.7)
+            if suggestion:
+                message += "; did you mean %r?" % suggestion
+        parser.error("%s\nvalid categories: %s" % (message, ", ".join(CATEGORIES)))
     if args.rounds < 1:
         parser.error("--rounds must be at least 1")
 
@@ -3323,9 +3387,6 @@ def run_cli_command(args, parser, home, content, state):
         return
     if args.command == "setup":
         setup_wizard(home, state, first_run=False)
-        return
-    if args.command == "help":
-        print(SUBCOMMAND_HELP[args.topic] if args.topic else ROOT_HELP)
         return
     if args.command == "train":
         validate_training_arguments(args, parser)
@@ -3367,6 +3428,9 @@ def main(argv=None):
     parser = build_parser()
     args = parse_cli_arguments(arguments, parser)
     if args is None:
+        return 0
+    if args.command == "help":
+        print(SUBCOMMAND_HELP[args.topic] if args.topic else ROOT_HELP)
         return 0
     home = dojo_home()
     try:

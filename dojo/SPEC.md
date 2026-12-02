@@ -86,7 +86,10 @@ and a how-to-play screen; every activity also prints the exact CLI command
 that would have launched it (`next time: professor-devin train`). `train` can
 limit the categories, number of rounds, highest tier, and random seed. `play`
 keeps the mixed flashcard, drill, and ticket game. Unknown categories produce
-an error listing the valid category names. `--help` and `help [COMMAND]` print
+an error listing valid categories and a likely correction when one exists.
+The topic picker accepts numbers and names; invalid input stays on the
+same screen and a suggestion is never selected automatically. An empty
+topic entry returns to the home menu. `--help` and `help [COMMAND]` print
 clap-style help; `-V`/`--version` prints the game and content versions.
 
 ## Profiles and the first-run wizard
@@ -96,6 +99,8 @@ clap-style help; `-V`/`--version` prints the game and content versions.
 a first-run wizard asks a placement question: *new to it*
 saves `beginner`, *already using it* saves `veteran`; `professor-devin setup`
 re-runs the wizard any time. Subcommands and piped runs never trigger it.
+Standalone setup prints the next command and exits after saving; first-run
+setup for beginners shows a short orientation before the home menu.
 
 On the veteran profile every write card asks for the full command (`recall`)
 regardless of its Leitner box; fix cards still ask for the fix. On the
@@ -121,6 +126,8 @@ The mixed `play` plan has six flashcards, two drills, four more flashcards,
 then one combo ticket. `--rounds N` caps the plan; a ticket counts as one
 round. The `flash`, `drill`, and `combo` modes choose only that kind of item.
 If a planned type has no eligible item, the game uses a flashcard instead.
+Unavailable drill and ticket pools are announced before the first round. If
+no flashcard can be selected either, the session ends with a next step.
 
 For each type, selection prefers due items, with the most overdue first. It
 then introduces new cards, up to five new items per session, and finally
@@ -176,7 +183,9 @@ at least one session.
 
 The `lesson notes` summary shows XP gained, accuracy, topic accuracy, the weakest topics,
 missed items, items due tomorrow, and the best combo. Training summaries also
-show category performance and the next new cards.
+show category performance and the next new cards, or note that only reviews
+remain. When nothing was graded, lesson notes say so instead of reporting an
+accuracy of zero. Fresh stats suggest a first lesson.
 
 ## Command-card training
 
@@ -225,7 +234,8 @@ whitespace. An answer is correct if it matches a saved answer or contains all
 required keywords. With choices, the game shuffles a/b/c/d labels and accepts
 the letter or the full choice text.
 
-Type `?` once to see a hint. A wrong answer reveals the answer and explanation
+Empty command and flashcard answers prompt again without grading. Type `?`
+once to see a hint. A wrong answer reveals the answer and explanation
 and asks whether to count it as correct. `skip` reveals the same information
 without asking for self-grading. If the explanation is identical to the
 answer, it appears only once. Confidence is shown when the item has it.
@@ -245,7 +255,9 @@ Each run recreates `$PROFESSOR_HOME/arena/<drill-id>/`, uses it as the working
 directory, and sets `DOJO_ARENA`. An answer drill compares the response with
 the truth command's normalized output. A check drill passes when its check
 command exits successfully. In either kind, `!<command>` runs a shell command
-in the arena and shows its output. I can do that repeatedly before answering.
+in the arena and shows its output. In a terminal it also prints a short
+status line to stderr before running. Run as many commands as needed before
+submitting an answer or pressing Enter to check work.
 `give up` counts as wrong and shows the explanation.
 
 A drill is skipped when its platform doesn't match, a required program is
@@ -285,7 +297,8 @@ ticket's unknown output. Command lookup ignores case. The known set includes
 
 Consecutive new evidence commands build the in-ticket combo from x1 to x3.
 A non-evidence command resets it to x1. The best combo reached is used for
-scoring. `ticket` reprints the problem report. `hint` reveals the next
+scoring. The intro shows the turn budget before the first command. A blank
+command doesn't cost a turn. `ticket` reprints the problem report. `hint` reveals the next
 optimal command and costs 10 XP. `solve` ends shell work; `quit` ends the
 session. Running out of turns forces the player to solve.
 

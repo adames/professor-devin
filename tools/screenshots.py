@@ -289,6 +289,7 @@ def shot_train():
     recall_card, fill_card = seed_train_state(home, content)
     answers = [
         recall_card["answers"][0],
+        "",
         dojo.command_blank(fill_card),
         "2",
         "n",

@@ -29,6 +29,9 @@ On the first run, pick *new to it* for multiple choice first and short tips.
 Pick *already using it* to write full commands from the start, without tips.
 I kept the menu optional: either profile can run subcommands directly.
 Use `professor-devin setup` to change the profile.
+Press Enter at the home menu for Quick start. If you want to pick a topic,
+enter its number or name; the picker suggests close matches without
+selecting them for you.
 
 ![First run](assets/first-run.png)
 
@@ -46,6 +49,8 @@ Use `professor-devin setup` to change the profile.
 Command rounds and tickets only check your input; they don't run it. Live
 drills do run commands on your machine. Use `play --no-live` to exclude live
 drills. Install the Devin CLI separately if you want to run those drills.
+If a planned drill is unavailable, the game explains why and tries a
+flashcard instead. Tickets show the turn budget before your first command.
 
 ![A mystery ticket](assets/ticket.png)
 
@@ -69,11 +74,12 @@ tickets, and 13 live drills.
 ## From the command line
 
     professor-devin                     home menu
+    professor-devin train --rounds 3    quick lesson: 3 rounds, then a ticket
     professor-devin train mcp           10 rounds on one topic, then a ticket
     professor-devin play --mode flash   flashcards only
     professor-devin stats               level, accuracy by topic, cards due
     professor-devin setup               beginner or veteran profile
-    professor-devin help train          flags for any command
+    professor-devin help train          flags and examples for command rounds
 
 Progress stays on disk in `~/.professor-devin/state.json`. Set
 `PROFESSOR_HOME` to keep a separate practice profile; the older

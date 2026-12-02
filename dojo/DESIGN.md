@@ -74,11 +74,14 @@ except the hairline under the header is omitted — the answer box provides the 
 
 Questions and the answer box: a round question starts with `✱ ` (plain ink marker, text keeps content case).
 Then a blank line, a muted `·`-separated footer of key hints (`? hint · skip · quit`,
-`1-4 to choose · ? hint · skip · quit`, ...), a hairline, the `❭ ` input line (accent marker), and a closing
-hairline before the outcome. Re-prompts inside the box (`?` hints, invalid choices) print no new rules.
+`1-4 to choose · ? hint · skip · quit`, ...), a hairline, and the input line
+(`❭ command:`, `❭ choice:`, or `❭ answer:`). The label is muted, and only the
+marker is accented. A closing hairline precedes the outcome. Re-prompts
+inside the box (for example, after an empty answer or a hint) print no new rules.
 The combo shell is exempt: its prompt is `❭ ` + the scenario's own prompt string (content, keep case), with
-one footer printed after the ticket text instead. Drills print one footer (`!command runs a shell command ·
-give up`) and bare `❭ ` prompts. The count-it prompt is `❭ count it as correct? y/n ` (muted chrome label,
+the turn budget and a footer printed after the ticket text. Drills label the
+prompt `❭ drill:` and list how to submit (`↵ check work` or `type your answer`),
+run a command in the arena, give up, or quit. The count-it prompt is `❭ count it as correct? y/n ` (muted chrome label,
 no rules). Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
 
@@ -92,11 +95,13 @@ Menu logo banner (home menu):
 The banner is followed by the muted progress line
 (`l1 otter pup · 0 xp · 0 cards due today`), the question
 `✱ Which lesson shall we tackle?`, numbered choices, the footer
-`1-7 to choose · ↵ quick start · q quit`, and the prompt.
+`1-7 to choose · ↵ quick start · q quit`, and the `❭ lesson:` prompt.
+Invalid input gets a short recovery line without redrawing the menu.
 
 The setup wizard (first run or `professor-devin setup`) reuses the same banner with the fourth line reading
 `first run · cards written for devin cli <content> · you have <ver>` (or
-`setup · ...`), then a placement question with the same numbered choices.
+`setup · ...`), then a placement question with the same numbered choices
+and a `❭ profile:` prompt. Its footer lists the default and how to cancel.
 
 Coach tips: on the beginner profile, one muted chrome line `tip  <text>` is printed between the question and
 the footer the first two times a form is seen.
@@ -113,8 +118,8 @@ Outcomes:
 - Level up: strong `● level up: promoted to l4 brisk otter`, after the outcome (after the reveal for tickets).
 
 Mystery ticket intro: `✱ ` + strong chrome label `mystery ticket` + ` · <title>` (title is content), strong
-rule, then ticket text, then one muted footer (`investigate with shell commands · hint (-10 xp) · ticket ·
-solve · quit`). Root-cause and fix questions print as `✱ root cause  <q>` / `✱ fix  <q>` with muted labels,
+rule, then ticket text, the turn limit, and a muted footer explaining
+`ticket`, `hint (-10 xp)`, `solve`, and `quit`. Root-cause and fix questions print as `✱ root cause  <q>` / `✱ fix  <q>` with muted labels,
 numbered muted-digit choices, a `1-4 to choose or type the answer` footer, and the `❭ ` answer box.
 
 Summary and stats (app data surfaces):

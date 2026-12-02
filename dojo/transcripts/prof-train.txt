@@ -7,7 +7,7 @@ round 1/4 · launch · recall                                    l1 otter pup ·
 
 ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ devin -c
+❭ command: devin -c
 ──────────────────────────────────────────────────────────────────────────────────────────
 ● well reasoned +15 xp
 
@@ -18,7 +18,9 @@ round 2/4 · launch · fill in                                  l1 otter pup · 
 
 type the missing part or the whole command · ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ --model
+❭ command:
+enter an answer, or type skip to move on
+❭ command: --model
 ──────────────────────────────────────────────────────────────────────────────────────────
 ● well reasoned +12 xp
 
@@ -34,7 +36,7 @@ round 3/4 · launch · recognize                                l1 otter pup · 
 
 1-4 to choose · ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ 2
+❭ choice: 2
 ──────────────────────────────────────────────────────────────────────────────────────────
 not quite
 answer  You need one prompt answered without starting an interactive session.
