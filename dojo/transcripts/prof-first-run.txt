@@ -1,0 +1,12 @@
+⠀⣴⣾⣶⡄⠀⠀⠀⠀
+⠀⠛⠿⠟⠻⣶⣾⣶⡄  professor devin
+⠀⣤⣶⣦⣴⠿⢿⠿⠃  devin cli office hours · shell we begin?
+⠀⠻⢿⠿⠃⠀⠀⠀⠀  first run · cards written for devin cli 3000.15.14 · you have 3000.15.14
+
+✱ A placement question: how well do you know the Devin CLI?
+
+❭ 1 new to it         multiple choice first, with short tips in your first rounds
+  2 already using it  every card asks for the full command from the start; no tips
+
+1-2 to choose · ↵ new to it · change later with professor-devin setup
+❭

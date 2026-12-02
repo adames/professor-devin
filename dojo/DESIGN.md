@@ -1,7 +1,15 @@
-# dojo terminal design: adames ember, "notebook" register
+# Terminal design and voice
 
-Source: the user's adames-ember-design SKILL.md (hard rules only; its README/tokens were not provided).
-This maps those rules onto a terminal UI. Mechanics, scoring and content do not change.
+Use the adames ember palette and a plain notebook layout. See [SPEC.md](SPEC.md)
+for scoring and mechanics.
+
+## The Professor's voice
+
+Write like an instructor at office hours: give the next step, name what
+worked, and show the evidence when it didn't. A small joke belongs in a
+greeting or a tip, not in a command, a diagnostic detail, or a source quote.
+One otter pun is plenty for a screen. Keep errors actionable and never joke
+about the person answering.
 
 ## Tokens (the only styles allowed)
 | token   | terminal form                          | use |
@@ -10,15 +18,17 @@ This maps those rules onto a terminal UI. Mechanics, scoring and content do not 
 | muted   | SGR 2 (dim)                            | metadata: xp, streak, turns, [sim]/[rec], hints labels |
 | strong  | SGR 1 (bold)                           | display titles, positive state labels |
 | accent  | ember: `38;5;208` default; `DOJO_ACCENT` = `0..255` -> `38;5;N`, or `#rrggbb` -> `38;2;r;g;b`; invalid -> default | ONLY the `❭` input marker in front of every prompt. Nothing else. |
-| danger  | SGR 1;7 (bold + inverse fill)          | negative outcome labels (missed, drill failed, wrong root cause) |
-Never emit red/green/cyan/any other fg or any bg colour. Remove the existing 31/32/36 uses.
-Both themes: because only default fg, dim, bold, inverse and one accent are used, output works on light and dark terminals.
+| danger  | SGR 1;7 (bold + inverse fill)          | negative outcomes, such as `not quite` |
+
+Do not set foreground or background colors outside the prompt accent. Default
+ink, dim, bold, and inverse work on both light and dark terminals.
 
 ## Chrome vs content
 - chrome = labels the game owns (headers, prompt labels, status lines, summary/stats labels, level titles, banners).
   Write source strings in natural case and pass them through `chrome()` which lowercases at render time.
-- content = card questions/answers/explains/hints, ticket titles and text, choices, simulated/recorded command output,
-  user input. Never change its case.
+- Content includes card questions, answers, explanations, hints, ticket
+  titles and text, choices, command output, and user input. Preserve case.
+  Write full questions in sentence case, including the Professor's prompts.
 
 ## Glyphs (no emoji)
 `❭` prompt marker, `✱` question marker, `●` found/filled/correct, `○` not found/missed-item bullet, `·` separator,
@@ -76,29 +86,31 @@ Menu logo banner (home menu):
 ```
 ⠀⣴⣾⣶⡄⠀⠀⠀⠀
 ⠀⠛⠿⠟⠻⣶⣾⣶⡄  professor devin                       (strong)
-⠀⣤⣶⣦⣴⠿⢿⠿⠃  learn the devin cli by typing it      (muted)
+⠀⣤⣶⣦⣴⠿⢿⠿⠃  devin cli office hours · shell we begin?  (muted)
 ⠀⠻⢿⠿⠃⠀⠀⠀⠀  cards written for devin cli <content> · you have <ver>   (muted)
 ```
-followed by a muted progress line (`l1 otter pup · 0 xp · 0 cards due today`), the `✱ What do you want to
-practice?` question, the numbered options, the `1-7 to choose · ↵ quick start · q quit` footer, and `❭ `.
+The banner is followed by the muted progress line
+(`l1 otter pup · 0 xp · 0 cards due today`), the question
+`✱ Which lesson shall we tackle?`, numbered choices, the footer
+`1-7 to choose · ↵ quick start · q quit`, and the prompt.
 
 The setup wizard (first run or `professor-devin setup`) reuses the same banner with the fourth line reading
-`first run · cards written for devin cli <content> · you have <ver>` (or `setup · ...`), then a `✱ How well do
-you know the Devin CLI?` question with the same numbered-option styling.
+`first run · cards written for devin cli <content> · you have <ver>` (or
+`setup · ...`), then a placement question with the same numbered choices.
 
 Coach tips: on the beginner profile, one muted chrome line `tip  <text>` is printed between the question and
 the footer the first two times a form is seen.
 
 Outcomes:
-- correct: strong `● correct` + muted `+N xp`
-- self-graded: strong `● counted` + muted `+N xp`
-- wrong/skip: danger label ` missed ` then on following lines ink `answer  <answer>` and ink explain
-- drill pass: strong `● drill passed`; drill fail/give up: danger ` drill failed `
+- Correct: strong `● well reasoned` (commands) or `● well recalled` (flashcards) + muted `+N xp`.
+- Self-graded: strong `● self-assessed` + muted `+N xp`.
+- Wrong/skip: danger label `not quite`, then `answer  <answer>` and the explanation in ink.
+- Drill pass: strong `● drill passed: full marks`; fail/give up: danger `drill not passed`.
 - combo: after each command, command output (content) then muted status line `evidence ●●○ · combo x2 · turns 2/8`
   (SignalDots: ● per key evidence found, ○ per remaining). `[sim]`/`[rec]` provenance tag muted, appended to output from
   simulated/recorded commands (add `[rec]`; today only `[sim]` shows).
-- root cause wrong: danger ` wrong root cause ` + muted `-20 xp`; right: strong `● root cause`.
-- level up: strong `● level up · l4 brisk otter`, printed after the round's outcome line (after the reveal for tickets)
+- Root cause wrong: danger `diagnosis not supported` + muted `-20 xp`; right: strong `● root cause`.
+- Level up: strong `● level up: promoted to l4 brisk otter`, after the outcome (after the reveal for tickets).
 
 Mystery ticket intro: `✱ ` + strong chrome label `mystery ticket` + ` · <title>` (title is content), strong
 rule, then ticket text, then one muted footer (`investigate with shell commands · hint (-10 xp) · ticket ·
@@ -106,8 +118,8 @@ solve · quit`). Root-cause and fix questions print as `✱ root cause  <q>` / `
 numbered muted-digit choices, a `1-4 to choose or type the answer` footer, and the `❭ ` answer box.
 
 Summary and stats (app data surfaces):
-- section title strong chrome (`session summary`, `stats`), strong rule `━` under it.
-- KVList: keys muted chrome left-padded to a fixed width (14), values ink; numbers right-aligned in a fixed width
+- section title strong chrome (`lesson notes`, `stats`), strong rule `━` under it.
+- KVList: keys muted chrome left-aligned to a fixed width (14), values ink; numbers right-aligned in a fixed width
   (tabular): e.g. `xp gained        390`, `accuracy       7/13  53.8%`.
 - DataTable for per-topic accuracy: thead `topic  right  seen  acc  ` (muted chrome), strong rule under thead, rows with
   right-aligned numbers and a 10-cell ScoreBar for acc. Sorted by topic.
@@ -117,5 +129,5 @@ Summary and stats (app data surfaces):
 
 ## NO_COLOR / non-TTY
 No SGR at all. `FORCE_COLOR` (any value except `""`/`0`) forces color on even when piped. Lowercase chrome,
-glyphs and layout still apply. Danger labels render as `[missed]`, `[drill failed]`,
-`[wrong root cause]` so the form distinction survives without inverse fill.
+glyphs and layout still apply. Danger labels use brackets (for example,
+`[not quite]`) instead of inverse fill.

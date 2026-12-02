@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""Re-point shell-card `source` citations at the right GUIDE.md lines.
-
-Every shell-category card's explain line 1 is copied verbatim from GUIDE.md.
-When the guide is edited, the cited line numbers drift; this tool finds the
-line whose stripped text equals explain line 1 and rewrites
-`source` to `../GUIDE.md:<line>`.
-
-    python3 tools/relink_guide_sources.py
-
-Exits 1 (with a clear message) if a card's explain line is missing from
-GUIDE.md or matches more than one line.
-"""
+"""Update shell-card citations from uniquely matching GUIDE.md excerpts."""
 
 import json
 import sys
@@ -30,11 +19,8 @@ def main():
     cards = json.loads(COMMANDS.read_text(encoding="utf-8"))
     failures = []
     changed = 0
-    shell = 0
-    for card in cards:
-        if card.get("category") != "shell":
-            continue
-        shell += 1
+    shell_cards = [card for card in cards if card.get("category") == "shell"]
+    for card in shell_cards:
         explain_first = card["explain"].splitlines()[0].strip()
         matches = stripped_index.get(explain_first, [])
         if len(matches) != 1:
@@ -56,7 +42,7 @@ def main():
         json.dumps(cards, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-    print("relinked %d of %d shell card(s)" % (changed, shell))
+    print("relinked %d of %d shell card(s)" % (changed, len(shell_cards)))
     return 0
 
 

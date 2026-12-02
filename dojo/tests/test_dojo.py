@@ -587,7 +587,7 @@ class PresentationTests(unittest.TestCase):
             )
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("\x1b", result.stdout)
-        self.assertIn("[missed]", result.stdout)
+        self.assertIn("[not quite]", result.stdout)
         self.assertIn("professor devin %s play" % dojo.glyph("separator"), result.stdout)
         self.assertRegex(result.stdout, r"round \d+/\d+")
 
@@ -614,7 +614,7 @@ class PresentationTests(unittest.TestCase):
                         ):
                             game.play_flash(item)
         text = output.getvalue()
-        self.assertIn("\x1b[1;7mmissed\x1b[0m", text)
+        self.assertIn("\x1b[1;7mnot quite\x1b[0m", text)
         self.assertIn("Where is the PATH?", text)
         self.assertNotIn("\x1b[31m", text)
         self.assertNotIn("\x1b[32m", text)

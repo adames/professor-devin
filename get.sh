@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Install Professor Devin with one command:
-#   curl -fsSL https://raw.githubusercontent.com/adames/professor-devin/main/get.sh | bash
 set -eu
 
 for tool in git python3; do

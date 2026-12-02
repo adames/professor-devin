@@ -987,7 +987,7 @@ class ProfessorEngineTests(unittest.TestCase):
         out = io.StringIO()
         with redirect_stdout(out):
             self.game.print_level_up()
-        self.assertIn("level up", out.getvalue())
+        self.assertIn("level up: promoted to", out.getvalue())
         self.assertIn("l2 rock picker", out.getvalue())
         out = io.StringIO()
         with redirect_stdout(out):
@@ -1015,9 +1015,9 @@ class ProfessorEngineTests(unittest.TestCase):
         with patch("builtins.input", return_value="correct"), redirect_stdout(out):
             self.assertTrue(self.game.play_requested_round(1, 1, "flash", options))
         text = out.getvalue()
-        self.assertIn("correct +10 xp", text)
+        self.assertIn("well recalled +10 xp", text)
         self.assertIn("l2 rock picker", text)
-        self.assertLess(text.index("correct +10 xp"), text.index("level up"))
+        self.assertLess(text.index("well recalled +10 xp"), text.index("level up"))
 
     def test_stats_names_next_rank(self):
         out = io.StringIO()
@@ -1057,7 +1057,8 @@ class MenuAndCliTests(unittest.TestCase):
         with patch.object(dojo.Dojo, "train") as train:
             result, text = self.run_main(["q"])
         self.assertEqual(result, 0)
-        self.assertIn("What do you want to practice?", text)
+        self.assertIn("Which lesson shall we tackle?", text)
+        self.assertIn("shell we begin?", text)
         self.assertIn("quick start", text)
         train.assert_not_called()
 
@@ -1125,13 +1126,15 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertIn("✱ ", result.stdout)
         self.assertIn("? hint · skip · quit", result.stdout)
         self.assertIn("❭", result.stdout)
+        self.assertIn("class dismissed", result.stdout)
+        self.assertIn("lesson notes", result.stdout)
 
     def test_first_run_wizard_offers_profiles_and_saves(self):
         with patch.object(dojo.Dojo, "train") as train:
             result, text = self.run_main(["2", "q"], profile=None)
         self.assertEqual(result, 0)
-        self.assertIn("How well do you know the Devin CLI?", text)
-        self.assertIn("What do you want to practice?", text)
+        self.assertIn("A placement question:", text)
+        self.assertIn("Which lesson shall we tackle?", text)
         train.assert_not_called()
         state = json.loads((self.home / "state.json").read_text())
         self.assertEqual(state["profile"], "veteran")
@@ -1139,9 +1142,9 @@ class MenuAndCliTests(unittest.TestCase):
     def test_first_run_beginner_gets_how_it_works(self):
         result, text = self.run_main(["", "", "q"], profile=None)
         self.assertEqual(result, 0)
-        self.assertIn("How well do you know the Devin CLI?", text)
-        self.assertIn("how it works", text)
-        self.assertIn("What do you want to practice?", text)
+        self.assertIn("A placement question:", text)
+        self.assertIn("a brief orientation", text)
+        self.assertIn("Which lesson shall we tackle?", text)
         state = json.loads((self.home / "state.json").read_text())
         self.assertEqual(state["profile"], "beginner")
 
@@ -1150,8 +1153,8 @@ class MenuAndCliTests(unittest.TestCase):
         dojo.save_state(self.home, dict(dojo.default_state(), profile="veteran"))
         result, text = self.run_main(["q"])
         self.assertEqual(result, 0)
-        self.assertNotIn("How well do you know the Devin CLI?", text)
-        self.assertIn("What do you want to practice?", text)
+        self.assertNotIn("A placement question:", text)
+        self.assertIn("Which lesson shall we tackle?", text)
 
     def test_train_subcommand_never_shows_wizard(self):
         output = io.StringIO()
@@ -1160,7 +1163,7 @@ class MenuAndCliTests(unittest.TestCase):
                 with patch.object(dojo.Dojo, "train"):
                     with redirect_stdout(output):
                         self.assertEqual(dojo.main(["train", "--rounds", "2"]), 0)
-        self.assertNotIn("How well do you know", output.getvalue())
+        self.assertNotIn("A placement question:", output.getvalue())
 
     def test_setup_subcommand_and_help(self):
         output = io.StringIO()

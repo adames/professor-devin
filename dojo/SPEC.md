@@ -10,9 +10,9 @@ plugins, models, cloud, maintenance, slash, and shell. The flashcard pool has
 71 cards, including support cards; there are 11 mystery tickets and 13 live
 drills. This is not exhaustive CLI coverage.
 
-The engine stays in one file, `dojo.py`. It uses Python 3.8 or newer and the
-standard library only. It runs on macOS and Linux; Windows support is
-best-effort.
+The engine is one standard-library Python 3.8+ file: `dojo.py`. It runs on
+macOS and Linux; Windows support is best-effort. For styling and the
+Professor's voice, see [DESIGN.md](DESIGN.md).
 
 ## Project files and saved progress
 
@@ -44,6 +44,17 @@ under `arena/<drill-id>/`.
 
 State loading preserves item IDs that are no longer in the active deck, so
 history for a removed category such as `integration` remains readable.
+
+### Engine boundaries
+
+- `load_content()` and `validate_content()` prepare the deck. Stable card IDs
+  connect the deck to state; prompts and answers are not state keys.
+- `help_index()` indexes the captured CLI help. `parse_devin_command()` and
+  `command_answer_matches()` grade input without executing it.
+- `select_item()` and `review_item()` handle review selection and scheduling.
+  `Dojo` owns session ordering, streaks, XP, and the per-session report.
+- `run_shell()` is the execution boundary for live drills. Tickets use recorded
+  or simulated output instead; command rounds only parse the answer.
 
 ## Running the game
 
@@ -82,7 +93,7 @@ clap-style help; `-V`/`--version` prints the game and content versions.
 
 `state.json` carries `profile` (`beginner`, `veteran`, or absent) and
 `tips_seen` (per-tip counters). When the home menu opens with no profile set,
-a first-run wizard asks "How well do you know the Devin CLI?": *new to it*
+a first-run wizard asks a placement question: *new to it*
 saves `beginner`, *already using it* saves `veteran`; `professor-devin setup`
 re-runs the wizard any time. Subcommands and piped runs never trigger it.
 
@@ -145,7 +156,7 @@ The global streak counts consecutive correct rounds. The multiplier is
 `min(1 + 0.25 * streak, 3.0)`. A wrong round resets it to zero.
 
 - Flashcards give 10 XP for an exact or automatic correct answer, 5 XP when a
-  hint was used, or 5 XP when I self-grade.
+  hint was used or the player self-grades.
 - Live drills give 25 XP plus a speed bonus:
   `max(0, 15 - elapsed_seconds // 20)`.
 - Tickets start at 50 XP, add 10 for each evidence command and 5 for each
@@ -158,12 +169,12 @@ The global streak multiplier applies to round XP. Level is
 `floor(sqrt(xp / 50)) + 1`. Titles are Otter Pup, Rock Picker, Shell Cracker,
 Brisk Otter, Sidekick, Raft Captain, Dangerous Otter, Keystone Otter, Laptop
 Otter, then Devin Deity for level 10 and above. When a round raises the level,
-the game prints `● level up · l4 brisk otter` after that round's outcome (after
+the game prints `● level up: promoted to l4 brisk otter` after that round's outcome (after
 the reveal for tickets). `stats` shows the next rank and the xp still needed
 (`next: l4 brisk otter in 30 xp`). A daily streak counts consecutive days with
 at least one session.
 
-The summary shows XP gained, accuracy, topic accuracy, the weakest topics,
+The `lesson notes` summary shows XP gained, accuracy, topic accuracy, the weakest topics,
 missed items, items due tomorrow, and the best combo. Training summaries also
 show category performance and the next new cards.
 
@@ -415,7 +426,8 @@ allow list.
 
 ## Tests and checks
 
-Tests use `unittest` and a temporary `DOJO_HOME`. They cover answer
+Tests use `unittest`; interactive and CLI tests isolate progress in a
+temporary state directory. They cover answer
 normalization, keyword grading, multiple choice, Leitner transitions and due
 dates, due-first selection, the five-new-card cap, seeded order, combo
 matching and scoring, content validation, command coverage, and a piped
