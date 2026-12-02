@@ -298,12 +298,22 @@ def footer(*hints):
         say(muted(line))
 
 
-def box_open():
-    print(rule())
+def print_outcome(label, earned):
+    print("%s %s" % (
+        strong("%s %s" % (glyph("found"), chrome(label))),
+        muted("+%d xp" % earned),
+    ))
 
 
-def box_close():
-    print(rule())
+def print_session_end(message="Class dismissed", leading_blank=False):
+    if leading_blank:
+        print()
+    print("%s %s" % (glyph("quit"), muted(chrome(message))))
+
+
+def print_choices(choices):
+    for index, choice in enumerate(choices, 1):
+        say("  %s %s" % (muted(str(index)), choice), hang=4)
 
 
 def read_answer(label=None):
@@ -1481,7 +1491,6 @@ class Dojo:
         self.content = content
         self.rng = random.Random()
         self.new_seen = set()
-        self.session_seen = []
         self.session_missed = []
         self.topic_totals = {}
         self.session_xp = 0
@@ -1513,7 +1522,7 @@ class Dojo:
         if level > self.round_level:
             say(strong("%s %s" % (
                 glyph("found"),
-                chrome("Level up %s L%d %s" % (glyph("separator"), level, title_for_level(level))),
+                chrome("Level up: promoted to L%d %s" % (level, title_for_level(level))),
             )))
         self.round_level = level
 
@@ -1529,17 +1538,13 @@ class Dojo:
         self.stop_requested = False
         today = dt.date.today()
         previous = self.state.get("last_session_date")
-        if previous == today.isoformat():
-            pass
-        elif previous:
-            previous_date = dt.date.fromisoformat(previous)
+        if previous != today.isoformat():
+            yesterday = today - dt.timedelta(days=1)
             self.state["daily_streak"] = (
                 self.state.get("daily_streak", 0) + 1
-                if previous_date == today - dt.timedelta(days=1)
+                if previous and dt.date.fromisoformat(previous) == yesterday
                 else 1
             )
-        else:
-            self.state["daily_streak"] = 1
         self.state["last_session_date"] = today.isoformat()
         self.state["sessions"] = self.state.get("sessions", 0) + 1
         self.round_level = level_for_xp(self.state.get("xp", 0))
@@ -1554,7 +1559,6 @@ class Dojo:
         total[1] += 1
         progress = review_item(self.state, item["id"], correct)
         progress["topic"] = topic
-        self.session_seen.append(item)
         if not correct:
             self.session_missed.append(item)
 
@@ -1753,18 +1757,18 @@ class Dojo:
             return card["hint"]
         if card["category"] == "slash":
             command = shlex.split(card["answers"][0])[0]
-            return "Look for %s in the slash-command reference." % command
+            return "Consult the slash-command reference for %s." % command
         if card["category"] == "shell":
-            return "Use the shell command from the linked GUIDE.md line."
+            return "Consult the cited line in GUIDE.md for the shell command."
         try:
             parsed = parse_devin_command(card["answers"][0])
         except CommandParseError:
-            return "Compare the flags and arguments shown in the prompt."
+            return "Inspect the flags and arguments in the prompt."
         command_path = " ".join(parsed["path"])
-        return "Look in the help for %s." % (command_path or "the root command")
+        return "Consult the help for %s." % (command_path or "the root command")
 
     def show_command_reveal(self, card, response, form):
-        if form not in ("recognize",) and response.strip().lower() != "skip":
+        if form != "recognize" and response.strip().lower() != "skip":
             feedback_input = response
             if form == "fill in":
                 value = response.strip()
@@ -1780,7 +1784,7 @@ class Dojo:
             feedback = command_answer_feedback(feedback_input, card)
             if feedback:
                 say(muted(feedback))
-        print(danger(chrome("Missed")))
+        print(danger(chrome("Not quite")))
         if form == "recognize":
             say("%s  %s" % (chrome("Answer"), card["task"]), hang=8)
             say("%s  %s" % (chrome("Command"), card["answers"][0]), hang=9)
@@ -1799,16 +1803,15 @@ class Dojo:
 
     def show_command_prompt(self, card, cards, form):
         if form == "fix":
-            question("Fix this command")
+            question("Which correction does this command need?")
             say("  %s  %s" % (muted(chrome("Broken")), card["broken"]), hang=10)
             print("  %s  %s" % (muted(chrome("Error")), card["error"]))
         elif form == "recognize":
-            question("What does this command do?")
+            question("What would this command do?")
             say("  %s" % card["answers"][0], hang=2)
             print()
             choices = self.recognition_choices(card, cards)
-            for index, choice in enumerate(choices):
-                say("  %s %s" % (muted(str(index + 1)), choice), hang=4)
+            print_choices(choices)
             return choices
         elif form == "fill in":
             question(card["task"])
@@ -1818,12 +1821,12 @@ class Dojo:
         return None
 
     COACH_TIPS = {
-        "recognize": "Type the number of your answer and press ↵",
-        "fill in": "Type only the missing part, or the whole command if that is easier",
-        "recall": "Type the command exactly as you would in your terminal; ? shows a hint",
-        "fix": "Copy the broken command and change only what is wrong",
-        "flash": "Short answers are fine; the game checks for the key words",
-        "flash-choice": "Type the number of your answer and press ↵",
+        "recognize": "Compare the choices, then enter the number of your answer",
+        "fill in": "The missing piece will do; the full command also earns credit",
+        "recall": "Write it as you would at a terminal. A hint is one ? away",
+        "fix": "Make the smallest change that addresses the error",
+        "flash": "A few key words will do. This is a quiz, not a dissertation",
+        "flash-choice": "Choose the best answer and enter its number",
     }
 
     def coach_tip(self, key):
@@ -1852,7 +1855,7 @@ class Dojo:
                 say("%s  %s" % (muted(chrome("Hint")), self.command_hint(card)), hang=6)
                 hint_used = True
             else:
-                say(muted(chrome("Hint already used")))
+                say(muted(chrome("One hint per question")))
             return "hint", False, hint_used
         if value.lower() == "skip":
             return "skip", False, hint_used
@@ -1874,34 +1877,24 @@ class Dojo:
     def record_missed_command_card(self, card, form, response, hint_used):
         self.show_command_reveal(card, response, form)
         count_it = read_answer("Count it as correct? y/n")
-        if count_it.strip().lower() == "y":
-            self.record_command_round(card, True)
-            self.award_command_xp(form, hint_used, True)
-            self.resolve_streak(True)
-            print("%s %s" % (
-                strong("%s %s" % (glyph("found"), chrome("Counted"))),
-                muted("+%d xp" % self.last_command_xp),
-            ))
-            return True
-        self.record_command_round(card, False)
-        self.resolve_streak(False)
-        return False
+        correct = count_it.strip().lower() == "y"
+        self.record_command_result(card, form, correct, hint_used, self_graded=correct)
+        return correct
 
-    def record_correct_command_card(self, card, form, hint_used):
-        self.record_command_round(card, True)
-        self.award_command_xp(form, hint_used, False)
-        self.resolve_streak(True)
-        print("%s %s" % (
-            strong("%s %s" % (glyph("found"), chrome("Correct"))),
-            muted("+%d xp" % self.last_command_xp),
-        ))
+    def record_command_result(self, card, form, correct, hint_used, self_graded=False):
+        self.record_command_round(card, correct)
+        if correct:
+            earned = self.award_command_xp(form, hint_used, self_graded)
+        self.resolve_streak(correct)
+        if correct:
+            print_outcome("Self-assessed" if self_graded else "Well reasoned", earned)
 
     def ask_command_card(self, card, cards, form):
         choices = self.show_command_prompt(card, cards, form)
         print()
         self.coach_tip(form)
         footer(*self.COMMAND_FOOTERS[form])
-        box_open()
+        print(rule())
         hint_used = False
         while True:
             response = read_answer()
@@ -1912,28 +1905,26 @@ class Dojo:
                 response,
                 hint_used,
             )
-            if action == "hint":
-                continue
-            break
-        box_close()
+            if action != "hint":
+                break
+        print(rule())
         if action == "quit":
-            print("%s %s" % (glyph("quit"), muted(chrome("Session ended"))))
+            print_session_end()
             return None
         if action == "skip":
             self.show_command_reveal(card, response, form)
-            self.record_command_round(card, False)
-            self.resolve_streak(False)
+            self.record_command_result(card, form, False, hint_used)
             return correct
         if not correct:
             return self.record_missed_command_card(card, form, response, hint_used)
-        self.record_correct_command_card(card, form, hint_used)
+        self.record_command_result(card, form, True, hint_used)
         return True
 
     def award_command_xp(self, form, hint_used, self_graded):
         base = {"recognize": 5, "fill in": 10, "recall": 15, "fix": 15}[form]
         if hint_used or self_graded:
             base //= 2
-        self.last_command_xp = self.award(levelled_xp(base, self.global_multiplier()))
+        return self.award(levelled_xp(base, self.global_multiplier()))
 
     def next_new_up(self, cards):
         remaining = [card for card in cards if card["id"] not in self.state.get("items", {})]
@@ -1977,7 +1968,7 @@ class Dojo:
             for round_number in range(rounds):
                 card = self.choose_command_item(filtered)
                 if card is None:
-                    print(muted(chrome("No eligible command cards; ending session")))
+                    print(muted(chrome("No command cards available for this lesson")))
                     break
                 form = self.command_form(card)
                 self.training_header(card, form, round_number + 1, rounds + 1)
@@ -1994,9 +1985,9 @@ class Dojo:
                     self.play_combo(ticket)
                     self.print_level_up()
         except EOFError:
-            print("\n%s %s" % (glyph("quit"), muted(chrome("Input ended; saving progress"))))
+            print_session_end("Input ended; closing the notebook", leading_blank=True)
         except KeyboardInterrupt:
-            print("\n%s %s" % (glyph("quit"), muted(chrome("Interrupted; saving progress"))))
+            print_session_end("Interrupted; closing the notebook", leading_blank=True)
         self.print_summary(training=True, next_up=self.next_new_up(filtered))
         save_state(self.home, self.state)
 
@@ -2091,7 +2082,7 @@ class Dojo:
             result = run_shell(command, arena)
             print_process_output(result)
             if result.returncode:
-                print(danger(chrome("Setup command failed")))
+                print(danger(chrome("A drill setup command failed")))
         started = time.monotonic()
         say(drill["prompt"])
         return started
@@ -2107,16 +2098,11 @@ class Dojo:
     def show_drill_result(self, drill, correct, expected, elapsed):
         if correct:
             self.record_round(drill, True)
-            bonus = max(0, 15 - int(elapsed // 20))
-            earned = self.award(
-                levelled_xp(25 + bonus, self.global_multiplier())
-            )
-            print("%s %s" % (
-                strong("%s %s" % (glyph("found"), chrome("Drill passed"))),
-                muted("+%d xp" % earned),
-            ))
+            bonus = max(0, DRILL_TIME_BONUS_CAP - int(elapsed // DRILL_TIME_BONUS_SECONDS))
+            earned = self.award(levelled_xp(DRILL_BASE_XP + bonus, self.global_multiplier()))
+            print_outcome("Drill passed: full marks", earned)
             return
-        print(danger(chrome("Drill failed")))
+        print(danger(chrome("Drill not passed")))
         expected_value = expected if drill["kind"] == "answer" else drill["explain"]
         say("%s  %s" % (chrome("Expected"), expected_value), hang=10)
         say(drill["explain"])
@@ -2130,15 +2116,15 @@ class Dojo:
                 print_process_output(run_shell(command, arena))
             return "continue", False
         if value.lower() == "quit":
-            print("%s %s" % (glyph("quit"), muted(chrome("Session ended"))))
+            print_session_end()
             return "quit", False
         if value.lower() == "give up":
-            print("%s %s" % (glyph("quit"), danger(chrome("Drill failed"))))
+            print("%s %s" % (glyph("quit"), danger(chrome("Drill not passed"))))
             say(drill["explain"])
             self.record_round(drill, False)
             return "done", False
         if drill["kind"] == "check" and value:
-            print(muted(chrome("Press Enter when your check is ready")))
+            print(muted(chrome("When the work is ready to review, press Enter")))
             return "continue", False
         elapsed = time.monotonic() - started
         correct, expected = self.check_drill_answer(drill, answer, arena)
@@ -2149,7 +2135,7 @@ class Dojo:
         for command in drill.get("cleanup", []):
             result = run_shell(command, arena)
             print_process_output(result)
-        print(muted(chrome("Cleanup completed")))
+        print(muted(chrome("Workbench cleared")))
 
     def run_drill(self, drill):
         arena = self.make_arena(drill)
@@ -2188,13 +2174,12 @@ class Dojo:
         question(item["q"])
         if displayed_choices:
             print()
-            for index, choice in enumerate(displayed_choices):
-                say("  %s %s" % (muted(str(index + 1)), choice), hang=4)
+            print_choices(displayed_choices)
         return displayed_choices
 
     def reveal_flash_answer(self, item):
         answer = item.get("answers", [""])[0]
-        print(danger(chrome("Missed")))
+        print(danger(chrome("Not quite")))
         print_answer_reveal(answer, item.get("explain"), item.get("confidence"))
 
     def ask_flash_answer(self, item, displayed_choices):
@@ -2204,7 +2189,7 @@ class Dojo:
         print()
         self.coach_tip("flash-choice" if displayed_choices else "flash")
         footer(*hints)
-        box_open()
+        print(rule())
         hint_used = False
         while True:
             response = read_answer()
@@ -2214,12 +2199,12 @@ class Dojo:
                     say("%s  %s" % (muted(chrome("Hint")), item["hint"]), hang=6)
                     hint_used = True
                 else:
-                    say(muted(chrome("Hint already used")))
+                    say(muted(chrome("One hint per question")))
                 continue
             break
-        box_close()
+        print(rule())
         if stripped.lower() == "quit":
-            print("%s %s" % (glyph("quit"), muted(chrome("Session ended"))))
+            print_session_end()
             return None
         if stripped.lower() == "skip":
             self.reveal_flash_answer(item)
@@ -2234,7 +2219,7 @@ class Dojo:
 
     def record_flash_answer(self, item, correct, hint_used, self_graded):
         if correct:
-            label = "Counted" if self_graded else "Correct"
+            label = "Self-assessed" if self_graded else "Well recalled"
             base = 5 if hint_used or self_graded else 10
         else:
             label = None
@@ -2245,10 +2230,7 @@ class Dojo:
             self.flash_requeues[item["id"]] = self.flash_rounds + 3
         earned = self.award(levelled_xp(base, self.global_multiplier()))
         if label is not None:
-            print("%s %s" % (
-                strong("%s %s" % (glyph("found"), chrome(label))),
-                muted("+%d xp" % earned),
-            ))
+            print_outcome(label, earned)
         self.resolve_streak(correct)
         return correct
 
@@ -2311,18 +2293,17 @@ class Dojo:
 
     def ask_scenario_question(self, scenario_question):
         choices = scenario_question["choices"]
-        for index, choice in enumerate(choices):
-            say("  %s %s" % (muted(str(index + 1)), choice), hang=4)
+        print_choices(choices)
         print()
         footer("1-4 to choose or type the answer")
-        box_open()
+        print(rule())
         while True:
             response = read_answer()
             selected = parse_choice(response, choices)
             if selected is not None:
                 break
-            print(muted(chrome("Choose one of the listed answers")))
-        box_close()
+            print(muted(chrome("Choose from the answers listed above")))
+        print(rule())
         return selected
 
     def show_combo_intro(self, scenario):
@@ -2391,7 +2372,7 @@ class Dojo:
                 return True
             if lowered == "quit":
                 self.stop_requested = True
-                print("%s %s" % (glyph("quit"), muted(chrome("Session ended"))))
+                print_session_end()
                 return None
             self.show_combo_turn(scenario, command, state)
         return False
@@ -2406,7 +2387,7 @@ class Dojo:
         root_correct = root_index == scenario["root_cause"]["answer"]
         if not root_correct:
             print("%s %s" % (
-                danger(chrome("Wrong root cause")),
+                danger(chrome("Diagnosis not supported")),
                 muted("-20 xp"),
             ))
         print()
@@ -2420,7 +2401,7 @@ class Dojo:
             print(strong("%s %s" % (glyph("found"), chrome("Root cause"))))
         if fix_correct:
             print("%s %s" % (
-                strong("%s %s" % (glyph("found"), chrome("Fix correct"))),
+                strong("%s %s" % (glyph("found"), chrome("Remedy accepted"))),
                 muted("+25 xp"),
             ))
         return root_correct, fix_correct
@@ -2463,7 +2444,7 @@ class Dojo:
         if solved is None:
             return None
         if not solved:
-            print(danger(chrome("Out of turns; solve the ticket")))
+            print(danger(chrome("No turns left; present your diagnosis")))
         root_correct, fix_correct = self.ask_combo_questions(scenario)
         self.show_combo_reveal(scenario, state)
         self.record_combo_result(scenario, state, root_correct, fix_correct)
@@ -2495,7 +2476,7 @@ class Dojo:
         items = available if available else options["flash"]
         item = self.choose_item(category, items)
         if item is None:
-            print(muted(chrome("No eligible %s items; ending session" % category)))
+            print(muted(chrome("No %s items available for this lesson" % category)))
             return False
         self.new_seen.add(item["id"])
         self.header(item, category, round_number, total)
@@ -2518,9 +2499,9 @@ class Dojo:
                 if not self.play_requested_round(round_number, total, requested, options):
                     break
         except EOFError:
-            print("\n%s %s" % (glyph("quit"), muted(chrome("Input ended; saving progress"))))
+            print_session_end("Input ended; closing the notebook", leading_blank=True)
         except KeyboardInterrupt:
-            print("\n%s %s" % (glyph("quit"), muted(chrome("Interrupted; saving progress"))))
+            print_session_end("Interrupted; closing the notebook", leading_blank=True)
         self.print_summary()
         save_state(self.home, self.state)
 
@@ -2554,7 +2535,7 @@ class Dojo:
             else 0
         )
         print()
-        print(strong(chrome("Session summary")))
+        print(strong(chrome("Lesson notes")))
         print(rule(is_strong=True))
         print(kv("XP gained", self.session_xp))
         print(kv(
@@ -2853,13 +2834,13 @@ MENU_LOGO = (
 )
 
 MENU_OPTIONS = (
-    ("Quick start", "10 rounds of real commands, then a mystery ticket"),
-    ("Pick a topic", "launch, sessions, auth, mcp, slash commands, ..."),
-    ("Flashcards", "short questions on config, hooks, skills, rules"),
-    ("Mystery ticket", "debug a broken setup, one shell command at a time"),
-    ("Live drills", "run real devin commands on this machine"),
-    ("Progress", "level, xp, accuracy by topic, cards due"),
-    ("How to play", "the rules on one screen"),
+    ("Quick start", "10 command rounds, then a mystery ticket"),
+    ("Pick a topic", "take a closer look at one part of the cli"),
+    ("Flashcards", "a short oral exam, minus the oral part"),
+    ("Mystery ticket", "follow the evidence, one shell command at a time"),
+    ("Live drills", "take the lab to your terminal; these commands are real"),
+    ("Progress", "your level, xp, topic scores, and cards due"),
+    ("How to play", "the syllabus, mercifully brief"),
 )
 
 HOW_TO_PLAY = (
@@ -2929,15 +2910,9 @@ def menu_progress_line(state):
     return line
 
 
-def print_home_menu(state):
-    print_banner(None)
-    print()
-    say(muted(chrome(menu_progress_line(state))))
-    print()
-    question("What do you want to practice?")
-    print()
-    title_width = max(len(title) for title, _ in MENU_OPTIONS)
-    for index, (title, description) in enumerate(MENU_OPTIONS, 1):
+def print_menu_options(options):
+    title_width = max(len(title) for title, _ in options)
+    for index, (title, description) in enumerate(options, 1):
         padded = chrome(title).ljust(title_width)
         if index == 1:
             marker = accent(glyph("prompt"))
@@ -2951,6 +2926,16 @@ def print_home_menu(state):
             title_text,
             muted(chrome(description)),
         ), hang=4 + title_width + 2)
+
+
+def print_home_menu(state):
+    print_banner(None)
+    print()
+    say(muted(chrome(menu_progress_line(state))))
+    print()
+    question("Which lesson shall we tackle?")
+    print()
+    print_menu_options(MENU_OPTIONS)
     print()
     footer("1-7 to choose", "%s quick start" % glyph("enter"), "q quit")
 
@@ -2970,7 +2955,7 @@ def category_mastered_counts(content, state):
 
 def choose_topic_menu(content, state):
     print()
-    question("Which topic?")
+    question("Which topic merits a closer look?")
     counts = category_mastered_counts(content, state)
     for index, category in enumerate(CATEGORIES, 1):
         total, mastered = counts[category]
@@ -2992,7 +2977,7 @@ def choose_topic_menu(content, state):
         return CATEGORIES[int(response) - 1]
     if response in CATEGORIES:
         return response
-    print(muted(chrome("Choose a topic 1-%d or a name" % len(CATEGORIES))))
+    print(muted(chrome("Enter a topic name or a number from 1 to %d" % len(CATEGORIES))))
     return None
 
 
@@ -3010,7 +2995,7 @@ HOW_IT_WORKS = (
     "  skip   show the answer and move on",
     "  quit   stop and save (ctrl-c works too)",
     "",
-    "Pick 1 on the next screen for a 10-round quick start.",
+    "Pick 1 on the next screen for a 10-round quick start. No otter prerequisites.",
 )
 
 
@@ -3022,7 +3007,7 @@ def print_banner(lead):
     lead_line = "%s %s " % (lead, glyph("separator")) if lead else ""
     lines = (
         strong(chrome("Professor Devin")),
-        muted(chrome("Learn the Devin CLI by typing it")),
+        muted(chrome("Devin CLI office hours %s shell we begin?" % glyph("separator"))),
         muted(chrome(
             "%scards written for Devin CLI %s %s %s" % (
                 lead_line,
@@ -3045,23 +3030,9 @@ def print_banner(lead):
 def setup_wizard(home, state, first_run):
     print_banner("First run" if first_run else "Setup")
     print()
-    question("How well do you know the Devin CLI?")
+    question("A placement question: how well do you know the Devin CLI?")
     print()
-    title_width = max(len(title) for title, _ in SETUP_OPTIONS)
-    for index, (title, description) in enumerate(SETUP_OPTIONS, 1):
-        padded = chrome(title).ljust(title_width)
-        if index == 1:
-            marker = accent(glyph("prompt"))
-            title_text = strong(padded)
-        else:
-            marker = " "
-            title_text = padded
-        say("%s %s %s  %s" % (
-            marker,
-            muted(str(index)),
-            title_text,
-            muted(chrome(description)),
-        ), hang=4 + title_width + 2)
+    print_menu_options(SETUP_OPTIONS)
     print()
     footer(
         "1-2 to choose",
@@ -3078,7 +3049,7 @@ def setup_wizard(home, state, first_run):
             return
         if choice in ("", "1", "2"):
             break
-        print(muted(chrome("Choose 1 or 2")))
+        print(muted(chrome("For placement, enter 1 or 2")))
     if choice == "2":
         state["profile"] = "veteran"
         save_state(home, state)
@@ -3090,7 +3061,7 @@ def setup_wizard(home, state, first_run):
     state["profile"] = "beginner"
     save_state(home, state)
     print()
-    print(strong(chrome("How it works")))
+    print(strong(chrome("A brief orientation")))
     print(rule(is_strong=True))
     say_help(HOW_IT_WORKS)
     print()
@@ -3114,30 +3085,22 @@ def home_menu(home, content):
             choice = "1"
         if choice in ("q", "quit"):
             return
-        if choice == "1":
+        if choice in ("1", "2"):
+            categories = []
+            if choice == "2":
+                category = choose_topic_menu(content, state)
+                if category is None:
+                    print()
+                    continue
+                categories.append(category)
             game = Dojo(home, content)
-            game.session_hint = "professor-devin train"
-            game.train([], 10, 3, None)
-        elif choice == "2":
-            category = choose_topic_menu(content, state)
-            if category is None:
-                print()
-                continue
+            game.session_hint = " ".join(["professor-devin train"] + categories)
+            game.train(categories, 10, 3, None)
+        elif choice in ("3", "4", "5"):
+            mode = {"3": "flash", "4": "combo", "5": "drill"}[choice]
             game = Dojo(home, content)
-            game.session_hint = "professor-devin train %s" % category
-            game.train([category], 10, 3, None)
-        elif choice == "3":
-            game = Dojo(home, content)
-            game.session_hint = "professor-devin play --mode flash"
-            game.play(mode="flash")
-        elif choice == "4":
-            game = Dojo(home, content)
-            game.session_hint = "professor-devin play --mode combo"
-            game.play(mode="combo")
-        elif choice == "5":
-            game = Dojo(home, content)
-            game.session_hint = "professor-devin play --mode drill"
-            game.play(mode="drill")
+            game.session_hint = "professor-devin play --mode %s" % mode
+            game.play(mode=mode)
         elif choice == "6":
             show_stats(state)
             show_categories(content, state)
@@ -3145,7 +3108,7 @@ def home_menu(home, content):
             print_how_to_play()
         else:
             print()
-            print(muted(chrome("Choose 1-7 or q")))
+            print(muted(chrome("Choose a lesson from 1 to 7, or press q to leave")))
             print()
             continue
         print()
@@ -3412,12 +3375,12 @@ def main(argv=None):
         state = load_state(home)
         run_cli_command(args, parser, home, content, state)
     except EOFError:
-        print("\n%s %s" % (glyph("quit"), muted(chrome("Input ended; saving progress"))))
+        print_session_end("Input ended; closing the notebook", leading_blank=True)
     except KeyboardInterrupt:
-        print("\n%s %s" % (glyph("quit"), muted(chrome("Interrupted; saving progress"))))
+        print_session_end("Interrupted; closing the notebook", leading_blank=True)
         save_state(home, load_state(home))
-    except (OSError, ValueError, json.JSONDecodeError) as error:
-        print("%s: %s" % (chrome("dojo"), error), file=sys.stderr)
+    except (OSError, ValueError) as error:
+        print("%s: %s" % (chrome("Professor Devin can't proceed"), error), file=sys.stderr)
         return 2
     return 0
 

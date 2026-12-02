@@ -1,0 +1,19 @@
+⠀⣴⣾⣶⡄⠀⠀⠀⠀
+⠀⠛⠿⠟⠻⣶⣾⣶⡄  professor devin
+⠀⣤⣶⣦⣴⠿⢿⠿⠃  devin cli office hours · shell we begin?
+⠀⠻⢿⠿⠃⠀⠀⠀⠀  cards written for devin cli 3000.15.14 · you have 3000.15.14
+
+l1 otter pup · 0 xp · 0 cards due today · beginner
+
+✱ Which lesson shall we tackle?
+
+❭ 1 quick start     10 command rounds, then a mystery ticket
+  2 pick a topic    take a closer look at one part of the cli
+  3 flashcards      a short oral exam, minus the oral part
+  4 mystery ticket  follow the evidence, one shell command at a time
+  5 live drills     take the lab to your terminal; these commands are real
+  6 progress        your level, xp, topic scores, and cards due
+  7 how to play     the syllabus, mercifully brief
+
+1-7 to choose · ↵ quick start · q quit
+❭

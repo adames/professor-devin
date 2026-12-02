@@ -22,8 +22,8 @@ them in the first rounds.
 ## The home menu
 
 In a terminal, `professor-devin` opens the home menu; `professor-devin menu`
-opens it anywhere. Each choice prints the CLI command it stands for under
-`next time:` in the session header.
+opens it anywhere. Practice sessions started here print their CLI equivalent
+under `next time:` in the session header.
 
 | Key | Activity | Same thing from the CLI |
 | - | - | - |
@@ -46,7 +46,7 @@ opens it anywhere. Each choice prints the CLI command it stands for under
 - The muted footer (`? hint · skip · quit` or `1-4 to choose · ...`) lists
   the keys that work right now.
 - You type on the `❭ ` line between the hairlines.
-- `● correct +15 xp` is the outcome. A miss shows ` missed `, then
+- `● well reasoned +15 xp` is a correct command answer. A miss shows `not quite`, then
   `answer`/`command`, the `devin --help` lines the answer came from, the
   explanation, and `❭ count it as correct? y/n` — answer `y` if you were
   right in spirit.
@@ -109,8 +109,9 @@ box 1 recognize, box 2 fill in, box 3+ recall.
 The streak multiplier is `1 + 0.25 × streak`, capped at x3. Your level is
 `floor(sqrt(xp / 50)) + 1`: Otter Pup, Rock Picker, Shell Cracker, Brisk
 Otter, Sidekick, Raft Captain, Dangerous Otter, Keystone Otter, Laptop Otter,
-then Devin Deity at level 10+. Crossing a level prints `● level up · l4 brisk
-otter` after the round, and `stats` shows `next: l4 brisk otter in 30 xp`.
+then Devin Deity at level 10+. Crossing a level prints
+`● level up: promoted to l4 brisk otter` after the round; `stats` shows
+`next: l4 brisk otter in 30 xp`.
 
 ## Command reference
 

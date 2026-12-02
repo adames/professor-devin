@@ -1,14 +1,15 @@
 # Professor Devin
 
-Learn the Devin CLI by typing it. Professor Devin is a terminal game that
-asks you to write real `devin` commands, checks them against the CLI's own
-`--help` output, and brings back the ones you miss until they stick.
+I built Professor Devin to practice the Devin CLI without having to look up
+the same flags every time. It asks you to write real `devin` commands, checks
+them against the CLI's own `--help` output, and brings back the ones you miss.
 
 ![Professor Devin home menu](assets/home.png)
 
 ## Install (about a minute)
 
-You need git and Python 3 (macOS and Linux have them; on macOS, `xcode-select --install` adds what is missing).
+You'll need Git and Python 3.8 or newer. On macOS, `xcode-select --install`
+installs the command-line tools if they're missing.
 
     curl -fsSL https://raw.githubusercontent.com/adames/professor-devin/main/get.sh | bash
     professor-devin
@@ -24,7 +25,10 @@ Or from a clone:
 that folder to your PATH. Prefer not to install? `./professor-devin` runs it
 from the repo.
 
-**New to the terminal?** The first run asks how well you know the Devin CLI. Pick *new to it* and you get multiple choice first plus short tips in your first rounds. **Already fluent?** Pick *already using it*: every card asks for the full command from the start, no tips, and `professor-devin train`, `play`, `stats` work directly without the menu. Change your mind any time with `professor-devin setup`.
+On the first run, pick *new to it* for multiple choice first and short tips.
+Pick *already using it* to write full commands from the start, without tips.
+I kept the menu optional: either profile can run subcommands directly.
+Use `professor-devin setup` to change the profile.
 
 ![First run](assets/first-run.png)
 
@@ -39,7 +43,9 @@ from the repo.
 
 ![A training round](assets/train.png)
 
-Command rounds and tickets are simulated; nothing you type in them runs for real.
+Command rounds and tickets only check your input; they don't run it. Live
+drills do run commands on your machine. Use `play --no-live` to exclude live
+drills. Install the Devin CLI separately if you want to run those drills.
 
 ![A mystery ticket](assets/ticket.png)
 
@@ -54,7 +60,11 @@ Command rounds and tickets are simulated; nothing you type in them runs for real
 
 ## Topics
 
-101 curated command cards in 12 topics: launch, sessions, auth, config-rules, skills, mcp, plugins, models, cloud, maintenance, slash (slash commands inside the REPL), and shell (diagnostic one-liners). The deck focuses on a practical core rather than every CLI flag. Plus 71 flashcards, 11 mystery tickets, and 13 live drills.
+I picked 101 command cards across 12 topics: launch, sessions, auth,
+config-rules, skills, mcp, plugins, models, cloud, maintenance, slash (REPL
+commands), and shell (diagnostic one-liners). The deck covers the commands I
+wanted to practice, not every flag. There are also 71 flashcards, 11 mystery
+tickets, and 13 live drills.
 
 ## From the command line
 
@@ -65,7 +75,10 @@ Command rounds and tickets are simulated; nothing you type in them runs for real
     professor-devin setup               beginner or veteran profile
     professor-devin help train          flags for any command
 
-Progress lives in `~/.professor-devin/` (`PROFESSOR_HOME` overrides it). `professor-devin reset` clears it.
+Progress stays on disk in `~/.professor-devin/state.json`. Set
+`PROFESSOR_HOME` to keep a separate practice profile; the older
+`DOJO_HOME` setting still works. `professor-devin reset` clears the selected
+profile and its progress.
 
 ## Study material
 
@@ -83,4 +96,13 @@ Progress lives in `~/.professor-devin/` (`PROFESSOR_HOME` overrides it). `profes
 - [dojo/README.md](dojo/README.md): the player's manual (every screen, key, and score).
 - [dojo/CONTRIBUTING.md](dojo/CONTRIBUTING.md): where facts come from and how to add cards.
 - [dojo/SPEC.md](dojo/SPEC.md) and [dojo/DESIGN.md](dojo/DESIGN.md): exact behaviour and terminal styling.
-- Tests: `cd dojo && python3 -m unittest discover -s tests -v`. Screenshots: `python3 tools/screenshots.py`.
+
+I run these from a clone before changing the engine or deck:
+
+    cd dojo
+    python3 -m unittest discover -s tests -v
+    flake8 --max-line-length 120 dojo.py tests/
+
+After a UI change, regenerate the README images from the repo root:
+`python3 tools/screenshots.py`. PNG generation needs `rsvg-convert` or
+ImageMagick's `magick`.

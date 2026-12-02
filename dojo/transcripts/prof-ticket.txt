@@ -1,0 +1,53 @@
+professor devin · play · 1 ticket
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+round 1/1 · ticket · debug                                     l1 otter pup · 0 xp · x1.00
+
+✱ mystery ticket · The missing Node binary
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Devin keeps saying `node: command not found`, but node works in my terminal.
+
+investigate with shell commands · hint (-10 xp) · ticket · solve · quit
+❭ dev@laptop ~/app$ type node
+node is aliased to `~/.nvm/versions/node/v20.11.1/bin/node' [sim]
+evidence ●○○○ · combo x1 · turns 1/8
+❭ dev@laptop ~/app$ bash -lic 'echo $PATH'
+/usr/local/bin:/usr/bin:/bin [sim]
+evidence ●●○○ · combo x2 · turns 2/8
+❭ dev@laptop ~/app$ solve
+
+✱ root cause  Why does Devin not find node?
+  1 Node is only an alias; aliases and functions are not exported as environment
+    variables, and Devin snapshots the login-shell environment at startup.
+  2 The Devin sandbox blocks node by default.
+  3 Devin does not support nvm-managed Node.
+  4 The PATH variable is too long.
+
+1-4 to choose or type the answer
+──────────────────────────────────────────────────────────────────────────────────────────
+❭ 1
+──────────────────────────────────────────────────────────────────────────────────────────
+
+✱ fix  What should you change?
+  1 Export the nvm bin directory in the shell profile and restart Devin, which snapshots
+    the environment once at startup.
+  2 Run /clear.
+  3 Run devin update.
+  4 Start Devin with --sandbox.
+
+1-4 to choose or type the answer
+──────────────────────────────────────────────────────────────────────────────────────────
+❭ 1
+──────────────────────────────────────────────────────────────────────────────────────────
+● root cause
+● remedy accepted +25 xp
+correct root cause  Node is only an alias; aliases and functions are not exported as
+                    environment variables, and Devin snapshots the login-shell environment
+                    at startup.
+correct fix  Export the nvm bin directory in the shell profile and restart Devin, which
+             snapshots the environment once at startup.
+optimal chain  type node -> bash -lic 'echo $PATH' -> grep node ~/.bashrc
+The alias can work in a terminal but is not an exported environment variable. Devin takes
+a login-shell environment snapshot at startup.
+evidence ●●○○
+● level up: promoted to l3 shell cracker

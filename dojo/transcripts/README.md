@@ -1,10 +1,14 @@
 # transcripts/ — review captures
 
-Terminal captures kept for review and regression reference. The drill, combo,
-devin-state, session, `prof-train`, `prof-forms`, `prof-color` and render
-captures were recorded in September 2026 at 72 columns with earlier card
-wording and are kept as historical review references; `prof-categories.txt`,
-`unittest.txt` and `flake8.txt` are refreshed for the curated 3000.15.14 deck.
+The current 90-column captures are `prof-first-run.txt`, `prof-home.txt`,
+`prof-train.txt`, `prof-ticket.txt`, and `prof-stats.txt`. Refresh them and
+the README images from the repo root with:
+
+    python3 tools/screenshots.py --text-dir dojo/transcripts
+
+The drill, combo, Devin-state, session, `prof-forms`, `prof-color`, and
+render captures are earlier 72-column review records. They are not a source
+for current wording or layout.
 
 ## Pattern index
 
@@ -15,7 +19,7 @@ wording and are kept as historical review references; `prof-categories.txt`,
   GUIDE number). `combo-sup-win-bash.txt` is the support-pack ticket for the
   Windows `bash.exe` case (R-WIN-BASH in `../content/support/SOURCES.md`).
 - `prof-*.txt` / `prof-*.ansi` — Professor mode review captures:
-  `prof-train.txt` (seeded training run), `prof-forms.txt` (recognize /
+  `prof-train.txt` (seeded training excerpt), `prof-forms.txt` (recognize /
   fill-in / recall / fix forms), `prof-categories.txt` (category table),
   `prof-deck.txt` (command cards in review format), `prof-color.ansi` (raw
   color capture).

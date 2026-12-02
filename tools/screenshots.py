@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Render deterministic README screenshots of Professor Devin sessions.
-
-Captures dojo output in-process (SGR on, 80 columns) and renders it to a
-terminal-window PNG through an SVG. Requires rsvg-convert or ImageMagick's
-`magick`; without either it still writes the SVGs.
-
-    python3 tools/screenshots.py [--only NAME] [--svg-dir DIR]
-"""
+"""Render 90-column sessions as SVGs and, with rsvg-convert or magick, PNGs."""
 
 import argparse
 import datetime as dt
@@ -23,7 +16,6 @@ from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "dojo"))
-sys.path.insert(0, str(REPO / "tools"))
 
 import dojo  # noqa: E402
 
@@ -198,12 +190,7 @@ class TerminalCapture(io.StringIO):
 
 
 def capture_session(run, answers):
-    """Run `run` with scripted answers; return (full_text, eof_pos, after_answer_pos).
-
-    eof_pos marks the byte offset right after the first unscripted prompt (the
-    prompt itself is included). after_answer_pos marks the offset right after
-    the newline that follows the last consumed answer.
-    """
+    """Capture output and character offsets after the EOF prompt and last answer."""
     capture = TerminalCapture()
     scripted = iter(answers)
     marks = {"eof": None, "after_answer": None}
@@ -223,20 +210,13 @@ def capture_session(run, answers):
         def isatty(self):
             return True
 
-    stdin = sys.stdin
-    sys.stdin = TtyStdin()
     try:
-        with redirect_stdout(capture):
-            with patch("builtins.input", fake_input):
-                with patch("dojo.shutil.get_terminal_size",
-                           return_value=os.terminal_size((COLUMNS, 24))):
-                    with patch.object(dojo, "installed_cli_version",
-                                      return_value=dojo.content_cli_version()):
-                        run()
+        with patch.object(sys, "stdin", TtyStdin()), redirect_stdout(capture), patch("builtins.input", fake_input):
+            with patch.object(shutil, "get_terminal_size", return_value=os.terminal_size((COLUMNS, 24))):
+                with patch.object(dojo, "installed_cli_version", return_value=dojo.content_cli_version()):
+                    run()
     except EOFError:
         pass
-    finally:
-        sys.stdin = stdin
     return capture.getvalue(), marks
 
 
@@ -336,7 +316,7 @@ def shot_ticket():
             lambda: game.play(mode="combo", rounds=1, seed=3, no_live=True),
             answers,
         )
-    return drop_at_line(text, r"^session summary"), "professor-devin play --mode combo"
+    return drop_at_line(text, r"^lesson notes$"), "professor-devin play --mode combo"
 
 
 def shot_stats():
@@ -420,6 +400,7 @@ def main():
     parser = argparse.ArgumentParser(prog="screenshots")
     parser.add_argument("--only", choices=sorted(SHOTS))
     parser.add_argument("--svg-dir", help="keep the intermediate SVGs here")
+    parser.add_argument("--text-dir", type=Path, help="write plain-text captures here")
     args = parser.parse_args()
 
     assets = REPO / "assets"
@@ -428,11 +409,19 @@ def main():
         tempfile.mkdtemp(prefix="shots-svg-")
     )
     svg_dir.mkdir(parents=True, exist_ok=True)
+    if args.text_dir:
+        args.text_dir.mkdir(parents=True, exist_ok=True)
 
     names = [args.only] if args.only else list(SHOTS)
     wrote_png = False
     for name in names:
         text, title = SHOTS[name]()
+        if args.text_dir:
+            plain = SGR_RE.sub("", text)
+            if plain.endswith("▍"):
+                plain = plain[:-1]
+            lines = "\n".join(line.rstrip() for line in plain.splitlines())
+            (args.text_dir / ("prof-%s.txt" % name)).write_text(lines + "\n", encoding="utf-8")
         svg_path = svg_dir / ("%s.svg" % name)
         svg_path.write_text(render_svg(text, title), encoding="utf-8")
         png_path = assets / ("%s.png" % name)
