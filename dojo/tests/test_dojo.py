@@ -754,6 +754,8 @@ class PresentationTests(unittest.TestCase):
         for size, encoding, art in (
             ((80, 40), "utf-8", dojo.OTTER_LARGE_UNICODE),
             ((80, 24), "utf-8", dojo.OTTER_COMPACT_UNICODE),
+            ((48, 33), "utf-8", dojo.OTTER_COMPACT_UNICODE),
+            ((80, 17), "utf-8", None),
             ((52, 38), "utf-8", dojo.OTTER_UNICODE),
             ((51, 50), "utf-8", dojo.OTTER_UNICODE),
             ((80, 40), "ascii", dojo.OTTER_ASCII),
@@ -771,10 +773,11 @@ class PresentationTests(unittest.TestCase):
                 enter, leave = "\x1b[?1049h\x1b[2J\x1b[H", "\x1b[?1049l"
                 text = output.getvalue()
                 text.encode(encoding)
-                self.assertTrue(text.startswith(enter + art[0]), text)
+                self.assertTrue(text.startswith(enter + (art[0] if art else "Professor Devin")), text)
+                self.assertEqual(text.count(enter), 1)
                 self.assertTrue(text.endswith(leave))
                 self.assertIn("lesson:", text)
-                self.assertTrue(all(row in text for row in art))
+                self.assertTrue(all(row in text for row in art or ()))
                 if art == dojo.OTTER_LARGE_UNICODE:
                     self.assertTrue(text.startswith(enter + "\n".join(art) + "\nProfessor Devin"), text)
 

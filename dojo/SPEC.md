@@ -90,8 +90,9 @@ an error listing valid categories and a likely correction when one exists.
 The home menu and setup wizard share block line art of Cognition's Devin
 otter holding its laptop. UTF-8 windows at least 52 columns wide get a large
 stacked banner when the whole menu fits; shorter windows fall back to the
-smaller art. The smaller banner stacks below 46 columns, with compact art for
-tight widths and short interactive windows. Non-UTF-8 output uses ASCII.
+smaller art. The smaller banner stacks below 46 columns. Before falling back
+to append-only menus on a terminal that supports the alternate screen, try
+compact art and then a text-only banner. Non-UTF-8 output uses ASCII.
 The topic picker accepts numbers and names; invalid input stays on the
 same screen and a suggestion is never selected automatically. An empty
 topic entry returns to the home menu. `--help` and `help [COMMAND]` print

@@ -118,8 +118,9 @@ unmarked laptop. At 52 columns or more, the large half-block otter sits above
 the title if the entire menu and its prompt fit. Half-blocks provide two
 vertical pixels per terminal cell without assuming support for inline images.
 Otherwise a smaller outline sits beside the title, and below 46 columns it
-stacks above it. Short interactive screens and very narrow widths use the
-compact art. Non-UTF-8 terminals use hand-drawn ASCII line art.
+stacks above it. If that menu won't fit, try compact art and then no art
+before giving up the alternate screen. Non-UTF-8 terminals use hand-drawn
+ASCII line art.
 The Professor's name is strong and the two caption lines are muted.
 
 The banner is followed by the muted progress line

@@ -4,7 +4,7 @@ import argparse
 from contextlib import contextmanager, redirect_stdout
 import datetime as dt
 import difflib
-from functools import lru_cache
+from functools import lru_cache, partial
 import io
 import json
 import math
@@ -123,9 +123,9 @@ class MenuPage(io.StringIO):
 
 
 @contextmanager
-def menu_screen(render, *args, preferred=None):
+def menu_screen(render, *args, variants=()):
     effects = screen_effects()
-    if not effects and preferred is None:
+    if not effects and not variants:
         render(*args)
         yield
         return
@@ -141,9 +141,10 @@ def menu_screen(render, *args, preferred=None):
         rows = sum(max(1, (visible_length(line) + columns - 1) // columns) for line in text.splitlines())
         return rows + 2 <= height
 
-    text = capture(preferred) if preferred is not None else None
-    if text is None or not fits(text):
-        text = capture(render)
+    for draw in (*variants, render):
+        text = capture(draw)
+        if fits(text):
+            break
     alternate = effects and fits(text)
     try:
         if alternate:
@@ -3122,9 +3123,11 @@ def print_menu_options(options):
         ), hang=4 + title_width + 2)
 
 
-def print_home_menu(state, *, large=False):
-    compact = large or (screen_effects() and shutil.get_terminal_size((72, 24)).lines < 30)
-    print_banner(None, large=large)
+def print_home_menu(state, *, art=None, caption=None):
+    compact = art in ("large", "compact", "none") or (
+        screen_effects() and shutil.get_terminal_size((72, 24)).lines < 30
+    )
+    print_banner(None, art=art, caption=caption)
     print()
     say(muted(chrome(menu_progress_line(state))))
     if not compact:
@@ -3203,14 +3206,19 @@ HOW_IT_WORKS = (
 )
 
 
-def banner_menu(render, *args):
+def banner_menu(render, lead, *args):
     height = shutil.get_terminal_size((72, 24)).lines
+    render = partial(render, caption=banner_caption(lead))
+    variants = []
     if utf8_output() and terminal_width() >= 52 and height >= len(OTTER_LARGE_UNICODE) + 5:
-        return menu_screen(render, *args, preferred=lambda *args: render(*args, large=True))
-    return menu_screen(render, *args)
+        variants.append(partial(render, art="large"))
+    if screen_effects():
+        variants.extend(partial(render, art=art) for art in ("regular", "compact"))
+        render = partial(render, art="none")
+    return menu_screen(render, *args, variants=variants)
 
 
-def print_banner(lead, *, large=False):
+def banner_caption(lead):
     installed = installed_cli_version()
     version_note = (
         "installed %s" % installed if installed else "installed cli version unavailable"
@@ -3224,8 +3232,14 @@ def print_banner(lead, *, large=False):
         muted(chrome("Devin CLI office hours %s shell we begin?" % glyph("separator"))),
         muted(chrome(version_line)),
     )
-    if large:
-        print("\n".join(OTTER_LARGE_UNICODE))
+    return lines, version_prefix, version_note, separator
+
+
+def print_banner(lead, *, art=None, caption=None):
+    lines, version_prefix, version_note, separator = caption if caption is not None else banner_caption(lead)
+    if art in ("large", "none"):
+        if art == "large":
+            print("\n".join(OTTER_LARGE_UNICODE))
         for text in lines:
             say(text)
         return
@@ -3234,8 +3248,7 @@ def print_banner(lead, *, large=False):
     otter = OTTER_UNICODE if unicode else OTTER_ASCII
     art_width = max(visible_length(row) for row in otter)
     tight_caption = 46 <= width < art_width + 2 + visible_length(lines[0])
-    short_screen = screen_effects() and shutil.get_terminal_size((72, 24)).lines < 30
-    if width < art_width or tight_caption or short_screen:
+    if art == "compact" or width < art_width or tight_caption:
         otter = OTTER_COMPACT_UNICODE if unicode else OTTER_COMPACT_ASCII
         art_width = max(visible_length(row) for row in otter)
     if width < 46:
@@ -3245,7 +3258,7 @@ def print_banner(lead, *, large=False):
         return
     caption_column = art_width + 2
     caption_width = width - caption_column
-    if visible_length(version_line) > caption_width >= visible_length(version_note):
+    if visible_length(lines[-1]) > caption_width >= visible_length(version_note):
         lines = lines[:2] + (muted(chrome(version_prefix + separator.rstrip())), muted(chrome(version_note)))
     caption = [line for text in lines for line in wrap_line(text, caption_width, 0)]
     caption_top = max(0, (len(otter) - len(caption)) // 2)
@@ -3258,8 +3271,8 @@ def print_banner(lead, *, large=False):
             print(row)
 
 
-def print_profile_picker(first_run, *, large=False):
-    print_banner("First run" if first_run else "Setup", large=large)
+def print_profile_picker(*, art=None, caption):
+    print_banner(None, art=art, caption=caption)
     print()
     question("A placement question: how well do you know the Devin CLI?")
     print()
@@ -3274,7 +3287,7 @@ def print_profile_picker(first_run, *, large=False):
 
 def choose_profile(first_run):
     try:
-        with banner_menu(print_profile_picker, first_run):
+        with banner_menu(print_profile_picker, "First run" if first_run else "Setup"):
             while True:
                 choice = read_answer("Profile:", transient=True).strip().lower()
                 if choice in ("q", "quit"):
@@ -3334,7 +3347,7 @@ def setup_wizard(home, state, first_run):
 
 def menu_lesson(content, state):
     lesson_numbers = {str(index) for index in range(1, len(MENU_OPTIONS) + 1)}
-    with banner_menu(print_home_menu, state):
+    with banner_menu(print_home_menu, None, state):
         while True:
             choice = read_answer("Lesson:", transient=True).strip().lower() or "1"
             if choice in lesson_numbers or choice in ("q", "quit"):
