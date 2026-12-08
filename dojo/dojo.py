@@ -1512,36 +1512,6 @@ def command_answer_feedback(command, card, index=None):
     return command_feedback(command, card, index)
 
 
-def command_help_lines(card):
-    source_file = card.get("source_file")
-    if is_slash_card(card):
-        try:
-            command = shlex.split(card["answers"][0])[0]
-        except (IndexError, ValueError):
-            return []
-        source = slash_commands().get(command)
-        return ["content/help/slash.txt: %s\t%s" % (command, source)] if source else []
-    if not source_file:
-        return []
-    path = COMMAND_HELP_DIR / source_file
-    if not path.is_file():
-        return []
-    try:
-        parsed = parse_devin_command(card["answers"][0])
-    except CommandParseError:
-        parsed = {"flags": []}
-    selected = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.startswith("Usage:"):
-            selected.append(line.strip())
-        elif line.startswith("  ") and any(
-            flag in line.split()[:2]
-            for flag, _ in parsed.get("flags", [])
-        ):
-            selected.append(line.strip())
-    return ["content/help/%s: %s" % (source_file, line) for line in selected]
-
-
 def normalize(value):
     value = str(value).lower().replace("'", "").replace('"', "").replace("`", "")
     return " ".join(value.split())
@@ -1967,36 +1937,15 @@ class Dojo:
             facts = [("Answer", strong(canonical)) for canonical in card["answers"]]
         gap()
         print_facts(facts)
-        help_lines = []
-        seen = set()
-        for source_line in command_help_lines(card):
-            line = re.sub(
-                r"^content/help/[^:]+: ",
-                "",
-                source_line,
-            ).expandtabs()
-            if line not in seen:
-                help_lines.append(line)
-                seen.add(line)
-        if help_lines:
-            gap()
-            say(strong(chrome("Help excerpt")))
-            for line in help_lines:
-                say(muted(line))
         revealed = card["answers"] + ([card["task"]] if form == "recognize" else [])
         explain = card.get("explain")
-        if explain:
-            explain = "\n".join(
-                line for line in explain.splitlines() if line and line not in seen
-            )
         if explain in revealed:
             explain = None
         confidence = card.get("confidence")
         if explain or confidence:
             gap()
             if explain:
-                say(strong(chrome("Explanation")))
-                say(explain)
+                say("-> %s" % explain, hang=3)
             print_confidence(confidence)
 
     def show_command_prompt(self, card, cards, form):

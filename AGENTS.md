@@ -13,8 +13,9 @@ and labs. `dojo/dojo.py` is Python 3.8+ and standard-library only.
   `explain`, and `kind`; fixes also need `broken` and `error`.
 - Flashcards need `id`, `topic`, `q`, `answers`, `keywords`, `hint`, and
   `explain`. Exams and labs follow the validators in `dojo.py`.
-- Use saved help or the retained CLI docs as sources. Help excerpts and command
-  answers must match the saved text; keep `source_file` and line citations current.
+- Use saved help or the retained CLI docs as sources. Command answers must
+  match the saved text. Explain what each command does in plain language;
+  keep `source_file` and line citations current.
 - Tests cover schemas, course coverage, answer matching, and lesson behavior.
 
 ## Code and checks
