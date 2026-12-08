@@ -99,6 +99,13 @@ class GradingTests(unittest.TestCase):
         self.assertFalse(dojo.grade_answer(item, "2", choices))
         self.assertFalse(dojo.grade_answer(item, "²", choices))
 
+    def test_numeric_flash_answer_text_wins_over_its_position(self):
+        item = {"answers": ["2"], "keywords": ["2"]}
+        choices = ["3", "4", "2", "1"]
+        self.assertTrue(dojo.grade_answer(item, "2", choices))
+        self.assertTrue(dojo.grade_answer(item, "3", choices))
+        self.assertFalse(dojo.grade_answer(item, "1", choices))
+
 
 class LeitnerTests(unittest.TestCase):
     def test_transitions_and_due_dates_with_injected_clock(self):

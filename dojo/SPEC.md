@@ -235,6 +235,7 @@ The game lowercases answers, removes quotes and backticks, and collapses
 whitespace. An answer is correct if it matches a saved answer or contains all
 required keywords. The game shuffles the choices, displays them numbered,
 and accepts the displayed number, its corresponding letter, or the full choice text.
+An exact correct answer takes precedence if it also looks like a choice number.
 
 Empty command and flashcard answers prompt again without grading. Type `?`
 once to see a hint. A wrong answer reveals the answer and explanation

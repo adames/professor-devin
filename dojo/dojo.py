@@ -1405,15 +1405,16 @@ def normalize_whitespace(value):
 
 
 def grade_answer(item, response, displayed_choices=None):
-    candidate = response
-    if displayed_choices:
-        index = parse_choice(response, displayed_choices, displayed_choices)
-        if index is not None:
-            candidate = displayed_choices[index]
-    candidate_normalized = normalize(candidate)
+    candidate_normalized = normalize(response)
     answers = [normalize(value) for value in item.get("answers", [])]
     if candidate_normalized in answers:
         return True
+    if displayed_choices:
+        index = parse_choice(response, displayed_choices, displayed_choices)
+        if index is not None:
+            candidate_normalized = normalize(displayed_choices[index])
+            if candidate_normalized in answers:
+                return True
     return all(
         normalize(keyword) in candidate_normalized
         for keyword in item.get("keywords", [])
