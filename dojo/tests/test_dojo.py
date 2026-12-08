@@ -83,7 +83,11 @@ class GradingTests(unittest.TestCase):
         modes = "normal, accept-edits, smart, dangerous, autonomous"
         self.assertFalse(dojo.grade_answer(item, modes + "; uses config permission_mode"))
         self.assertFalse(dojo.grade_answer(item, modes + "; uses config permission_mode, then auto"))
+        self.assertFalse(dojo.grade_answer(item, modes + "; permission_mode falls back to auto"))
+        self.assertFalse(dojo.grade_answer(item, modes + "; permission_mode defaults to auto, not normal"))
         self.assertTrue(dojo.grade_answer(item, modes + "; uses config permission_mode, then normal"))
+        self.assertTrue(dojo.grade_answer(item, modes + "; permission_mode falls back to `normal`"))
+        self.assertTrue(dojo.grade_answer(item, modes + "; normal is the default without permission_mode"))
 
     def test_multiple_choice_letter_and_choice_text(self):
         item = {"answers": ["accept-edits"], "keywords": ["accept-edits"]}

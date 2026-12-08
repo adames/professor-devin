@@ -438,6 +438,14 @@ def _validate_flash_item(item, ids, source_keys):
         or not isinstance(item["keywords"], list)
     ):
         raise ValueError("invalid flash answers or keywords: %s" % item["id"])
+    if "keyword_pattern" in item:
+        pattern = item["keyword_pattern"]
+        if not isinstance(pattern, str) or not pattern:
+            raise ValueError("invalid flash keyword pattern: %s" % item["id"])
+        try:
+            re.compile(pattern)
+        except re.error as error:
+            raise ValueError("invalid flash keyword pattern: %s" % item["id"]) from error
     if "choices" in item and (
         len(item["choices"]) != 4 or item["answers"][0] not in item["choices"]
     ):
@@ -1418,7 +1426,7 @@ def grade_answer(item, response, displayed_choices=None):
     return all(
         normalize(keyword) in candidate_normalized
         for keyword in item.get("keywords", [])
-    )
+    ) and ("keyword_pattern" not in item or re.search(item["keyword_pattern"], candidate_normalized) is not None)
 
 
 def parse_choice(value, choices, displayed_choices=None):

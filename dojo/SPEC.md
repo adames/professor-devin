@@ -234,7 +234,8 @@ of those choices. Topics are `launch`, `sessions`, `auth`, `config`,
 
 The game lowercases answers, removes quotes and backticks, and collapses
 whitespace. An answer is correct if it matches a saved answer or contains all
-required keywords. The game shuffles the choices, displays them numbered,
+required keywords and matches the optional `keyword_pattern` anywhere in the
+normalized answer. The game shuffles the choices, displays them numbered,
 and accepts the displayed number, its corresponding letter, or the full choice text.
 An exact correct answer takes precedence if it also looks like a choice number.
 

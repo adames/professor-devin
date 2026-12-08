@@ -226,10 +226,10 @@
       "smart",
       "dangerous",
       "permission_mode",
-      "autonomous",
-      "then normal"
+      "autonomous"
     ],
-    "hint": "List all five modes, then describe the fallback as 'config permission_mode, then …'.",
+    "keyword_pattern": "\\b(?:(?:then|otherwise(?: uses?)?|falls? back to|defaults?(?: is| to| of)?|fall ?back(?: is| to| of)?)\\s*[:=]?\\s*normal|normal (?:by default|(?:is )?(?:the )?(?:default|fall ?back)))\\b",
+    "hint": "List all five modes, then say which mode Devin uses if permission_mode is not set.",
     "explain": "Modes: normal, accept-edits, smart, dangerous, autonomous. Without an explicit mode, Devin uses permission_mode from your config, then normal. Autonomous requires --sandbox."
   },
   {
