@@ -3156,6 +3156,22 @@ OTTER_LARGE_UNICODE = (
     "▀█▄▄▄▄▀ ██▄▄▄▄▄▄▄▄▄▄█▄   ▀██████████████████████████████████████████▀▀",
 )
 
+PROF_DEVIN_UNICODE = (
+    " ▄▄▄▄  ▄▄▄▄   ▄▄▄  ▄▄▄▄▄",
+    " ██▀██ ██▀██ ██▀██ ██▀▀▀",
+    " ████▀ ████  ██ ██ ████",
+    " ██    ██ ██ ▀███▀ ██",
+    "",
+    " ▄▄▄▄  ▄▄▄▄▄ ▄▄ ▄▄ ▄▄ ▄▄  ▄▄",
+    " ██▀██ ██▀▀▀ ██ ██ ██ ███ ██",
+    " ██ ██ ██▀▀  ██ ██ ██ ██ ███",
+    " ████▀ █████  ▀█▀  ██ ██  ██",
+)
+OTTER_ONLY_UNICODE = tuple(
+    ((" " * 30 + line[30:]) if index <= 10 else line)[25:].rstrip()
+    for index, line in enumerate(OTTER_LARGE_UNICODE)
+)
+
 MENU_OPTIONS = (
     ("Orientation", "how it works; toggle tips on or off"),
     ("Today's class", "4 commands across courses"),
@@ -3376,7 +3392,19 @@ def report_card_meta_line(content, state):
     return (" %s " % glyph("separator")).join(parts)
 
 
-def print_report_card(content, state):
+def grade_badge(grade):
+    padded = grade.ljust(2)
+    if grade.startswith(("A", "B")):
+        return success(padded)
+    if grade == "F":
+        return _style(padded, "1;31")
+    return strong(padded)
+
+
+def print_report_card(content, state, *, otter=False):
+    if otter:
+        print("\n".join(OTTER_ONLY_UNICODE))
+        print()
     print_screen_heading("Report card")
     print(rule(is_strong=True))
     print_level_line(state, content)
@@ -3385,8 +3413,8 @@ def print_report_card(content, state):
         bar = score_bar(average / 100)
         say(
             strong(chrome("Overall"))
-            + "  "
-            + strong(grade.ljust(2))
+            + "     "
+            + grade_badge(grade)
             + "  "
             + bar
             + muted("  %d%% %s %d started course%s" % (
@@ -3404,26 +3432,38 @@ def print_report_card(content, state):
     meta = report_card_meta_line(content, state)
     if meta:
         say(muted(meta))
+    print(rule())
     courses = course_progress(content, state)
+    cells = bar_cells(45)
+    if cells:
+        score_header = "score".ljust(cells) if cells >= 5 else " " * cells
+        header = "  %-18s %-5s  %s  %s" % ("course", "grade", score_header, "result")
+    else:
+        header = "  %-18s %-5s  %s" % ("course", "grade", "result")
+    print(muted(chrome(header)))
+    for topic, (_, _, right, attempts, percent) in courses.items():
+        grade = course_grade(attempts, percent)
+        if attempts:
+            if cells:
+                result = "%s     %s  %s" % (
+                    grade_badge(grade),
+                    score_bar(percent / 100, cells),
+                    muted("%d/%d correct" % (right, attempts)),
+                )
+            else:
+                result = "%s     %s" % (
+                    grade_badge(grade),
+                    muted("%d/%d correct" % (right, attempts)),
+                )
+        else:
+            result = muted(grade)
+        say("  %-18s %s" % (course_title(topic), result), hang=21)
+    print(rule())
     upcoming = next_course(courses)
     if upcoming is None:
         say("All courses are done. Run a quick class or exam anytime.")
     else:
         say("Next to study: %s (see courses)." % course_title(upcoming))
-    print()
-    cells = bar_cells(42)
-    for topic, (_, _, right, attempts, percent) in courses.items():
-        grade = course_grade(attempts, percent)
-        if attempts:
-            bar = "  %s" % score_bar(percent / 100, cells) if cells else ""
-            result = "%s%s  %s" % (
-                strong(grade.ljust(2)),
-                bar,
-                muted("%d/%d correct" % (right, attempts)),
-            )
-        else:
-            result = muted(grade)
-        say("  %-18s %s" % (course_title(topic), result), hang=21)
 
 
 SETUP_OPTIONS = (
@@ -3435,10 +3475,14 @@ SETUP_OPTIONS = (
 def banner_menu(render, lead, *args, splash=False):
     installed = installed_cli_version()
     plain = partial(render, caption=banner_caption(lead, installed))
-    variants = ()
-    if splash and utf8_output() and terminal_width() >= max(map(visible_length, OTTER_LARGE_UNICODE)):
-        variants = (partial(render, splash=True, caption=splash_caption(installed)),)
-    return menu_screen(plain, *args, variants=variants)
+    variants = []
+    if splash and utf8_output():
+        width = terminal_width()
+        if width >= max(map(visible_length, OTTER_LARGE_UNICODE)):
+            variants.append(partial(render, splash=True, caption=splash_caption(installed)))
+        if width >= max(map(visible_length, PROF_DEVIN_UNICODE)):
+            variants.append(partial(render, splash="narrow", caption=splash_caption(installed)))
+    return menu_screen(plain, *args, variants=tuple(variants))
 
 
 def banner_caption(lead, installed):
@@ -3450,7 +3494,7 @@ def banner_caption(lead, installed):
     version_prefix = "%spractice for Devin CLI %s" % (lead_line, content_cli_version())
     version_line = version_prefix + separator + version_note
     return (
-        strong(chrome("Professor Devin")),
+        strong("PROFESSOR DEVIN"),
         muted(chrome("Learn the Devin CLI")),
         muted(chrome(version_line)),
     )
@@ -3467,9 +3511,10 @@ def print_banner(lead, *, splash=False, caption=None):
         installed = installed_cli_version()
         caption = splash_caption(installed) if splash else banner_caption(lead, installed)
     if splash:
-        print("\n".join(OTTER_LARGE_UNICODE))
+        art = PROF_DEVIN_UNICODE if splash == "narrow" else OTTER_LARGE_UNICODE
+        print("\n".join(art))
         print()
-        width = max(map(visible_length, OTTER_LARGE_UNICODE))
+        width = max(map(visible_length, art))
         for text in caption:
             say(muted(" " * max(0, (width - visible_length(text)) // 2) + text))
         return
@@ -3526,7 +3571,10 @@ def menu_lesson(content, state, *, splash=False):
     if choice == "0":
         return "orientation", []
     if choice == "4":
-        with menu_screen(print_report_card, content, state):
+        variants = ()
+        if utf8_output() and terminal_width() >= max(map(visible_length, OTTER_ONLY_UNICODE)):
+            variants = (partial(print_report_card, otter=True),)
+        with menu_screen(print_report_card, content, state, variants=variants):
             choice = menu_return(allow_quit=True)
         return (choice if choice in ("q", "quit") else None), []
     return ("train" if choice == "1" else choice), []

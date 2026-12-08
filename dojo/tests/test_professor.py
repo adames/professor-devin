@@ -1215,6 +1215,13 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertRegex(text, r"start\s+B\+\s+.*7/8 correct")
         self.assertRegex(text, r"sessions\s+B\+\s+.*7/8 correct")
 
+        otter_out = io.StringIO()
+        with redirect_stdout(otter_out):
+            dojo.print_report_card(content, state, otter=True)
+        otter_lines = otter_out.getvalue().splitlines()
+        self.assertEqual(otter_lines[:len(dojo.OTTER_ONLY_UNICODE)], list(dojo.OTTER_ONLY_UNICODE))
+        self.assertEqual(otter_lines[len(dojo.OTTER_ONLY_UNICODE)], "")
+
     def test_level_up_prints_only_when_a_round_crosses_a_band(self):
         target = next(item for item in self.content["flash"] if item["id"] == "card-01")
         curriculum_ids = {

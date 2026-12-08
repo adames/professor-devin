@@ -36,9 +36,10 @@ Otherwise, append the page to the normal buffer. Lessons stay in the normal
 buffer so answers and results remain in scrollback. Restore the normal screen
 on exit.
 
-The first home page may show the terminal otter splash when UTF-8 output,
-screen effects, and height allow it. Other menus use the text banner. The root
-README shows only `assets/home.png`.
+The first home page shows the terminal otter splash when UTF-8 output, screen
+effects, width, and height allow it, falling back to the narrow `PROF DEVIN`
+art when only that fits, and otherwise to bold `PROFESSOR DEVIN`. Other
+menus use the text banner. The root README shows only `assets/home.png`.
 
 ## Home and menus
 
@@ -52,9 +53,10 @@ under the blurb column.
 Orientation, courses, study hall, and report card share the home page style.
 Orientation puts the full-size books cropped from the home splash on top and
 asks whether to toggle tips on (`with tips` or `no tips`).
-Report card shows the current level and bar, the equal-weight overall grade
-with bar, mode and new/missed counts, and per-course grades with bars and
-correct/attempt counts.
+Report card shows the cropped otter on top when the terminal allows it, the
+current level and bar, the equal-weight overall grade with bar, mode and
+new/missed counts, and a framed course-grade table with color-coded grades,
+bars, and correct/attempt counts.
 Menu headings end with a right-aligned muted `Professor Devin`; lesson notes end with the same mark.
 
 ## Lessons
