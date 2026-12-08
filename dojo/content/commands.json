@@ -1365,7 +1365,7 @@
     "blank": "command",
     "hint": "Find the GUIDE.md comparison that checks Node in a login shell and the current shell.",
     "explain": "9. Is it PATH? `bash -lic 'command -v node'` vs `command -v node` (Devin snapshots the *login* shell env once at startup)\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:183",
+    "source": "../GUIDE.md:180",
     "kind": "write",
     "topic": "shell"
   },
@@ -1380,7 +1380,7 @@
     "blank": "curl",
     "hint": "Find the GUIDE.md check for CLI endpoint connectivity and TLS.",
     "explain": "8. Is it the network? `curl -sv https://cli.devin.ai -o /dev/null 2>&1 | rg -i 'connected|ssl|HTTP/'`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:182",
+    "source": "../GUIDE.md:179",
     "kind": "write",
     "topic": "shell"
   },
@@ -1395,7 +1395,7 @@
     "blank": "devin",
     "hint": "Use the GUIDE.md example that filters failed doctor checks.",
     "explain": "5. Doctor failures only: `devin doctor --json | jq -r '.checks[] | select(.status!=\"pass\") | \"\\(.check): \\(.detail)\"'`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:179",
+    "source": "../GUIDE.md:176",
     "kind": "write",
     "topic": "shell"
   },
@@ -1410,7 +1410,7 @@
     "blank": "jq",
     "hint": "Look in GUIDE.md for the command that prints and compares config JSON.",
     "explain": "6. Show the effective user config: `jq . ~/.config/devin/config.json`; diff two configs: `diff <(jq -S . a.json) <(jq -S . b.json)`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:180",
+    "source": "../GUIDE.md:177",
     "kind": "write",
     "topic": "shell"
   },
@@ -1425,7 +1425,7 @@
     "blank": "ls",
     "hint": "Look in GUIDE.md for the command that finds the newest CLI log.",
     "explain": "1. Find the newest Devin log: `ls -t ~/.local/share/devin/cli/logs | head -1`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:175",
+    "source": "../GUIDE.md:172",
     "kind": "write",
     "topic": "shell"
   },
@@ -1440,7 +1440,7 @@
     "blank": "bash",
     "hint": "Use the GUIDE.md command that checks the login-shell PATH.",
     "explain": "9. Is it PATH? `bash -lic 'command -v node'` vs `command -v node` (Devin snapshots the *login* shell env once at startup)\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:183",
+    "source": "../GUIDE.md:180",
     "kind": "write",
     "topic": "shell"
   },
@@ -1455,7 +1455,7 @@
     "blank": "rg",
     "hint": "Find the GUIDE.md command that searches compressed and plain logs.",
     "explain": "3. Search every log, compressed or not: `rg -z -i 'error|panic|denied' ~/.local/share/devin/cli/logs/`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:177",
+    "source": "../GUIDE.md:174",
     "kind": "write",
     "topic": "shell"
   },
@@ -1470,7 +1470,7 @@
     "blank": "pgrep",
     "hint": "Use the GUIDE.md command that lists Devin processes and their parent.",
     "explain": "7. What is Devin running right now? `pgrep -fl devin`; who launched it: `ps -o pid,ppid,command -p $(pgrep -d, -f devin)` (then `ps -p <ppid>` for the parent)\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:181",
+    "source": "../GUIDE.md:178",
     "kind": "write",
     "topic": "shell"
   },
@@ -1485,7 +1485,7 @@
     "blank": "tail",
     "hint": "Use the GUIDE.md example for following the active CLI log.",
     "explain": "2. Follow it live in a second pane: `tail -F \"$(ls -t ~/.local/share/devin/cli/logs/*.log | head -1)\"`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:176",
+    "source": "../GUIDE.md:173",
     "kind": "write",
     "topic": "shell"
   },
@@ -1501,7 +1501,7 @@
     "blank": "-a",
     "hint": "bash builtin that reports what a name resolves to; all matches",
     "explain": "- In terminals Devin creates, `type -a devin` shows `devin is a function` before `devin is ~/.local/bin/devin`; call the binary by path or with `command devin`.\nUse it when a command behaves unlike the installed binary: a shell function or alias may be shadowing it.",
-    "source": "../GUIDE.md:250",
+    "source": "../GUIDE.md:247",
     "topic": "shell",
     "confidence": "confirmed",
     "tags": [

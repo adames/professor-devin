@@ -1,51 +1,49 @@
 # Devin CLI study guide
 
-The course uses the docs snapshots in `docs/`. Command practice is checked
-against Devin CLI **v3000.16.16**. When the binary and the docs disagree,
-trust `devin <cmd> --help` for your installed version. The troubleshooting
-examples may show an earlier release.
+This guide uses the saved docs in `docs/`. Command practice uses Devin CLI
+**v3000.16.16**. If the docs and your installed CLI disagree, trust
+`devin <cmd> --help` for your version. Some examples show an older release.
 
-This guide is the course behind [Professor Devin](README.md). The commands in
-section 4 are the answers to the game's `shell` cards, and the break-it drills
-in section 6 are its mystery tickets.
+[Professor Devin](README.md) uses the commands in section 4 for its shell
+cards and the problems in section 6 for its mystery tickets.
 
 ---
 
-## 0. How to learn it: four loops
+## 0. How to study
 
-| Loop | What you do | Why it works | Time |
+| Step | What to do | Why | Time |
 |---|---|---|---|
-| 1. **Model** | Draw the architecture (section 2) from memory, then check it against the real thing | With a mental model you can navigate a bug; without one, commands are trivia | 20 min, week 1 |
-| 2. **Retrieve** | Flashcards (`professor-devin` or `./drill.sh`) and predicting what a command will print | Recalling an answer makes it stick far better than rereading it | 10 min daily |
-| 3. **Practice** | The labs in section 5, each with a pass/fail check | Fluency comes from doing, and the checks show what you still don't know | 45 min, 4-5x/week |
-| 4. **Break** | Break something on purpose, then diagnose it cold (section 6) | Bugs become tractable when you can start from a symptom and find the cause | 1-2x/week |
+| 1. **Learn the setup** | Draw the parts in section 2 from memory, then check them | Know where to look when something fails | 20 min, week 1 |
+| 2. **Recall** | Try flashcards (`professor-devin` or `./drill.sh`) and guess what commands will print | Practice remembering, not just reading | 10 min daily |
+| 3. **Practice** | Try the tasks in section 5 and check your work | See what you still need to learn | 45 min, 4–5 times a week |
+| 4. **Find the cause** | Try a practice problem in section 6 | Start from what you see and find the cause | 1–2 times a week |
 
-Rules that make the loops work:
-- **Predict before running.** Say what you expect a command to print. When you're wrong, write it in `journal.md`; that is the part worth remembering.
-- **Check the source.** `devin <cmd> --help` for the installed version first, then the docs and the changelog, and only then your memory.
-- **Space the reviews.** Missed cards come back sooner, known cards wait longer. The game and `drill.sh` both do this for you.
-- **Teach it back.** Once a week, write a one-page runbook for another Devin user. The gaps are your next study topics.
-- **Keep a shell open.** Tie every idea to a file, a process, or a log line.
+Study tips:
+- Guess what the command will print. Write down surprises in `journal.md`.
+- Check `devin <cmd> --help` first, then the docs and changelog.
+- Review missed cards sooner. The game and `drill.sh` do this for you.
+- Write a one-page guide for another Devin user each week. Study what you couldn't explain.
+- Keep a shell open so you can check files, processes, and logs.
 
-### A version mismatch to remember
+### Why permission names can differ
 - In 3000.16.16, `--permission-mode` lists `normal`, `accept-edits`, `smart`, `dangerous`, and `autonomous` (requires `--sandbox`). It defaults to `permission_mode` from your config, then `normal` (listed as `auto` in older CLI help).
 - The Commands & Flags page describes the interactive modes with names such as Normal, Accept Edits, Smart, Plan, and Bypass.
 - Slash commands use names such as `/normal`, `/accept-edits`, `/smart`, `/plan`, `/bypass`, and `/autonomous`; `/dangerous` and `/yolo` are aliases for `/bypass`.
 
-Check the installed binary and the current command reference before diagnosing a mismatch.
+If names differ, check your installed CLI and the current command reference.
 
 ---
 
-## 1. A four-week plan (about an hour a day)
+## 1. A four-week study plan (about an hour a day)
 
-| Week | Focus | Exit criteria |
+| Week | Study | How to check your work |
 |---|---|---|
-| 1 | Install, auth, file layout, sessions, `-p` scripting, general CLI basics (rg, jq, less, find, xargs) | You can redraw section 2 from memory; labs L1-L3 done; drill >= 80% |
-| 2 | Config layers, permissions, rules/AGENTS.md, skills, hooks | Labs L4-L7 done; you predict precedence outcomes correctly |
-| 3 | MCP, subagents, plugins, sandbox, logging/tracing, proxy/TLS | Labs L8-L11 done; two break-it drills solved cold |
-| 4 | Cloud: `--cloud` / `devin cloud`, `/handoff`, `devin ssh/forward`, `/repo`, `/open`, `/pickup`, `/archive` | Labs L12-L13 done; your personal troubleshooting runbook written |
+| 1 | Install, sign in, file paths, sessions, `-p` scripts, basic shell tools (rg, jq, less, find, xargs) | Draw section 2 from memory, finish L1–L3, and score 80% or more in a drill |
+| 2 | Config layers, permissions, rules/AGENTS.md, skills, hooks | Finish L4–L7 and predict which settings win |
+| 3 | MCP, subagents, plugins, sandbox, logs and traces, proxy and TLS | Finish L8–L11 and solve two problems without looking at the answers |
+| 4 | Cloud: `--cloud` / `devin cloud`, `/handoff`, `devin ssh/forward`, `/repo`, `/open`, `/pickup`, `/archive` | Finish L12–L13 and write your own troubleshooting guide |
 
-After week four, work one mystery ticket (section 6) a week and read each new changelog entry as it ships (`docs.devin.ai/cli/changelog/stable`).
+After week four, solve one problem from section 6 each week. Check the [changelog](https://docs.devin.ai/cli/changelog/stable) for new releases.
 
 ---
 
@@ -67,14 +65,13 @@ After week four, work one mystery ticket (section 6) a week and read each new ch
           Devin Cloud sessions: --cloud / devin cloud
           /handoff, /pickup, devin ssh, devin forward
 ```
-The daemon is the default local process model. Closing a CLI or Desktop client
-does not end its session; another client can join it, and `devin -r` reopens
-it. `devin daemon start|stop|status` manages the daemon. The process exits
-about 10 minutes after its last session and client are gone. Use
-`--process-model in-process` or `process_model` when a session should run inside
-the command rather than in the shared daemon. The diagram groups ACP clients
-with the shared process; the daemon help specifically describes sharing with
-ACP clients.
+A shared background process (the daemon) runs local sessions by default.
+Closing the CLI or Desktop doesn't end a session. Another client can join it,
+and `devin -r` reopens it. Use `devin daemon start|stop|status` to manage the
+daemon. It stops about 10 minutes after the last session and client are gone.
+Use `--process-model in-process` or the `process_model` setting to run a
+session inside its own command instead. See daemon help for how ACP clients
+share the background process.
 
 ### Files to check on macOS and Linux
 | Path | What it is |
@@ -102,7 +99,7 @@ ACP clients.
 | `AGENTS.md`, `.windsurf/rules/*.md`, `.cursor/rules/*.md` | project rules |
 | `.claude/settings*.json`, `~/.claude/CLAUDE.md` | imported when `read_config_from.claude` is on (default) |
 
-### Config precedence (highest wins)
+### Which config wins (highest first)
 1. Org / team settings (can't be overridden; org deny/ask rules survive even bypass/dangerous mode, and since 3000.11.92 a prompt forced by an org "ask" rule says so)
 2. Session approvals (in memory)
 3. `.devin/config.local.json`
@@ -210,9 +207,9 @@ Keep lab work in `~/professor-devin/lab/<N>/` and notes in `journal.md`.
 
 ---
 
-## 6. Break-it drills and mystery tickets
+## 6. Practice problems and mystery tickets
 
-For each one, set up the fault, reopen the shell, and diagnose it from the symptom. Keep the root-cause analysis to five lines: symptom, evidence, cause, fix, prevention.
+Set up each problem and reopen the shell. Write five short lines: what you saw, what you checked, the cause, the fix, and how to avoid it next time.
 1. Invalid JSON in `~/.config/devin/config.json` (trailing comma). What does the error say? Does `doctor` catch it?
 2. `.devin/hooks.v1.json` wrapped in `{"hooks": {...}}` (wrong for this file; correct for config.json). Hooks silently don't load?
 3. MCP server command misspelled, and separately a missing env var. Compare what `/mcp`, `devin mcp get` and the logs show.
@@ -243,8 +240,8 @@ report: /bug inside the CLI, or support@cognition.ai
 ## 7. Daily routine (60 min)
 - 10 min: flashcards (`professor-devin play --mode flash` or `./drill.sh`)
 - 5 min: read a docs page or changelog entry, then add two cards to `cards.tsv`
-- 40 min: one lab, one break-it drill, or one mystery ticket in the game
+- 40 min: one practice task, one practice problem, or one mystery ticket
 - 5 min: note what you got wrong and which cards you added
 
-## Diagnostic one-liners from real repro sessions
+## Short commands for checking problems
 - In terminals Devin creates, `type -a devin` shows `devin is a function` before `devin is ~/.local/bin/devin`; call the binary by path or with `command devin`.

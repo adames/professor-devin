@@ -777,6 +777,11 @@ class PresentationTests(unittest.TestCase):
                     self.assertTrue(text.endswith(leave))
                 self.assertIn("lesson:", text)
 
+    def test_svg_matches_the_launch_otter(self):
+        repo = ROOT.parent
+        svg = subprocess.check_output([sys.executable, str(repo / "tools/otter_svg.py")], text=True)
+        self.assertEqual(svg, (repo / "assets/otter.svg").read_text(encoding="utf-8"))
+
     def test_first_run_and_explicit_setup_show_splash_only_on_placement_screen(self):
         for command, answers in (("menu", ["2", "q"]), ("setup", ["2"])):
             with self.subTest(command=command), tempfile.TemporaryDirectory() as directory:
@@ -811,7 +816,7 @@ class PresentationTests(unittest.TestCase):
         enter, leave = "\x1b[?1049h\x1b[2J\x1b[H", "\x1b[?1049l"
         text = output.getvalue()
         self.assertEqual(text.count("\n".join(dojo.OTTER_LARGE_UNICODE)), 1)
-        for label in ("Which lesson shall we tackle?", "Which topic merits a closer look?", "stats", "how to play"):
+        for label in ("What do you want to practice?", "Which topic do you want to practice?", "stats", "how to play"):
             self.assertTrue(any(label in page.split(leave)[0] for page in text.split(enter)[1:]), label)
         self.assertEqual(text.count(enter), text.count(leave))
         self.assertIn(leave + "study log", text)

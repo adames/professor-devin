@@ -1,17 +1,15 @@
 # Terminal design and voice
 
-Use the adames ember palette and a plain notebook layout. See [SPEC.md](SPEC.md)
-for scoring and mechanics.
+Use a plain terminal layout with the ember prompt color. See [SPEC.md](SPEC.md)
+for the game and scoring rules.
 
 ## The Professor's voice
 
-Write like an instructor at office hours: give the next step, name what
-worked, and show the evidence when it didn't. A small joke belongs in a
-greeting or a tip, not in a command, a diagnostic detail, or a source quote.
-One otter pun is plenty for a screen. Keep errors actionable and never joke
-about the person answering.
+Say what worked. If it didn't work, show why and give the next step.
+One small otter joke per screen is enough. Keep jokes out of commands,
+error details, and source quotes. Never joke about the learner.
 
-## Tokens (the only styles allowed)
+## Allowed styles
 | token   | terminal form                          | use |
 |---------|----------------------------------------|-----|
 | ink     | default fg, no SGR                     | all content and most chrome |
@@ -23,7 +21,7 @@ about the person answering.
 Do not set foreground or background colors outside the prompt accent. Default
 ink, dim, bold, and inverse work on both light and dark terminals.
 
-## Chrome vs content
+## Labels and lesson text
 - chrome = labels the game owns (headers, prompt labels, status lines, summary/stats labels, level titles, banners).
   Write source strings in natural case and pass them through `chrome()`, which lowercases at render time
   except for the proper names `Professor Devin` and `Devin CLI`.
@@ -39,11 +37,10 @@ ASCII fallback when `sys.stdout.encoding` is not UTF-8: `❭`->`>`, `✱`->`*`, 
 `━`->`=`, `─`->`-`, `↵`->`enter`.
 
 ## Layout
-Width `W = clamp(shutil.get_terminal_size((72, 24)).columns - margin, 20, 120)`: the layout follows the live
-terminal width up to 120 columns (readability cap) and down to 20; 72 is only the fallback when the size is
-unknown (piped output). `margin` is 1 on the legacy Windows console (`os.name == "nt"` without `WT_SESSION`,
-which wraps eagerly on the last column) and 0 elsewhere. Widths are measured with `visible_length`, which
-counts East Asian wide/fullwidth characters as 2 cells and combining marks as 0.
+Use the terminal width, from 20 to 120 columns. Use 72 if the size is unknown.
+Leave one column free on older Windows consoles (`os.name == "nt"` without
+`WT_SESSION`) because they wrap at the last column. `visible_length` counts
+wide and fullwidth characters as two cells and combining marks as zero.
 
 Wrapping: all prose (questions, choices, answers, explains, hints, tips, footers, ticket text, menu rows,
 banner lines, summary items) is word-wrapped to W by `say()` with a hanging indent under the content column
@@ -57,12 +54,11 @@ verbatim.
 
 ### Screen model
 
-Menus are temporary views; lessons are a study log. Use the alternate screen
-for menu navigation so it doesn't overwrite the shell or the lesson the
-learner just finished. Keep standalone command output in the normal buffer
-so it stays visible after the command exits.
+Menus are temporary. Lessons stay on screen so you can review them.
+Put menus on the alternate screen, a temporary terminal page. Keep
+standalone command output on the normal screen so it stays after exit.
 
-| Surface | Behavior | Why |
+| Screen | What happens | Why |
 | --- | --- | --- |
 | Home, topic picker, setup selection and orientation, in-menu progress and how-to-play | Start a clean alternate-screen page when it fits; otherwise append so the whole page can be reviewed. Redraw only on navigation. | Focus on the current choices without filling shell scrollback or hiding the top of a long page. |
 | Standalone stats/help and setup result | Append in the normal buffer. | Output stays readable and copyable after exit. |
@@ -71,8 +67,8 @@ so it stays visible after the command exits.
 | Feedback, hints, and retries | Keep feedback, correct answers, hints and submissions; use brief retry messages rather than redraw the whole question. | Preserve what the learner tried and what helped. |
 | Ticket evidence and drill output | Append evidence and real output; clear the temporary running status when the drill command finishes. | Preserve what happened rather than the waiting message. |
 | End-of-lesson summary | Keep it in the normal buffer, including after returning to the menu or exiting. | Make results and review notes available after the lesson. |
-| Transient prompts | Erase the prompt and its submitted reply after Enter for confirmations, self-assessment, and continue actions. Keep the result. | These replies are navigation or bookkeeping, not study answers. |
-| Errors, quit, Ctrl-C, and exit | Keep errors contextual. Restore the normal screen on every menu exit; keep lesson output and progress as before. | Don't strand the terminal in a menu or hide the learner's work. |
+| Temporary prompts | Clear the prompt and reply after Enter for confirmations, marking your own answer, and moving on. Keep the result. | These replies aren't study answers. |
+| Errors, quit, Ctrl-C, and exit | Show errors where they happen. Restore the normal screen on menu exit. Keep lesson output and progress. | Don't hide the learner's work. |
 
 Cursor and alternate-screen controls require terminal input and output,
 at least 46 layout columns, a non-dumb terminal, and no `NO_COLOR`.
@@ -112,27 +108,18 @@ run a command in the arena, give up, or quit. The count-it prompt is `❭ count 
 no rules). Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
 
-The [launch splash](../assets/home.png) traces Cognition's Devin otter
-in plain-ink block glyphs, with solid eyes and an unmarked laptop. The 49×22
-otter sits above the title on the first home or setup screen of a launch,
-only when the whole page and its prompt fit in a UTF-8 terminal that supports
-screen effects. Half-blocks provide two vertical pixels per terminal cell
-without requiring inline image support. If it doesn't fit, try the text-only
-page before giving up the alternate screen. Later menus, non-UTF-8 output,
-and append-only terminals omit the art.
 The Professor's name is strong and the two caption lines are muted.
 
-The banner is followed by the muted progress line
+After the banner, show the dim progress line
 (`l1 otter pup · 0 xp · 0 cards due today`), the question
-`✱ Which lesson shall we tackle?`, numbered choices, the footer
+`✱ What do you want to practice?`, numbered choices, the footer
 `1-7 to choose · ↵ quick start · q quit`, and the `❭ lesson:` prompt.
-Invalid input gets a short recovery line without redrawing the menu.
+For a wrong entry, show what to type. Do not redraw the menu.
 If `devin --version` cannot report a version, the banner says `installed cli version unavailable`.
 
-The setup wizard (first run or `professor-devin setup`) reuses the same banner with the version line reading
-`first run · practice for devin cli <content> · installed <ver>` (or
-`setup · ...`), then a placement question with the same numbered choices
-and a `❭ profile:` prompt. Its footer lists the default and how to cancel.
+Setup uses the same banner. The version line starts with `first run` or
+`setup`. The next line asks whether you have used the Devin CLI before.
+Choose a profile at `❭ profile:`. The footer shows the default and how to cancel.
 
 Coach tips: on the beginner profile, one muted chrome line `tip  <text>` is printed between the question and
 the footer the first two times a form is seen.
@@ -162,6 +149,25 @@ Summary and stats (app data surfaces):
 - weakest topics, missed items (`○ <question>` then indented `<answer>`), due tomorrow, best combo, leitner boxes
   (stats: `box 1  box 2 ...` as a DataTable header with counts).
 - level progress in stats: `l3 shell cracker` + ScoreBar of progress to next level + muted `420/450 xp`, followed by a muted `next: l4 brisk otter in 30 xp` line.
+
+## Mascot
+
+![Professor Devin otter holding a laptop](../assets/otter.svg)
+
+The mascot is based on Cognition's Devin otter holding a laptop. The
+[terminal splash](../assets/home.png) uses 49 columns and 22 rows of
+half-blocks. Each cell holds two vertical pixels. There are no smaller or
+ASCII versions.
+
+The otter sits above the title on the first home or setup screen. It only
+shows when the whole page and prompt fit in a UTF-8 terminal with screen
+effects. If it doesn't fit, try the text-only page before giving up the
+alternate screen. Later menus, non-UTF-8 output, and append-only terminals
+show just the title.
+
+To copy the terminal art to the SVG, run this from the project folder:
+
+    python3 tools/otter_svg.py > assets/otter.svg
 
 ## NO_COLOR / non-TTY
 No SGR at all. `FORCE_COLOR` (any value except `""`/`0`) forces color on even when piped. Lowercase chrome,

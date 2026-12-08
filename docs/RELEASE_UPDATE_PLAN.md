@@ -2,10 +2,10 @@
 
 ## Goal
 
-Keep the curriculum accurate for a new CLI release while preserving a
-deliberately curated deck.
+Keep the cards right for new CLI releases. Teach the main commands, not every
+new flag.
 
-## Proposed local workflow
+## Proposed steps
 
 1. **Check:** compare the installed/release version with the pin in
    `content/help/VERSION`; stop if there is no newer release to review.
@@ -15,7 +15,7 @@ deliberately curated deck.
 3. **Review:** have a person compare the new material with the curriculum and
    approve every content change before it is accepted.
 
-## Mechanical versus editorial work
+## What a tool can do and what a person must review
 
 A future local tool could detect a version change, capture help, refresh
 snapshots and the pin, regenerate the manifest, relink GUIDE citations, and
@@ -23,10 +23,9 @@ report textual differences. Human judgment is still required to keep, cut, or
 add cards; rewrite GUIDE prose; curate flashcards; and decide whether a release
 change is important enough to teach.
 
-## Coverage policy
+## Which commands to teach
 
-The command deck is a curated core, never an exhaustive inventory. A new
-command or flag is a candidate for a card, not an automatic addition.
+Consider each new command or flag. Add a card only if it's worth teaching.
 
 ## Slash-command limits
 
@@ -57,7 +56,6 @@ stale references to removed commands.
 8. Search for the old version and removed commands, then report the remaining
    historical references and the working-tree diff.
 
-## Out of scope / not implemented
+## Not built yet
 
-This document is a plan only. It adds no updater, automation, CI, or release
-workflow implementation.
+This is a plan. There is no updater, automation, or release workflow yet.

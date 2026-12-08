@@ -1,10 +1,9 @@
-# docs/ — Devin CLI documentation snapshots
+# Saved Devin CLI docs
 
-Offline copies of the Devin CLI 3000.15.14 release bundle
-(`share/devin/docs`), fetched 2026-12-01. If a snapshot disagrees with the
-installed binary, the binary's `--help` output wins. The game captures
-3000.16.16 command help under `dojo/content/help/`. `slash-help.txt` is a
-historical 3000.11.92 capture; slash commands vary by host and account.
+These copies came from Devin CLI 3000.15.14 (`share/devin/docs`) on
+2026-12-01. If they disagree with your CLI, use its `--help` output.
+The game uses saved 3000.16.16 help under `dojo/content/help/`.
+`slash-help.txt` is from 3000.11.92. Slash commands vary by host and account.
 
 | File | Source URL | What it covers |
 | - | - | - |

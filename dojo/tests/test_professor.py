@@ -672,10 +672,10 @@ class ProfessorEngineTests(unittest.TestCase):
         ):
             with redirect_stdout(output):
                 dojo.print_how_to_play()
-        self.assertTrue(any(
-            "nothing you type there runs for real" in line
-            for line in output.getvalue().splitlines()
-        ))
+        self.assertIn(
+            "Command rounds and tickets do not run your commands.",
+            " ".join(output.getvalue().split()),
+        )
 
     def test_recognize_choices_wrap_inside_rules(self):
         card = max(
@@ -1088,8 +1088,8 @@ class MenuAndCliTests(unittest.TestCase):
         with patch.object(dojo.Dojo, "train") as train:
             result, text = self.run_main(["q"])
         self.assertEqual(result, 0)
-        self.assertIn("Which lesson shall we tackle?", text)
-        self.assertIn("shell we begin?", text)
+        self.assertIn("What do you want to practice?", text)
+        self.assertIn("learn the Devin CLI", text)
         self.assertIn("quick start", text)
         train.assert_not_called()
 
@@ -1115,8 +1115,8 @@ class MenuAndCliTests(unittest.TestCase):
         with patch.object(dojo.Dojo, "train") as train:
             result, text = self.run_main(["invalid", "2", "sessons", "sessions", "q"])
         self.assertEqual(result, 0)
-        self.assertEqual(text.count("Which lesson shall we tackle?"), 1)
-        self.assertEqual(text.count("Which topic merits a closer look?"), 1)
+        self.assertEqual(text.count("What do you want to practice?"), 1)
+        self.assertEqual(text.count("Which topic do you want to practice?"), 1)
         self.assertIn("choose a lesson from 1 to 7", text)
         self.assertIn("did you mean sessions?", text)
         train.assert_called_once_with(["sessions"], 10, 3, None)
@@ -1191,7 +1191,7 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertIn("✱ ", result.stdout)
         self.assertIn("? hint · skip · quit", result.stdout)
         self.assertIn("❭", result.stdout)
-        self.assertIn("class dismissed", result.stdout)
+        self.assertIn("lesson ended", result.stdout)
         self.assertIn("lesson notes", result.stdout)
         self.assertIn("no rounds graded this lesson", result.stdout)
         self.assertNotIn("0/0", result.stdout)
@@ -1200,8 +1200,8 @@ class MenuAndCliTests(unittest.TestCase):
         with patch.object(dojo.Dojo, "train") as train:
             result, text = self.run_main(["2", "q"], profile=None)
         self.assertEqual(result, 0)
-        self.assertIn("A placement question:", text)
-        self.assertIn("Which lesson shall we tackle?", text)
+        self.assertIn("Have you used the Devin CLI before?", text)
+        self.assertIn("What do you want to practice?", text)
         train.assert_not_called()
         state = json.loads((self.home / "state.json").read_text())
         self.assertEqual(state["profile"], "veteran")
@@ -1209,9 +1209,9 @@ class MenuAndCliTests(unittest.TestCase):
     def test_first_run_beginner_gets_how_it_works(self):
         result, text = self.run_main(["", "", "q"], profile=None)
         self.assertEqual(result, 0)
-        self.assertIn("A placement question:", text)
-        self.assertIn("a brief orientation", text)
-        self.assertIn("Which lesson shall we tackle?", text)
+        self.assertIn("Have you used the Devin CLI before?", text)
+        self.assertIn("how practice works", text)
+        self.assertIn("What do you want to practice?", text)
         state = json.loads((self.home / "state.json").read_text())
         self.assertEqual(state["profile"], "beginner")
 
@@ -1220,8 +1220,8 @@ class MenuAndCliTests(unittest.TestCase):
         dojo.save_state(self.home, dict(dojo.default_state(), profile="veteran"))
         result, text = self.run_main(["q"])
         self.assertEqual(result, 0)
-        self.assertNotIn("A placement question:", text)
-        self.assertIn("Which lesson shall we tackle?", text)
+        self.assertNotIn("Have you used the Devin CLI before?", text)
+        self.assertIn("What do you want to practice?", text)
 
     def test_train_subcommand_never_shows_wizard(self):
         output = io.StringIO()
@@ -1230,7 +1230,7 @@ class MenuAndCliTests(unittest.TestCase):
                 with patch.object(dojo.Dojo, "train"):
                     with redirect_stdout(output):
                         self.assertEqual(dojo.main(["train", "--rounds", "2"]), 0)
-        self.assertNotIn("A placement question:", output.getvalue())
+        self.assertNotIn("Have you used the Devin CLI before?", output.getvalue())
 
     def test_setup_subcommand_and_help(self):
         output = io.StringIO()
