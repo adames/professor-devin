@@ -124,8 +124,7 @@ class MenuPage(io.StringIO):
 
 @contextmanager
 def menu_screen(render, *args, variants=()):
-    effects = screen_effects()
-    if not effects and not variants:
+    if not screen_effects():
         render(*args)
         yield
         return
@@ -145,7 +144,7 @@ def menu_screen(render, *args, variants=()):
         text = capture(draw)
         if fits(text):
             break
-    alternate = effects and fits(text)
+    alternate = fits(text)
     try:
         if alternate:
             print("\x1b[?1049h\x1b[2J\x1b[H", end="", flush=True)
@@ -2973,61 +2972,6 @@ OTTER_LARGE_UNICODE = (
     "▀██████████████████████████████████████████▀▀",
 )
 
-OTTER_UNICODE = (
-    "           ▗▄▄▄▄▄▄▄▄",
-    "       ▗▄▄▀▀        ▀▀▄▖",
-    "      ▟▘               ▜▖",
-    "      ▝▙   ▐█▌    ▐█▌   ▙",
-    "      ▗▛        ▟█▙     ▛",
-    "     ▗▛    ▀▄▄▄▀▀ ▀▀▄▄▄▀",
-    "    ▐▌              ▗▄▄▄▄▄▄▄▄▄",
-    "    ▟  ▀▀▀▀▀▚▖      ▟       ▟▘",
-    "    ▌         ▜▖   ▟▘      ▟▘",
-    "    ▙      ▄▄▄▟▄▄▄▟▘      ▟▘",
-    "  ▗▄▜▖     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▜▖",
-    "▄▀   ▜▄              ▗▛    ▟",
-    "▀▀▀▀▀▀▚▄▄▄▄▄▄▄▄▄▄▄▄▄▟▙▄▄▄▄▛",
-)
-
-OTTER_ASCII = (
-    "          .-----------.",
-    "      _.-'             '-.",
-    "     (                    \\",
-    "     /     @        @      |",
-    "    /           <>         |",
-    "   /     \\____/  \\____/________.",
-    "  |   \\______      /           /",
-    "  |          '-.  /           /",
-    "  |       _____.'/           /",
-    " _/\\_     '--------.___.----.",
-    "/    '-.              /     /",
-    "'-------'------------'-----'",
-)
-
-OTTER_COMPACT_UNICODE = (
-    "      ▗▄▄▄▄▄▄▄",
-    "  ▗▄▄▀▀       ▀▄▖",
-    "  ▐▘  ●     ●   ▌",
-    "  ▟     ▄◆▄    ▐▘",
-    " ▐▌   ▀▀   ▀▀▟▀▀▀▀▀█",
-    " ▟ ▝▀▀▚     ▟▘    ▟▘",
-    " ▌    ▝▄▄▄▄▟▘    ▟▘",
-    "▄▙▖    ▀▀▀▀▀▀▜▄▄▀▚",
-    "▀▀▀▚▄▄▄▄▄▄▄▄▄▟▄▄▄▛",
-)
-
-OTTER_COMPACT_ASCII = (
-    "      .--------.",
-    "  _.-'          \\",
-    " (   @      @    |",
-    " /       v      /",
-    "|    \\__/'\\__/____.",
-    "| \\___     /     /",
-    "|     \\___/     /",
-    "/\\_   '----.__.-.",
-    "'--'---------'-'",
-)
-
 MENU_OPTIONS = (
     ("Quick start", "10 command rounds, then a mystery ticket"),
     ("Pick a topic", "focus your command practice on one topic"),
@@ -3123,18 +3067,11 @@ def print_menu_options(options):
         ), hang=4 + title_width + 2)
 
 
-def print_home_menu(state, *, art=None, caption=None):
-    compact = art in ("large", "compact", "none") or (
-        screen_effects() and shutil.get_terminal_size((72, 24)).lines < 30
-    )
-    print_banner(None, art=art, caption=caption)
+def print_home_menu(state, *, splash=False, caption=None):
+    print_banner(None, splash=splash, caption=caption)
     print()
     say(muted(chrome(menu_progress_line(state))))
-    if not compact:
-        print()
     question("Which lesson shall we tackle?")
-    if not compact:
-        print()
     print_menu_options(MENU_OPTIONS)
     print()
     footer("1-7 to choose", "%s quick start" % glyph("enter"), "q quit")
@@ -3206,15 +3143,11 @@ HOW_IT_WORKS = (
 )
 
 
-def banner_menu(render, lead, *args):
-    height = shutil.get_terminal_size((72, 24)).lines
+def banner_menu(render, lead, *args, splash=False):
     render = partial(render, caption=banner_caption(lead))
-    variants = []
-    if utf8_output() and terminal_width() >= 52 and height >= len(OTTER_LARGE_UNICODE) + 5:
-        variants.append(partial(render, art="large"))
-    if screen_effects():
-        variants.extend(partial(render, art=art) for art in ("regular", "compact"))
-        render = partial(render, art="none")
+    variants = ()
+    if splash and utf8_output() and terminal_width() >= max(map(visible_length, OTTER_LARGE_UNICODE)):
+        variants = (partial(render, splash=True),)
     return menu_screen(render, *args, variants=variants)
 
 
@@ -3227,52 +3160,22 @@ def banner_caption(lead):
     lead_line = lead + separator if lead else ""
     version_prefix = "%spractice for Devin CLI %s" % (lead_line, content_cli_version())
     version_line = version_prefix + separator + version_note
-    lines = (
+    return (
         strong(chrome("Professor Devin")),
         muted(chrome("Devin CLI office hours %s shell we begin?" % glyph("separator"))),
         muted(chrome(version_line)),
     )
-    return lines, version_prefix, version_note, separator
 
 
-def print_banner(lead, *, art=None, caption=None):
-    lines, version_prefix, version_note, separator = caption if caption is not None else banner_caption(lead)
-    if art in ("large", "none"):
-        if art == "large":
-            print("\n".join(OTTER_LARGE_UNICODE))
-        for text in lines:
-            say(text)
-        return
-    width = terminal_width()
-    unicode = utf8_output()
-    otter = OTTER_UNICODE if unicode else OTTER_ASCII
-    art_width = max(visible_length(row) for row in otter)
-    tight_caption = 46 <= width < art_width + 2 + visible_length(lines[0])
-    if art == "compact" or width < art_width or tight_caption:
-        otter = OTTER_COMPACT_UNICODE if unicode else OTTER_COMPACT_ASCII
-        art_width = max(visible_length(row) for row in otter)
-    if width < 46:
-        print("\n".join(otter))
-        for text in lines:
-            say(text)
-        return
-    caption_column = art_width + 2
-    caption_width = width - caption_column
-    if visible_length(lines[-1]) > caption_width >= visible_length(version_note):
-        lines = lines[:2] + (muted(chrome(version_prefix + separator.rstrip())), muted(chrome(version_note)))
-    caption = [line for text in lines for line in wrap_line(text, caption_width, 0)]
-    caption_top = max(0, (len(otter) - len(caption)) // 2)
-    for index in range(max(len(otter), caption_top + len(caption))):
-        row = otter[index] if index < len(otter) else ""
-        if caption_top <= index < caption_top + len(caption):
-            gap = " " * (caption_column - visible_length(row))
-            print(row + gap + caption[index - caption_top])
-        else:
-            print(row)
+def print_banner(lead, *, splash=False, caption=None):
+    if splash:
+        print("\n".join(OTTER_LARGE_UNICODE))
+    for text in (caption if caption is not None else banner_caption(lead)):
+        say(text)
 
 
-def print_profile_picker(*, art=None, caption):
-    print_banner(None, art=art, caption=caption)
+def print_profile_picker(*, splash=False, caption):
+    print_banner(None, splash=splash, caption=caption)
     print()
     question("A placement question: how well do you know the Devin CLI?")
     print()
@@ -3287,7 +3190,7 @@ def print_profile_picker(*, art=None, caption):
 
 def choose_profile(first_run):
     try:
-        with banner_menu(print_profile_picker, "First run" if first_run else "Setup"):
+        with banner_menu(print_profile_picker, "First run" if first_run else "Setup", splash=True):
             while True:
                 choice = read_answer("Profile:", transient=True).strip().lower()
                 if choice in ("q", "quit"):
@@ -3345,9 +3248,9 @@ def setup_wizard(home, state, first_run):
         say(muted(chrome("Start a lesson with professor-devin train.")))
 
 
-def menu_lesson(content, state):
+def menu_lesson(content, state, *, splash=False):
     lesson_numbers = {str(index) for index in range(1, len(MENU_OPTIONS) + 1)}
-    with banner_menu(print_home_menu, None, state):
+    with banner_menu(print_home_menu, None, state, splash=splash):
         while True:
             choice = read_answer("Lesson:", transient=True).strip().lower() or "1"
             if choice in lesson_numbers or choice in ("q", "quit"):
@@ -3374,11 +3277,13 @@ def print_menu_reference(choice, content, state):
 
 def home_menu(home, content):
     state = load_state(home)
-    if state.get("profile") is None:
+    splash = state.get("profile") is not None
+    if not splash:
         setup_wizard(home, state, first_run=True)
         print()
     while True:
-        choice, categories = menu_lesson(content, load_state(home))
+        choice, categories = menu_lesson(content, load_state(home), splash=splash)
+        splash = False
         if choice is None:
             continue
         if choice in ("q", "quit"):

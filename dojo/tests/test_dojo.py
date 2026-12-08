@@ -724,13 +724,8 @@ class PresentationTests(unittest.TestCase):
             "Professor Devin: practice for Devin CLI with professor-devin",
         )
 
-    def test_otter_banner_preserves_art_and_fits_narrow_terminals(self):
-        for encoding, art, compact in (
-            ("utf-8", dojo.OTTER_UNICODE, dojo.OTTER_COMPACT_UNICODE),
-            ("ascii", dojo.OTTER_ASCII, dojo.OTTER_COMPACT_ASCII),
-        ):
-            self.assertIn(len(art), range(12, 17))
-            self.assertIn(max(map(dojo.visible_length, art)), range(24, 33))
+    def test_plain_banner_fits_narrow_terminals(self):
+        for encoding in ("utf-8", "ascii"):
             for width in (20, 30, 32, 46, 90):
                 with self.subTest(encoding=encoding, width=width):
                     output = TerminalCapture(encoding=encoding)
@@ -741,45 +736,64 @@ class PresentationTests(unittest.TestCase):
                     text.encode(encoding)
                     lines = text.splitlines()
                     self.assertTrue(all(dojo.visible_length(line) <= width for line in lines))
-                    if width < 46:
-                        drawn = compact if width < max(map(dojo.visible_length, art)) else art
-                        self.assertEqual(lines[:len(drawn)], list(drawn))
-                        self.assertEqual(lines[len(drawn)], "Professor Devin")
-                    else:
-                        drawn = compact if width == 46 else art
-                        self.assertTrue(all(line.startswith(row) for line, row in zip(lines, drawn)))
-                        self.assertIn("Professor Devin", text)
+                    self.assertEqual(lines[0], "Professor Devin")
 
-    def test_home_menu_selects_the_largest_banner_that_fits(self):
-        for size, encoding, art in (
-            ((80, 40), "utf-8", dojo.OTTER_LARGE_UNICODE),
-            ((80, 24), "utf-8", dojo.OTTER_COMPACT_UNICODE),
-            ((48, 33), "utf-8", dojo.OTTER_COMPACT_UNICODE),
-            ((80, 17), "utf-8", None),
-            ((52, 38), "utf-8", dojo.OTTER_UNICODE),
-            ((51, 50), "utf-8", dojo.OTTER_UNICODE),
-            ((80, 40), "ascii", dojo.OTTER_ASCII),
+    def test_launch_splash_falls_back_to_plain_title(self):
+        self.assertEqual(len(dojo.OTTER_LARGE_UNICODE), 22)
+        self.assertEqual(max(map(dojo.visible_length, dojo.OTTER_LARGE_UNICODE)), 49)
+        for size, encoding, tty, env_override, splash, alternate in (
+            ((80, 40), "utf-8", True, {}, True, True),
+            ((80, 24), "utf-8", True, {}, False, True),
+            ((48, 33), "utf-8", True, {}, False, True),
+            ((48, 60), "utf-8", True, {}, False, True),
+            ((80, 17), "utf-8", True, {}, False, True),
+            ((52, 38), "utf-8", True, {}, False, True),
+            ((51, 50), "utf-8", True, {}, True, True),
+            ((80, 40), "ascii", True, {}, False, True),
+            ((80, 40), "utf-8", False, {}, False, False),
+            ((80, 40), "utf-8", True, {"TERM": "dumb"}, False, False),
+            ((80, 40), "utf-8", True, {"NO_COLOR": ""}, False, False),
         ):
-            with self.subTest(size=size, encoding=encoding):
-                output = TerminalCapture(encoding=encoding, tty=True)
-                env = {"TERM": "xterm-256color", "WT_SESSION": "test"}
+            with self.subTest(size=size, encoding=encoding, tty=tty, env=env_override):
+                output = TerminalCapture(encoding=encoding, tty=tty)
+                env = {"TERM": "xterm-256color", "WT_SESSION": "test", **env_override}
                 with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
                     with patch.object(sys, "stdin", TerminalCapture(tty=True)), patch.object(
                         dojo, "use_color", return_value=False
                     ):
                         with patch.object(dojo.shutil, "get_terminal_size", return_value=os.terminal_size(size)):
                             with patch("builtins.input", side_effect=self.answer_with_prompt(iter(["q"]))):
-                                dojo.menu_lesson(None, dict(dojo.default_state(), profile="beginner"))
+                                dojo.menu_lesson(None, dict(dojo.default_state(), profile="beginner"), splash=True)
                 enter, leave = "\x1b[?1049h\x1b[2J\x1b[H", "\x1b[?1049l"
                 text = output.getvalue()
                 text.encode(encoding)
-                self.assertTrue(text.startswith(enter + (art[0] if art else "Professor Devin")), text)
-                self.assertEqual(text.count(enter), 1)
-                self.assertTrue(text.endswith(leave))
+                title = "Professor Devin"
+                if splash:
+                    title = "\n".join(dojo.OTTER_LARGE_UNICODE) + "\n" + title
+                self.assertTrue(text.startswith((enter if alternate else "") + title), text)
+                self.assertEqual(text.count(enter), int(alternate))
+                self.assertEqual(text.count(leave), int(alternate))
+                if alternate:
+                    self.assertTrue(text.endswith(leave))
                 self.assertIn("lesson:", text)
-                self.assertTrue(all(row in text for row in art or ()))
-                if art == dojo.OTTER_LARGE_UNICODE:
-                    self.assertTrue(text.startswith(enter + "\n".join(art) + "\nProfessor Devin"), text)
+
+    def test_first_run_and_explicit_setup_show_splash_only_on_placement_screen(self):
+        for command, answers in (("menu", ["2", "q"]), ("setup", ["2"])):
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as directory:
+                output = TerminalCapture(tty=True)
+                env = {"TERM": "xterm", "WT_SESSION": "test", "PROFESSOR_HOME": directory}
+                with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
+                    with patch.object(sys, "stdin", TerminalCapture(tty=True)), patch.object(
+                        dojo.shutil, "get_terminal_size", return_value=os.terminal_size((80, 40))
+                    ):
+                        with patch("builtins.input", side_effect=self.answer_with_prompt(iter(answers))):
+                            self.assertEqual(dojo.main([command]), 0)
+                art = "\n".join(dojo.OTTER_LARGE_UNICODE)
+                text = output.getvalue()
+                self.assertEqual(text.count(art), 1)
+                self.assertLess(text.index(art), text.index("profile:"))
+                if command == "menu":
+                    self.assertIn("\x1b[?1049h\x1b[2J\x1b[H\x1b[1mProfessor Devin", text)
 
     def test_menu_pages_restore_the_study_buffer_on_navigation_and_quit(self):
         output = TerminalCapture(tty=True)
@@ -796,6 +810,7 @@ class PresentationTests(unittest.TestCase):
                                 dojo.home_menu(home, dojo.load_content(home))
         enter, leave = "\x1b[?1049h\x1b[2J\x1b[H", "\x1b[?1049l"
         text = output.getvalue()
+        self.assertEqual(text.count("\n".join(dojo.OTTER_LARGE_UNICODE)), 1)
         for label in ("Which lesson shall we tackle?", "Which topic merits a closer look?", "stats", "how to play"):
             self.assertTrue(any(label in page.split(leave)[0] for page in text.split(enter)[1:]), label)
         self.assertEqual(text.count(enter), text.count(leave))

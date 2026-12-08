@@ -181,14 +181,21 @@ def render_svg(text, title):
 
 
 class TerminalCapture(io.StringIO):
+    def __init__(self, tty=False):
+        super().__init__()
+        self.tty = tty
+
     @property
     def encoding(self):
         return "utf-8"
 
+    def isatty(self):
+        return self.tty
 
-def capture_session(run, answers, *, rows=24):
+
+def capture_session(run, answers, *, rows=24, tty=False):
     """Capture output and the character offset of the last, unanswered prompt."""
-    capture = TerminalCapture()
+    capture = TerminalCapture(tty=tty)
     scripted = iter(answers)
     marks = {"eof": None}
 
@@ -237,17 +244,24 @@ def fresh_home():
     return home, dojo.load_content(home)
 
 
+def shot_launch(home, launch):
+    env = dict(os.environ)
+    env["FORCE_COLOR"] = "1"
+    env["TERM"] = "xterm-256color"
+    env.pop("NO_COLOR", None)
+    env["PROFESSOR_HOME"] = str(home)
+    with patch.dict(os.environ, env, clear=True):
+        text, marks = capture_session(launch, [], rows=40, tty=True)
+    page = slice_at(text, marks["eof"]).replace("\x1b[?1049h\x1b[2J\x1b[H", "", 1)
+    return page + CURSOR, "professor-devin"
+
+
 def shot_home():
     home, _ = fresh_home()
     dojo.save_state(
         home, dict(dojo.default_state(), profile="beginner")
     )
-    env = dict(os.environ)
-    env["FORCE_COLOR"] = "1"
-    env["PROFESSOR_HOME"] = str(home)
-    with patch.dict(os.environ, env, clear=True):
-        text, marks = capture_session(lambda: dojo.main(["menu"]), [], rows=40)
-    return slice_at(text, marks["eof"]) + CURSOR, "professor-devin"
+    return shot_launch(home, lambda: dojo.main(["menu"]))
 
 
 def seed_train_state(home, content):
@@ -270,14 +284,7 @@ def seed_train_state(home, content):
 
 def shot_first_run():
     home, _ = fresh_home()
-    env = dict(os.environ)
-    env["FORCE_COLOR"] = "1"
-    env["PROFESSOR_HOME"] = str(home)
-    with patch.dict(os.environ, env, clear=True):
-        text, marks = capture_session(
-            lambda: dojo.setup_wizard(home, dojo.load_state(home), True), [], rows=40
-        )
-    return slice_at(text, marks["eof"]) + CURSOR, "professor-devin"
+    return shot_launch(home, lambda: dojo.setup_wizard(home, dojo.load_state(home), True))
 
 
 def shot_train():

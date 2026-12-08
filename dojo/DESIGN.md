@@ -36,7 +36,7 @@ ink, dim, bold, and inverse work on both light and dark terminals.
 `✕` give-up/quit notice.
 Rules: strong rule `━`, hairline `─`. ScoreBar cells: filled `━` (ink), empty `─` (muted).
 ASCII fallback when `sys.stdout.encoding` is not UTF-8: `❭`->`>`, `✱`->`*`, `●`->`*`, `○`->`o`, `·`->`-`, `✕`->`x`,
-`━`->`=`, `─`->`-`, `↵`->`enter`; the banner uses an ASCII otter on non-UTF-8 output.
+`━`->`=`, `─`->`-`, `↵`->`enter`.
 
 ## Layout
 Width `W = clamp(shutil.get_terminal_size((72, 24)).columns - margin, 20, 120)`: the layout follows the live
@@ -112,15 +112,14 @@ run a command in the arena, give up, or quit. The count-it prompt is `❭ count 
 no rules). Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
 
-The [Professor banner](../assets/home.png) traces Cognition's Devin otter
-in plain-ink block glyphs, with a round silhouette, an open muzzle, and an
-unmarked laptop. At 52 columns or more, the large half-block otter sits above
-the title if the entire menu and its prompt fit. Half-blocks provide two
-vertical pixels per terminal cell without assuming support for inline images.
-Otherwise a smaller outline sits beside the title, and below 46 columns it
-stacks above it. If that menu won't fit, try compact art and then no art
-before giving up the alternate screen. Non-UTF-8 terminals use hand-drawn
-ASCII line art.
+The [launch splash](../assets/home.png) traces Cognition's Devin otter
+in plain-ink block glyphs, with solid eyes and an unmarked laptop. The 49×22
+otter sits above the title on the first home or setup screen of a launch,
+only when the whole page and its prompt fit in a UTF-8 terminal that supports
+screen effects. Half-blocks provide two vertical pixels per terminal cell
+without requiring inline image support. If it doesn't fit, try the text-only
+page before giving up the alternate screen. Later menus, non-UTF-8 output,
+and append-only terminals omit the art.
 The Professor's name is strong and the two caption lines are muted.
 
 The banner is followed by the muted progress line

@@ -87,12 +87,12 @@ that would have launched it (`next time: professor-devin train`). `train` can
 limit the categories, number of rounds, highest tier, and random seed. `play`
 keeps the mixed flashcard, drill, and ticket game. Unknown categories produce
 an error listing valid categories and a likely correction when one exists.
-The home menu and setup wizard share block line art of Cognition's Devin
-otter holding its laptop. UTF-8 windows at least 52 columns wide get a large
-stacked banner when the whole menu fits; shorter windows fall back to the
-smaller art. The smaller banner stacks below 46 columns. Before falling back
-to append-only menus on a terminal that supports the alternate screen, try
-compact art and then a text-only banner. Non-UTF-8 output uses ASCII.
+The first home or setup screen of a launch can show a 49×22 splash of
+Cognition's Devin otter holding its laptop. It appears above the title only
+on UTF-8 terminals with screen effects and enough room for the whole page
+and prompt. Otherwise, and on all subsequent menus, use a text-only banner.
+If the text-only page doesn't fit or screen effects aren't supported, print
+the menu in the normal buffer.
 The topic picker accepts numbers and names; invalid input stays on the
 same screen and a suggestion is never selected automatically. An empty
 topic entry returns to the home menu. `--help` and `help [COMMAND]` print
