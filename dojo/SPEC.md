@@ -86,8 +86,8 @@ it from the command line (`next time: professor-devin train`). `train` can
 limit the categories, number of rounds, highest tier, and random seed. `play`
 keeps the mixed flashcard, drill, and ticket game. Unknown categories produce
 an error listing valid categories and a likely correction when one exists.
-The first home or setup screen of a launch can show a 49×22 splash of
-Cognition's Devin otter holding its laptop. It appears above the title only
+The first home or setup screen of a launch can show a 74×22 splash of
+Cognition's Devin otter with its laptop and books. It appears above the title only
 on UTF-8 terminals with screen effects and enough room for the whole page
 and prompt. Otherwise, and on all subsequent menus, use a text-only banner.
 If the text-only page doesn't fit or screen effects aren't supported, print

@@ -152,12 +152,12 @@ Summary and stats (app data surfaces):
 
 ## Mascot
 
-![Professor Devin otter holding a laptop](../assets/otter.svg)
+![Professor Devin otter with a laptop and books](../assets/otter.svg)
 
-The mascot is based on Cognition's Devin otter holding a laptop. The
-[terminal splash](../assets/home.png) uses 49 columns and 22 rows of
-half-blocks. Each cell holds two vertical pixels. There are no smaller or
-ASCII versions.
+The mascot is based on Cognition's Devin otter holding a laptop. Three
+books sit beside it. The [terminal splash](../assets/home.png) uses 74
+columns and 22 rows of half-blocks. Each cell holds two vertical pixels.
+There are no smaller or ASCII versions.
 
 The otter sits above the title on the first home or setup screen. It only
 shows when the whole page and prompt fit in a UTF-8 terminal with screen
