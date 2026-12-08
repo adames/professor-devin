@@ -3156,7 +3156,7 @@ OTTER_LARGE_UNICODE = (
     "▀█▄▄▄▄▀ ██▄▄▄▄▄▄▄▄▄▄█▄   ▀██████████████████████████████████████████▀▀",
 )
 
-PROF_BOOKS_UNICODE = (
+PROF_DEVIN_UNICODE = (
     " ▄▄▄▄  ▄▄▄▄   ▄▄▄  ▄▄▄▄▄",
     " ██▀██ ██▀██ ██▀██ ██▀▀▀",
     " ████▀ ████  ██ ██ ████",
@@ -3166,16 +3166,6 @@ PROF_BOOKS_UNICODE = (
     " ██▀██ ██▀▀▀ ██ ██ ██ ███ ██",
     " ██ ██ ██▀▀  ██ ██ ██ ██ ███",
     " ████▀ █████  ▀█▀  ██ ██  ██",
-    "",
-    "▄█▀▀▀▀▄",
-    "██▄▄▄▄█",
-    "██    █  ▄█▀▀▀▀▀▀▀▀█▀",
-    "██    █  ██  ▄▄▄▄▄ █",
-    "██▄▄▄ █  ██        █",
-    "██    █  ████████████▄",
-    "██    █ ██          █",
-    "██▀▀▀▀█ ██  ▀▀▀▀▀▀▀ █",
-    "▀█▄▄▄▄▀ ██▄▄▄▄▄▄▄▄▄▄█▄",
 )
 OTTER_ONLY_UNICODE = tuple(
     ((" " * 30 + line[30:]) if index <= 10 else line)[25:].rstrip()
@@ -3490,7 +3480,7 @@ def banner_menu(render, lead, *args, splash=False):
         width = terminal_width()
         if width >= max(map(visible_length, OTTER_LARGE_UNICODE)):
             variants.append(partial(render, splash=True, caption=splash_caption(installed)))
-        if width >= max(map(visible_length, PROF_BOOKS_UNICODE)):
+        if width >= max(map(visible_length, PROF_DEVIN_UNICODE)):
             variants.append(partial(render, splash="narrow", caption=splash_caption(installed)))
     return menu_screen(plain, *args, variants=tuple(variants))
 
@@ -3521,7 +3511,7 @@ def print_banner(lead, *, splash=False, caption=None):
         installed = installed_cli_version()
         caption = splash_caption(installed) if splash else banner_caption(lead, installed)
     if splash:
-        art = PROF_BOOKS_UNICODE if splash == "narrow" else OTTER_LARGE_UNICODE
+        art = PROF_DEVIN_UNICODE if splash == "narrow" else OTTER_LARGE_UNICODE
         print("\n".join(art))
         print()
         width = max(map(visible_length, art))

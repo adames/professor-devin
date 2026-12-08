@@ -37,8 +37,8 @@ buffer so answers and results remain in scrollback. Restore the normal screen
 on exit.
 
 The first home page shows the terminal otter splash when UTF-8 output, screen
-effects, width, and height allow it, falling back to the narrow `PROF DEVIN` +
-books art when only that fits, and otherwise to bold `PROFESSOR DEVIN`. Other
+effects, width, and height allow it, falling back to the narrow `PROF DEVIN`
+art when only that fits, and otherwise to bold `PROFESSOR DEVIN`. Other
 menus use the text banner. The root README shows only `assets/home.png`.
 
 ## Home and menus
