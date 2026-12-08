@@ -1017,22 +1017,24 @@ class PresentationTests(unittest.TestCase):
                     text.encode(encoding)
                     lines = text.splitlines()
                     self.assertTrue(all(dojo.visible_length(line) <= width for line in lines))
-                    self.assertEqual(lines[0], "Professor Devin")
+                    self.assertEqual(lines[0], "PROFESSOR DEVIN")
 
     def test_launch_splash_falls_back_to_plain_title(self):
         self.assertEqual(len(dojo.OTTER_LARGE_UNICODE), 22)
         self.assertEqual(max(map(dojo.visible_length, dojo.OTTER_LARGE_UNICODE)), 74)
+        self.assertEqual(max(map(dojo.visible_length, dojo.PROF_BOOKS_UNICODE)), 28)
         for size, encoding, tty, env_override, splash, alternate in (
-            ((80, 40), "utf-8", True, {}, True, True),
+            ((80, 40), "utf-8", True, {}, "full", True),
             ((80, 24), "utf-8", True, {}, False, True),
             ((48, 33), "utf-8", True, {}, False, True),
-            ((48, 60), "utf-8", True, {}, False, True),
+            ((48, 60), "utf-8", True, {}, "narrow", True),
+            ((27, 60), "utf-8", True, {}, False, False),
             ((80, 17), "utf-8", True, {}, False, True),
-            ((52, 38), "utf-8", True, {}, False, True),
-            ((51, 50), "utf-8", True, {}, False, True),
-            ((73, 50), "utf-8", True, {}, False, True),
-            ((74, 36), "utf-8", True, {}, False, True),
-            ((74, 37), "utf-8", True, {}, True, True),
+            ((52, 38), "utf-8", True, {}, "narrow", True),
+            ((51, 50), "utf-8", True, {}, "narrow", True),
+            ((73, 50), "utf-8", True, {}, "narrow", True),
+            ((74, 36), "utf-8", True, {}, "narrow", True),
+            ((74, 37), "utf-8", True, {}, "full", True),
             ((80, 40), "ascii", True, {}, False, True),
             ((80, 40), "utf-8", False, {}, False, False),
             ((80, 40), "utf-8", True, {"TERM": "dumb"}, False, False),
@@ -1051,10 +1053,13 @@ class PresentationTests(unittest.TestCase):
                 enter, leave = "\x1b[?1049h\x1b[2J\x1b[H", "\x1b[?1049l"
                 text = output.getvalue()
                 text.encode(encoding)
-                title = "Professor Devin"
-                if splash:
+                title = "PROFESSOR DEVIN"
+                if splash == "full":
                     title = "\n".join(dojo.OTTER_LARGE_UNICODE) + "\n\n" + " " * 25 + "teaches Devin using CLI"
-                    self.assertNotIn("\nProfessor Devin\n", text)
+                    self.assertNotIn("\nPROFESSOR DEVIN\n", text)
+                elif splash == "narrow":
+                    title = "\n".join(dojo.PROF_BOOKS_UNICODE) + "\n\n" + " " * 2 + "teaches Devin using CLI"
+                    self.assertNotIn("\nPROFESSOR DEVIN\n", text)
                 self.assertTrue(text.startswith((enter if alternate else "") + title), text)
                 self.assertEqual(text.count(enter), int(alternate))
                 self.assertEqual(text.count(leave), int(alternate))
