@@ -145,7 +145,7 @@
   {
     "id": "card-25",
     "topic": "models",
-    "q": "Name a command to check how much text Devin can still use, or make room for more.",
+    "q": "Name two commands: one to check how much room Devin has left and one to make more room.",
     "answers": [
       "/context  /  /compact"
     ],
@@ -273,7 +273,7 @@
   {
     "id": "card-78",
     "topic": "modes",
-    "q": "What can you choose when Devin asks if it can run a command?",
+    "q": "When Devin asks to run a command, list the choices. How long can Allow last, and how do you edit the command?",
     "answers": [
       "Allow, Bypass mode, or Deny; left or right on Allow (or keys 1-4) selects Once, Session, Project, or Always; press e to edit the command before approving."
     ],
