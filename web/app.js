@@ -37,6 +37,8 @@ function resize() {
     control[3] = term.rows;
 }
 (visualViewport || window).addEventListener("resize", resize);
+// Wrapping buttons and the help panel change the terminal's height without a window resize.
+new ResizeObserver(resize).observe(document.getElementById("terminal"));
 resize();
 
 // echoed: the player typed it in the terminal, so it's already on screen.
@@ -127,7 +129,6 @@ function renderChips(list) {
         button.addEventListener("click", () => send(value));
         return button;
     }));
-    resize();
 }
 
 function plain(text) {
