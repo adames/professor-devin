@@ -55,6 +55,13 @@ def save_then_ask(prompt):
     return ask(prompt)
 
 dojo.read_input = save_then_ask
+pick_level = dojo.orientation
+
+def forget_class_then_pick(*args, **kwargs):
+    live.clear()
+    return pick_level(*args, **kwargs)
+
+dojo.orientation = forget_class_then_pick
 `);
     for (;;) {
         try {
