@@ -1,7 +1,8 @@
-⠀⣴⣾⣶⡄⠀⠀⠀⠀
-⠀⠛⠿⠟⠻⣶⣾⣶⡄  professor devin
-⠀⣤⣶⣦⣴⠿⢿⠿⠃  devin cli office hours · shell we begin?
-⠀⠻⢿⠿⠃⠀⠀⠀⠀  first run · cards written for devin cli 3000.16.16 · you have 3000.16.16
+  ╭─⌒──⌒─╮
+  │ •  • │     ╭╮   professor devin
+  ╰( ᴥ  )╯╮╭──╯│    devin cli office hours · shell we begin?
+   ╰────╯ ◡╰───╯    first run · practice for devin cli 3000.16.16 · installed 3000.16.16
+  ≋≋≋≋≋≋≋≋≋≋≋≋≋≋≋≋
 
 ✱ A placement question: how well do you know the Devin CLI?
 

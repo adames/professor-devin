@@ -35,7 +35,7 @@ ink, dim, bold, and inverse work on both light and dark terminals.
 `✕` give-up/quit notice.
 Rules: strong rule `━`, hairline `─`. ScoreBar cells: filled `━` (ink), empty `─` (muted).
 ASCII fallback when `sys.stdout.encoding` is not UTF-8: `❭`->`>`, `✱`->`*`, `●`->`*`, `○`->`o`, `·`->`-`, `✕`->`x`,
-`━`->`=`, `─`->`-`, `↵`->`enter`; the MENU_LOGO column is omitted entirely on non-UTF-8 output.
+`━`->`=`, `─`->`-`, `↵`->`enter`; the banner uses an ASCII otter on non-UTF-8 output.
 
 ## Layout
 Width `W = clamp(shutil.get_terminal_size((72, 24)).columns - margin, 20, 120)`: the layout follows the live
@@ -85,13 +85,18 @@ run a command in the arena, give up, or quit. The count-it prompt is `❭ count 
 no rules). Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
 
-Menu logo banner (home menu):
+Professor banner (home menu):
 ```
-⠀⣴⣾⣶⡄⠀⠀⠀⠀
-⠀⠛⠿⠟⠻⣶⣾⣶⡄  professor devin                       (strong)
-⠀⣤⣶⣦⣴⠿⢿⠿⠃  devin cli office hours · shell we begin?  (muted)
-⠀⠻⢿⠿⠃⠀⠀⠀⠀  cards written for devin cli <content> · you have <ver>   (muted)
+  ╭─⌒──⌒─╮
+  │ •  • │     ╭╮   professor devin
+  ╰( ᴥ  )╯╮╭──╯│    devin cli office hours · shell we begin?
+   ╰────╯ ◡╰───╯    practice for devin cli <content> · installed <ver>
+  ≋≋≋≋≋≋≋≋≋≋≋≋≋≋≋≋
 ```
+The otter stays in plain ink. The Professor's name is strong; the two lines
+below it are muted. Below 46 columns the otter stacks above the text instead
+of squeezing it into a narrow column.
+
 The banner is followed by the muted progress line
 (`l1 otter pup · 0 xp · 0 cards due today`), the question
 `✱ Which lesson shall we tackle?`, numbered choices, the footer
@@ -99,8 +104,8 @@ The banner is followed by the muted progress line
 Invalid input gets a short recovery line without redrawing the menu.
 If `devin --version` cannot report a version, the banner says `installed cli version unavailable`.
 
-The setup wizard (first run or `professor-devin setup`) reuses the same banner with the fourth line reading
-`first run · cards written for devin cli <content> · you have <ver>` (or
+The setup wizard (first run or `professor-devin setup`) reuses the same banner with the version line reading
+`first run · practice for devin cli <content> · installed <ver>` (or
 `setup · ...`), then a placement question with the same numbered choices
 and a `❭ profile:` prompt. Its footer lists the default and how to cancel.
 

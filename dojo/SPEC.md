@@ -87,6 +87,8 @@ that would have launched it (`next time: professor-devin train`). `train` can
 limit the categories, number of rounds, highest tier, and random seed. `play`
 keeps the mixed flashcard, drill, and ticket game. Unknown categories produce
 an error listing valid categories and a likely correction when one exists.
+The home menu and setup wizard share a floating otter mascot, with an ASCII
+version for non-UTF-8 terminals and a stacked banner below 46 columns.
 The topic picker accepts numbers and names; invalid input stays on the
 same screen and a suggestion is never selected automatically. An empty
 topic entry returns to the home menu. `--help` and `help [COMMAND]` print
@@ -231,8 +233,8 @@ of those choices. Topics are `launch`, `sessions`, `auth`, `config`,
 
 The game lowercases answers, removes quotes and backticks, and collapses
 whitespace. An answer is correct if it matches a saved answer or contains all
-required keywords. With choices, the game shuffles a/b/c/d labels and accepts
-the letter or the full choice text.
+required keywords. The game shuffles the choices, displays them numbered,
+and accepts the displayed number, its corresponding letter, or the full choice text.
 
 Empty command and flashcard answers prompt again without grading. Type `?`
 once to see a hint. A wrong answer reveals the answer and explanation

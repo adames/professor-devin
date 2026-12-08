@@ -84,6 +84,13 @@ class GradingTests(unittest.TestCase):
         self.assertTrue(dojo.grade_answer(item, "accept-edits", choices))
         self.assertFalse(dojo.grade_answer(item, "a", choices))
 
+    def test_flash_choice_number_uses_displayed_order(self):
+        item = {"answers": ["accept-edits"], "keywords": ["accept-edits"]}
+        choices = ["smart", "dangerous", "auto", "accept-edits"]
+        self.assertTrue(dojo.grade_answer(item, "4", choices))
+        self.assertFalse(dojo.grade_answer(item, "2", choices))
+        self.assertFalse(dojo.grade_answer(item, "²", choices))
+
 
 class LeitnerTests(unittest.TestCase):
     def test_transitions_and_due_dates_with_injected_clock(self):
@@ -680,6 +687,25 @@ class PresentationTests(unittest.TestCase):
         text = output.getvalue()
         for character in "❭✱●○·✕━─↵":
             self.assertNotIn(character, text)
+
+    def test_otter_banner_preserves_art_and_fits_narrow_terminals(self):
+        for encoding, art in (("utf-8", dojo.OTTER_UNICODE), ("ascii", dojo.OTTER_ASCII)):
+            for width in (30, 90):
+                with self.subTest(encoding=encoding, width=width):
+                    output = TerminalCapture(encoding=encoding)
+                    with patch.object(dojo, "terminal_width", return_value=width):
+                        with patch.object(dojo, "use_color", return_value=False), redirect_stdout(output):
+                            dojo.print_banner("First run")
+                    text = output.getvalue()
+                    text.encode(encoding)
+                    lines = text.splitlines()
+                    self.assertTrue(all(dojo.visible_length(line) <= width for line in lines))
+                    if width == 30:
+                        self.assertEqual(lines[:5], list(art))
+                        self.assertEqual(lines[5], "professor devin")
+                    else:
+                        self.assertTrue(all(line.startswith(row) for line, row in zip(lines, art)))
+                        self.assertIn("professor devin", lines[1])
 
     def test_say_wraps_to_width_with_hanging_indent(self):
         output = TerminalCapture()

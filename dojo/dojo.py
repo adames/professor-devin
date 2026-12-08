@@ -1406,12 +1406,10 @@ def normalize_whitespace(value):
 
 def grade_answer(item, response, displayed_choices=None):
     candidate = response
-    if displayed_choices and len(response.strip()) == 1:
-        letter = response.strip().lower()
-        if letter in "abcd":
-            index = ord(letter) - ord("a")
-            if index < len(displayed_choices):
-                candidate = displayed_choices[index]
+    if displayed_choices:
+        index = parse_choice(response, displayed_choices, displayed_choices)
+        if index is not None:
+            candidate = displayed_choices[index]
     candidate_normalized = normalize(candidate)
     answers = [normalize(value) for value in item.get("answers", [])]
     if candidate_normalized in answers:
@@ -1429,7 +1427,7 @@ def parse_choice(value, choices, displayed_choices=None):
         if displayed_choices is not None and index < len(displayed_choices):
             text = displayed_choices[index]
             return next((i for i, choice in enumerate(choices) if normalize(choice) == normalize(text)), None)
-    if candidate.isdigit():
+    if candidate.isdecimal():
         index = int(candidate) - 1
         if 0 <= index < len(choices):
             return index
@@ -2863,11 +2861,20 @@ def version_string():
     )
 
 
-MENU_LOGO = (
-    "⠀⣴⣾⣶⡄⠀⠀⠀⠀",
-    "⠀⠛⠿⠟⠻⣶⣾⣶⡄",
-    "⠀⣤⣶⣦⣴⠿⢿⠿⠃",
-    "⠀⠻⢿⠿⠃⠀⠀⠀⠀",
+OTTER_UNICODE = (
+    "  ╭─⌒──⌒─╮",
+    "  │ •  • │     ╭╮",
+    "  ╰( ᴥ  )╯╮╭──╯│",
+    "   ╰────╯ ◡╰───╯",
+    "  ≋≋≋≋≋≋≋≋≋≋≋≋≋≋≋≋",
+)
+
+OTTER_ASCII = (
+    "  .-o--o-.",
+    "  | o  o |     /\\",
+    r"  \( >w< )/___/ /",
+    "   '----' u___/",
+    "  ~~~~~~~~~~~~~~~~",
 )
 
 MENU_OPTIONS = (
@@ -3042,14 +3049,14 @@ HOW_IT_WORKS = (
 def print_banner(lead):
     installed = installed_cli_version()
     version_note = (
-        "you have %s" % installed if installed else "installed cli version unavailable"
+        "installed %s" % installed if installed else "installed cli version unavailable"
     )
     lead_line = "%s %s " % (lead, glyph("separator")) if lead else ""
     lines = (
         strong(chrome("Professor Devin")),
         muted(chrome("Devin CLI office hours %s shell we begin?" % glyph("separator"))),
         muted(chrome(
-            "%scards written for Devin CLI %s %s %s" % (
+            "%spractice for Devin CLI %s %s %s" % (
                 lead_line,
                 content_cli_version(),
                 glyph("separator"),
@@ -3057,14 +3064,18 @@ def print_banner(lead):
             )
         )),
     )
-    if utf8_output():
-        hang = len(MENU_LOGO[0]) + 2
-        print(MENU_LOGO[0])
-        for logo, text in zip(MENU_LOGO[1:], lines):
-            say("%s  %s" % (logo, text), hang=hang)
-    else:
+    otter = OTTER_UNICODE if utf8_output() else OTTER_ASCII
+    art_width = max(visible_length(row) for row in otter)
+    if terminal_width() < 46:
+        print("\n".join(otter))
         for text in lines:
             say(text)
+        return
+    print(otter[0])
+    for row, text in zip(otter[1:-1], lines):
+        gap = " " * (art_width + 2 - visible_length(row))
+        say(row + gap + text, hang=art_width + 2)
+    print(otter[-1])
 
 
 def setup_wizard(home, state, first_run):
