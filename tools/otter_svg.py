@@ -18,7 +18,7 @@ def render_otter_svg(art):
     height = len(art) * 2
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}"',
-        f'     width="{5 * width}" height="{5 * height}" shape-rendering="crispEdges">',
+        f'     width="{2 * width}" height="{2 * height}" shape-rendering="crispEdges">',
         "  <title>Professor Devin otter holding a laptop</title>",
         '  <g fill="#1b1b1f">',
     ]
