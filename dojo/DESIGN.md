@@ -108,14 +108,6 @@ run a command in the arena, give up, or quit. The count-it prompt is `❭ count 
 no rules). Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
 
-The [launch splash](../assets/home.png) traces Cognition's Devin otter
-in plain-ink block glyphs, with solid eyes and an unmarked laptop. The 49×22
-otter sits above the title on the first home or setup screen of a launch,
-only when the whole page and its prompt fit in a UTF-8 terminal that supports
-screen effects. Half-blocks provide two vertical pixels per terminal cell
-without requiring inline image support. If it doesn't fit, try the text-only
-page before giving up the alternate screen. Later menus, non-UTF-8 output,
-and append-only terminals omit the art.
 The Professor's name is strong and the two caption lines are muted.
 
 After the banner, show the dim progress line
@@ -157,6 +149,25 @@ Summary and stats (app data surfaces):
 - weakest topics, missed items (`○ <question>` then indented `<answer>`), due tomorrow, best combo, leitner boxes
   (stats: `box 1  box 2 ...` as a DataTable header with counts).
 - level progress in stats: `l3 shell cracker` + ScoreBar of progress to next level + muted `420/450 xp`, followed by a muted `next: l4 brisk otter in 30 xp` line.
+
+## Mascot
+
+![Professor Devin otter holding a laptop](../assets/otter.svg)
+
+The mascot is based on Cognition's Devin otter holding a laptop. The
+[terminal splash](../assets/home.png) uses 49 columns and 22 rows of
+half-blocks. Each cell holds two vertical pixels. There are no smaller or
+ASCII versions.
+
+The otter sits above the title on the first home or setup screen. It only
+shows when the whole page and prompt fit in a UTF-8 terminal with screen
+effects. If it doesn't fit, try the text-only page before giving up the
+alternate screen. Later menus, non-UTF-8 output, and append-only terminals
+show just the title.
+
+To copy the terminal art to the SVG, run this from the project folder:
+
+    python3 tools/otter_svg.py > assets/otter.svg
 
 ## NO_COLOR / non-TTY
 No SGR at all. `FORCE_COLOR` (any value except `""`/`0`) forces color on even when piped. Lowercase chrome,

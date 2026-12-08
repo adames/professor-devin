@@ -19,6 +19,7 @@ card review dates.
 - Screenshots: `python3 tools/screenshots.py` → `assets/*.png` (regenerate
   after UI changes; needs `rsvg-convert` or `magick`). Pass
   `--text-dir dojo/transcripts` to refresh the matching text captures.
+- Mascot art and SVG instructions: [dojo/DESIGN.md](dojo/DESIGN.md#mascot).
 
 ## Constraints
 

@@ -1,30 +1,5 @@
 # Professor Devin
 
-```text
-                        ▄▄▄▄███▄▄▄▄▄
-                     ▄█▀▀▀        ▀▀▀█▄
-                  ▄▄█▀                ▀█▄
-             ▄██▀▀                     ▀█▄
-             █▀                         ██
-             ▀█       ▄███▄        ▄███▄ █▄
-              ██      ▀███▀        ▀███▀ ██
-             ▄█               ▄██▄       ██
-             █▀      █       ▀████▀      █▀
-            ██       ▀█▄      ▄▄▄▄▄▄▄▄▄▄█▀
-           ▄█          ▀▀█████▀▀▀▀▀▀▀▀▀▀
-           █▀   █▄           ▄██████████████████▀
-          ▄█     ▀▀▀▀▀▀██▄   █▀               ██
-          █▀             ▀█▄▄█               ▄█
-          █                ██                █▀
-         ██         ▄▄▄▄▄▄▄█▀               ▄█
-         ██         █▄▄▄▄▄▄▄▄▄▄▄████▄▄▄▄▄▄██▀█▄
-       ▄▄██         ▀▀▀▀▀▀▀▀▀▀▀   ███▀▀▀▀▀    █▀
-    ▄█▀▀ ▀█                      ▄██▀        ▄█
-  ▄█▀     ▀█                     ███         █▀
- ▄█        ▀█▄▄                 ███         ██
-▀██████████████████████████████████████████▀▀
-```
-
 Professor Devin helps you learn the Devin CLI. Practice commands, review
 flashcards, and solve example problems. Only live drills need the Devin CLI.
 The other activities don't need an account.

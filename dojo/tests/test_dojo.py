@@ -777,10 +777,10 @@ class PresentationTests(unittest.TestCase):
                     self.assertTrue(text.endswith(leave))
                 self.assertIn("lesson:", text)
 
-    def test_readme_uses_the_launch_otter(self):
-        readme = (ROOT.parent / "README.md").read_text(encoding="utf-8")
-        otter = "\n".join(dojo.OTTER_LARGE_UNICODE)
-        self.assertTrue(readme.startswith("# Professor Devin\n\n```text\n" + otter + "\n```\n"))
+    def test_svg_matches_the_launch_otter(self):
+        repo = ROOT.parent
+        svg = subprocess.check_output([sys.executable, str(repo / "tools/otter_svg.py")], text=True)
+        self.assertEqual(svg, (repo / "assets/otter.svg").read_text(encoding="utf-8"))
 
     def test_first_run_and_explicit_setup_show_splash_only_on_placement_screen(self):
         for command, answers in (("menu", ["2", "q"]), ("setup", ["2"])):
