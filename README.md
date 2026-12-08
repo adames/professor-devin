@@ -1,6 +1,6 @@
 # Professor Devin
 
-<img src="assets/otter.svg" alt="Professor Devin otter with a laptop and books" width="148">
+<img src="assets/otter.svg" alt="PROF DEVIN above a stack of books, next to an otter with a laptop" width="148">
 
 Learn the Devin CLI with command practice, flashcards, and mystery tickets. No Devin account is needed for these activities.
 

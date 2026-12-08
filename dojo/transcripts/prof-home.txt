@@ -1,14 +1,14 @@
                                                  ▄▄▄▄███▄▄▄▄▄
                                               ▄█▀▀▀        ▀▀▀█▄
-                                           ▄▄█▀                ▀█▄
-                                      ▄██▀▀                     ▀█▄
-                                      █▀                         ██
-                                      ▀█       ▄███▄        ▄███▄ █▄
+ ▄▄▄▄  ▄▄▄▄   ▄▄▄  ▄▄▄▄▄                   ▄▄█▀                ▀█▄
+ ██▀██ ██▀██ ██▀██ ██▀▀▀              ▄██▀▀                     ▀█▄
+ ████▀ ████  ██ ██ ████               █▀                         ██
+ ██    ██ ██ ▀███▀ ██                 ▀█       ▄███▄        ▄███▄ █▄
                                        ██      ▀███▀        ▀███▀ ██
-                                      ▄█               ▄██▄       ██
-                                      █▀      █       ▀████▀      █▀
-                                     ██       ▀█▄      ▄▄▄▄▄▄▄▄▄▄█▀
-                                    ▄█          ▀▀█████▀▀▀▀▀▀▀▀▀▀▄
+ ▄▄▄▄  ▄▄▄▄▄ ▄▄ ▄▄ ▄▄ ▄▄  ▄▄          ▄█               ▄██▄       ██
+ ██▀██ ██▀▀▀ ██ ██ ██ ███ ██          █▀      █       ▀████▀      █▀
+ ██ ██ ██▀▀  ██ ██ ██ ██ ███         ██       ▀█▄      ▄▄▄▄▄▄▄▄▄▄█▀
+ ████▀ █████  ▀█▀  ██ ██  ██        ▄█          ▀▀█████▀▀▀▀▀▀▀▀▀▀▄
                                     █▀   █▄           ▄██████████████████▀
                                    ▄█     ▀▀▀▀▀▀██▄   █▀               ██
 ▄█▀▀▀▀▄                            █▀             ▀█▄▄█               ▄█
@@ -20,12 +20,12 @@
 ██    █ ██          █      ▄█▀     ▀█                     ██          █▀
 ██▀▀▀▀█ ██  ▀▀▀▀▀▀▀ █     ▄█        ▀█▄▄                 ██          ██
 ▀█▄▄▄▄▀ ██▄▄▄▄▄▄▄▄▄▄█▄   ▀██████████████████████████████████████████▀▀
-Professor Devin
-learn the Devin CLI
-practice for Devin CLI 3000.16.16 · installed 3000.16.16
+
+                         teaches Devin using CLI
+            lessons from 3000.16.16 · your version 3000.16.16
 
 l1 otter pup · 0 xp · 0 cards due today · beginner
-✱ What do you want to practice?
+✱ Professor Devin: What shall we practice today?
 ❭ 1 quick start     10 command rounds, then a mystery ticket
   2 pick a topic    practice commands for one topic
   3 flashcards      short questions, no commands run

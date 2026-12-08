@@ -95,7 +95,8 @@ Left part ink, right part muted, right-aligned to W (if it doesn't fit, put the 
 Numbers zero-padded to the width of total rounds. Train headers are the same (`round 03/10 · launch · recall`),
 except the hairline under the header is omitted — the answer box provides the rules.
 
-Questions and the answer box: a round question starts with `✱ ` (plain ink marker, text keeps content case).
+Questions and the answer box: a round question starts with `✱ Professor Devin:`
+(plain ink, question text stays in sentence case). Keep saved tasks and questions as written.
 Then a blank line, a muted `·`-separated footer of key hints (`? hint · skip · quit`,
 `1-4 to choose · ? hint · skip · quit`, ...), a hairline, and the input line
 (`❭ command:`, `❭ choice:`, or `❭ answer:`). The label is muted, and only the
@@ -104,21 +105,24 @@ inside the box (for example, after an empty answer or a hint) print no new rules
 The combo shell is exempt: its prompt is `❭ ` + the scenario's own prompt string (content, keep case), with
 the turn budget, a reminder that you can type `solve` when ready, and a footer printed after the ticket text.
 Drills label the prompt `❭ drill:` and list how to submit (`↵ check work` or `type your answer`),
-run a command in the arena, give up, or quit. The count-it prompt is `❭ count it as correct? y/n ` (muted chrome label,
-no rules). Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
+run a command in the arena, give up, or quit. The self-grade prompt is
+`❭ Professor Devin: Does your answer mean the same thing? y/n` (muted speech, no rules).
+Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
 
-The Professor's name is strong and the two caption lines are muted.
+The plain banner shows the Professor's name in strong text and the two caption
+lines in muted text. The splash uses its own two muted caption lines.
 
 After the banner, show the dim progress line
 (`l1 otter pup · 0 xp · 0 cards due today`), the question
-`✱ What do you want to practice?`, numbered choices, the footer
+`✱ Professor Devin: What shall we practice today?`, numbered choices, the footer
 `1-7 to choose · ↵ quick start · q quit`, and the `❭ lesson:` prompt.
 For a wrong entry, show what to type. Do not redraw the menu.
-If `devin --version` cannot report a version, the banner says `installed cli version unavailable`.
+If `devin --version` cannot report a version, the plain banner says
+`installed cli version unavailable`; the splash says `Devin CLI not found`.
 
-Setup uses the same banner. The version line starts with `first run` or
-`setup`. The next line asks whether you have used the Devin CLI before.
+Setup uses the same banner. Without the splash, the version line starts with
+`first run` or `setup`. Professor Devin asks how familiar you are with the Devin CLI.
 Choose a profile at `❭ profile:`. The footer shows the default and how to cancel.
 
 Coach tips: on the beginner profile, one muted chrome line `tip  <text>` is printed between the question and
@@ -137,8 +141,9 @@ Outcomes:
 
 Mystery ticket intro: `✱ ` + strong chrome label `mystery ticket` + ` · <title>` (title is content), strong
 rule, then ticket text, the turn limit, and a muted footer explaining
-`ticket`, `hint (-10 xp)`, `solve`, and `quit`. Root-cause and fix questions print as `✱ root cause  <q>` / `✱ fix  <q>` with muted labels,
-numbered muted-digit choices, a `1-4 to choose or type the answer` footer, and the `❭ ` answer box.
+`ticket`, `hint (-10 xp)`, `solve`, and `quit`. Professor Devin asks the
+root-cause and fix questions with muted labels, numbered choices, a
+`1-4 to choose or type the answer` footer, and the `❭ ` answer box.
 
 Summary and stats (app data surfaces):
 - section title strong chrome (`lesson notes`, `stats`), strong rule `━` under it.
@@ -152,18 +157,21 @@ Summary and stats (app data surfaces):
 
 ## Mascot
 
-![Professor Devin otter with a laptop and books](../assets/otter.svg)
+![PROF DEVIN above a stack of books, next to an otter with a laptop](../assets/otter.svg)
 
-The mascot is based on Cognition's Devin otter holding a laptop. Three
-books sit beside it. The [terminal splash](../assets/home.png) uses 74
+The mascot is based on Cognition's Devin otter holding a laptop. The
+words “PROF DEVIN” sit above three books beside the otter. The
+[terminal splash](../assets/home.png) uses 74
 columns and 22 rows of half-blocks. Each cell holds two vertical pixels.
 There are no smaller or ASCII versions.
 
-The otter sits above the title on the first home or setup screen. It only
-shows when the whole page and prompt fit in a UTF-8 terminal with screen
-effects. If it doesn't fit, try the text-only page before giving up the
-alternate screen. Later menus, non-UTF-8 output, and append-only terminals
-show just the title.
+The splash replaces the plain title on the first home or setup screen. One
+blank line separates the art from two lines centered under it:
+`teaches Devin using CLI` and `lessons from <version> · your version <version>`.
+The tagline keeps this casing. The splash only shows when the whole page and
+prompt fit in a UTF-8 terminal with screen effects. Otherwise, try the text-only
+page before giving up the alternate screen. Later menus, non-UTF-8 output, and
+append-only terminals use the plain banner.
 
 To copy the terminal art to the SVG, run this from the project folder:
 

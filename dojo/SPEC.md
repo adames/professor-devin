@@ -87,9 +87,10 @@ limit the categories, number of rounds, highest tier, and random seed. `play`
 keeps the mixed flashcard, drill, and ticket game. Unknown categories produce
 an error listing valid categories and a likely correction when one exists.
 The first home or setup screen of a launch can show a 74×22 splash of
-Cognition's Devin otter with its laptop and books. It appears above the title only
-on UTF-8 terminals with screen effects and enough room for the whole page
-and prompt. Otherwise, and on all subsequent menus, use a text-only banner.
+Cognition's Devin otter with its laptop and books. It appears only on UTF-8
+terminals with screen effects and enough room for the whole page and prompt.
+The splash replaces the plain title and has a centered tagline and version
+line below it. Otherwise, and on all subsequent menus, use a text-only banner.
 If the text-only page doesn't fit or screen effects aren't supported, print
 the menu in the normal buffer.
 The topic picker accepts numbers and names; invalid input stays on the

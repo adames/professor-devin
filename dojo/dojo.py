@@ -337,7 +337,12 @@ def input_prompt(label=None, is_content=False):
     return "%s %s " % (marker, muted(chrome(label)))
 
 
+def professor_says(text):
+    return "Professor Devin: " + text
+
+
 def question(text):
+    text = professor_says(text)
     say("%s %s" % (glyph("question"), text), hang=2)
 
 
@@ -378,8 +383,11 @@ def print_choices(choices):
         say("  %s %s" % (muted(str(index)), choice), hang=4)
 
 
-def read_answer(label=None, *, transient=False):
-    prompt = input_prompt(label)
+def read_answer(label=None, *, transient=False, spoken=False):
+    if spoken:
+        prompt = input_prompt(muted(professor_says(label)) + " ", is_content=True)
+    else:
+        prompt = input_prompt(label)
     answer = read_input(prompt)
     if transient and screen_effects():
         columns = shutil.get_terminal_size((72, 24)).columns
@@ -1887,11 +1895,11 @@ class Dojo:
 
     def show_command_prompt(self, card, cards, form):
         if form == "fix":
-            question("Which correction does this command need?")
+            question("What would you change to fix this error?")
             say("  %s  %s" % (muted(chrome("Broken")), card["broken"]), hang=10)
             print("  %s  %s" % (muted(chrome("Error")), card["error"]))
         elif form == "recognize":
-            question("What would this command do?")
+            question("What would you expect this command to do?")
             say("  %s" % card["answers"][0], hang=2)
             print()
             choices = self.recognition_choices(card, cards)
@@ -1960,7 +1968,7 @@ class Dojo:
 
     def record_missed_command_card(self, card, form, response, hint_used):
         self.show_command_reveal(card, response, form)
-        count_it = read_answer("Count it as correct? y/n", transient=True)
+        count_it = read_answer("Does your answer mean the same thing? y/n", transient=True, spoken=True)
         correct = count_it.strip().lower() == "y"
         self.record_command_result(card, form, correct, hint_used, self_graded=correct)
         return correct
@@ -2169,7 +2177,7 @@ class Dojo:
             if result.returncode:
                 print(danger(chrome("A drill setup command failed")))
         started = time.monotonic()
-        say(drill["prompt"])
+        question(drill["prompt"])
         return started
 
     def check_drill_answer(self, drill, answer, arena):
@@ -2219,7 +2227,7 @@ class Dojo:
             self.record_round(drill, False)
             return "done", False
         if drill["kind"] == "check" and value:
-            print(muted(chrome("When the work is ready to review, press Enter")))
+            question("Press Enter when you're ready for me to check your work.")
             return "continue", False
         elapsed = time.monotonic() - started
         correct, expected = self.check_drill_answer(drill, answer, arena)
@@ -2310,7 +2318,7 @@ class Dojo:
         if correct:
             return True, hint_used, False
         self.reveal_flash_answer(item)
-        count_it = read_answer("Count it as correct? y/n", transient=True)
+        count_it = read_answer("Does your answer mean the same thing? y/n", transient=True, spoken=True)
         self_graded = count_it.strip().lower() == "y"
         return self_graded, hint_used, self_graded
 
@@ -2404,11 +2412,12 @@ class Dojo:
         return selected
 
     def show_combo_intro(self, scenario):
-        question("%s %s %s" % (
+        say("%s %s %s %s" % (
+            glyph("question"),
             strong(chrome("Mystery ticket")),
             glyph("separator"),
             scenario["title"],
-        ))
+        ), hang=2)
         print(rule(is_strong=True))
         say(scenario["ticket"])
         print()
@@ -2547,7 +2556,7 @@ class Dojo:
         if solved is None:
             return None
         if not solved:
-            print(danger(chrome("Out of turns. What do you think went wrong?")))
+            question("You're out of turns. What does the evidence suggest?")
         root_correct, fix_correct = self.ask_combo_questions(scenario)
         self.show_combo_reveal(scenario, state)
         self.record_combo_result(scenario, state, root_correct, fix_correct)
@@ -2911,7 +2920,8 @@ def list_items(content, state, item_type=None):
 
 def ask_reset():
     try:
-        return read_answer("Reset all dojo progress? y/N", transient=True).strip().lower() == "y"
+        prompt = "This clears all your progress. Shall I reset it? y/N"
+        return read_answer(prompt, transient=True, spoken=True).strip().lower() == "y"
     except EOFError:
         return False
 
@@ -2950,15 +2960,15 @@ def version_string():
 OTTER_LARGE_UNICODE = (
     "                                                 ▄▄▄▄███▄▄▄▄▄",
     "                                              ▄█▀▀▀        ▀▀▀█▄",
-    "                                           ▄▄█▀                ▀█▄",
-    "                                      ▄██▀▀                     ▀█▄",
-    "                                      █▀                         ██",
-    "                                      ▀█       ▄███▄        ▄███▄ █▄",
+    " ▄▄▄▄  ▄▄▄▄   ▄▄▄  ▄▄▄▄▄                   ▄▄█▀                ▀█▄",
+    " ██▀██ ██▀██ ██▀██ ██▀▀▀              ▄██▀▀                     ▀█▄",
+    " ████▀ ████  ██ ██ ████               █▀                         ██",
+    " ██    ██ ██ ▀███▀ ██                 ▀█       ▄███▄        ▄███▄ █▄",
     "                                       ██      ▀███▀        ▀███▀ ██",
-    "                                      ▄█               ▄██▄       ██",
-    "                                      █▀      █       ▀████▀      █▀",
-    "                                     ██       ▀█▄      ▄▄▄▄▄▄▄▄▄▄█▀",
-    "                                    ▄█          ▀▀█████▀▀▀▀▀▀▀▀▀▀▄",
+    " ▄▄▄▄  ▄▄▄▄▄ ▄▄ ▄▄ ▄▄ ▄▄  ▄▄          ▄█               ▄██▄       ██",
+    " ██▀██ ██▀▀▀ ██ ██ ██ ███ ██          █▀      █       ▀████▀      █▀",
+    " ██ ██ ██▀▀  ██ ██ ██ ██ ███         ██       ▀█▄      ▄▄▄▄▄▄▄▄▄▄█▀",
+    " ████▀ █████  ▀█▀  ██ ██  ██        ▄█          ▀▀█████▀▀▀▀▀▀▀▀▀▀▄",
     "                                    █▀   █▄           ▄██████████████████▀",
     "                                   ▄█     ▀▀▀▀▀▀██▄   █▀               ██",
     "▄█▀▀▀▀▄                            █▀             ▀█▄▄█               ▄█",
@@ -3070,7 +3080,7 @@ def print_home_menu(state, *, splash=False, caption=None):
     print_banner(None, splash=splash, caption=caption)
     print()
     say(muted(chrome(menu_progress_line(state))))
-    question("What do you want to practice?")
+    question("What shall we practice today?")
     print_menu_options(MENU_OPTIONS)
     print()
     footer("1-7 to choose", "%s quick start" % glyph("enter"), "q quit")
@@ -3091,7 +3101,7 @@ def category_mastered_counts(content, state):
 
 def print_topic_menu(content, state):
     print()
-    question("Which topic do you want to practice?")
+    question("Which topic shall we work through?")
     counts = category_mastered_counts(content, state)
     for index, category in enumerate(CATEGORIES, 1):
         total, mastered = counts[category]
@@ -3142,15 +3152,15 @@ HOW_IT_WORKS = (
 
 
 def banner_menu(render, lead, *args, splash=False):
-    render = partial(render, caption=banner_caption(lead))
+    installed = installed_cli_version()
+    plain = partial(render, caption=banner_caption(lead, installed))
     variants = ()
     if splash and utf8_output() and terminal_width() >= max(map(visible_length, OTTER_LARGE_UNICODE)):
-        variants = (partial(render, splash=True),)
-    return menu_screen(render, *args, variants=variants)
+        variants = (partial(render, splash=True, caption=splash_caption(installed)),)
+    return menu_screen(plain, *args, variants=variants)
 
 
-def banner_caption(lead):
-    installed = installed_cli_version()
+def banner_caption(lead, installed):
     version_note = (
         "installed %s" % installed if installed else "installed cli version unavailable"
     )
@@ -3165,17 +3175,31 @@ def banner_caption(lead):
     )
 
 
+def splash_caption(installed):
+    status = "your version %s" % installed if installed else "Devin CLI not found"
+    version_line = "Lessons from %s %s %s" % (content_cli_version(), glyph("separator"), status)
+    return "teaches Devin using CLI", chrome(version_line)
+
+
 def print_banner(lead, *, splash=False, caption=None):
+    if caption is None:
+        installed = installed_cli_version()
+        caption = splash_caption(installed) if splash else banner_caption(lead, installed)
     if splash:
         print("\n".join(OTTER_LARGE_UNICODE))
-    for text in (caption if caption is not None else banner_caption(lead)):
+        print()
+        width = max(map(visible_length, OTTER_LARGE_UNICODE))
+        for text in caption:
+            say(muted(" " * max(0, (width - visible_length(text)) // 2) + text))
+        return
+    for text in caption:
         say(text)
 
 
 def print_profile_picker(*, splash=False, caption):
     print_banner(None, splash=splash, caption=caption)
     print()
-    question("Have you used the Devin CLI before?")
+    question("How familiar are you with the Devin CLI?")
     print()
     print_menu_options(SETUP_OPTIONS)
     print()
@@ -3204,10 +3228,9 @@ def menu_return(allow_quit=False):
     hints = ["%s menu" % glyph("enter")]
     if allow_quit:
         hints.append("q quit")
-    if not screen_effects():
-        footer(*hints)
-        return read_answer().strip().lower()
-    return read_answer((" %s " % glyph("separator")).join(hints), transient=True).strip().lower()
+    separator = " %s " % glyph("separator")
+    prompt = separator.join(("Shall we return to the menu?", *hints))
+    return read_answer(prompt, transient=True, spoken=True).strip().lower()
 
 
 def setup_wizard(home, state, first_run):
