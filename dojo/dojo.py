@@ -1399,7 +1399,9 @@ def slash_answer_matches(command, answer):
     allowed = slash_commands()
     if actual[0] not in allowed:
         return False
-    trailing_value = len(expected) > 1 and _is_value_placeholder(expected[-1])
+    trailing_value = len(expected) > 1 and expected[-1] in {
+        "<task>", "<prompt>", "<question>", "<objective>",
+    }
     if trailing_value:
         if len(actual) < len(expected):
             return False

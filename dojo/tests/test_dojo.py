@@ -77,6 +77,8 @@ class GradingTests(unittest.TestCase):
         self.assertTrue(dojo.slash_answer_matches("/handoff fix the tests", "/handoff <task>"))
         self.assertTrue(dojo.slash_answer_matches("/btw what changed", "/btw <prompt>"))
         self.assertFalse(dojo.slash_answer_matches("/model a b", "/model"))
+        self.assertFalse(dojo.slash_answer_matches("/mode smart now", "/mode <mode>"))
+        self.assertFalse(dojo.slash_answer_matches("/revert 3 4", "/revert <step>"))
 
     def test_session_flashcard_accepts_command_and_slash_aliases(self):
         with tempfile.TemporaryDirectory() as directory:
