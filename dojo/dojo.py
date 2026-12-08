@@ -134,12 +134,12 @@ GLYPHS = {
 
 
 def use_color():
+    if "NO_COLOR" in os.environ:
+        return False
     force = os.environ.get("FORCE_COLOR")
     if force and force != "0":
         return True
-    return os.environ.get("NO_COLOR") is None and bool(
-        getattr(sys.stdout, "isatty", lambda: False)()
-    )
+    return bool(getattr(sys.stdout, "isatty", lambda: False)())
 
 
 def interactive_terminal():
@@ -238,7 +238,7 @@ def _style(text, code):
     text = str(text)
     if not use_color():
         return text
-    return "\033[%sm%s\033[0m" % (code, text)
+    return "\n".join("\033[%sm%s\033[0m" % (code, line) if line else "" for line in text.split("\n"))
 
 
 def muted(text):
@@ -250,29 +250,22 @@ def strong(text):
 
 
 def accent(text):
-    return _style(text, accent_code())
+    return _style(text, "33")
+
+
+def command_ink(text):
+    return _style(text, "36")
+
+
+def success(text):
+    return _style(text, "1;32")
 
 
 def danger(text):
     text = str(text)
     if use_color():
-        return _style(text, "1;7")
+        return _style(text, "1;31")
     return "[%s]" % text.strip()
-
-
-def accent_code():
-    value = os.environ.get("DOJO_ACCENT", "")
-    if re.fullmatch(r"\d+", value):
-        color_index = int(value)
-        if color_index <= 255:
-            return "38;5;%d" % color_index
-    if re.fullmatch(r"#[0-9a-fA-F]{6}", value):
-        red, green, blue = (
-            int(value[index:index + 2], 16)
-            for index in (1, 3, 5)
-        )
-        return "38;2;%d;%d;%d" % (red, green, blue)
-    return "38;5;208"
 
 
 LAYOUT_MIN_WIDTH = 20
@@ -409,9 +402,13 @@ def professor_says(text):
 
 
 def question(text, *, spoken=False):
-    if spoken:
-        text = professor_says(text)
-    say("%s %s" % (glyph("question"), text), hang=2)
+    prompt = "%s %s" % (glyph("question"), professor_says(text) if spoken else text)
+    say(prompt if spoken else strong(prompt), hang=2)
+
+
+def print_hint(text, label="Hint"):
+    label = chrome(label)
+    say("%s  %s" % (_style(label, "1;33"), text), hang=visible_length(label) + 2)
 
 
 def footer(*hints):
@@ -437,7 +434,7 @@ def print_outcome(label, earned, streak=0):
     gap()
     streak_line = muted(" · %d in a row" % streak) if streak >= 2 else ""
     print("%s %s" % (
-        strong("%s %s" % (glyph("found"), chrome(label))),
+        success("%s %s" % (glyph("found"), chrome(label))),
         "%s%s" % (muted("+%d xp" % earned), streak_line),
     ))
 
@@ -450,7 +447,7 @@ def print_session_end(message="Lesson ended", leading_blank=False):
 
 def print_choices(choices):
     for index, choice in enumerate(choices, 1):
-        say("  %s %s" % (muted(str(index)), choice), hang=4)
+        say("  %s %s" % (strong(str(index)), choice), hang=4)
 
 
 def read_answer(label=None, *, transient=False, spoken=False):
@@ -486,7 +483,7 @@ def read_input(prompt):
 def print_answer_reveal(answer, explain=None, confidence=None):
     if answer:
         gap()
-        print_facts([("Answer", answer)])
+        print_facts([("Answer", strong(answer))])
     details = (explain and explain != answer) or confidence
     if details:
         gap()
@@ -1751,6 +1748,22 @@ class Dojo:
     def resolve_streak(self, correct):
         self.state["streak"] = self.state.get("streak", 0) + 1 if correct else 0
 
+    def print_round_header(self, left, right, round_number):
+        width = terminal_width()
+        if round_number > 1:
+            gap()
+            print(rule(is_strong=True))
+            gap()
+        else:
+            gap(2)
+        if visible_length(left) + visible_length(right) + 1 <= width:
+            padding = width - visible_length(left) - visible_length(right)
+            print(strong(left) + " " * padding + muted(right))
+        else:
+            say(strong(left))
+            say(muted(right.rjust(width)))
+        gap()
+
     def header(self, item, category, round_number, total_rounds):
         progress = curriculum_progress(self.state, self.content)
         self.round_band = level_band_index(progress)
@@ -1780,15 +1793,7 @@ class Dojo:
             separator,
             multiplier,
         ))
-        width = terminal_width()
-        gap(2)
-        if visible_length(left) + visible_length(right) + 1 <= width:
-            padding = width - visible_length(left) - visible_length(right)
-            print(left + " " * padding + muted(right))
-        else:
-            print(left)
-            print(muted(right.rjust(width)))
-        gap()
+        self.print_round_header(left, right, round_number)
 
     def print_session_header(self, description):
         say(strong(chrome("Professor Devin %s %s" % (glyph("separator"), description))))
@@ -1817,15 +1822,7 @@ class Dojo:
             glyph("separator"),
             self.global_multiplier(),
         ))
-        width = terminal_width()
-        gap(2)
-        if visible_length(left) + visible_length(right) + 1 <= width:
-            padding = width - visible_length(left) - visible_length(right)
-            print(left + " " * padding + muted(right))
-        else:
-            print(left)
-            print(muted(right.rjust(width)))
-        gap()
+        self.print_round_header(left, right, round_number)
 
     def choose_new_command(self, items):
         lowest_tier = min(item["tier"] for item in items)
@@ -1965,9 +1962,9 @@ class Dojo:
         if feedback:
             say(muted(feedback))
         if form == "recognize":
-            facts = [("Answer", card["task"]), ("Command", card["answers"][0])]
+            facts = [("Answer", strong(card["task"])), ("Command", command_ink(card["answers"][0]))]
         else:
-            facts = [("Answer", canonical) for canonical in card["answers"]]
+            facts = [("Answer", strong(canonical)) for canonical in card["answers"]]
         gap()
         print_facts(facts)
         help_lines = []
@@ -1983,6 +1980,7 @@ class Dojo:
                 seen.add(line)
         if help_lines:
             gap()
+            say(strong(chrome("Help excerpt")))
             for line in help_lines:
                 say(muted(line))
         revealed = card["answers"] + ([card["task"]] if form == "recognize" else [])
@@ -1997,24 +1995,26 @@ class Dojo:
         if explain or confidence:
             gap()
             if explain:
+                say(strong(chrome("Explanation")))
                 say(explain)
             print_confidence(confidence)
 
     def show_command_prompt(self, card, cards, form):
         if form == "fix":
             question("What would you change to fix this error?")
-            say("  %s  %s" % (muted(chrome("Broken")), card["broken"]), hang=10)
+            say("  %s  %s" % (muted(chrome("Broken")), command_ink(card["broken"])), hang=10)
             print("  %s  %s" % (muted(chrome("Error")), card["error"]))
         elif form == "recognize":
             question("What would you expect this command to do?")
-            say("  %s" % card["answers"][0], hang=2)
+            print_facts([("Command", command_ink(card["answers"][0]))])
             gap()
             choices = self.recognition_choices(card, cards)
             print_choices(choices)
             return choices
         elif form == "fill in":
             question(card["task"])
-            say("  %s" % card["answers"][0].replace(command_blank(card), "___", 1), hang=2)
+            command = card["answers"][0].replace(command_blank(card), "___", 1)
+            print_facts([("Command", command_ink(command))])
         else:
             question(card["task"])
         return None
@@ -2051,7 +2051,7 @@ class Dojo:
             return "quit", None, hint_used
         if value == "?":
             if not hint_used:
-                say("%s  %s" % (muted(chrome("Hint")), self.command_hint(card)), hang=6)
+                print_hint(self.command_hint(card))
                 hint_used = True
             else:
                 say(muted(chrome("One hint per question")))
@@ -2372,7 +2372,7 @@ class Dojo:
         print(danger(chrome("Drill not passed")))
         expected_value = expected if drill["kind"] == "answer" else drill["explain"]
         gap()
-        print_facts([("Expected", expected_value)])
+        print_facts([("Expected", strong(expected_value) if expected_value else expected_value)])
         if drill["explain"]:
             gap()
             say(drill["explain"])
@@ -2486,7 +2486,7 @@ class Dojo:
             stripped = response.strip()
             if stripped == "?":
                 if not hint_used:
-                    say("%s  %s" % (muted(chrome("Hint")), item["hint"]), hang=6)
+                    print_hint(item["hint"])
                     hint_used = True
                 else:
                     say(muted(chrome("One hint per question")))
@@ -2668,10 +2668,7 @@ class Dojo:
                 say(scenario["ticket"])
                 continue
             if lowered == "hint":
-                say("%s  %s" % (
-                    muted(chrome("Next optimal command")),
-                    self.next_hint(scenario, state),
-                ), hang=22)
+                print_hint(self.next_hint(scenario, state), label="Next optimal command")
                 self.award(-10)
                 continue
             if lowered == "solve":
@@ -2690,7 +2687,7 @@ class Dojo:
     def ask_combo_questions(self, scenario):
         gap()
         question("What does the evidence tell you?")
-        say(scenario["root_cause"]["q"])
+        say(strong(scenario["root_cause"]["q"]))
         root_index = self.ask_scenario_question(scenario["root_cause"])
         root_correct = root_index == scenario["root_cause"]["answer"]
         if not root_correct:
@@ -2703,7 +2700,7 @@ class Dojo:
         else:
             gap()
         question("What would you do next?")
-        say(scenario["fix"]["q"])
+        say(strong(scenario["fix"]["q"]))
         gap()
         footer("type the command")
         print(rule())
@@ -2721,10 +2718,10 @@ class Dojo:
         if not fix_correct:
             print(danger(chrome("%s %s" % (glyph("miss"), "Not quite"))))
         if root_correct:
-            print(strong("%s %s" % (glyph("found"), chrome("Evidence understood"))))
+            print(success("%s %s" % (glyph("found"), chrome("Evidence understood"))))
         if fix_correct:
             print("%s %s" % (
-                strong("%s %s" % (glyph("found"), chrome("Next step accepted"))),
+                success("%s %s" % (glyph("found"), chrome("Next step accepted"))),
                 muted("+25 xp"),
             ))
         return root_correct, fix_correct
@@ -2733,8 +2730,8 @@ class Dojo:
         gap()
         print_facts([
             ("What the evidence shows",
-             scenario["root_cause"]["choices"][scenario["root_cause"]["answer"]]),
-            ("Recommended next step", scenario["fix"]["answers"][0]),
+             strong(scenario["root_cause"]["choices"][scenario["root_cause"]["answer"]])),
+            ("Recommended next step", command_ink(scenario["fix"]["answers"][0])),
             ("Optimal chain", " -> ".join(scenario["optimal"])),
         ], muted_keys=True)
         if scenario.get("explain") or scenario.get("confidence"):

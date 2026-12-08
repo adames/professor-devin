@@ -13,7 +13,11 @@ const term = new Terminal({
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace",
     fontSize: touch ? 12 : 15,
     scrollback: 2000,
-    theme: { background: "#141417", foreground: "#e6edf3", cursor: "#ff8700", selectionBackground: "#3a3a44" },
+    theme: {
+        background: "#141417", foreground: "#e6edf3", cursor: "#ff8700", selectionBackground: "#3a3a44",
+        red: "#ff7b72", green: "#7ee787", yellow: "#ffbd73", cyan: "#79d9ef",
+        brightRed: "#ff7b72", brightGreen: "#7ee787", brightYellow: "#ffbd73",
+    },
 });
 const fit = new FitAddon();
 term.loadAddon(fit);

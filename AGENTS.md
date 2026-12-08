@@ -25,7 +25,9 @@ and labs. `dojo/dojo.py` is Python 3.8+ and standard-library only.
   in their isolated arena.
 - `chrome()` lowercases game labels. Preserve `Professor Devin`, `Devin CLI`,
   and all learner content and command output.
-- Use no foreground color except the ember accent on the `❭` prompt.
+- Use basic ANSI colors only: yellow for the `❭` prompt and hint labels, cyan
+  for commands, green for success, and red for failure. Keep labels, glyphs,
+  and separators readable with color disabled.
 - Keep `SPEC.md` and `DESIGN.md` aligned with `dojo.py`.
 - Test: `cd dojo && python3 -m unittest discover -s tests`
 - Lint: `cd dojo && flake8 --max-line-length 120 dojo.py tests/ ../tools/`

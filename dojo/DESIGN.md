@@ -8,14 +8,18 @@ show why and the next step. One small otter joke per screen is enough.
 | Style | Use |
 | --- | --- |
 | Ink | Content and most labels |
-| Muted | Metadata, hints, XP, turns, and `[sim]` |
-| Strong | Titles and positive results |
-| Danger | Wrong answers and negative results |
-| Accent | Only the `❭` prompt marker |
+| Muted | Metadata, controls, help excerpts, XP, turns, and `[sim]` |
+| Bold | Titles, lesson questions, choice numbers, and revealed answers |
+| Green, bold | Correct outcomes |
+| Red, bold | Incorrect outcomes |
+| Cyan | Commands shown as part of a question or reveal |
+| Yellow | Input marker and bold hint labels |
 
-No foreground colors besides the prompt accent. `chrome()` lowercases game
-labels but preserves `Professor Devin`, `Devin CLI`, and `CTO`. Keep the case
-of questions, answers, explanations, commands, and command output.
+Use only the terminal's basic ANSI palette. Exact shades depend on the theme.
+Labels, glyphs, indentation, and rules carry the same meaning without styling.
+`chrome()` lowercases game labels but preserves `Professor Devin`, `Devin CLI`,
+and `CTO`. Keep the case of questions, answers, explanations, commands, and
+command output.
 
 Use `❭`, `✱`, `●`, `○`, `·`, `✕`, `━`, and `─`. On non-UTF-8 output use
 `>`, `*`, `*`, `o`, `-`, `x`, `=`, and `-`.
@@ -54,18 +58,20 @@ Menu headings end with a right-aligned muted `Professor Devin`; lesson notes end
 
 ## Lessons
 
-Use two blank lines before each round header and lesson-notes heading. Use one
-blank line between non-empty blocks in a round and none inside a block. Keep
-round blocks in this order: header, prompt, choices, answer box, outcome,
-answer facts, help, explanation and confidence, extras.
+Put a heavy rule, with a blank line on either side, before each round after
+the first. Use two blank lines before the first round and lesson-notes
+heading. Use one blank line between non-empty blocks in a round and none
+inside a block. Keep round blocks in this order: header, prompt, choices,
+answer box, outcome, answer facts, help, explanation and confidence, extras.
 
 The answer box is one block: tip, footer, hairline, `❭` input, re-prompts and
 hints, closing hairline. The next line is blank.
 
 Correct outcomes show `● well reasoned` or `● well recalled`, then XP. At a
 streak of two or more append `· N in a row`. A wrong answer shows `✕ not
-quite`, aligned answer facts, distinct muted help lines, explanation, and
-confidence. Hide exact duplicate help lines and their file prefixes.
+quite`, aligned answer facts, explanation, and confidence. Command reveals
+label the help excerpt and explanation separately. Hide exact duplicate help
+lines and their file prefixes.
 
 Exam output keeps command results, evidence, and the final reveal in scrollback.
 The reveal orders outcomes, aligned facts, explanation and confidence, then
