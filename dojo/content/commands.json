@@ -295,7 +295,8 @@
     "tier": 1,
     "task": "Local work should continue in a cloud session, or a cloud session should return locally.",
     "answers": [
-      "/handoff"
+      "/handoff",
+      "/handoff <task>"
     ],
     "blank": "/handoff",
     "hint": "Look for the slash command named for passing work to another session.",
@@ -456,7 +457,8 @@
     "tier": 2,
     "task": "You want to inspect or change the current interaction mode.",
     "answers": [
-      "/mode <mode>"
+      "/mode <mode>",
+      "/mode"
     ],
     "blank": "/mode",
     "hint": "Look for a general picker rather than a shortcut to one specific mode.",
@@ -472,7 +474,8 @@
     "tier": 2,
     "task": "You need to open the session picker or reopen a known session.",
     "answers": [
-      "/resume <session>"
+      "/resume <session>",
+      "/resume"
     ],
     "blank": "/resume",
     "hint": "The action can take a known session ID or show a picker without one.",
@@ -488,7 +491,8 @@
     "tier": 2,
     "task": "You need file changes rolled back to a chosen conversation step.",
     "answers": [
-      "/revert <step>"
+      "/revert <step>",
+      "/revert"
     ],
     "blank": "/revert",
     "hint": "The undo action takes the conversation step you want to go back to.",

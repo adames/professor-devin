@@ -45,7 +45,9 @@
     "topic": "sessions",
     "q": "Open the session monitor or resume a known session",
     "answers": [
-      "devin -r"
+      "devin -r",
+      "devin ls",
+      "/resume"
     ],
     "keywords": [
       "devin -r"
