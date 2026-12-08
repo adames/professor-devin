@@ -2863,19 +2863,27 @@ def version_string():
 
 
 OTTER_UNICODE = (
-    "  ╭─⌒──⌒─╮",
-    "  │ •  • │     ╭╮",
-    "  ╰( ᴥ  )╯╮╭──╯│",
-    "   ╰────╯ ◡╰───╯",
-    "  ≋≋≋≋≋≋≋≋≋≋≋≋≋≋≋≋",
+    "    ╭◜╮─────╭◝╮",
+    "   ╭╯         ╰╮",
+    "   │  ●     ●  │",
+    "   ╰╮ ╲─▼─╱  ╭╯",
+    "   ╭╰╭───────╮╯╮",
+    "   │●│  ❯_   │●│  ╭╮",
+    "   ╰─╰───────╯─╯╭─╯│",
+    "    ╭──╮   ╭──╮─╯ ╭╯",
+    "    ╰──┴───┴──┴───╯",
 )
 
 OTTER_ASCII = (
-    "  .-o--o-.",
-    "  | o  o |     /\\",
-    r"  \( >w< )/___/ /",
-    "   '----' u___/",
-    "  ~~~~~~~~~~~~~~~~",
+    "    .o.-----.o.",
+    "   /           \\",
+    "   |  o     o  |",
+    r"   \_ \-v-/  _/",
+    "   / .-------. \\",
+    "   |o|  >_   |o|  /|",
+    "   '-+-------+-'_/ |",
+    "    /--\\   /--\\/  /",
+    "    '---'--'---'--'",
 )
 
 MENU_OPTIONS = (
@@ -3072,11 +3080,12 @@ def print_banner(lead):
         for text in lines:
             say(text)
         return
-    print(otter[0])
-    for row, text in zip(otter[1:-1], lines):
-        gap = " " * (art_width + 2 - visible_length(row))
-        say(row + gap + text, hang=art_width + 2)
-    print(otter[-1])
+    for index, row in enumerate(otter):
+        if 2 <= index < 2 + len(lines):
+            gap = " " * (art_width + 2 - visible_length(row))
+            say(row + gap + lines[index - 2], hang=art_width + 2)
+        else:
+            print(row)
 
 
 def setup_wizard(home, state, first_run):

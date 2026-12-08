@@ -87,15 +87,22 @@ no rules). Numbered options: `  1 choice` with the digit muted; the selected/def
 
 Professor banner (home menu):
 ```
-  ╭─⌒──⌒─╮
-  │ •  • │     ╭╮   professor devin
-  ╰( ᴥ  )╯╮╭──╯│    devin cli office hours · shell we begin?
-   ╰────╯ ◡╰───╯    practice for devin cli <content> · installed <ver>
-  ≋≋≋≋≋≋≋≋≋≋≋≋≋≋≋≋
+    ╭◜╮─────╭◝╮
+   ╭╯         ╰╮
+   │  ●     ●  │      professor devin
+   ╰╮ ╲─▼─╱  ╭╯       devin cli office hours · shell we begin?
+   ╭╰╭───────╮╯╮      practice for devin cli <content> · installed <ver>
+   │●│  ❯_   │●│  ╭╮
+   ╰─╰───────╯─╯╭─╯│
+    ╭──╮   ╭──╮─╯ ╭╯
+    ╰──┴───┴──┴───╯
 ```
-The otter stays in plain ink. The Professor's name is strong; the two lines
-below it are muted. Below 46 columns the otter stacks above the text instead
-of squeezing it into a narrow column.
+The otter adapts [Cognition's Devin plush with its laptop][devin-plush] from
+the Cognition × Talofa Games campaign. It stays in plain ink. The Professor's
+name is strong; the two lines below it are muted. Below 46 columns the otter
+stacks above the text instead of squeezing it into a narrow column.
+
+[devin-plush]: https://www.talofagames.com/devin-for-gaming/#plushie
 
 The banner is followed by the muted progress line
 (`l1 otter pup · 0 xp · 0 cards due today`), the question

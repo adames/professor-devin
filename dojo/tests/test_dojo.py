@@ -716,11 +716,12 @@ class PresentationTests(unittest.TestCase):
                     lines = text.splitlines()
                     self.assertTrue(all(dojo.visible_length(line) <= width for line in lines))
                     if width == 30:
-                        self.assertEqual(lines[:5], list(art))
-                        self.assertEqual(lines[5], "professor devin")
+                        self.assertEqual(lines[:len(art)], list(art))
+                        self.assertEqual(lines[len(art)], "professor devin")
                     else:
+                        self.assertEqual(len(lines), len(art))
                         self.assertTrue(all(line.startswith(row) for line, row in zip(lines, art)))
-                        self.assertIn("professor devin", lines[1])
+                        self.assertIn("professor devin", lines[2])
 
     def test_say_wraps_to_width_with_hanging_indent(self):
         output = TerminalCapture()
