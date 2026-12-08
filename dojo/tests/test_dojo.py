@@ -1,5 +1,4 @@
 import copy
-import datetime as dt
 import importlib.util
 import io
 import json
@@ -154,61 +153,82 @@ class GradingTests(unittest.TestCase):
         self.assertEqual(prompting, expected)
 
 
-class LeitnerTests(unittest.TestCase):
-    def test_transitions_and_due_dates_with_injected_clock(self):
-        now = dt.datetime(2026, 1, 2, 12, tzinfo=dt.timezone.utc)
+class ProgressStateTests(unittest.TestCase):
+    def test_review_tracks_seen_correct_missed_and_mastery(self):
         state = {"items": {}}
-        progress = dojo.review_item(state, "one", True, now)
-        self.assertEqual(progress["box"], 2)
-        self.assertEqual(dojo.parse_time(progress["due"]), now + dt.timedelta(days=1))
-        dojo.review_item(state, "one", False, now)
-        self.assertEqual(progress["box"], 1)
-        self.assertEqual(dojo.parse_time(progress["due"]), now)
-        for _ in range(5):
-            dojo.review_item(state, "one", True, now)
-        self.assertEqual(progress["box"], 5)
-        self.assertEqual(dojo.parse_time(progress["due"]), now + dt.timedelta(days=21))
-        self.assertEqual(progress["seen"], 7)
-        self.assertEqual(progress["correct"], 6)
+        progress = dojo.review_item(state, "one", True)
+        self.assertEqual(progress, {"seen": 1, "correct": 1, "missed": False})
+        self.assertEqual(dojo.item_status(progress), "seen")
+        self.assertFalse(dojo.item_is_mastered(progress))
+
+        dojo.review_item(state, "one", False)
+        self.assertEqual(progress, {"seen": 2, "correct": 1, "missed": True})
+        self.assertEqual(dojo.item_status(progress), "missed")
+        self.assertFalse(dojo.item_is_mastered(progress))
+
+        dojo.review_item(state, "one", True)
+        self.assertEqual(progress, {"seen": 3, "correct": 2, "missed": False})
+        self.assertEqual(dojo.item_status(progress), "done")
+        self.assertTrue(dojo.item_is_mastered(progress))
+
+    def test_legacy_box_state_remains_readable(self):
+        self.assertTrue(dojo.item_is_missed({"box": 1, "seen": 2, "correct": 1}))
+        self.assertFalse(dojo.item_is_missed({"box": 2, "seen": 2, "correct": 1}))
+        self.assertTrue(dojo.item_is_mastered({"box": 4, "seen": 3, "correct": 2}))
+        self.assertFalse(dojo.item_is_missed({"seen": 8, "correct": 7}))
 
 
 class SelectionTests(unittest.TestCase):
-    def test_due_first_new_cap_and_seed_determinism(self):
-        now = dt.datetime(2026, 1, 2, tzinfo=dt.timezone.utc)
-        items = [{"id": "due"}, {"id": "known"}, {"id": "new-a"}, {"id": "new-b"}]
+    def test_blended_missed_unseen_review_and_seed_determinism(self):
+        items = [
+            {"id": "miss-a"},
+            {"id": "miss-b"},
+            {"id": "miss-c"},
+            {"id": "new-a"},
+            {"id": "weak"},
+            {"id": "strong"},
+        ]
         state = {
             "items": {
-                "due": {"box": 4, "due": (now - dt.timedelta(days=3)).isoformat()},
-                "known": {"box": 1, "due": (now + dt.timedelta(days=1)).isoformat()},
+                "miss-a": {"seen": 1, "correct": 0, "missed": True},
+                "miss-b": {"seen": 1, "correct": 0, "missed": True},
+                "miss-c": {"seen": 1, "correct": 0, "missed": True},
+                "weak": {"seen": 4, "correct": 2, "missed": False},
+                "strong": {"seen": 4, "correct": 4, "missed": False},
             }
         }
-        self.assertEqual(
-            dojo.select_item(items, state, set(), random.Random(10), now)["id"],
-            "due",
+        first_pick = dojo.select_item(items, state, random.Random(10), missed_seen=0)
+        self.assertIn(first_pick["id"], {"miss-a", "miss-b", "miss-c"})
+
+        blended_unseen = dojo.select_item(
+            items,
+            state,
+            random.Random(10),
+            played={"miss-a", "miss-b"},
+            missed_seen=dojo.MISSED_PER_LESSON,
         )
-        cap_state = {
-            "items": {
-                "known": {"box": 1, "due": (now + dt.timedelta(days=1)).isoformat()},
-            }
-        }
-        capped = {"one", "two", "three", "four", "five"}
-        self.assertEqual(
-            dojo.select_item(items, cap_state, capped, random.Random(10), now)["id"],
-            "known",
+        self.assertEqual(blended_unseen["id"], "new-a")
+
+        remaining_missed = dojo.select_item(
+            items,
+            state,
+            random.Random(10),
+            played={"miss-a", "miss-b", "new-a"},
+            missed_seen=dojo.MISSED_PER_LESSON,
         )
-        self.assertEqual(
-            dojo.select_item(
-                items,
-                cap_state,
-                capped,
-                random.Random(10),
-                now,
-                played={"due", "new-a", "new-b"},
-            )["id"],
-            "known",
+        self.assertEqual(remaining_missed["id"], "miss-c")
+
+        weakest_review = dojo.select_item(
+            items,
+            state,
+            random.Random(10),
+            played={"miss-a", "miss-b", "miss-c", "new-a"},
+            missed_seen=dojo.MISSED_PER_LESSON,
         )
-        first = dojo.select_item(items[2:], {}, set(), random.Random(9), now)["id"]
-        second = dojo.select_item(items[2:], {}, set(), random.Random(9), now)["id"]
+        self.assertEqual(weakest_review["id"], "weak")
+
+        first = dojo.select_item(items[:3], {}, random.Random(9))["id"]
+        second = dojo.select_item(items[:3], {}, random.Random(9))["id"]
         self.assertEqual(first, second)
 
 
@@ -228,13 +248,9 @@ class FlashSessionTests(unittest.TestCase):
             }
             for index in range(7)
         ]
-        now = dt.datetime.now().astimezone()
         state = {
             "items": {
-                item["id"]: {
-                    "box": 1,
-                    "due": (now + dt.timedelta(days=1)).isoformat(),
-                }
+                item["id"]: {"seen": 1, "correct": 1, "missed": False}
                 for item in self.items
             }
         }
@@ -249,19 +265,18 @@ class FlashSessionTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def test_wrong_flash_item_requeues_once_after_other_items(self):
+    def test_wrong_flash_item_is_marked_missed_without_same_session_repeat(self):
         served = []
-        responses = iter(["wrong"] * 13)
+        responses = iter(["wrong"] * 3)
         with patch("builtins.input", side_effect=responses), redirect_stdout(io.StringIO()):
-            for _ in range(13):
+            for _ in range(3):
                 item = self.game.choose_item("flash", self.items)
                 self.assertIsNotNone(item)
                 served.append(item["id"])
-                self.game.new_seen.add(item["id"])
                 self.assertFalse(self.game.play_flash(item))
-        counts = {item_id: served.count(item_id) for item_id in set(served)}
-        self.assertLessEqual(max(counts.values()), 2)
-        self.assertTrue(all(first != second for first, second in zip(served, served[1:])))
+        self.assertEqual(len(served), len(set(served)))
+        for item_id in served:
+            self.assertTrue(dojo.item_is_missed(self.game.state["items"][item_id]))
 
     def test_missed_multiple_choice_flashcard_does_not_self_grade(self):
         content = dojo.load_content(self.home)
@@ -319,7 +334,6 @@ class FlashSessionTests(unittest.TestCase):
         self.assertEqual(read.call_count, 2)
         self.assertIn("enter an answer", output.getvalue())
         self.assertEqual(self.game.round_attempts, 1)
-        self.assertFalse(self.game.flash_requeues)
 
     def test_missed_reveal_suppresses_duplicate_explanation(self):
         item = {
@@ -778,7 +792,7 @@ class PresentationTests(unittest.TestCase):
         out = io.StringIO()
         with redirect_stdout(out):
             dojo.show_stats(dojo.default_state())
-        self.assertIn("professor-devin train --rounds 3", out.getvalue())
+        self.assertIn("professor-devin train.", out.getvalue())
         self.assertNotIn("0/0", out.getvalue())
 
     def make_game(self, home, item):
@@ -934,9 +948,7 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("[✕ not quite]", result.stdout)
         self.assertIn("Professor Devin %s play" % dojo.glyph("separator"), result.stdout)
         self.assertRegex(result.stdout, r"round \d+/\d+")
-        self.assertRegex(result.stdout, r"\n\n━+\n\nround 02/")
-        self.assertEqual(result.stdout.count("labs are off (--no-live)"), 1)
-        self.assertIn("using pop quizzes in place of labs", result.stdout)
+        self.assertRegex(result.stdout, r"\n\n━+\n\nround 2/")
 
     def test_color_flash_distinguishes_question_hint_and_feedback(self):
         item = {

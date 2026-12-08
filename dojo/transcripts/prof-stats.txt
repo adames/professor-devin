@@ -1,22 +1,18 @@
 stats                                                                      Professor Devin
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-river developer  ━━━━━━━━━─  59% · next: boulder engineer at 60%
+shallows intern  ━━━━━━━━──  36% · next: river developer at 40%
 xp                      230
 streak                    4
-daily streak              3
 profile            beginner
-overall grade            C-
-accuracy       124/175  70.9%
-leitner boxes
-   box 1     box 2     box 3     box 4     box 5
+overall grade             C
+accuracy       36/48  75.0%
+card status
+     new    missed      seen      done
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-       2         6        10        10         5
-due today                13
+      36         4         4        12
 accuracy by course
 course             right seen acc
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-start                 19   27 70.4% ━━━━━━━───
-sessions              25   36 69.4% ━━━━━━━───
-modes & plans         31   43 72.1% ━━━━━━━───
-models & context      27   38 71.1% ━━━━━━━───
-repo & account        22   31 71.0% ━━━━━━━───
+start                  9   12 75.0% ━━━━━━━━──
+sessions              13   17 76.5% ━━━━━━━━──
+modes & plans         14   19 73.7% ━━━━━━━───

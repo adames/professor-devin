@@ -6,7 +6,7 @@ Each round gives you a task.
 Type the command and press ↵.
 
 Nothing runs, except in labs.
-Missed cards come back sooner.
+Missed cards come back first.
 
 ✱ Professor Devin: How familiar are you with the Devin CLI?
 ❭ 1 new to it         choices and tips

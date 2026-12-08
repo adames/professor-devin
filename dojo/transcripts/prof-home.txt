@@ -24,13 +24,13 @@
                          teaches Devin using CLI
             lessons from 3000.16.16 · your version 3000.16.16
 
-pebble pup · 0% · 0 cards due today · beginner
+pebble pup · 0% · 56 new · beginner
 ✱ Professor Devin: What shall we practice today?
   0 orientation    how it works; pick your level
-❭ 1 today's class  10 command rounds, then an exam
-  2 courses        follow a study plan one course at a time
-  3 study hall     choose a pop quiz, exam, or lab
-  4 report card    see course grades, cards due, and what to study next
+❭ 1 today's class  4 commands across courses
+  2 courses        3 commands and a quiz, one course at a time
+  3 study hall     pop quiz (3), exam (1), or lab (1)
+  4 report card    see course grades, missed cards, and what's next
 
 0-4 to choose · ↵ today's class · q quit
 ❭

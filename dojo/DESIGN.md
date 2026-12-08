@@ -43,8 +43,8 @@ README shows only `assets/home.png`.
 ## Home and menus
 
 The home progress line shows level, curriculum percent, optional overall
-grade, cards due today, and the profile when set. Omit the grade before any
-course is started.
+grade, new and missed counts, and the profile when set. Omit the grade before
+any course is started.
 
 The courses page has two lines per course and no blank row between courses.
 Line one has the number, title, and muted blurb. Line two hangs under the
