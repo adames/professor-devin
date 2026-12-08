@@ -1372,14 +1372,22 @@ def slash_answer_matches(command, answer):
     if not actual or not expected or actual[0] != expected[0]:
         return False
     allowed = slash_commands()
-    if actual[0] not in allowed or len(actual) != len(expected):
+    if actual[0] not in allowed:
         return False
+    trailing_value = len(expected) > 1 and _is_value_placeholder(expected[-1])
+    if trailing_value:
+        if len(actual) < len(expected):
+            return False
+        actual_fixed = actual[1:len(expected) - 1]
+        expected_fixed = expected[1:-1]
+    else:
+        if len(actual) != len(expected):
+            return False
+        actual_fixed = actual[1:]
+        expected_fixed = expected[1:]
     return all(
-        (
-            _is_value_placeholder(wanted)
-            and value is not None
-        ) or value == wanted
-        for value, wanted in zip(actual[1:], expected[1:])
+        (_is_value_placeholder(wanted) and value is not None) or value == wanted
+        for value, wanted in zip(actual_fixed, expected_fixed)
     )
 
 

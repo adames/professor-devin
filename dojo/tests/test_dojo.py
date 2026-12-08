@@ -72,6 +72,18 @@ class GradingTests(unittest.TestCase):
         self.assertTrue(dojo.grade_answer(item, "Use devin -p here"))
         self.assertFalse(dojo.grade_answer(item, "devin -c"))
 
+    def test_slash_trailing_placeholders_accept_multiword_text(self):
+        self.assertTrue(dojo.slash_answer_matches("/handoff fix the tests", "/handoff <task>"))
+        self.assertTrue(dojo.slash_answer_matches("/btw what changed", "/btw <prompt>"))
+        self.assertFalse(dojo.slash_answer_matches("/model a b", "/model"))
+
+    def test_session_flashcard_accepts_command_and_slash_aliases(self):
+        with tempfile.TemporaryDirectory() as directory:
+            content = dojo.load_content(Path(directory))
+        card = next(item for item in content["flash"] if item["id"] == "card-05")
+        self.assertTrue(dojo.flash_command_matches(card, "devin ls"))
+        self.assertTrue(dojo.flash_command_matches(card, "/resume"))
+
     def test_keyword_set_requires_all_keywords(self):
         item = {"answers": ["full answer"], "keywords": ["config.local.json", "gitignored"]}
         self.assertTrue(dojo.grade_answer(item, "config.local.json is gitignored"))

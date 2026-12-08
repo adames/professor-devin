@@ -433,6 +433,10 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(self.game.round_attempts, 1)
         self.assertEqual(self.game.round_correct, 0)
 
+    def test_slash_resume_command_card_accepts_bare_resume(self):
+        card = next(card for card in self.content["commands"] if card["id"] == "cmd-slash-resume")
+        self.assertTrue(dojo.command_answer_matches("/resume", card))
+
     def test_blank_command_reprompts_without_grading(self):
         card = next(card for card in self.content["commands"] if card["kind"] == "write")
         output = io.StringIO()
