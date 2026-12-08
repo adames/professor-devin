@@ -815,6 +815,12 @@ class PresentationTests(unittest.TestCase):
         self.assertIsNone(marks["eof"])
         plain = dojo.SGR_PATTERN.sub("", text)
         lines = plain.splitlines()
+        budget_index = next(
+            index for index, line in enumerate(lines)
+            if line.startswith("you have 6 investigation turns")
+        )
+        self.assertEqual(lines[budget_index - 1], "")
+        self.assertTrue(lines[budget_index - 2])
         blank_run = 0
         for line in lines:
             blank_run = blank_run + 1 if not line else 0
@@ -841,6 +847,13 @@ class PresentationTests(unittest.TestCase):
         self.assertTrue(closing_rules)
         for index in closing_rules:
             self.assertEqual(lines[index + 1], "")
+
+        evidence_index = next(
+            index for index, line in enumerate(lines)
+            if line.startswith("evidence ") and " · combo " not in line
+        )
+        self.assertEqual(lines[evidence_index + 1], "● new best 230")
+        self.assertTrue(lines[evidence_index + 2].startswith("● level up:"))
 
         self.assertFalse(any(
             first and first == second

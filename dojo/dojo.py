@@ -1676,7 +1676,6 @@ class Dojo:
     def print_level_up(self):
         level = level_for_xp(self.state.get("xp", 0))
         if level > self.round_level:
-            gap()
             say(strong("%s %s" % (
                 glyph("found"),
                 chrome("Level up: promoted to L%d %s" % (level, title_for_level(level))),
@@ -2363,6 +2362,8 @@ class Dojo:
                 if action == "quit":
                     quit_game = True
                     return None, quit_game
+                if action == "done":
+                    self.print_level_up()
                 break
         finally:
             self.clean_drill_arena(drill, arena)
@@ -2525,6 +2526,7 @@ class Dojo:
         ), hang=2)
         print(rule(is_strong=True))
         say(scenario["ticket"])
+        gap()
         say(muted(chrome(
             "You have %d investigation turns. Type solve when you're ready." % scenario["turns"]
         )))
@@ -2675,10 +2677,8 @@ class Dojo:
             message = strong("%s %s" % (glyph("found"), chrome("New best %d" % round_points)))
             if previous is not None:
                 message += muted(chrome(" · was %d" % previous))
-            gap()
             print(message)
         else:
-            gap()
             print(muted(chrome(
                 "Best %d · fewer turns or more evidence beats it" % previous
             )))

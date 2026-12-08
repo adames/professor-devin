@@ -466,6 +466,32 @@ class ProfessorEngineTests(unittest.TestCase):
                 self.assertEqual(output.getvalue(), "3000.15.14\n")
                 self.assertEqual(status.getvalue(), "running in the drill arena...\n" if tty else "")
 
+    def test_drill_level_up_is_directly_after_pass_outcome(self):
+        self.game.state["xp"] = 45
+        self.game.begin_session(seed=1)
+        drill = {
+            "id": "d-level-up",
+            "prompt": "Show the answer.",
+            "setup": [],
+            "cleanup": [],
+            "kind": "answer",
+            "truth": "printf answer",
+            "explain": "The output matches.",
+        }
+        completed = subprocess.CompletedProcess("printf answer", 0, "answer\n", "")
+        output = io.StringIO()
+        with patch("builtins.input", return_value="answer"):
+            with patch.object(dojo, "run_shell", return_value=completed):
+                with patch.object(dojo.time, "monotonic", side_effect=[0, 0]):
+                    with redirect_stdout(output):
+                        self.assertEqual(self.game.run_drill(drill), (True, False))
+        lines = output.getvalue().splitlines()
+        outcome_index = next(
+            index for index, line in enumerate(lines)
+            if "drill passed: full marks" in line
+        )
+        self.assertIn("level up: promoted to", lines[outcome_index + 1])
+
     def test_command_reveal_displays_confidence(self):
         card = next(
             card for card in self.content["commands"] if card["id"] == "cmd-models-list"
@@ -1023,6 +1049,12 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertIn("well recalled +10 xp", text)
         self.assertIn("l2 freshman", text)
         self.assertLess(text.index("well recalled +10 xp"), text.index("level up"))
+        lines = text.splitlines()
+        outcome_index = next(
+            index for index, line in enumerate(lines)
+            if "well recalled +10 xp" in line
+        )
+        self.assertIn("level up: promoted to", lines[outcome_index + 1])
 
     def test_stats_names_next_rank(self):
         out = io.StringIO()
