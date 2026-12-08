@@ -228,7 +228,7 @@
       "permission_mode",
       "autonomous"
     ],
-    "keyword_pattern": "\\b(?:(?:then|otherwise(?: uses?)?|falls? back to|defaults?(?: is| to| of)?|fall ?back(?: is| to| of)?)\\s*[:=]?\\s*normal|normal (?:by default|(?:is )?(?:the )?(?:default|fall ?back)))\\b",
+    "keyword_pattern": "(?x) \\b (?: (?: falls?\\ back\\ to | defaults?(?:\\ (?:is|to|of))? | fall\\ ?back(?:\\ (?:is|to|of))? ) [\\s:=]+ normal | (?: then | otherwise | by\\ default | (?:if|when)\\ (?:(?:it|permission_mode)\\ (?:is\\ )?)?(?:unset|not\\ (?:set|configured)) | without\\ (?:setting\\ )?(?:an?\\ |the\\ )?(?:it|permission_mode(?:\\ (?:setting|value|override))?|(?:config\\ )?override) ) [\\s,:=]+ (?:(?:it|devin|the\\ cli|the\\ mode)\\ )? (?:(?:uses?|defaults?\\ to|falls?\\ back\\ to|runs?\\ in|is|will\\ (?:use|be))\\ )? normal | (?<!not\\ )(?<!rather\\ than\\ )(?<!instead\\ of\\ ) normal\\ (?: (?:mode\\ )?(?:by\\ default|(?:if|when)\\ (?:(?:it|permission_mode)\\ (?:is\\ )?)?(?:unset|not\\ set)) | (?:is\\ )?(?:the\\ )?(?:default|fall\\ ?back) ) ) \\b",
     "hint": "List all five modes, then say which mode Devin uses if permission_mode is not set.",
     "explain": "Modes: normal, accept-edits, smart, dangerous, autonomous. Without an explicit mode, Devin uses permission_mode from your config, then normal. Autonomous requires --sandbox."
   },

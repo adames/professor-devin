@@ -85,9 +85,20 @@ class GradingTests(unittest.TestCase):
         self.assertFalse(dojo.grade_answer(item, modes + "; uses config permission_mode, then auto"))
         self.assertFalse(dojo.grade_answer(item, modes + "; permission_mode falls back to auto"))
         self.assertFalse(dojo.grade_answer(item, modes + "; permission_mode defaults to auto, not normal"))
+        self.assertFalse(dojo.grade_answer(item, modes + "; if permission_mode is unset, it uses auto"))
+        self.assertFalse(dojo.grade_answer(item, modes + "; permission_mode uses auto rather than normal by default"))
+        self.assertFalse(dojo.grade_answer(item, modes + "; without permission_mode, auto is selected"))
         self.assertTrue(dojo.grade_answer(item, modes + "; uses config permission_mode, then normal"))
         self.assertTrue(dojo.grade_answer(item, modes + "; permission_mode falls back to `normal`"))
         self.assertTrue(dojo.grade_answer(item, modes + "; normal is the default without permission_mode"))
+        self.assertTrue(dojo.grade_answer(
+            item,
+            "normal, accept-edits, smart, dangerous, autonomous. "
+            "It uses permission_mode from config; if unset, it uses normal.",
+        ))
+        self.assertTrue(dojo.grade_answer(item, modes + "; without a permission_mode override, Devin runs in normal"))
+        self.assertTrue(dojo.grade_answer(item, modes + "; uses permission_mode; otherwise, the CLI uses normal"))
+        self.assertTrue(dojo.grade_answer(item, modes + "; Devin uses normal when permission_mode is unset"))
 
     def test_multiple_choice_letter_and_choice_text(self):
         item = {"answers": ["accept-edits"], "keywords": ["accept-edits"]}
