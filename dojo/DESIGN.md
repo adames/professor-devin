@@ -48,8 +48,8 @@ banner lines, summary items) is word-wrapped to W by `say()` with a hanging inde
 under their description column via `say_help`); styles are closed and reopened
 across the break; words are never split. Rules and KVList rows are never wrapped; DataTable rows never wrap
 but their ScoreBar shrinks from 10 cells to 4 as the width tightens and disappears when fewer than 4 fit
-(tables fit from 42 columns up; full bars from 54); footers break only between hints; help excerpts hang under their `path: `
-prefix when ≥ 30 columns remain; simulated/recorded shell output, fix-card error blocks and CLI help stay
+(tables fit from 42 columns up; full bars from 54); footers break only between hints; help excerpts are
+muted without their source prefixes and exact duplicates; simulated/recorded shell output, fix-card error blocks and CLI help stay
 verbatim.
 
 ### Screen model
@@ -65,7 +65,7 @@ standalone command output on the normal screen so it stays after exit.
 | Lesson intro | Return to the normal buffer and start a new section with a lesson heading and rule. | Give every lesson a clear start without deleting prior shell output. |
 | Cards and rounds | Append the question, learner input, and round outcome; never clear between rounds. | Learners can scroll back while studying. |
 | Feedback, hints, and retries | Keep feedback, correct answers, hints and submissions; use brief retry messages rather than redraw the whole question. | Preserve what the learner tried and what helped. |
-| Problem-set evidence and lab output | Append evidence and real output; clear the temporary running status when the lab command finishes. | Preserve what happened rather than the waiting message. |
+| Exam evidence and lab output | Append evidence and real output; clear the temporary running status when the lab command finishes. | Preserve what happened rather than the waiting message. |
 | End-of-lesson summary | Keep it in the normal buffer, including after returning to the menu or exiting. | Make results and review notes available after the lesson. |
 | Temporary prompts | Clear the prompt and reply after Enter for confirmations, marking your own answer, and moving on. Keep the result. | These replies aren't study answers. |
 | Errors, quit, Ctrl-C, and exit | Show errors where they happen. Restore the normal screen on menu exit. Keep lesson output and progress. | Don't hide the learner's work. |
@@ -79,34 +79,53 @@ height; it may not provide scrollback.
 
 Session header (once, at start of `train` and `play`):
 ```
-Professor Devin · play · 6 pop quizzes · 2 labs · 4 pop quizzes · 1 problem set
+Professor Devin · play · 6 pop quizzes · 2 labs · 4 pop quizzes · 1 exam
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  (strong rule, W wide)
 next time: professor-devin play                                  (muted; only when launched from the menu)
 ```
-Train uses `Professor Devin · train · 10 command rounds · 1 problem set`. The muted third line is the exact
+Train uses `Professor Devin · train · 10 command rounds · 1 exam`. The muted third line is the exact
 CLI equivalent of the menu choice.
+
+### Vertical rhythm
+
+Use two blank lines before every round header and before the lesson-notes heading.
+Use one blank line between blocks inside a round; never use zero or two or more.
+Do not add blank lines inside a block. Skip empty blocks without leaving doubled
+gaps. Keep round blocks in this order: header, prompt (`✱` and its content),
+choices, answer box, outcome, reveal facts, help source, explanation and
+confidence, extras.
+
+The answer box is one block: tip, footer, opening hairline, `❭` input,
+in-box re-prompts and hints, and closing hairline. Do not put blank lines
+between any of them. The line after its closing hairline is blank.
 
 Round header:
 ```
 (blank line)
-round 04/13 · pop quiz · hooks            l3 sophomore · 420 xp · x1.75
+(blank line)
+round 04/13 · pop quiz · models & context pebble pup · 12% · 420 xp · x1.75
 ```
 Left part ink, right part muted, right-aligned to W (if it doesn't fit, put the right part on its own line).
-Numbers zero-padded to the width of total rounds. Train headers are the same (`round 03/10 · launch · recall`),
+Numbers zero-padded to the width of total rounds. The topic uses the course's
+display title, not its ID. Train headers are the same (`round 03/10 · sessions · recall`),
 except the hairline under the header is omitted — the answer box provides the rules.
 
-Questions and the answer box: a round question starts with `✱ Professor Devin:`
-(plain ink, question text stays in sentence case). Keep saved tasks and questions as written.
-Then a blank line, a muted `·`-separated footer of key hints (`? hint · skip · quit`,
-`1-4 to choose · ? hint · skip · quit`, ...), a hairline, and the input line
-(`❭ command:`, `❭ choice:`, or `❭ answer:`). The label is muted, and only the
-marker is accented. A closing hairline precedes the outcome. Re-prompts
-inside the box (for example, after an empty answer or a hint) print no new rules.
-The combo shell is exempt: its prompt is `❭ ` + the scenario's own prompt string (content, keep case), with
+Questions and the answer box: a round prompt starts with `✱`
+(plain ink, question text stays in sentence case). Only the home menu and
+orientation questions say `Professor Devin:`; mid-lesson the task speaks for itself. Keep saved tasks and questions as written.
+Put one blank line between the prompt, choices, answer box, outcome, reveal
+facts, help source, explanation/confidence, and extras when those blocks exist.
+The answer box has a muted `·`-separated footer of key hints (`? hint · skip · quit`,
+`1-4 to choose · ? hint · skip · quit`, ...), a hairline, and a bare `❭ ` input
+line with no label; the question and footer already say what to type. Only the
+marker is accented. Re-prompts inside the box (for example, after an empty
+answer or a hint) print no new rules.
+The exam shell prompt is `❭ ` + the scenario's own prompt string (content, keep case), with
 the turn budget, a reminder that you can type `solve` when ready, and a footer printed after the ticket text.
-Drills label the prompt `❭ drill:` and list how to submit (`↵ check work` or `type your answer`),
-run a command in the arena, give up, or quit. The self-grade prompt is
-`❭ Professor Devin: Does your answer mean the same thing? y/n` (muted speech, no rules).
+Drills use the same bare prompt and list how to submit (`↵ check work` or `type your answer`),
+run a command in the arena, give up, or quit. Only long free-text flashcards
+show the muted self-grade prompt `❭ does your answer mean the same thing? y/n`.
+Command cards and other flashcards are judged automatically.
 Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
 
@@ -114,51 +133,76 @@ The plain banner shows the Professor's name in strong text and the two caption
 lines in muted text. The splash uses its own two muted caption lines.
 
 After the banner, show the dim progress line
-(`l1 freshman · 0 xp · 0 cards due today`), the question
+(`pebble pup · 0% · 0 cards due today`, with the overall grade between
+progress and due count when any course is started), the question
 `✱ Professor Devin: What shall we practice today?`, numbered choices, the footer
-`0-4 to choose · ↵ today's class · q quit`, and the `❭ lesson:` prompt.
+`0-4 to choose · ↵ today's class · q quit`, and a bare `❭ ` prompt.
+Courses and study hall show only their heading, options, and footer. The courses
+page gives each course two lines: the title in an 18-character name column and
+a muted blurb on the first; a muted status and mastered-card count on the
+second, indented to the blurb column. The `next` marker stays strong. There is
+no blank line between courses, and wrapped text hangs under the blurb. Typed
+course titles and IDs select the same course.
 Orientation appears first at 0. Today's class at 1 carries the default marker.
-Courses marks the first unfinished topic next. Study hall lists three practice
-formats with no default. Report card shows each course's letter grade and
-number correct, or not started.
+Courses marks the first unfinished course next. Study hall lists three practice
+formats with no default. Report card begins with the equally weighted overall
+grade and shows each course's plus/minus grade and correct/attempt count, or
+not started.
 For a wrong entry, show what to type. Do not redraw the menu.
 If `devin --version` cannot report a version, the plain banner says
 `installed cli version unavailable`; the splash says `Devin CLI not found`.
 
-Setup uses the same banner. Without the splash, the version line starts with
-`first run` or `setup`. Professor Devin asks how familiar you are with the Devin CLI.
-Choose a profile at `❭ profile:`. The footer shows the default and how to cancel.
+The first home menu opens on the splash. Orientation (also `professor-devin setup`)
+is one screen: a three-row books icon (UTF-8 terminals only) sits left of the
+`orientation` heading on the icon's middle row. A strong rule follows, then
+five short lines (two pairs with a blank line between), then
+`✱ Professor Devin: How familiar are you with the Devin CLI?` with the current
+profile marked. The key list is omitted because every round footer already
+shows it. Keep its lines under 33 columns. Footer: `1-2 to choose · ↵ back · q quit`.
 
 Coach tips: on the beginner profile, one muted chrome line `tip  <text>` is printed between the question and
 the footer the first two times a form is seen.
 
 Outcomes:
-- Correct: strong `● well reasoned` (commands) or `● well recalled` (flashcards) + muted `+N xp`.
-- Self-graded: strong `● self-assessed` + muted `+N xp`.
-- Wrong/skip: danger label `not quite`, then `answer  <answer>` and the explanation in ink.
+- Correct: after a blank line, strong `● well reasoned` (commands) or `● well recalled` (flashcards) + muted `+N xp`.
+  When the streak is at least two, append muted `· N in a row`.
+- Long-prose flashcard self-grade: strong `● self-assessed` + muted `+N xp`.
+- Wrong/skip: danger chrome `✕ not quite`, then aligned answer facts. Keep matching
+  help-source lines in their own muted block, with path/line prefixes removed
+  and exact duplicates omitted; follow with explanation and confidence.
 - Drill pass: strong `● drill passed: full marks`; fail/give up: danger `drill not passed`.
 - combo: after each command, command output (content) then muted status line `evidence ●●○ · combo x2 · turns 2/8`
   (SignalDots: ● per key evidence found, ○ per remaining). `[sim]`/`[rec]` provenance tag muted, appended to output from
   simulated/recorded commands (add `[rec]`; today only `[sim]` shows).
 - Evidence answer wrong: danger `evidence doesn't support that answer` + muted `-20 xp`; right: strong `● evidence understood`.
-- Level up: strong `● level up: promoted to l4 sophomore`, after the outcome (after the reveal for problem sets).
+- Exam score: before awarding XP, a new personal best is strong `● new best <N>` with optional muted `· was <M>`; a lower or tied score is muted `best <N> · fewer turns or more evidence beats it`.
+- Level up: strong `● level up: river developer` plus muted ` · 41%`, only when a round crosses into a new band, after the outcome (after the reveal for exams).
 
-Problem set intro: `✱ ` + strong chrome label `problem set` + ` · <title>` (title is content), strong
+Exam reveal order is outcomes (`● evidence understood`, `● next step accepted`,
+or `✕ not quite`), aligned facts (`what the evidence shows`, `recommended next
+step`, `optimal chain`), explanation and confidence, then extras (evidence dots,
+best score, and level up).
+
+Exam intro: `✱ ` + strong chrome label `exam` + ` · <title>` (title is content), strong
 rule, then the brief, the turn limit, and a muted footer explaining
 `problem`, `hint (-10 xp)`, `solve`, and `quit`. Professor Devin asks
-“What does the evidence tell you?” and “What would you do next?” Each is
-followed by the specific question, numbered choices, a
-`1-4 to choose or type the answer` footer, and the `❭ ` answer box.
+“What does the evidence tell you?” with its numbered choices and a
+`1-4 to choose or type the answer` footer. “What would you do next?” asks
+the specific typed command, with a `type the command` footer and a bare
+`❭ ` answer box. An empty reply prints `type a command` and prompts again.
+A wrong command prints danger chrome `✕ not quite` before the reveal. The reveal
+shows aligned answer facts, then matching muted help-source lines without their
+source prefixes or exact duplicates, then explanation and confidence.
 
 Summary and stats (app data surfaces):
 - section title strong chrome (`lesson notes`, `stats`), strong rule `━` under it.
-- KVList: keys muted chrome left-aligned to a fixed width (14), values ink; numbers right-aligned in a fixed width
-  (tabular): e.g. `xp gained        390`, `accuracy       7/13  53.8%`.
-- DataTable for per-topic accuracy: thead `topic  right  seen  acc  ` (muted chrome), strong rule under thead, rows with
-  right-aligned numbers and a 10-cell ScoreBar for acc. Sorted by topic.
-- weakest topics, missed items (`○ <question>` then indented `<answer>`), due tomorrow, best combo, leitner boxes
+- Lesson facts align keys to the longest visible key plus two columns; values
+  wrap under the value column. Summary keys are muted chrome and values stay ink.
+- DataTable for per-course accuracy: thead `course  right  seen  acc  ` (muted chrome), strong rule under thead, rows with
+  right-aligned numbers and a 10-cell ScoreBar for acc. In course order, using display titles.
+- weakest courses, missed items (`○ <question>` then aligned answer facts), due tomorrow, best combo, leitner boxes
   (stats: `box 1  box 2 ...` as a DataTable header with counts).
-- level progress in stats: `l3 sophomore` + ScoreBar of progress to next level + muted `420/450 xp`, followed by a muted `next: l4 sophomore in 30 xp` line.
+- level progress in stats: strong `shallows intern` + ScoreBar of progress within the current band + muted `41% · next: boulder engineer at 60%`; at the top band, show only the percent. Add an `overall grade` row, with `not graded` when no course is started; keep XP as its own row.
 
 ## Mascot
 

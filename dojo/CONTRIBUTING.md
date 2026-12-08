@@ -15,7 +15,7 @@ the docs don't list the command yet. `content/help/slash.txt` lists the
 allowed slash commands and their source lines. I don't add a slash command
 that isn't in that file.
 
-For the `shell` category, I use `../GUIDE.md`. I keep the line number in each
+For shell-answer cards, I use `../GUIDE.md`. I keep the line number in each
 card's source so the test can check the quoted line.
 
 `content/support/SOURCES.md` lists support facts from real repro sessions.
@@ -40,12 +40,12 @@ Follow `DESIGN.md` for every screen.
 - Devin command cards are in `content/commands.json`.
 - Flashcards load from the sorted `content/cards*.json` files and
   `../cards.tsv`.
-- Problem sets load from the sorted `content/scenarios*.json` files.
+- Exams load from the sorted `content/scenarios*.json` files.
 - Live drills load from `content/drills.json`.
 
-Support-derived content lives in `content/commands.json`, `content/cards.support.json`,
+Support-derived content lives in `content/commands.json`, `content/cards.json`,
 and `content/scenarios.json`. The loader reads all matching flashcard and
-problem-set files. The optional `tags`, `source`, and `confidence` fields
+exam files. The optional `tags`, `source`, and `confidence` fields
 are accepted on every card type.
 The captured CLI version is in `content/help/VERSION`.
 
@@ -54,9 +54,8 @@ The captured CLI version is in `content/help/VERSION`.
 A command card has these fields:
 
 - `id`: unique name for the card.
-- `category`: one of `launch`, `sessions`, `auth`, `config-rules`, `skills`,
-  `mcp`, `plugins`, `models`, `cloud`, `maintenance`, `slash`,
-  or `shell`.
+- `category` and `topic`: the same course ID: `start`, `sessions`, `modes`,
+  `models`, or `account`. Use the approved card-to-course mapping.
 - `tier`: 1, 2, or 3.
 - `task`: a concrete goal in plain English. Don't put the answer flag,
   subcommand, or command path in the task. Tasks must be unique. If two cards
@@ -84,7 +83,8 @@ Here is a command-card example. Change its ID and task before adding a copy:
 ```json
 {
   "id": "example-version-card",
-  "category": "maintenance",
+  "category": "account",
+  "topic": "account",
   "tier": 1,
   "task": "You need to confirm which Devin release is installed.",
   "answers": ["devin --version"],
@@ -99,28 +99,23 @@ Here is a command-card example. Change its ID and task before adding a copy:
 
 ### Difficulty and which commands to teach
 
-The command deck is a curated core for Devin CLI 3000.16.16: 101 cards across
-12 categories. It is not meant to list every command or flag, and a new flag
-does not need a card just because it exists. Add one when it teaches a useful
-workflow, recurring decision, or likely mistake that fits the course.
+The command deck is a curated core for Devin CLI 3000.16.16: 33 cards across
+five courses: `start` (5), `sessions` (7), `modes` (8), `models` (7), and
+`account` (6). Their display titles are `start`, `sessions`, `modes & plans`,
+`models & context`, and `repo & account`, in that order. It covers what a
+regular user runs most days. Leave out admin
+work, integrations (MCP, plugins), one-time setup, and debugging, and don't
+add a card just because a flag exists.
 
-Tier 1 covers starting and resuming sessions, printing a response, common
-authentication and diagnostics, MCP setup, rules and skills, cloud access,
-and a small set of slash commands. Tier 2 adds useful secondary workflows,
-including the shared daemon and common plugin or slash operations. Tier 3 is
-reserved for the few advanced cases that round out the curated core.
+Tier 1 covers starting and resuming sessions, printing a response, login,
+rules and skills, models, updates, and the slash commands people reach for
+first. Tier 2 adds the rest of the everyday slash commands and cloud.
 
 Tests check every answer against captured help, the selected core workflows,
-card-source citations, and curated category coverage. They do not require a
-card for every help-listed flag or path. Keep fix cards for useful traps such
-as print-mode option ordering, workspace trust, misspelled flags, and an MCP
-server with a missing name. Every corrected answer must parse, and its broken
+card-source citations, and curated course coverage. They do not require a
+card for every help-listed flag or path. Keep fix cards for common mistakes such as
+a misspelled flag. Every corrected answer must parse, and its broken
 command must not match the answer.
-
-The `shell` category is for the focused diagnostic examples in `../GUIDE.md`:
-log lookup and search, doctor and config JSON, Devin process lookup, login-shell
-PATH checks, endpoint connectivity, and `type -a devin`. I keep each answer
-tied to its cited GUIDE line; I don't add a command that the guide doesn't show.
 
 ### How command answers are checked
 
@@ -139,28 +134,29 @@ match, and positional arguments must stay in order. Placeholders match one
 token. For example, `-p --respect-workspace-trust false "x"` is not the same
 as `--respect-workspace-trust=false -p <prompt>`.
 
-When an answer is wrong, the game points out unknown subcommands or flags,
-suggests close matches, and reports missing options, extra options, or the
-wrong number of positional arguments. It then shows the canonical answer and
-the matching help line from its source file, the explanation, and the
-self-grade prompt. Slash commands are checked against the command word in
-`slash.txt`, with arguments compared as tokens. Shell answers use normalized
-exact matching.
+When a command-card answer is wrong, the game points out unknown subcommands
+or flags, suggests close matches, and reports missing options, extra options,
+or the wrong number of positional arguments. It then shows the canonical
+answer, matching help line, and explanation; the miss remains wrong. Only
+flashcards with long free-text answers offer the self-grade prompt, which can
+count an equivalent answer as correct and halves XP. Slash commands are
+checked against the command word in `slash.txt`, with arguments compared as
+tokens. Shell answers use normalized exact matching.
 
 ## Training flow
 
 In a terminal, a bare `professor-devin` opens the home menu. Today's class
-is 10 command rounds and one problem set (piped runs skip the menu and
-start that session directly). I can also run `professor-devin train [CATEGORY ...] --rounds N --tier 1|2|3
+is 10 command rounds and one exam (piped runs skip the menu and
+start that session directly). I can also run `professor-devin train [COURSE ...] --rounds N --tier 1|2|3
 --seed N`. A tier limit includes every lower tier. A fixed seed makes a run
-repeatable. An unknown category prints the valid category names.
+repeatable. An unknown course prints the valid course IDs.
 
-`professor-devin categories` shows each category's card count, seen count,
+`professor-devin categories` shows each course's card count, seen count,
 mastered count, due count, and mastery bar. `professor-devin stats` shows my
 overall progress, `professor-devin list` shows cards and Leitner boxes, and
 `professor-devin reset --yes` clears saved progress.
 
-New cards are introduced from the lowest tier first, then by category in
+New cards are introduced from the lowest tier first, then by course in
 round-robin order. A session introduces at most five new cards. The existing
 overflow rule stays in place.
 
@@ -173,15 +169,15 @@ box, a numbered level for how well I know an item:
 - Fix cards always show the broken command and error.
 
 Choices are shuffled. Recognition choices come from other write-card tasks,
-prefer the same category, and never use fix cards, help subcommands, duplicates,
+prefer the same course, and never use fix cards, help subcommands, duplicates,
 or the correct task.
 
 The game gives 5 XP for recognition, 10 for fill-in, and 15 for recall or fix.
-Using a hint or self-grading halves that round's command XP. XP also uses the
-same global streak multiplier as the mixed game. The training summary includes
-category accuracy and the number of new cards coming up next.
+Using a hint halves that round's command XP. XP also uses the same global
+streak multiplier as the mixed game. The training summary includes
+course accuracy and the number of new cards coming up next.
 
-## Pop quizzes and problem sets
+## Pop quizzes and exams
 
 Here is a flashcard example. Support flashcards can include a source key from
 `content/support/SOURCES.md`:
@@ -189,7 +185,7 @@ Here is a flashcard example. Support flashcards can include a source key from
 ```json
 {
   "id": "example-flash-card",
-  "topic": "launch",
+  "topic": "start",
   "q": "Which command prints the installed CLI version?",
   "answers": ["devin --version"],
   "keywords": ["--version"],
@@ -205,12 +201,12 @@ Flashcards need `id`, `topic`, `q`, `answers`, `keywords`, `hint`, and
 of them. I keep facts from the TSV cards as they are and add new cards only
 from approved sources.
 
-Here is a problem-set example. Replace the sample ID before saving it:
+Here is an exam example. Replace the sample ID before saving it:
 
 ```json
 {
   "id": "example-ticket",
-  "topic": "debug",
+  "topic": "account",
   "title": "A version check",
   "ticket": "You need to check which CLI release is installed.",
   "prompt": "dev@laptop ~/app$ ",
@@ -231,9 +227,8 @@ Here is a problem-set example. Replace the sample ID before saving it:
     "answer": 0
   },
   "fix": {
-    "q": "What should they do first?",
-    "choices": ["Read the version", "Restart the monitor", "Change the wallpaper", "Replace the mouse"],
-    "answer": 0
+    "q": "What command checks the installed version?",
+    "answers": ["devin --version"]
   },
   "optimal": ["devin --version"],
   "explain": "The version output identifies the installed CLI release.",
@@ -242,14 +237,15 @@ Here is a problem-set example. Replace the sample ID before saving it:
 }
 ```
 
-Tickets need a topic, problem report, prompt, turn limit, command matches,
-unknown-command output, four choices for both questions, an optimal command
-chain, and an explanation. Each command has its own ID, match patterns, output,
+Exams need a topic, problem report, prompt, turn limit, command matches,
+unknown-command output, four choices and an answer index for `root_cause`,
+typed Devin command answers for `fix`, an optimal command chain, and an
+explanation. Each command has its own ID, match patterns, output,
 evidence flag, and `recorded` or `simulated` label. The item's `source` names
 one or more support-source keys, separated by comma and space. Every key must
 exist in `SOURCES.md`.
 
-The problem set uses a small shell simulator. It matches commands without
+The exam uses a small shell simulator. It matches commands without
 case sensitivity, tags recorded or simulated output, and tracks new evidence.
 An unmatched known command gets the scenario's unknown output. An unknown
 command gets a shell-style error; a `PS ` prompt uses PowerShell's error form.
@@ -264,7 +260,7 @@ requeued once later in that session.
 ## Mixed game, state, and checks
 
 `professor-devin play` starts with six pop-quiz rounds, two labs, four more
-pop-quiz rounds, then one problem set. If no item is eligible for a planned
+pop-quiz rounds, then one exam. If no item is eligible for a planned
 round, the game falls back to a pop quiz.
 
 `play --mode flash`, `play --mode drill`, and `play --mode combo` choose one
@@ -285,7 +281,7 @@ I keep review captures in `transcripts/`:
 - `prof-train.txt`: a seeded run with right, wrong, skipped, and hinted
   answers, plus a misspelled flag and option-order trap.
 - `prof-forms.txt`: recognize, fill-in, recall, and fix forms.
-- `prof-categories.txt`: the category table.
+- `prof-categories.txt`: the course table.
 - `prof-color.ansi`: a four-round terminal color capture.
 - `prof-deck.txt`: the command cards in a format that's easy to review.
 - `render/prof-light.html` and `render/prof-dark.html`: HTML renders of

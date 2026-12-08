@@ -1,48 +1,167 @@
-Professor Devin · train · 3 command rounds · 1 problem set
+Professor Devin · train · 3 command rounds · 2 pop quizzes · 1 exam
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-round 1/4 · launch · recall                                     l1 freshman · 0 xp · x1.00
 
-✱ Professor Devin: You need to reopen the latest conversation from this directory.
+round 1/6 · sessions · recall                               pebble pup · 4% · 0 xp · x1.00
+
+✱ You need to reopen the latest conversation from this directory.
 
 ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ command: devin -c
+❭ devin -c
 ──────────────────────────────────────────────────────────────────────────────────────────
+
 ● well reasoned +15 xp
 
-round 2/4 · launch · fill in                                   l1 freshman · 15 xp · x1.25
 
-✱ Professor Devin: You want the opus model for your next Devin session.
-  devin ___ opus
+round 2/6 · sessions · fill in                             pebble pup · 4% · 15 xp · x1.25
+
+✱ You know the session ID of the conversation you need to reopen.
+  devin ___ <session>
 
 type the missing part or the whole command · ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ command:
+❭
 enter an answer, or type skip to move on
-❭ command: --model
+❭ -r
 ──────────────────────────────────────────────────────────────────────────────────────────
-● well reasoned +12 xp
 
-round 3/4 · launch · recognize                                 l1 freshman · 27 xp · x1.50
+● well reasoned +12 xp · 2 in a row
 
-✱ Professor Devin: What would you expect this command to do?
-  devin -p <prompt>
 
-  1 You need tool processes isolated by the platform sandbox.
-  2 Start a session in Normal permission mode, even if your config sets a different mode.
-  3 You need one prompt answered without starting an interactive session.
-  4 You need to begin a new interactive Devin session.
+round 3/6 · sessions · recognize                           pebble pup · 4% · 27 xp · x1.50
+
+✱ What would you expect this command to do?
+  devin list
+
+  1 You need a new session to run through Devin Cloud rather than the local agent.
+  2 You know the session ID of the conversation you need to reopen.
+  3 You need to review recent sessions in the current directory with the interactive
+    session monitor.
+  4 You need to reopen the latest conversation from this directory.
 
 1-4 to choose · ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ choice: 2
+❭ 2
 ──────────────────────────────────────────────────────────────────────────────────────────
-not quite
-answer  You need one prompt answered without starting an interactive session.
-command  devin -p <prompt>
-content/help/devin.txt: Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]
-content/help/devin.txt: -p, --print [<PROMPT>]
--p, --print [<PROMPT>]
-Use it when you need a single response rather than an interactive session.
-❭ Professor Devin: Does your answer mean the same thing? y/n
+
+✕ not quite
+
+answer   You need to review recent sessions in the current directory with the interactive
+         session monitor.
+command  devin list
+
+Usage: devin list [OPTIONS]
+
+list       List sessions in the current directory [aliases: ls]
+Use it when you want to browse recent sessions in the interactive monitor.
+
+
+round 4/6 · pop quiz · sessions                            pebble pup · 4% · 27 xp · x1.00
+
+✱ Continue the most recent session in the current dir
+
+? hint · skip · quit
+──────────────────────────────────────────────────────────────────────────────────────────
+❭ devin -c
+──────────────────────────────────────────────────────────────────────────────────────────
+
+● well recalled +10 xp
+
+
+round 5/6 · pop quiz · sessions                            pebble pup · 5% · 37 xp · x1.25
+
+✱ Open the session monitor or resume a known session
+
+? hint · skip · quit
+──────────────────────────────────────────────────────────────────────────────────────────
+❭ devin -r
+──────────────────────────────────────────────────────────────────────────────────────────
+
+● well recalled +12 xp · 2 in a row
+
+
+round 6/6 · exam · sessions                                pebble pup · 7% · 49 xp · x1.50
+
+✱ exam · Pick up yesterday’s review
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+You’re back in the capstone repo. Yesterday Devin reviewed your checkout changes, but you
+ran a newer session about release notes this morning. Find the review conversation and
+reopen it without starting over.
+
+you have 6 investigation turns. type solve when you're ready.
+
+type a shell command · problem shows the brief again · hint (-10 xp)
+solve starts the questions · quit
+──────────────────────────────────────────────────────────────────────────────────────────
+❭ dev@laptop ~/capstone$ devin list --format csv
+id,short_id,working_directory,last_activity_at,last_activity_ago,title
+6f5c4397-f028-431a-948f-f67bf4a95325,6f5c4397,/home/dev/capstone,2026-12-08T09:00:00Z,2h ago,Release notes
+09c29269-2be4-45ab-9155-712ceddfc3b1,09c29269,/home/dev/capstone,2026-12-07T15:00:00Z,20h ago,Checkout review [sim]
+evidence ●○ · combo x1 · turns 1/6
+❭ dev@laptop ~/capstone$ devin --help
+-c, --continue             Continue the most recent conversation
+-r, --resume [<SESSION_ID>] Resume a conversation; omit the ID to select interactively. [sim]
+evidence ●● · combo x2 · turns 2/6
+❭ dev@laptop ~/capstone$ solve
+──────────────────────────────────────────────────────────────────────────────────────────
+
+✱ What does the evidence tell you?
+Which conversation should you target?
+
+  1 The newer release-notes session, because -c always picks yesterday’s work.
+  2 The checkout-review session, identified by its ID rather than recency.
+  3 A new conversation, because saved conversations cannot be reopened.
+  4 Either session; Devin merges conversations in the same repo.
+
+1-4 to choose or type the answer
+──────────────────────────────────────────────────────────────────────────────────────────
+❭ 2
+──────────────────────────────────────────────────────────────────────────────────────────
+
+✱ What would you do next?
+Reopen that exact conversation without a picker. What do you run?
+
+type the command
+──────────────────────────────────────────────────────────────────────────────────────────
+❭ devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1
+──────────────────────────────────────────────────────────────────────────────────────────
+
+● evidence understood
+● next step accepted +25 xp
+
+what the evidence shows  The checkout-review session, identified by its ID rather than
+                         recency.
+recommended next step    devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1
+optimal chain            devin list --format csv -> devin --help
+
+Continue picks the most recent conversation; resume with a specific ID lets you pick up
+older work.
+
+evidence ●●
+● new best 230
+
+
+lesson notes
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+xp gained  394
+accuracy   5/6  83.3%
+
+course performance
+course             correct  seen acc  accuracy
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+sessions                 2     3  66.7%  ━━━━━━━───
+
+weakest courses  sessions
+
+missed items
+
+○ You need to review recent sessions in the current directory with the interactive session
+  monitor.
+
+answer  devin list
+
+items due tomorrow  3
+best combo          x2
+
+next up: 1 new tier-1 cards in sessions

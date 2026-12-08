@@ -1,14 +1,23 @@
 # Professor Devin game spec
 
 Professor Devin is a terminal game for learning the Devin CLI. Command
-rounds, pop quizzes (flashcards), labs (live drills), and problem sets share points and progress.
+rounds, pop quizzes (flashcards), labs (live drills), and exams share points and progress.
 
-Command practice uses Devin CLI 3000.16.16. It has 101
-command cards in 12 categories: launch, sessions, auth, config-rules, skills, mcp,
-plugins, models, cloud, maintenance, slash, and shell. The flashcard pool has
-71 cards, including support cards; there are 11 problem sets and 13 live
-drills. The cards cover the main commands, not every flag. Tickets can show
-problems from older releases.
+Command practice uses Devin CLI 3000.16.16. It has 33 command cards in five
+ordered courses:
+
+| ID | Display title | Command cards | Focus |
+| --- | --- | ---: | --- |
+| `start` | start | 5 | open Devin, ask once, find help |
+| `sessions` | sessions | 7 | come back to earlier work |
+| `modes` | modes & plans | 8 | ask, plan, switch modes, undo |
+| `models` | models & context | 7 | pick models, watch usage and context |
+| `account` | repo & account | 6 | sign in, update, check rules and skills |
+
+The flashcard pool has 20 cards; there are 3 exams and 4 live drills. Command
+cards, flashcards, drills, and exams use one of those course IDs as their
+topic. The deck covers what a regular user runs day to day. Admin work,
+integrations, one-time setup, and debugging stay out.
 
 The engine is one standard-library Python 3.8+ file: `dojo.py`. It runs on
 macOS and Linux; Windows support is best-effort. For styling and the
@@ -42,8 +51,9 @@ Progress is stored in `$PROFESSOR_HOME`, then `$DOJO_HOME`, then
 `~/.professor-devin/`. The state is in `state.json`; live-drill work areas are
 under `arena/<drill-id>/`.
 
-State loading preserves item IDs that are no longer in the active deck, so
-history for a removed category such as `integration` remains readable.
+State loading preserves item IDs that are no longer in the active deck.
+When an existing item remains in the content, stats use its current course
+instead of an older saved topic such as `slash`.
 
 ### What the code does
 
@@ -61,7 +71,7 @@ history for a removed category such as `integration` remains readable.
 ```text
 professor-devin
 professor-devin menu
-professor-devin train [CATEGORY ...] [--rounds N] [--tier 1|2|3] [--seed N]
+professor-devin train [COURSE ...] [--rounds N] [--tier 1|2|3] [--seed N]
 professor-devin categories
 professor-devin play [--mode flash|drill|combo] [--topic REGEX] [--rounds N]
                      [--seed N] [--no-live] [--allow-credits]
@@ -79,47 +89,49 @@ A one-line installer, `get.sh` at the repo root, clones the repo to
 `curl | bash`.
 
 Running without a command opens the menu when input and output are both
-terminals. Otherwise it starts 10 command rounds and one problem set.
+terminals. Otherwise it starts 10 command rounds and one exam.
 The menu offers 0 orientation, 1 today's class (the Enter default), 2 courses,
-3 study hall, and 4 report card. Study hall offers a pop quiz, problem set, or
-lab. Courses shows topics in a suggested order. A course is done when all its
+3 study hall, and 4 report card. Study hall offers a pop quiz, exam, or
+lab. Courses shows the five titled courses in order. A course is done when all its
 command cards are in box 4 or 5; the first unfinished course is marked next.
-The report card shows the next course, cards due, and grades based on correct
-command answers divided by attempts (A at 90%, B at 80%, C at 70%, D at 60%,
-F below 60%, or not started before any attempts). Each practice mode shows how to start
-it from the command line (`next time: professor-devin train`). `train` can
-limit the categories, number of rounds, highest tier, and random seed. `play`
-keeps the mixed flashcard, drill, and ticket game. Unknown categories produce
-an error listing valid categories and a likely correction when one exists.
-The first home or setup screen of a launch can show a 74×22 splash of
+The report card shows the next course, cards due, an equally weighted overall
+grade for started courses, and each course's plus/minus grade. Course accuracy
+uses saved correct/seen counts across commands, flashcards, exams, and drills;
+rows show correct/attempt counts or not started. Each practice mode shows how
+to start it from the command line (`next time: professor-devin train`). `train` can
+limit the courses, number of command rounds, highest tier, and random seed.
+`play` keeps the mixed flashcard, drill, and ticket game. An unknown course
+prints the valid course IDs and a likely correction when one exists.
+The first home screen of a launch can show a 74×22 splash of
 Cognition's Devin otter with its laptop and books. It appears only on UTF-8
 terminals with screen effects and enough room for the whole page and prompt.
 The splash replaces the plain title and has a centered tagline and version
 line below it. Otherwise, and on all subsequent menus, use a text-only banner.
 If the text-only page doesn't fit or screen effects aren't supported, print
 the menu in the normal buffer.
-Courses accepts numbers and topic names; invalid input stays on the
-same screen and a suggestion is never selected automatically. An empty
-topic entry returns to the home menu. `--help` and `help [COMMAND]` print
+Courses accepts numbers, course IDs, and displayed titles; invalid input stays
+on the same screen and a suggestion is never selected automatically. An empty
+course entry returns to the home menu. `--help` and `help [COMMAND]` print
 clap-style help; `-V`/`--version` prints the game and content versions.
 
 On supported terminals, menu views open a fresh alternate-screen page when
 there is enough room to show the whole page. The normal terminal buffer is
 restored when leaving a menu view. Lessons use that buffer from their intro
 through their summary, retaining answers, feedback, hints and evidence for
-scrollback. Continue, confirmation, and self-assessment prompts disappear on
-submission; the result stays. Piped output, `NO_COLOR`, `TERM=dumb`, narrow
+scrollback. Continue, confirmation, and long-prose flashcard self-grade prompts
+disappear on submission; the result stays. Piped output, `NO_COLOR`, `TERM=dumb`, narrow
 terminals, and legacy Windows consoles stay append-only. Standalone stats
 and help stay in the normal buffer for reading or piping.
 
-## Profiles and the first-run wizard
+## Profiles
 
 `state.json` carries `profile` (`beginner`, `veteran`, or absent) and
-`tips_seen` (how often each tip has appeared). On the first home menu,
-*new to it* saves `beginner` and *already using it* saves `veteran`.
-Run `professor-devin setup` to choose again. Commands that don't open the
-menu skip this step. Standalone setup saves and shows the next command.
-On first run, beginners see a short guide before the home menu.
+`tips_seen` (how often each tip has appeared). The first home menu saves
+`beginner` and opens straight to the splash; there is no setup step.
+Orientation (menu 0) explains a round in a few short lines and asks how
+familiar you are with the Devin CLI: *new to it* saves `beginner` and
+*already using it* saves `veteran`; Enter goes back without changing it.
+`professor-devin setup` shows the same page, saves, and shows the next command.
 
 On the veteran profile every write card asks for the full command (`recall`)
 regardless of its Leitner box; fix cards still ask for the fix. On the
@@ -134,7 +146,7 @@ gracefully and saves progress. Ctrl-C also saves and exits cleanly.
 
 Colors use ANSI only when stdout is a terminal and `NO_COLOR` is unset, or
 always when `FORCE_COLOR` is set to a value other than `0`. Each round opens
-with a counter header (`round 03/10 · launch · recall`), asks its question
+with a counter header (`round 03/10 · sessions · recall`), asks its question
 with a `✱` marker, and takes the answer on a `❭ ` line between hairlines.
 The layout follows the terminal width (20–120 columns, 72 when piped, one
 column less on the legacy Windows console) and prose wraps inside it. Styling: see `DESIGN.md`.
@@ -177,35 +189,52 @@ often you saw and got each item right, and when you last saw it.
 
 The streak counts correct rounds in a row. The multiplier is
 `min(1 + 0.25 * streak, 3.0)`. A wrong round resets it to zero.
+Success outcomes append muted `· N in a row` when the streak is at least two.
 
 - Flashcards give 10 XP for an exact or automatic correct answer, 5 XP when a
-  hint was used or the player self-grades.
+  hint was used or the player self-grades a long prose answer.
 - Live drills give 25 XP plus a speed bonus:
   `max(0, 15 - elapsed_seconds // 20)`.
-- Problem sets start at 50 XP, add 10 for each evidence command and 5 for each
+- Exams start at 50 XP, add 10 for each evidence command and 5 for each
   unused turn, then use the best combo multiplier. A wrong evidence answer
   costs 20 XP, down to zero; a correct next step adds 25 XP.
 - Command cards give 5 XP for recognize, 10 for fill-in, and 15 for recall or
-  fix. A hint or self-grade halves that command round's XP.
+  fix. A hint halves that command round's XP.
 
-The global streak multiplier applies to round XP. Level is
-`floor(sqrt(xp / 50)) + 1`. Titles are freshman (1–2), sophomore (3–4),
-junior (5–6), senior (7–8), graduate (9), and professor (10+). When a round
-raises the level, the game prints a notice after the outcome (after the
-reveal for problem sets). `stats` shows the next level and the XP still needed.
-A daily streak counts consecutive days with
-at least one session.
+The global streak multiplier applies to round XP. XP does not set the level.
+Curriculum progress is the share of command cards, flashcards, and exams
+answered correctly at least once; platform-dependent drills do not count.
+The level bands begin at 0% Pebble pup, 20% Shallows intern, 40% River
+developer, 60% Boulder engineer, 80% Bedrock architect, and 95% Deep-sea CTO.
+A level-up notice appears only when a round crosses into a new band, after its
+outcome (after the reveal for exams). Stats shows progress within the current
+band and the next threshold.
 
-The `lesson notes` summary shows XP earned, overall and topic scores, the weakest topics,
+Course accuracy is saved correct/seen across command cards, flashcards, exams,
+and drills. The overall grade averages the percentages of started courses with
+equal weight, then applies these floors: A+ 97%, A 93%, A- 90%, B+ 87%, B 83%,
+B- 80%, C+ 77%, C 73%, C- 70%, D+ 67%, D 63%, D- 60%, and F below 60%. With no
+started courses, there is no overall grade.
+A daily streak counts consecutive days with at least one session.
+
+The `lesson notes` summary shows XP earned, overall and course scores, the weakest courses,
 missed items, items due tomorrow, and the best combo. Training summaries also
-show category performance and the next new cards, or note that only reviews
+show course performance and the next new cards, or note that only reviews
 remain. When nothing was graded, lesson notes say so instead of reporting an
 accuracy of zero. Fresh stats suggest a first lesson.
 
+Today's class (`train` without a course) remains 10 command rounds followed by
+one exam. A single-course lesson runs that course's command rounds, then up to
+two of its pop quizzes (due or unseen cards are preferred), then one of its
+exams if any are assigned. It never falls back to an exam from another course.
+The round total and session header include only the activity types that run;
+`--rounds` controls command rounds, capped by the course's card count.
+
 ## Command-card training
 
-Each card has an ID, topic, difficulty, task, answers, hint, explanation,
-and a `write` or `fix` type. The task gives a goal but not the answer.
+Each card has an ID, course-valued `category` and `topic`, difficulty, task,
+answers, hint, explanation, and a `write` or `fix` type. The task gives a goal
+but not the answer.
 The game checks Devin commands against its saved help. For shell commands it
 compares cleaned-up text. For slash commands it checks the name and arguments.
 
@@ -218,8 +247,8 @@ The card's review box sets the question type:
 - A fix card always shows a broken command and its error.
 
 Recognition distractors come from other write cards, preferably in the same
-category. They are unique and never include the correct task, a fix card, or a
-help subcommand. New cards are introduced by tier, then category round-robin,
+course. They are unique and never include the correct task, a fix card, or a
+help subcommand. New cards are introduced by tier, then course round-robin,
 with a limit of five per session.
 
 The Devin parser reads subcommands from captured `Commands:` help sections and
@@ -232,16 +261,16 @@ and positionals stay in order. Placeholders match one token.
 
 For a wrong answer, the game reports unknown subcommands or flags, suggestions,
 missing or extra flags, and positional-count errors before showing the answer.
-It then shows the matching help lines and asks whether to count the answer as
-correct. A fix card's broken command must not match its corrected answer.
+Matching help-source lines appear muted without their file/line prefixes; exact
+duplicate lines are shown once. Wrong command-card answers remain wrong. A fix
+card's broken command must not match its corrected answer.
 
 ## Flashcards
 
 A flashcard needs `id`, `topic`, `q`, `answers`, `keywords`, `hint`, and
 `explain`. It can include four `choices`; the first correct answer must be one
-of those choices. Topics are `launch`, `sessions`, `auth`, `config`,
-`permissions`, `modes`, `slash`, `cloud`, `hooks`, `rules`, `skills`, `mcp`,
-`logs`, `debug`, `acp`, and `general-cli`.
+of those choices. Topics are the course IDs `start`, `sessions`, `modes`,
+`models`, and `account`.
 
 The game lowercases answers, removes quotes and backticks, and collapses
 whitespace. An answer is correct if it matches a saved answer or contains all
@@ -251,11 +280,13 @@ number, letter, or full text. If the exact answer is also a choice number,
 the exact answer wins.
 
 Empty command and flashcard answers prompt again without grading. Type `?`
-once to see a hint. A wrong answer reveals the answer and explanation
-and asks whether to count it as correct. `skip` reveals the same information
-without asking for self-grading. If the explanation is identical to the
-answer, it appears only once. Confidence is shown when the item has it.
-Command-card and ticket reveals also show confidence when the item has it.
+once to see a hint. A wrong answer reveals the answer and explanation.
+Command-card answers, multiple-choice flashcards, and short command flashcards
+are judged automatically and remain wrong. Only long free-text flashcards ask
+whether to count a wrong answer as correct; accepting halves the XP. `skip`
+reveals the same information without asking for self-grading. If the explanation
+is identical to the answer, it appears only once. Confidence is shown when the
+item has it. Command-card and ticket reveals also show confidence when the item has it.
 
 Keep the original TSV facts. Use approved sources for new cards, including
 questions about which settings win and how modes are ordered.
@@ -281,20 +312,20 @@ missing, required auth reports `Not logged in`, it may use credits and
 including after Ctrl-C. Truth and check commands must not require `jq`; use
 Python for JSON checks.
 
-The current drill set covers CLI version, newest log, doctor checks, auth
-status, project skills, rules, hooks, local deny rules, MCP setup, session
-counts, log searches, invalid JSON, and print mode. Each drill must be checked
+The current drill set covers CLI version, auth status, project skills, and
+project rules. Each drill must be checked
 against the installed CLI. If its
 described behavior isn't true, fix or remove it and record why.
 
-## Problem sets
+## Exams
 
-A problem set has an ID, topic, title, situation, shell prompt, turn limit,
+An exam has an ID, topic, title, situation, shell prompt, turn limit,
 command patterns, unknown-command output, two questions, an optimal command
 chain, and an explanation. The evidence question still uses the
-`root_cause` key and the next-step question uses `fix`. Each question has
-four choices and a zero-based answer index. Sets can teach a workflow as
-well as diagnose an error.
+`root_cause` key and has four choices and a zero-based answer index. The
+`fix` question has a non-empty `answers` list of Devin commands; the player
+types a command instead of choosing from a list. Sets can teach a workflow
+as well as diagnose an error.
 
 The ticket shell matches the first command entry whose case-insensitive
 regular expression fully matches the whitespace-normalized command. Each
@@ -319,10 +350,17 @@ command doesn't cost a turn. `problem` reprints the brief. `hint` reveals the ne
 optimal command and costs 10 XP. `solve` ends shell work; `quit` ends the
 session. Running out of turns forces the player to solve.
 
-After solving, the game shows what the evidence means, the recommended next
-step, the best commands, the explanation, and evidence found. A correct
-evidence answer marks the set correct for spaced repetition. A correct
-next step adds its XP bonus.
+After solving, the game shows outcome lines, then facts for what the evidence
+means, the recommended next step, and the optimal command chain. Explanation
+and confidence follow, then evidence dots and the exam's best score. A blank
+next-step answer prompts again; an incorrect command prints danger chrome
+`✕ not quite` before the reveal. A correct evidence answer marks the set
+correct for spaced repetition. A correct next step adds its XP bonus.
+
+`exam_best` in saved state stores the highest `combo_score` for each exam ID,
+before the global streak multiplier. A new record prints `● new best <N>` and,
+on a replay, `· was <M>`; a lower or tied score prints
+`best <N> · fewer turns or more evidence beats it`.
 
 ## Recorded output rules
 

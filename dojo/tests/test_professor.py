@@ -53,6 +53,10 @@ class DevinCommandParserTests(unittest.TestCase):
     def card(self, identifier):
         return next(card for card in self.cards if card["id"] == identifier)
 
+    @staticmethod
+    def answer_card(answer, category="start"):
+        return {"category": category, "answers": [answer]}
+
     def test_aliases_equals_option_order_and_placeholders(self):
         list_card = self.card("cmd-sessions-list")
         self.assertTrue(dojo.command_answer_matches("devin ls", list_card))
@@ -61,22 +65,22 @@ class DevinCommandParserTests(unittest.TestCase):
         self.assertTrue(dojo.command_answer_matches("devin --permission-mode=normal", mode_card))
         self.assertFalse(dojo.command_answer_matches("devin --permission-mode=auto", mode_card))
 
-        prompt_file_card = self.card("cmd-flag-root-prompt-file")
+        prompt_file_card = self.answer_card("devin --prompt-file <file>")
         self.assertTrue(dojo.command_answer_matches("devin --prompt-file task.md", prompt_file_card))
 
-        fix_card = self.card("fix-print-option-order")
+        fix_card = self.answer_card("devin --respect-workspace-trust=false -p <prompt>")
         self.assertTrue(dojo.command_answer_matches(
             'devin -p "summarize x" --respect-workspace-trust=false',
             fix_card,
         ))
-        self.assertFalse(dojo.command_answer_matches(fix_card["broken"], fix_card))
+        self.assertFalse(dojo.command_answer_matches('devin -p --respect-workspace-trust false "x"', fix_card))
         self.assertTrue(dojo.command_answer_matches(
             "devin mcp add server-a https://example.test/mcp",
-            self.card("cmd-mcp-add"),
+            self.answer_card("devin mcp add <name> <url>"),
         ))
 
     def test_optional_value_order_trap_and_prompt_separator(self):
-        fix_card = self.card("fix-print-option-order")
+        fix_card = self.answer_card("devin --respect-workspace-trust=false -p <prompt>")
         broken = 'devin -p --respect-workspace-trust false "x"'
         self.assertFalse(dojo.command_answer_matches(broken, fix_card))
 
@@ -89,7 +93,7 @@ class DevinCommandParserTests(unittest.TestCase):
     def test_cloud_without_subcommand_parses(self):
         parsed = dojo.parse_devin_command("devin cloud")
         self.assertEqual(parsed["path"], ("cloud",))
-        card = self.card("cmd-cloud-session")
+        card = self.answer_card("devin cloud")
         self.assertTrue(dojo.command_answer_matches("devin cloud", card))
 
     def test_unknown_flag_suggestion(self):
@@ -101,31 +105,31 @@ class DevinCommandParserTests(unittest.TestCase):
         self.assertIn("--permission-mode", feedback)
         feedback = dojo.command_answer_feedback(
             "devin mcp addd server",
-            self.card("cmd-mcp-add"),
+            self.answer_card("devin mcp add <name> <url>"),
         )
         self.assertIn("did you mean add", feedback)
 
     def test_default_fill_in_blank_uses_first_flag_then_last_subcommand(self):
         self.assertEqual(
-            dojo.command_blank({"category": "launch", "answers": ["devin --model opus"]}),
+            dojo.command_blank({"category": "start", "answers": ["devin --model opus"]}),
             "--model",
         )
         self.assertEqual(
-            dojo.command_blank({"category": "config-rules", "answers": ["devin rules list"]}),
+            dojo.command_blank({"category": "account", "answers": ["devin rules list"]}),
             "list",
         )
         self.assertEqual(
-            dojo.command_blank({"category": "launch", "answers": ["devin"]}),
+            dojo.command_blank({"category": "start", "answers": ["devin"]}),
             "devin",
         )
 
     def test_slash_and_shell_graders_use_their_own_references(self):
         slash_card = self.card("cmd-slash-ask")
         self.assertTrue(dojo.command_answer_matches("/ask what", slash_card))
-        self.assertFalse(dojo.command_answer_matches("/ask what changed", slash_card))
+        self.assertTrue(dojo.command_answer_matches("/ask what changed", slash_card))
         self.assertFalse(dojo.command_answer_matches("/not-a-command x", slash_card))
 
-        shell_card = self.card("shell-latest-log")
+        shell_card = self.answer_card("ls -t ~/.local/share/devin/cli/logs | head -1", "shell")
         self.assertTrue(
             dojo.command_answer_matches("ls -t ~/.local/share/devin/cli/logs | head -1", shell_card)
         )
@@ -149,25 +153,12 @@ class ProfessorContentTests(unittest.TestCase):
     def test_every_answer_and_fix_is_valid(self):
         for card in self.cards:
             for answer in card["answers"]:
-                if card["category"] in ("slash", "shell"):
+                if dojo.is_slash_card(card) or card["category"] == "shell":
                     self.assertTrue(dojo.command_answer_matches(answer, card), card["id"])
                 else:
                     dojo.parse_devin_command(answer, self.index)
             if card["kind"] == "fix":
                 self.assertFalse(dojo.command_answer_matches(card["broken"], card), card["id"])
-
-    def test_new_support_command_answers_parse_and_shell_placeholders_match(self):
-        identifiers = (
-            "sup-cmd-bypass-headless",
-            "sup-fix-invented-flags",
-        )
-        cards_by_id = {card["id"]: card for card in self.cards}
-        for identifier in identifiers:
-            card = cards_by_id[identifier]
-            with self.subTest(identifier=identifier):
-                self.assertTrue(dojo.command_answer_matches(card["answers"][0], card))
-                if card["category"] not in ("slash", "shell"):
-                    dojo.parse_devin_command(card["answers"][0], self.index)
 
     def test_command_prompts_address_the_user_not_a_support_role(self):
         framed = re.compile(r"\b(customer|support (engineer|case|investigation|script|tool|team))\b", re.IGNORECASE)
@@ -181,17 +172,26 @@ class ProfessorContentTests(unittest.TestCase):
                 self.assertIsNone(framed.search(card["explain"].splitlines()[1]))
                 self.assertIsNone(third_person.search(card["task"]))
 
-    def test_coverage_categories_tiers_and_slash_manifest(self):
+    def test_course_coverage_tiers_and_slash_manifest(self):
         self.assertTrue(dojo.validate_content(self.content))
         self.assertEqual(
             {card["category"] for card in self.cards},
             set(dojo.CATEGORIES),
         )
+        self.assertEqual(dojo.COURSE_ORDER, ("start", "sessions", "modes", "models", "account"))
+        sizes = Counter(card["category"] for card in self.cards)
+        self.assertEqual([sizes[course] for course in dojo.COURSE_ORDER], [5, 7, 8, 7, 6])
+        for card in self.cards:
+            self.assertEqual(card["topic"], card["category"], card["id"])
+            self.assertIn(card["topic"], dojo.CONTENT_TOPICS, card["id"])
+        for kind in ("flash", "drill", "combo"):
+            for item in self.content[kind]:
+                self.assertIn(item["topic"], dojo.CONTENT_TOPICS, item["id"])
 
         tier_one = {
             card["answers"][0]
             for card in self.cards
-            if card["tier"] == 1 and card["category"] not in ("slash", "shell")
+            if card["tier"] == 1 and not dojo.is_slash_card(card) and card["category"] != "shell"
         }
         self.assertEqual(tier_one, {
             "devin",
@@ -201,40 +201,27 @@ class ProfessorContentTests(unittest.TestCase):
             "devin -r <session>",
             "devin --model opus",
             "devin --permission-mode normal",
-            "devin --permission-mode dangerous -p <prompt>",
             "devin list",
             "devin auth status",
             "devin auth login",
-            "devin doctor",
             "devin --version",
             "devin update",
-            "devin mcp list",
-            "devin mcp add <name> <url>",
             "devin rules list",
             "devin skills list",
-            "devin ssh",
-            "devin forward <session> <ports>",
             "devin models list",
         })
         tier_one_slash = {
             card["answers"][0]
             for card in self.cards
-            if card["category"] == "slash" and card["tier"] == 1
+            if dojo.is_slash_card(card) and card["tier"] == 1
         }
         self.assertEqual(tier_one_slash, {"/shortcuts", "/handoff", "/ask <question>", "/plan", "/model"})
         core_answers = {
             "devin", "devin -- <prompt>", "devin -p <prompt>", "devin -c",
-            "devin -r <session>", "devin list", "devin rm <target>",
-            "devin auth login", "devin auth status", "devin auth logout",
-            "devin rules list", "devin skills list", "devin mcp add <name> <url>",
-            "devin mcp list", "devin mcp get <name>", "devin mcp remove <name>",
-            "devin mcp login <name>", "devin plugins install <source>",
-            "devin plugins list", "devin plugins remove <name>", "devin models list",
-            "devin doctor", "devin update", "devin --version",
-            "devin sandbox setup", "devin daemon status", "devin cloud", "devin --cloud",
-            "devin ssh", "devin forward <session> <ports>", "/mode <mode>", "/model",
-            "/resume <session>", "/handoff", "/context", "/compact", "/mcp",
-            "/hooks", "/help", "/goal <objective>",
+            "devin -r <session>", "devin list", "devin auth login", "devin auth status",
+            "devin rules list", "devin skills list", "devin models list",
+            "devin update", "devin --version", "devin --cloud", "/mode <mode>", "/model",
+            "/resume <session>", "/handoff", "/context", "/compact", "/help", "/goal <objective>",
         }
         answers = {answer for card in self.cards for answer in card["answers"]}
         self.assertTrue(core_answers <= answers)
@@ -245,7 +232,7 @@ class ProfessorContentTests(unittest.TestCase):
             ).splitlines()
         }
         for card in self.cards:
-            if card["category"] == "slash":
+            if dojo.is_slash_card(card):
                 for answer in card["answers"]:
                     self.assertIn(answer.split()[0], slash_names, card["id"])
             for answer in card["answers"]:
@@ -253,8 +240,33 @@ class ProfessorContentTests(unittest.TestCase):
         for item in self.content["flash"]:
             for answer in item["answers"]:
                 self.assertNotIn("/loop", answer)
-        self.assertGreaterEqual(len(self.cards), 90)
-        self.assertLessEqual(len(self.cards), 130)
+        self.assertGreaterEqual(len(self.cards), 25)
+        self.assertLessEqual(len(self.cards), 45)
+
+    def test_slash_card_grading_uses_its_answer_not_course_category(self):
+        card = next(card for card in self.cards if card["id"] == "cmd-slash-usage")
+        self.assertEqual(card["category"], "models")
+        self.assertTrue(dojo.is_slash_card(card))
+        self.assertTrue(dojo.command_answer_matches("/usage", card))
+
+    def test_stats_reassign_old_topics_from_current_content(self):
+        items = {
+            "cmd-slash-usage": {
+                "topic": "slash",
+                "correct": 1,
+                "seen": 2,
+            }
+        }
+        self.assertEqual(
+            dojo.stats_topic_totals(items, self.content),
+            {"models": [1, 2]},
+        )
+        output = io.StringIO()
+        with redirect_stdout(output):
+            dojo.show_stats({"xp": 0, "items": items}, self.content)
+        self.assertIn("accuracy by course", output.getvalue())
+        self.assertIn("models & context", output.getvalue())
+        self.assertNotIn("slash", output.getvalue())
 
     def test_deck_tasks_hints_explanations_and_removed_help_subcommands(self):
         tasks = [card["task"] for card in self.cards]
@@ -314,7 +326,7 @@ class ProfessorContentTests(unittest.TestCase):
                 else:
                     self.assertNotIn(flag, task.split(), card["id"])
 
-            if card["category"] not in ("slash", "shell"):
+            if not dojo.is_slash_card(card) and card["category"] != "shell":
                 parsed = dojo.parse_devin_command(card["answers"][0], self.index)
                 self.assertNotIn("help", parsed["path"], card["id"])
                 values = [value for _, value in parsed["flags"] if value is not None]
@@ -325,7 +337,7 @@ class ProfessorContentTests(unittest.TestCase):
                     and value not in parsed["path"]
                     and value not in permission_mode_values
                 ]
-            elif card["category"] == "slash":
+            elif dojo.is_slash_card(card):
                 tokens = shlex.split(card["answers"][0])
                 self.assertNotIn(tokens[0].casefold(), task.casefold(), card["id"])
                 values = [
@@ -340,15 +352,17 @@ class ProfessorContentTests(unittest.TestCase):
         self.assertIn("/help", {
             answer.split()[0]
             for card in self.cards
-            if card["category"] == "slash"
+            if dojo.is_slash_card(card)
             for answer in card["answers"]
         })
-        self.assertIn("session", cards_by_id["cmd-flag-list-format"]["task"].casefold())
         self.assertEqual(
             permission_mode_values,
             {"normal", "accept-edits", "smart", "dangerous", "autonomous"},
         )
-        mode_card = cards_by_id["sup-cmd-bypass-headless"]
+        mode_card = dict(
+            answers=["devin --permission-mode dangerous -p <prompt>"],
+            task="You want the CLI equivalent of Desktop's Bypass Permissions, run headless with a prompt.",
+        )
         mode_values = [
             value
             for flag, value in dojo.parse_devin_command(mode_card["answers"][0], self.index)["flags"]
@@ -385,16 +399,6 @@ class ProfessorContentTests(unittest.TestCase):
                 card["explain"].splitlines()[0].strip(),
                 card["id"],
             )
-
-        self.assertEqual(
-            cards_by_id["fix-print-option-order"]["error"],
-            "error: the argument '--print [<PROMPT>]' cannot be used with '[PATH]...'\n"
-            "\n"
-            "Usage: devin --print [<PROMPT>] --respect-workspace-trust "
-            "[<RESPECT_WORKSPACE_TRUST>] [PATH]... [-- <PROMPT>...]\n"
-            "\n"
-            "For more information, try '--help'.",
-        )
 
     def test_every_tsv_row_has_a_cards_json_card(self):
         tsv_rows = [
@@ -448,9 +452,27 @@ class ProfessorEngineTests(unittest.TestCase):
         with patch("builtins.input", return_value="skip"), redirect_stdout(output):
             self.assertFalse(self.game.ask_command_card(card, [card], "recall"))
         self.assertIn(card["answers"][0], output.getvalue())
-        self.assertIn(card["explain"], output.getvalue())
+        self.assertIn(
+            "Use it when the latest conversation should be reopened in its current directory.",
+            output.getvalue(),
+        )
         self.assertNotIn("command must start with devin", output.getvalue())
         self.assertNotIn("Does your answer mean the same thing?", output.getvalue())
+
+    def test_missed_recall_command_card_is_wrong_without_self_grade(self):
+        card = next(card for card in self.content["commands"] if card["kind"] == "write")
+        output = io.StringIO()
+        with patch("builtins.input", return_value="not a command") as read, redirect_stdout(output):
+            self.assertFalse(self.game.ask_command_card(card, [card], "recall"))
+        self.assertEqual(read.call_count, 1)
+        self.assertIn(card["answers"][0], output.getvalue())
+        self.assertNotIn("Does your answer mean the same thing?", output.getvalue())
+        self.assertEqual(self.game.round_attempts, 1)
+        self.assertEqual(self.game.round_correct, 0)
+
+    def test_slash_resume_command_card_accepts_bare_resume(self):
+        card = next(card for card in self.content["commands"] if card["id"] == "cmd-slash-resume")
+        self.assertTrue(dojo.command_answer_matches("/resume", card))
 
     def test_blank_command_reprompts_without_grading(self):
         card = next(card for card in self.content["commands"] if card["kind"] == "write")
@@ -460,7 +482,7 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(self.game.round_attempts, 1)
         self.assertEqual(self.game.round_correct, 1)
         self.assertEqual(read.call_count, 2)
-        self.assertTrue(all("command:" in call.args[0] for call in read.call_args_list))
+        self.assertTrue(all(dojo.SGR_PATTERN.sub("", call.args[0]) in ("❭ ", "> ") for call in read.call_args_list))
         self.assertIn("enter an answer, or type skip", output.getvalue())
 
     def test_live_drill_reports_progress_only_in_a_terminal(self):
@@ -478,9 +500,31 @@ class ProfessorEngineTests(unittest.TestCase):
                 self.assertEqual(output.getvalue(), "3000.15.14\n")
                 self.assertEqual(status.getvalue(), "running in the drill arena...\n" if tty else "")
 
+    def test_drills_do_not_advance_curriculum_level(self):
+        self.game.state["xp"] = 5000
+        self.game.begin_session(seed=1)
+        drill = {
+            "id": "d-level-up",
+            "prompt": "Show the answer.",
+            "setup": [],
+            "cleanup": [],
+            "kind": "answer",
+            "truth": "printf answer",
+            "explain": "The output matches.",
+        }
+        completed = subprocess.CompletedProcess("printf answer", 0, "answer\n", "")
+        output = io.StringIO()
+        with patch("builtins.input", return_value="answer"):
+            with patch.object(dojo, "run_shell", return_value=completed):
+                with patch.object(dojo.time, "monotonic", side_effect=[0, 0]):
+                    with redirect_stdout(output):
+                        self.assertEqual(self.game.run_drill(drill), (True, False))
+        self.assertIn("drill passed: full marks", output.getvalue())
+        self.assertNotIn("level up:", output.getvalue())
+
     def test_command_reveal_displays_confidence(self):
         card = next(
-            card for card in self.content["commands"] if card["id"] == "sup-cmd-bypass-headless"
+            card for card in self.content["commands"] if card["id"] == "cmd-models-list"
         )
         output = io.StringIO()
         with patch.object(dojo, "use_color", return_value=False):
@@ -491,7 +535,7 @@ class ProfessorEngineTests(unittest.TestCase):
     def test_fill_in_shows_task_before_command_template(self):
         card = next(
             card for card in self.content["commands"]
-            if card["kind"] == "write" and card["category"] == "launch"
+            if card["kind"] == "write" and card["category"] == "start"
         )
         output = io.StringIO()
         with patch("builtins.input", return_value="skip"), redirect_stdout(output), patch.object(
@@ -502,7 +546,7 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(
             output.getvalue().splitlines()[:2],
             [
-                "%s Professor Devin: %s" % (marker, card["task"]),
+                "%s %s" % (marker, card["task"]),
                 "  " + card["answers"][0].replace(dojo.command_blank(card), "___", 1),
             ],
         )
@@ -517,23 +561,23 @@ class ProfessorEngineTests(unittest.TestCase):
                 "answers": [answer],
             }
 
-        target = card("target", "auth", "write", "Find the account status.", "devin auth status")
+        target = card("target", "account", "write", "Find the account status.", "devin auth status")
         same_category = [
-            card("auth-1", "auth", "write", "Sign in to the account.", "devin auth login"),
-            card("auth-2", "auth", "write", "Clear stored credentials.", "devin auth logout"),
-            card("auth-3", "auth", "write", "Inspect authentication settings.", "devin auth status"),
+            card("auth-1", "account", "write", "Sign in to the account.", "devin auth login"),
+            card("auth-2", "account", "write", "Clear stored credentials.", "devin auth logout"),
+            card("auth-3", "account", "write", "Inspect authentication settings.", "devin auth status"),
         ]
         other_category = card(
             "launch-1",
-            "launch",
+            "start",
             "write",
             "Start a new session.",
             "devin",
         )
-        fix_card = card("auth-fix", "auth", "fix", "Fix an auth error.", "devin auth login")
+        fix_card = card("auth-fix", "account", "fix", "Fix an auth error.", "devin auth login")
         help_card = card(
             "auth-help",
-            "auth",
+            "account",
             "write",
             "Find authentication help.",
             "devin auth help",
@@ -546,6 +590,21 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(set(choices), {target["task"]} | {item["task"] for item in same_category})
         self.assertIsNone(self.game.recognized_task("4", [target["task"]]))
 
+    def test_slash_recognition_choices_exclude_cli_resume_tasks(self):
+        target = next(
+            card for card in self.content["commands"] if card["id"] == "cmd-slash-resume"
+        )
+        forbidden = {
+            card["task"]
+            for card in self.content["commands"]
+            if card["id"] in ("cmd-launch-resume", "cmd-launch-continue")
+        }
+        for seed in range(100):
+            with self.subTest(seed=seed):
+                self.game.rng.seed(seed)
+                choices = self.game.recognition_choices(target, self.content["commands"])
+                self.assertTrue(forbidden.isdisjoint(choices), choices)
+
     def test_command_missed_summary_uses_task_and_answer_only(self):
         card = next(card for card in self.content["commands"] if card["kind"] == "write")
         self.game.session_missed = [card]
@@ -554,7 +613,7 @@ class ProfessorEngineTests(unittest.TestCase):
             empty_glyph = dojo.glyph("empty")
             self.game.print_summary(training=True)
         summary = output.getvalue()
-        expected = "%s %s\n  answer  %s" % (
+        expected = "%s %s\n\nanswer  %s" % (
             empty_glyph,
             card["task"],
             card["answers"][0],
@@ -562,6 +621,13 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertIn(expected, summary)
         self.assertEqual(summary.count(card["task"]), 1)
         self.assertNotIn(card["explain"], summary)
+
+    def test_summary_shows_zero_xp_and_due_count(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.game.print_summary()
+        self.assertRegex(output.getvalue(), r"xp gained\s+0")
+        self.assertRegex(output.getvalue(), r"items due tomorrow\s+0")
 
     def test_terminal_width_tracks_terminal_within_bounds(self):
         for columns, expected in (
@@ -586,7 +652,8 @@ class ProfessorEngineTests(unittest.TestCase):
             ):
                 with redirect_stdout(output):
                     self.game.training_header(card, "recall", 1, 10)
-                    right = "l1 freshman %s 0 xp %s x1.00" % (
+                    right = "pebble pup %s 0%% %s 0 xp %s x1.00" % (
+                        dojo.glyph("separator"),
                         dojo.glyph("separator"),
                         dojo.glyph("separator"),
                     )
@@ -608,7 +675,8 @@ class ProfessorEngineTests(unittest.TestCase):
         ):
             with redirect_stdout(output):
                 self.game.training_header(card, "recall", 1, 10)
-                right = "l1 freshman %s 0 xp %s x1.00" % (
+                right = "pebble pup %s 0%% %s 0 xp %s x1.00" % (
+                    dojo.glyph("separator"),
                     dojo.glyph("separator"),
                     dojo.glyph("separator"),
                 )
@@ -623,8 +691,8 @@ class ProfessorEngineTests(unittest.TestCase):
         longest_flash = max(self.content["flash"], key=lambda item: len(item["q"]))
         self.game.rng.seed(1)
         for label, render in (
-            ("home menu", lambda: dojo.print_home_menu(dojo.default_state())),
-            ("orientation", dojo.print_orientation),
+            ("home menu", lambda: dojo.print_home_menu(dojo.default_state(), self.content)),
+            ("orientation", lambda: dojo.print_orientation(dojo.default_state())),
             ("courses", lambda: dojo.print_courses(self.content, self.game.state)),
             ("study hall", dojo.print_study_hall),
             ("report card", lambda: dojo.print_report_card(self.content, self.game.state)),
@@ -642,45 +710,21 @@ class ProfessorEngineTests(unittest.TestCase):
             for line in output.getvalue().splitlines():
                 self.assertLessEqual(dojo.visible_length(line), 50, "%s: %r" % (label, line))
 
-    def test_help_screen_rows_wrap_under_description_column(self):
+    def test_orientation_is_short_and_asks_for_a_level(self):
         output = io.StringIO()
-        with patch(
-            "dojo.shutil.get_terminal_size",
-            return_value=os.terminal_size((40, 24)),
-        ):
+        with patch("dojo.shutil.get_terminal_size", return_value=os.terminal_size((60, 24))):
             with redirect_stdout(output):
-                dojo.print_orientation()
+                dojo.print_orientation(dict(dojo.default_state(), profile="veteran"), books=True)
         lines = output.getvalue().splitlines()
-        for line in lines:
-            self.assertLessEqual(dojo.visible_length(line), 40, line)
-        recognize = next(
-            index for index, line in enumerate(lines) if line.startswith("  recognize")
-        )
-        continuation = lines[recognize + 1]
-        self.assertTrue(continuation.startswith(" " * 14), continuation)
-        self.assertFalse(continuation[14:15].isspace())
-        for command in (
-            "professor-devin train [topic]",
-            "professor-devin play --mode flash",
-            "professor-devin play --mode combo",
-            "professor-devin stats",
-        ):
-            self.assertTrue(
-                any(line == "  " + command for line in lines),
-                command,
-            )
-
-        output = io.StringIO()
-        with patch(
-            "dojo.shutil.get_terminal_size",
-            return_value=os.terminal_size((100, 24)),
-        ):
-            with redirect_stdout(output):
-                dojo.print_orientation()
-        self.assertIn(
-            "Command rounds and problem sets do not run your commands.",
-            " ".join(output.getvalue().split()),
-        )
+        self.assertEqual(lines[0], dojo.BOOKS_UNICODE[0])
+        self.assertTrue(lines[1].startswith(dojo.BOOKS_UNICODE[1]))
+        self.assertTrue(lines[1].endswith("orientation"))
+        self.assertEqual(lines[2], dojo.BOOKS_UNICODE[2])
+        self.assertLessEqual(max(map(len, dojo.ORIENTATION)), 32)
+        familiar = "Professor Devin: How familiar are you with the Devin CLI?"
+        self.assertTrue(any(line.endswith(familiar) for line in lines))
+        self.assertTrue(any(line[:1] in "❭>" and line.endswith(" 2 already using it  full commands, no tips")
+                            for line in lines))
 
     def test_recognize_choices_wrap_inside_rules(self):
         card = max(
@@ -762,7 +806,7 @@ class ProfessorEngineTests(unittest.TestCase):
                     render()
             return output.getvalue().splitlines()
 
-        categories = {"launch": (1, 2), "sessions": (0, 1)}
+        categories = {"start": (1, 2), "sessions": (0, 1)}
         bar = "━─=-"
 
         def bar_len(row):
@@ -801,8 +845,7 @@ class ProfessorEngineTests(unittest.TestCase):
         for line in lines:
             self.assertLessEqual(dojo.visible_length(line), 50, line)
         rows = [line for line in lines if re.search(r"\d\s", line)]
-        for row in rows:
-            self.assertEqual(bar_len(row), 6)
+        self.assertFalse(any(re.search(r"[%s]+$" % bar, row) for row in rows))
 
         lines = capture(
             54, lambda: dojo.show_categories(self.content, dojo.default_state())
@@ -810,7 +853,7 @@ class ProfessorEngineTests(unittest.TestCase):
         rows = [line for line in lines if re.search(r"\d\s", line)]
         self.assertTrue(rows)
         for row in rows:
-            self.assertEqual(bar_len(row), 10)
+            self.assertEqual(bar_len(row), 7)
 
         lines = capture(
             47, lambda: dojo.show_categories(self.content, dojo.default_state())
@@ -818,18 +861,19 @@ class ProfessorEngineTests(unittest.TestCase):
         rows = [line for line in lines if re.search(r"\d\s", line)]
         self.assertTrue(rows)
         for row in rows:
-            self.assertEqual(dojo.visible_length(row), 42)
+            self.assertLessEqual(dojo.visible_length(row), 47)
+        self.assertFalse(any(re.search(r"[%s]+$" % bar, row) for row in rows))
 
-        lines = capture(40, lambda: dojo.print_topic_table("x", {"hooks": (1, 2)}))
+        lines = capture(40, lambda: dojo.print_topic_table("x", {"models": (1, 2)}))
         rows = [line for line in lines if re.search(r"\d\s", line)]
         self.assertEqual(len(rows), 1)
         self.assertEqual(bar_len(rows[0]), 4)
         self.assertLessEqual(dojo.visible_length(rows[0]), 40)
 
-        lines = capture(39, lambda: dojo.print_topic_table("x", {"hooks": (1, 2)}))
+        lines = capture(39, lambda: dojo.print_topic_table("x", {"models": (1, 2)}))
         rows = [line for line in lines if re.search(r"\d\s", line)]
         self.assertEqual(len(rows), 1)
-        self.assertEqual(dojo.visible_length(rows[0]), 34)
+        self.assertEqual(dojo.visible_length(rows[0]), 35)
 
         lines = capture(40, lambda: dojo.show_stats(dojo.default_state()))
         box_rows = [line for line in lines if "box" in line]
@@ -837,7 +881,7 @@ class ProfessorEngineTests(unittest.TestCase):
         for row in box_rows:
             self.assertLessEqual(dojo.visible_length(row), 40)
 
-    def test_help_excerpt_hangs_under_source_prefix(self):
+    def test_help_excerpt_omits_source_prefix_and_duplicates(self):
         card = next(
             card for card in self.content["commands"]
             if card["id"] == "cmd-launch-print"
@@ -851,17 +895,22 @@ class ProfessorEngineTests(unittest.TestCase):
             ):
                 with redirect_stdout(output):
                     self.game.show_command_reveal(target, "skip", "recall")
-            return output.getvalue().splitlines()
+            return [
+                dojo.SGR_PATTERN.sub("", line)
+                for line in output.getvalue().splitlines()
+            ]
 
         lines = reveal(60, card)
+        self.assertFalse(any("content/help/" in line or "../GUIDE.md:" in line for line in lines))
         usage = next(
             index for index, line in enumerate(lines) if "Usage:" in line
         )
         continuation = lines[usage + 1]
-        self.assertTrue(continuation.startswith(" " * 24), continuation)
-        self.assertFalse(continuation[24:25].isspace())
+        self.assertFalse(continuation[:1].isspace(), continuation)
+        self.assertEqual(lines.count("-p, --print [<PROMPT>]"), 1)
 
         lines = reveal(40, card)
+        self.assertFalse(any("content/help/" in line or "../GUIDE.md:" in line for line in lines))
         usage = next(
             index for index, line in enumerate(lines) if "Usage:" in line
         )
@@ -870,16 +919,16 @@ class ProfessorEngineTests(unittest.TestCase):
 
         slash = next(
             card for card in self.content["commands"]
-            if card["category"] == "slash" and dojo.command_help_lines(card)
+            if dojo.is_slash_card(card) and dojo.command_help_lines(card)
         )
         self.assertFalse(any("\t" in line for line in reveal(100, slash)))
 
     def test_new_cards_follow_tier_order_and_category_round_robin(self):
         cards = [
-            {"id": "launch-2", "category": "launch", "tier": 2},
-            {"id": "launch-1", "category": "launch", "tier": 1},
+            {"id": "start-2", "category": "start", "tier": 2},
+            {"id": "start-1", "category": "start", "tier": 1},
             {"id": "sessions-1", "category": "sessions", "tier": 1},
-            {"id": "auth-1", "category": "auth", "tier": 1},
+            {"id": "account-1", "category": "account", "tier": 1},
         ]
         self.game.begin_session(seed=2)
         chosen = []
@@ -891,24 +940,25 @@ class ProfessorEngineTests(unittest.TestCase):
                 "due": "2999-01-01T00:00:00+00:00",
             }
         self.assertEqual(chosen, [
-            ("launch", 1),
+            ("start", 1),
             ("sessions", 1),
-            ("auth", 1),
-            ("launch", 2),
+            ("account", 1),
+            ("start", 2),
         ])
 
-    def test_train_category_filter_and_categories_table(self):
+    def test_train_course_filter_and_categories_table(self):
         self.game.content["commands"] = [
             card for card in self.content["commands"]
-            if card["category"] == "auth" and card["tier"] == 1
+            if card["category"] == "account" and card["tier"] == 1
         ]
+        self.game.content["flash"] = []
         self.game.content["combo"] = []
         with patch("builtins.input", return_value="skip"), redirect_stdout(io.StringIO()):
-            self.game.train(["auth"], rounds=1, tier=1, seed=1)
-        self.assertEqual(set(self.game.category_totals), {"auth"})
+            self.game.train(["account"], rounds=1, tier=1, seed=1)
+        self.assertEqual(set(self.game.category_totals), {"account"})
         auth_ids = {
             card["id"] for card in self.game.content["commands"]
-            if card["category"] == "auth"
+            if card["category"] == "account"
         }
         self.assertTrue(set(self.game.state["items"]) <= auth_ids)
 
@@ -917,6 +967,41 @@ class ProfessorEngineTests(unittest.TestCase):
             dojo.show_categories(self.content, dojo.default_state())
         for category in dojo.CATEGORIES:
             self.assertIn(category, output.getvalue())
+        self.assertIn("models & context", output.getvalue())
+        self.assertIn("repo & account", output.getvalue())
+
+    def test_account_course_lesson_includes_pop_quizzes_and_an_exam(self):
+        output = io.StringIO()
+        with patch.object(self.game, "ask_command_card", return_value=True) as command, \
+                patch.object(self.game, "play_flash", return_value=True) as flash, \
+                patch.object(self.game, "play_combo", return_value=True) as exam, \
+                redirect_stdout(output):
+            self.game.train(["account"], rounds=10, seed=1)
+        self.assertEqual(command.call_count, 6)
+        self.assertEqual(flash.call_count, 2)
+        self.assertTrue(all(call.args[0]["topic"] == "account" for call in flash.call_args_list))
+        exam.assert_called_once()
+        self.assertEqual(exam.call_args.args[0]["topic"], "account")
+        text = output.getvalue()
+        self.assertIn("6 command rounds", text.splitlines()[0])
+        self.assertIn("2 pop quizzes", text.splitlines()[0])
+        self.assertIn("1 exam", text.splitlines()[0])
+        self.assertEqual(len(re.findall(r"round \d/9", text)), 9)
+        self.assertIn("repo & account", text)
+
+    def test_start_course_lesson_has_no_random_exam_fallback(self):
+        output = io.StringIO()
+        with patch.object(self.game, "ask_command_card", return_value=True) as command, \
+                patch.object(self.game, "play_flash", return_value=True) as flash, \
+                patch.object(self.game, "play_combo", return_value=True) as exam, \
+                redirect_stdout(output):
+            self.game.train(["start"], rounds=10, seed=1)
+        self.assertEqual(command.call_count, 5)
+        self.assertEqual(flash.call_count, 2)
+        exam.assert_not_called()
+        self.assertIn("5 command rounds", output.getvalue().splitlines()[0])
+        self.assertIn("2 pop quizzes", output.getvalue().splitlines()[0])
+        self.assertNotIn("exam", output.getvalue().splitlines()[0])
 
     def test_state_home_precedence_and_symlink_from_other_directory(self):
         with patch.dict(os.environ, {
@@ -953,7 +1038,7 @@ class ProfessorEngineTests(unittest.TestCase):
             )
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("\x1b", result.stdout)
-        self.assertIn("categories", result.stdout)
+        self.assertIn("courses", result.stdout)
         self.assertNotIn("integration", result.stdout)
 
     def test_no_subcommand_defaults_to_ten_round_train(self):
@@ -967,7 +1052,7 @@ class ProfessorEngineTests(unittest.TestCase):
         train.assert_called_once_with([], 10, 3, None)
         self.assertEqual(dojo.build_parser().prog, "professor-devin")
 
-    def test_unknown_category_lists_valid_categories(self):
+    def test_unknown_course_lists_valid_courses(self):
         with tempfile.TemporaryDirectory() as directory:
             env = {
                 **os.environ,
@@ -975,7 +1060,7 @@ class ProfessorEngineTests(unittest.TestCase):
                 "NO_COLOR": "1",
             }
             result = subprocess.run(
-                [sys.executable, str(ROOT / "dojo.py"), "train", "not-a-category"],
+                [sys.executable, str(ROOT / "dojo.py"), "train", "not-a-course"],
                 cwd=str(ROOT),
                 env=env,
                 text=True,
@@ -984,9 +1069,16 @@ class ProfessorEngineTests(unittest.TestCase):
                 timeout=20,
             )
         self.assertEqual(result.returncode, 2, result.stdout)
-        self.assertIn("unknown category", result.stdout)
+        self.assertIn("unknown course", result.stdout)
         for category in dojo.CATEGORIES:
             self.assertIn(category, result.stdout)
+
+    def test_cli_accepts_course_id(self):
+        with patch.dict(os.environ, {"PROFESSOR_HOME": str(self.home)}), \
+                patch.object(dojo.Dojo, "train") as train:
+            result = dojo.main(["train", "models"])
+        self.assertEqual(result, 0)
+        train.assert_called_once_with(["models"], 10, 3, None)
 
     def test_installer_creates_an_idempotent_symlink(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -1007,65 +1099,183 @@ class ProfessorEngineTests(unittest.TestCase):
             self.assertTrue(link.is_symlink())
             self.assertEqual(link.resolve(), ROOT / "dojo.py")
 
-    def test_titles_follow_class_years_without_changing_xp_levels(self):
-        self.assertEqual([dojo.title_for_level(n) for n in range(1, 11)], [
-            "Freshman", "Freshman", "Sophomore", "Sophomore", "Junior",
-            "Junior", "Senior", "Senior", "Graduate", "Professor",
-        ])
-        self.assertEqual(dojo.title_for_level(42), "Professor")
-        self.assertEqual(dojo.level_for_xp(4050), 10)
-        self.assertEqual(dojo.level_for_xp(4049), 9)
+    def test_plus_minus_grade_boundaries(self):
+        for percent, grade in (
+            (97, "A+"),
+            (96, "A"),
+            (93, "A"),
+            (90, "A-"),
+            (89, "B+"),
+            (60, "D-"),
+            (59, "F"),
+        ):
+            with self.subTest(percent=percent):
+                self.assertEqual(dojo.course_grade(1, percent), grade)
 
-    def test_level_up_notice_prints_once_after_crossing_round(self):
-        self.game.state["xp"] = 45
-        self.game.begin_session(seed=1)
-        self.game.award(10)
-        out = io.StringIO()
-        with redirect_stdout(out):
-            self.game.print_level_up()
-        self.assertIn("level up: promoted to", out.getvalue())
-        self.assertIn("l2 freshman", out.getvalue())
-        out = io.StringIO()
-        with redirect_stdout(out):
-            self.game.print_level_up()
-        self.assertEqual(out.getvalue(), "")
-        self.game.award(5)
-        out = io.StringIO()
-        with redirect_stdout(out):
-            self.game.print_level_up()
-        self.assertEqual(out.getvalue(), "")
-
-        self.game.state["xp"] = 45
-        self.game.begin_session(seed=1)
-        item = {
-            "id": "card-test-levelup",
-            "topic": "launch",
-            "q": "q",
-            "answers": ["correct"],
-            "keywords": ["correct"],
-            "hint": "hint",
-            "explain": "explain",
+    def test_overall_grade_weights_started_courses_equally(self):
+        content = {
+            "commands": [
+                {"id": "one", "category": "start", "topic": "start"},
+                {"id": "two", "category": "sessions", "topic": "sessions"},
+            ],
+            "flash": [],
+            "drill": [],
+            "combo": [],
         }
-        options = {"flash": [item], "drill": [], "combo": []}
-        out = io.StringIO()
-        with patch("builtins.input", return_value="correct"), redirect_stdout(out):
-            self.assertTrue(self.game.play_requested_round(1, 1, "flash", options))
-        text = out.getvalue()
-        self.assertIn("well recalled +10 xp", text)
-        self.assertIn("l2 freshman", text)
-        self.assertLess(text.index("well recalled +10 xp"), text.index("level up"))
+        state = {"items": {
+            "one": {"correct": 1, "seen": 1},
+            "two": {"correct": 10, "seen": 20},
+        }}
+        self.assertEqual(dojo.overall_grade(content, state), "C")
+        self.assertEqual(dojo.overall_grade_details(content, state), ("C", 2, 75.0))
 
-    def test_stats_names_next_rank(self):
+    def test_course_accuracy_includes_commands_flashcards_drills_and_exams(self):
+        content = {
+            "commands": [{"id": "command", "category": "start", "topic": "start"}],
+            "flash": [{"id": "flash", "topic": "start"}],
+            "drill": [{"id": "drill", "topic": "start"}],
+            "combo": [{"id": "exam", "topic": "start"}],
+        }
+        state = {"items": {
+            "command": {"correct": 1, "seen": 1},
+            "flash": {"correct": 0, "seen": 2},
+            "drill": {"correct": 2, "seen": 3},
+            "exam": {"correct": 3, "seen": 4},
+        }}
+        _, _, correct, seen, percent = dojo.course_progress(content, state)["start"]
+        self.assertEqual((correct, seen, percent), (6, 10, 60))
+
+    def test_curriculum_level_bands_and_cto_casing(self):
+        for percent, title in (
+            (0, "Pebble pup"),
+            (19, "Pebble pup"),
+            (20, "Shallows intern"),
+            (94, "Bedrock architect"),
+            (95, "Deep-sea CTO"),
+        ):
+            with self.subTest(percent=percent):
+                self.assertEqual(dojo.title_for_progress(percent), title)
+        self.assertEqual(dojo.chrome(dojo.title_for_progress(95)), "deep-sea CTO")
+        content = {
+            "commands": [{"id": "command"}],
+            "flash": [{"id": "flash"}],
+            "combo": [{"id": "exam"}],
+            "drill": [{"id": "drill"}],
+        }
+        state = {"items": {
+            "command": {"correct": 1},
+            "flash": {"correct": 0},
+            "exam": {"correct": 1},
+            "drill": {"correct": 1},
+        }}
+        self.assertAlmostEqual(dojo.curriculum_progress(state, content), 200 / 3)
+
+    def test_old_save_with_xp_and_no_correct_items_is_pebble_pup(self):
+        state = {"xp": 5000, "items": {}}
+        self.assertEqual(dojo.curriculum_progress(state, self.content), 0)
+        self.assertEqual(dojo.title_for_progress(dojo.curriculum_progress(state, self.content)), "Pebble pup")
+        self.assertIsNone(dojo.overall_grade(self.content, state))
+        line = dojo.menu_progress_line(state, self.content)
+        self.assertIn("pebble pup", line)
+        self.assertNotIn("5000", line)
+        self.assertNotIn("B+", line)
+
+    def test_home_stats_and_report_card_show_progress_and_course_grades(self):
+        topics = ("start", "sessions", "modes")
+        content = {"commands": [], "flash": [], "drill": [], "combo": []}
+        items = {}
+        for topic in topics:
+            command_id = "command-%s" % topic
+            content["commands"].append({
+                "id": command_id,
+                "category": topic,
+                "topic": topic,
+            })
+            items[command_id] = {"correct": 7, "seen": 8}
+            for index in range(7):
+                content["flash"].append({
+                    "id": "flash-%s-%d" % (topic, index),
+                    "topic": topic,
+                })
+        state = {"xp": 420, "items": items}
+        output = io.StringIO()
+        with redirect_stdout(output):
+            separator = dojo.glyph("separator")
+            line = dojo.menu_progress_line(state, content)
+            dojo.print_home_menu(
+                state,
+                content,
+                caption=("Professor Devin", "Learn the Devin CLI"),
+            )
+            dojo.show_stats(state, content)
+            dojo.print_report_card(content, state)
+            profile_line = dojo.menu_progress_line(
+                dict(state, profile="veteran"),
+                content,
+            )
+        self.assertEqual(
+            line,
+            "pebble pup %s 12%% %s B+ %s 0 cards due today" % (
+                separator,
+                separator,
+                separator,
+            ),
+        )
+        self.assertTrue(profile_line.endswith("%s veteran" % separator))
+        text = output.getvalue()
+        self.assertIn(line, text)
+        self.assertRegex(text, r"overall grade\s+B\+")
+        self.assertIn("12%% %s next: shallows intern at 20%%" % separator, text)
+        self.assertIn(
+            "overall B+ %s average of 3 started courses" % separator,
+            text,
+        )
+        self.assertRegex(text, r"start\s+B\+\s+7/8 correct")
+        self.assertRegex(text, r"sessions\s+B\+\s+7/8 correct")
+
+    def test_level_up_prints_only_when_a_round_crosses_a_band(self):
+        target = next(item for item in self.content["flash"] if item["id"] == "card-01")
+        curriculum_ids = {
+            item["id"]
+            for kind in ("commands", "flash", "combo")
+            for item in self.content[kind]
+        }
+        threshold_count = (len(curriculum_ids) * 20 + 99) // 100
+        seeded_ids = sorted(curriculum_ids - {target["id"]})[:threshold_count - 1]
+        self.game.state["items"] = {
+            item_id: {"correct": 1, "seen": 1}
+            for item_id in seeded_ids
+        }
+        self.game.begin_session(seed=1)
         out = io.StringIO()
         with redirect_stdout(out):
-            dojo.show_stats({"xp": 420, "items": {}})
-        self.assertIn("l3 sophomore", out.getvalue())
-        self.assertIn("next: l4 sophomore in 30 xp", out.getvalue())
+            self.game.print_level_up()
+        self.assertEqual(out.getvalue(), "")
+        options = {"flash": [target], "drill": [], "combo": []}
+        with patch("builtins.input", return_value=target["answers"][0]), redirect_stdout(out):
+            self.assertTrue(self.game.play_requested_round(1, 1, "flash", options))
+        self.assertIn("level up: shallows intern", out.getvalue())
+        self.assertIn(
+            "%d%%" % round(dojo.curriculum_progress(self.game.state, self.content)),
+            out.getvalue(),
+        )
         out = io.StringIO()
         with redirect_stdout(out):
-            dojo.show_stats({"xp": 4100, "items": {}})
-        self.assertIn("l10 professor", out.getvalue())
-        self.assertIn("next: l11 professor in 900 xp", out.getvalue())
+            self.game.print_level_up()
+        self.assertEqual(out.getvalue(), "")
+
+    def test_stats_show_curriculum_level_and_overall_grade(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            dojo.show_stats({"xp": 5000, "items": {}}, self.content)
+        self.assertIn("pebble pup", out.getvalue())
+        self.assertIn("overall grade", out.getvalue())
+        self.assertIn("not graded", out.getvalue())
+        out = io.StringIO()
+        with redirect_stdout(out):
+            dojo.show_stats({"xp": 4100, "items": {}}, self.content)
+        self.assertIn("pebble pup", out.getvalue())
+        self.assertIn("4100", out.getvalue())
 
 
 class MenuAndCliTests(unittest.TestCase):
@@ -1111,18 +1321,18 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertEqual(result, 0)
         train.assert_called_once_with([], 10, 3, None)
 
-    def test_menu_pick_a_topic_trains_that_category(self):
+    def test_menu_accepts_course_title(self):
         with patch.object(dojo.Dojo, "train") as train:
-            result, _ = self.run_main(["2", "mcp", "", "q"])
+            result, _ = self.run_main(["2", "repo & account", "", "q"])
         self.assertEqual(result, 0)
-        train.assert_called_once_with(["mcp"], 10, 3, None)
+        train.assert_called_once_with(["account"], 10, 3, None)
 
-    def test_menu_retries_in_place_and_suggests_topic(self):
+    def test_menu_retries_in_place_and_suggests_course(self):
         with patch.object(dojo.Dojo, "train") as train:
             result, text = self.run_main(["invalid", "2", "sessons", "sessions", "q"])
         self.assertEqual(result, 0)
         self.assertEqual(text.count("What shall we practice today?"), 1)
-        self.assertEqual(text.count("Which course shall we work through?"), 1)
+        self.assertEqual(text.count("number or course name to choose"), 1)
         self.assertIn("choose a lesson from 0 to 4", text)
         self.assertIn("did you mean sessions?", text)
         train.assert_called_once_with(["sessions"], 10, 3, None)
@@ -1132,12 +1342,12 @@ class MenuAndCliTests(unittest.TestCase):
             with self.subTest(choice=choice), patch.object(dojo.Dojo, "play") as play:
                 result, text = self.run_main(["3", choice, "q"])
                 self.assertEqual(result, 0)
-                self.assertIn("How would you like to practice?", text)
+                self.assertIn("study hall", text)
                 play.assert_called_once_with(mode=mode)
 
-    def test_courses_and_report_card_use_command_progress(self):
+    def test_courses_and_report_card_use_saved_progress(self):
         content = {"commands": [
-            {"id": "a", "category": "launch"}, {"id": "b", "category": "auth"},
+            {"id": "a", "category": "start"}, {"id": "b", "category": "account"},
             {"id": "c", "category": "sessions"},
         ]}
         state = dict(dojo.default_state(), items={
@@ -1145,16 +1355,56 @@ class MenuAndCliTests(unittest.TestCase):
             "b": {"box": 2, "correct": 4, "seen": 5},
             "flash": {"topic": "sessions", "box": 4, "correct": 2, "seen": 2},
         })
-        self.assertCountEqual(dojo.COURSE_ORDER, dojo.CATEGORIES)
+        self.assertEqual(dojo.COURSE_ORDER, dojo.CATEGORIES)
         with redirect_stdout(io.StringIO()) as out:
             dojo.print_courses(content, state)
             dojo.print_report_card(content, state)
         text = out.getvalue()
-        self.assertRegex(text, r"launch\s+done")
-        self.assertRegex(text, r"auth\s+next [·-] in progress")
-        self.assertRegex(text, r"auth\s+B  4/5 correct")
-        self.assertRegex(text, r"sessions\s+not started")
-        self.assertIn("Next to study: auth", text)
+        self.assertIn("models & context", text)
+        self.assertIn("repo & account", text)
+        self.assertIn("open Devin, ask once, find help", text)
+        self.assertIn("done", text)
+        self.assertIn("in progress", text)
+        self.assertIn("B-  4/5 correct", text)
+        self.assertIn("sessions", text)
+        self.assertIn("Next to study: sessions", text)
+
+    def test_courses_screen_uses_two_lines_without_parentheses(self):
+        content = dojo.load_content(self.home)
+        output = io.StringIO()
+        with patch("dojo.terminal_width", return_value=120), redirect_stdout(output):
+            dojo.print_courses(content, dojo.default_state())
+            separator = dojo.glyph("separator")
+        lines = output.getvalue().splitlines()
+        self.assertEqual(lines[1], "   1 start              open Devin, ask once, find help")
+        self.assertEqual(
+            lines[2],
+            " " * 24 + "next %s not started %s 0/5 mastered" % (separator, separator),
+        )
+        self.assertEqual(lines[3], "   2 sessions           come back to earlier work")
+        self.assertEqual(
+            lines[4],
+            " " * 24 + "not started %s 0/7 mastered" % separator,
+        )
+        course_lines = lines[1:11]
+        self.assertFalse(any(not line for line in course_lines))
+        self.assertNotIn("(", "\n".join(course_lines))
+        self.assertNotIn(")", "\n".join(course_lines))
+
+    def test_courses_screen_uses_append_mode_when_it_does_not_fit(self):
+        content = dojo.load_content(self.home)
+        for height, uses_alternate in ((24, True), (10, False)):
+            output = io.StringIO()
+            with self.subTest(height=height):
+                with patch.object(dojo, "screen_effects", return_value=True):
+                    with patch(
+                        "dojo.shutil.get_terminal_size",
+                        return_value=os.terminal_size((80, height)),
+                    ):
+                        with redirect_stdout(output):
+                            with dojo.menu_screen(dojo.print_courses, content, dojo.default_state()):
+                                pass
+                self.assertEqual("\x1b[?1049h" in output.getvalue(), uses_alternate)
 
     def test_bad_cli_topic_suggests_without_running_training(self):
         output, errors = io.StringIO(), io.StringIO()
@@ -1171,7 +1421,7 @@ class MenuAndCliTests(unittest.TestCase):
         with patch.object(dojo, "load_content", side_effect=AssertionError), redirect_stdout(output):
             self.assertEqual(dojo.main(["help", "train"]), 0)
         self.assertIn("Examples:", output.getvalue())
-        self.assertIn("professor-devin train auth --rounds 3", output.getvalue())
+        self.assertIn("professor-devin train account --rounds 3", output.getvalue())
 
     def test_misspelled_subcommand_suggests_a_command(self):
         result = self.run_cli(["trian"])
@@ -1212,7 +1462,7 @@ class MenuAndCliTests(unittest.TestCase):
         result = self.run_cli(["help", "train"])
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("--rounds", result.stdout)
-        self.assertIn("simulated problem set", result.stdout)
+        self.assertIn("simulated exam", result.stdout)
 
         for flag in ("-V", "--version"):
             result = self.run_cli([flag])
@@ -1231,21 +1481,10 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertIn("no rounds graded this lesson", result.stdout)
         self.assertNotIn("0/0", result.stdout)
 
-    def test_first_run_wizard_offers_profiles_and_saves(self):
-        with patch.object(dojo.Dojo, "train") as train:
-            result, text = self.run_main(["2", "q"], profile=None)
+    def test_first_run_opens_home_menu_as_beginner(self):
+        result, text = self.run_main(["q"], profile=None)
         self.assertEqual(result, 0)
-        self.assertIn("Professor Devin: How familiar are you with the Devin CLI?", text)
-        self.assertIn("What shall we practice today?", text)
-        train.assert_not_called()
-        state = json.loads((self.home / "state.json").read_text())
-        self.assertEqual(state["profile"], "veteran")
-
-    def test_first_run_beginner_gets_how_it_works(self):
-        result, text = self.run_main(["", "", "q"], profile=None)
-        self.assertEqual(result, 0)
-        self.assertIn("How familiar are you with the Devin CLI?", text)
-        self.assertIn("how practice works", text)
+        self.assertNotIn("How familiar are you with the Devin CLI?", text)
         self.assertIn("What shall we practice today?", text)
         state = json.loads((self.home / "state.json").read_text())
         self.assertEqual(state["profile"], "beginner")
@@ -1370,7 +1609,7 @@ class MenuAndCliTests(unittest.TestCase):
         content = dojo.load_content(self.home)
         card = next(
             card for card in content["commands"]
-            if card["kind"] == "write" and card["category"] == "launch"
+            if card["kind"] == "write" and card["category"] == "start"
         )
         game = dojo.Dojo(self.home, content)
         self.assertTrue(game.command_response_is_correct(

@@ -1,5 +1,6 @@
 import copy
 import datetime as dt
+import importlib.util
 import io
 import json
 import os
@@ -72,6 +73,20 @@ class GradingTests(unittest.TestCase):
         self.assertTrue(dojo.grade_answer(item, "Use devin -p here"))
         self.assertFalse(dojo.grade_answer(item, "devin -c"))
 
+    def test_slash_trailing_placeholders_accept_multiword_text(self):
+        self.assertTrue(dojo.slash_answer_matches("/handoff fix the tests", "/handoff <task>"))
+        self.assertTrue(dojo.slash_answer_matches("/btw what changed", "/btw <prompt>"))
+        self.assertFalse(dojo.slash_answer_matches("/model a b", "/model"))
+        self.assertFalse(dojo.slash_answer_matches("/mode smart now", "/mode <mode>"))
+        self.assertFalse(dojo.slash_answer_matches("/revert 3 4", "/revert <step>"))
+
+    def test_session_flashcard_accepts_command_and_slash_aliases(self):
+        with tempfile.TemporaryDirectory() as directory:
+            content = dojo.load_content(Path(directory))
+        card = next(item for item in content["flash"] if item["id"] == "card-05")
+        self.assertTrue(dojo.flash_command_matches(card, "devin ls"))
+        self.assertTrue(dojo.flash_command_matches(card, "/resume"))
+
     def test_keyword_set_requires_all_keywords(self):
         item = {"answers": ["full answer"], "keywords": ["config.local.json", "gitignored"]}
         self.assertTrue(dojo.grade_answer(item, "config.local.json is gitignored"))
@@ -120,6 +135,16 @@ class GradingTests(unittest.TestCase):
         self.assertTrue(dojo.grade_answer(item, "2", choices))
         self.assertTrue(dojo.grade_answer(item, "3", choices))
         self.assertFalse(dojo.grade_answer(item, "1", choices))
+
+    def test_only_the_long_prose_flashcards_offer_self_grading(self):
+        expected = {"card-17", "card-18", "card-22", "card-68", "card-69", "card-78"}
+        with tempfile.TemporaryDirectory() as directory:
+            content = dojo.load_content(Path(directory))
+        prompting = {
+            item["id"] for item in content["flash"]
+            if dojo.flash_needs_self_grade(item, item.get("choices"))
+        }
+        self.assertEqual(prompting, expected)
 
 
 class LeitnerTests(unittest.TestCase):
@@ -187,7 +212,7 @@ class FlashSessionTests(unittest.TestCase):
         self.items = [
             {
                 "id": "flash-%d" % index,
-                "topic": "debug",
+                "topic": "start",
                 "q": "Question %d" % index,
                 "answers": ["correct"],
                 "keywords": ["correct"],
@@ -219,7 +244,7 @@ class FlashSessionTests(unittest.TestCase):
 
     def test_wrong_flash_item_requeues_once_after_other_items(self):
         served = []
-        responses = iter(["wrong", "n"] * 13)
+        responses = iter(["wrong"] * 13)
         with patch("builtins.input", side_effect=responses), redirect_stdout(io.StringIO()):
             for _ in range(13):
                 item = self.game.choose_item("flash", self.items)
@@ -231,10 +256,39 @@ class FlashSessionTests(unittest.TestCase):
         self.assertLessEqual(max(counts.values()), 2)
         self.assertTrue(all(first != second for first, second in zip(served, served[1:])))
 
+    def test_missed_multiple_choice_flashcard_does_not_self_grade(self):
+        content = dojo.load_content(self.home)
+        item = next(item for item in content["flash"] if item["id"] == "mc-skill-path")
+        output = io.StringIO()
+        with patch("builtins.input", return_value="wrong") as read, redirect_stdout(output):
+            self.assertFalse(self.game.play_flash(item))
+        self.assertEqual(read.call_count, 1)
+        self.assertNotIn("Does your answer mean the same thing?", output.getvalue())
+
+    def test_missed_prose_flashcard_can_be_self_graded(self):
+        content = dojo.load_content(self.home)
+        item = next(item for item in content["flash"] if item["id"] == "card-18")
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=["wrong", "y"]) as read, redirect_stdout(output):
+            self.assertTrue(self.game.play_flash(item))
+        self.assertEqual(read.call_count, 2)
+        self.assertIn(
+            "does your answer mean the same thing? y/n",
+            read.call_args_list[1].args[0],
+        )
+        self.assertEqual(self.game.round_attempts, 1)
+        self.assertEqual(self.game.round_correct, 1)
+
+    def test_command_flashcard_accepts_long_option_alias(self):
+        content = dojo.load_content(self.home)
+        item = next(item for item in content["flash"] if item["id"] == "card-04")
+        with patch("builtins.input", return_value="devin --continue"), redirect_stdout(io.StringIO()):
+            self.assertTrue(self.game.play_flash(item))
+
     def test_skip_reveals_answer_without_self_grade_prompt(self):
         item = {
             "id": "skip-card",
-            "topic": "debug",
+            "topic": "start",
             "q": "Question",
             "answers": ["the answer"],
             "keywords": ["answer"],
@@ -263,7 +317,7 @@ class FlashSessionTests(unittest.TestCase):
     def test_missed_reveal_suppresses_duplicate_explanation(self):
         item = {
             "id": "duplicate-reveal",
-            "topic": "debug",
+            "topic": "start",
             "q": "Question",
             "answers": ["same text"],
             "keywords": ["same"],
@@ -278,7 +332,7 @@ class FlashSessionTests(unittest.TestCase):
 
 
 class SummaryTests(unittest.TestCase):
-    def test_weakest_topics_only_lists_incomplete_topics(self):
+    def test_weakest_courses_only_lists_incomplete_courses(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             game = dojo.Dojo(home, dojo.load_content(home))
@@ -291,14 +345,14 @@ class SummaryTests(unittest.TestCase):
             with redirect_stdout(output):
                 game.print_summary()
             summary = output.getvalue()
-            self.assertIn("weakest topics  weak, partial", summary)
-            self.assertNotIn("perfect", summary.split("weakest topics", 1)[1])
+            self.assertIn("weakest courses  weak, partial", summary)
+            self.assertNotIn("perfect", summary.split("weakest courses", 1)[1])
 
             game.topic_totals = {"perfect": [1, 1]}
             output = io.StringIO()
             with redirect_stdout(output):
                 game.print_summary()
-            self.assertIn("weakest topics  none", output.getvalue())
+            self.assertIn("weakest courses  none", output.getvalue())
 
     def test_missed_summary_deduplicates_and_suppresses_duplicate_explanation(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -306,7 +360,7 @@ class SummaryTests(unittest.TestCase):
             game = dojo.Dojo(home, dojo.load_content(home))
             item = {
                 "id": "duplicate-summary",
-                "topic": "debug",
+                "topic": "start",
                 "q": "Question",
                 "answers": ["same text"],
                 "keywords": ["same"],
@@ -348,7 +402,7 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(engine["turns_used"], 0)
 
     def test_matching_unknown_turn_cost_and_repeat_evidence(self):
-        scenario = next(item for item in self.content["combo"] if item["id"] == "pset-repo-hook-source")
+        scenario = next(item for item in self.content["combo"] if item["id"] == "pset-release-skill")
         engine = {
             "turns_used": 0,
             "run_ids": set(),
@@ -357,15 +411,15 @@ class ScenarioTests(unittest.TestCase):
             "best_combo": 1,
         }
         output, evidence = self.game.run_combo_command(
-            scenario, "cat .devin/hooks.v1.json", engine
+            scenario, "cat docs/release-checklist.md", engine
         )
-        self.assertIn('"hooks"', output)
+        self.assertIn("release", output.casefold())
         self.assertTrue(evidence)
         output, evidence = self.game.run_combo_command(
-            scenario, "cat .devin/hooks.v1.json", engine
+            scenario, "cat docs/release-checklist.md", engine
         )
         self.assertFalse(evidence)
-        self.assertIn("hooks", output)
+        self.assertIn("release", output.casefold())
         output, evidence = self.game.run_combo_command(scenario, "nonsense", engine)
         self.assertEqual(output, "bash: nonsense: command not found")
         self.assertFalse(evidence)
@@ -373,7 +427,7 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(len(engine["evidence_ids"]), 1)
 
     def test_combo_build_reset_and_cap(self):
-        scenario = next(item for item in self.content["combo"] if item["id"] == "s2-path-alias")
+        scenario = next(item for item in self.content["combo"] if item["id"] == "pset-repo-review-rule")
         engine = {
             "turns_used": 0,
             "run_ids": set(),
@@ -381,16 +435,11 @@ class ScenarioTests(unittest.TestCase):
             "evidence_streak": 0,
             "best_combo": 1,
         }
-        for command in (
-            "type node",
-            "bash -lic 'echo $PATH'",
-            "grep node ~/.bashrc",
-            "bash -lic 'command -v node'",
-        ):
+        for command in scenario["optimal"]:
             self.game.run_combo_command(scenario, command, engine)
         self.assertEqual(engine["evidence_streak"], 3)
         self.assertEqual(engine["best_combo"], 3)
-        self.game.run_combo_command(scenario, "devin --version", engine)
+        self.game.run_combo_command(scenario, "nonsense", engine)
         self.assertEqual(engine["evidence_streak"], 0)
         self.assertEqual(engine["best_combo"], 3)
 
@@ -432,16 +481,91 @@ class ScenarioTests(unittest.TestCase):
         scenario = dict(self.content["combo"][0], confidence="hypothesis")
         output = io.StringIO()
         with patch.object(dojo, "use_color", return_value=False):
-            with patch("builtins.input", side_effect=["solve", "1", "1"]):
+            with patch("builtins.input", side_effect=[
+                "solve",
+                str(scenario["root_cause"]["answer"] + 1),
+                scenario["fix"]["answers"][0],
+            ]):
                 with redirect_stdout(output):
                     self.game.play_combo(scenario)
         self.assertIn("confidence  hypothesis", output.getvalue())
-        self.assertIn("Professor Devin: What does the evidence tell you?", output.getvalue())
-        self.assertIn("Professor Devin: What would you do next?", output.getvalue())
+        self.assertIn("What does the evidence tell you?", output.getvalue())
+        self.assertIn("What would you do next?", output.getvalue())
+
+    def test_typed_exam_fix_accepts_resume_long_option(self):
+        scenario = next(item for item in self.content["combo"] if item["id"] == "pset-resume-review")
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=[
+            str(scenario["root_cause"]["answer"] + 1),
+            "devin --resume 09c29269-2be4-45ab-9155-712ceddfc3b1",
+        ]), redirect_stdout(output):
+            root_correct, fix_correct = self.game.ask_combo_questions(scenario)
+        self.assertTrue(root_correct)
+        self.assertTrue(fix_correct)
+        self.assertIn("next step accepted", output.getvalue())
+
+    def test_typed_exam_fix_rejects_continue_and_reveals_resume_command(self):
+        scenario = next(item for item in self.content["combo"] if item["id"] == "pset-resume-review")
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=[
+            str(scenario["root_cause"]["answer"] + 1),
+            "devin -c",
+        ]), redirect_stdout(output):
+            root_correct, fix_correct = self.game.ask_combo_questions(scenario)
+            self.game.show_combo_reveal(scenario, self.game.new_combo_state())
+        self.assertTrue(root_correct)
+        self.assertFalse(fix_correct)
+        self.assertIn("not quite", output.getvalue())
+        self.assertIn(
+            "recommended next step    devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1",
+            output.getvalue(),
+        )
+
+    def test_typed_exam_fix_reprompts_on_blank_without_grading(self):
+        scenario = next(item for item in self.content["combo"] if item["id"] == "pset-resume-review")
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=[
+            str(scenario["root_cause"]["answer"] + 1),
+            "",
+            scenario["fix"]["answers"][0],
+        ]), redirect_stdout(output):
+            root_correct, fix_correct = self.game.ask_combo_questions(scenario)
+        self.assertTrue(root_correct)
+        self.assertTrue(fix_correct)
+        self.assertIn("type a command", output.getvalue())
+        self.assertEqual(output.getvalue().count("next step accepted"), 1)
+        self.assertNotIn("not quite", output.getvalue())
+
+    def test_exam_best_persists_and_lower_score_does_not_replace_it(self):
+        scenario = next(item for item in self.content["combo"] if item["id"] == "pset-resume-review")
+        first_state = {
+            "best_combo": 2,
+            "evidence_ids": {"evidence-1", "evidence-2"},
+            "turns_used": 2,
+        }
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.game.record_combo_result(scenario, first_state, True, True)
+        best = 230
+        self.assertEqual(self.game.state["exam_best"][scenario["id"]], best)
+        self.assertIn("new best %d" % best, output.getvalue())
+        dojo.save_state(self.home, self.game.state)
+        self.assertEqual(dojo.load_state(self.home)["exam_best"][scenario["id"]], best)
+
+        second_state = {
+            "best_combo": 1,
+            "evidence_ids": set(),
+            "turns_used": scenario["turns"],
+        }
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.game.record_combo_result(scenario, second_state, False, False)
+        self.assertIn("best %d · fewer turns or more evidence beats it" % best, output.getvalue())
+        self.assertEqual(self.game.state["exam_best"][scenario["id"]], best)
 
     def test_developer_problem_sets_have_solvable_evidence_paths(self):
         scenarios = [item for item in self.content["combo"] if item["id"].startswith("pset-")]
-        self.assertEqual(len(scenarios), 12)
+        self.assertEqual(len(scenarios), 3)
         for scenario in scenarios:
             with self.subTest(problem_set=scenario["id"]):
                 self.assertIn(scenario["topic"], dojo.CATEGORIES)
@@ -464,8 +588,8 @@ class ContentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             content = dojo.load_content(Path(directory))
         self.assertTrue(dojo.validate_content(content))
-        self.assertEqual(len(content["flash"]), 71)
-        self.assertEqual(sum("choices" in item for item in content["flash"]), 9)
+        self.assertEqual(len(content["flash"]), 20)
+        self.assertEqual(sum("choices" in item for item in content["flash"]), 1)
         source_rows = [
             line.split("\t", 1)
             for line in (ROOT.parent / "cards.tsv").read_text(encoding="utf-8").splitlines()
@@ -473,32 +597,24 @@ class ContentTests(unittest.TestCase):
         plain_cards = [
             item for item in content["flash"]
             if "choices" not in item
-            and item["id"] != "devin-shadow-function"
-            and not item["id"].startswith("sup-")
         ]
         source_cards = {
             (item["q"], item["explain"])
             for item in plain_cards
         }
-        self.assertEqual(len(source_rows), 57)
+        self.assertEqual(len(source_rows), 19)
         self.assertTrue(all(tuple(row) in source_cards for row in source_rows))
-        shadow = next(item for item in content["flash"] if item["id"] == "devin-shadow-function")
-        self.assertEqual(shadow["topic"], "debug")
-        self.assertEqual(shadow["answers"], ["type -a devin"])
-        self.assertEqual(shadow["keywords"], ["type", "function"])
-        self.assertEqual(shadow["hint"], "type -a")
-        topics = {
-            "launch", "sessions", "auth", "config", "permissions", "modes", "slash",
-            "cloud", "hooks", "rules", "skills", "mcp", "logs", "debug", "acp",
-            "general-cli", "config-rules", "plugins",
-        }
+        topics = set(dojo.CATEGORIES)
         self.assertTrue(
             all(
                 item["topic"] in topics
-                for key in ("flash", "drill", "combo")
+                for key in ("flash", "drill", "combo", "commands")
                 for item in content[key]
             )
         )
+        self.assertTrue(all(
+            item["category"] == item["topic"] for item in content["commands"]
+        ))
         for scenario in content["combo"]:
             patterns = []
             for entry in scenario["commands"]:
@@ -519,6 +635,35 @@ class ContentTests(unittest.TestCase):
                     pattern.fullmatch(dojo.normalize_whitespace(command)) for pattern in patterns
                 ))
 
+    def test_scenario_fix_answers_must_be_devin_commands(self):
+        with tempfile.TemporaryDirectory() as directory:
+            content = dojo.load_content(Path(directory))
+        scenario = next(item for item in content["combo"] if item["id"] == "pset-resume-review")
+        scenario["fix"]["answers"] = ["cat README.md"]
+        with self.assertRaisesRegex(ValueError, "invalid fix answer in pset-resume-review"):
+            dojo.validate_content(content)
+
+    def test_legacy_custom_topics_and_categories_map_to_courses(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            content = dojo.load_content(home)
+            command = copy.deepcopy(content["commands"][0])
+            command.update({"id": "custom-legacy-command", "category": "launch", "topic": "launch"})
+            flash = copy.deepcopy(content["flash"][0])
+            flash.update({"id": "custom-legacy-flash", "topic": "slash"})
+            custom_dir = home / "content"
+            custom_dir.mkdir()
+            (custom_dir / "legacy.json").write_text(
+                json.dumps([command, flash]),
+                encoding="utf-8",
+            )
+            loaded = dojo.load_content(home)
+        self.assertTrue(dojo.validate_content(loaded))
+        custom_command = next(item for item in loaded["commands"] if item["id"] == "custom-legacy-command")
+        custom_flash = next(item for item in loaded["flash"] if item["id"] == "custom-legacy-flash")
+        self.assertEqual((custom_command["category"], custom_command["topic"]), ("start", "start"))
+        self.assertEqual(custom_flash["topic"], "modes")
+
     def test_support_glob_loading_and_source_key_validation(self):
         with tempfile.TemporaryDirectory() as directory:
             content = dojo.load_content(Path(directory))
@@ -536,9 +681,9 @@ class ContentTests(unittest.TestCase):
         self.assertEqual([item["id"] for item in content["combo"]], expected_combos)
         self.assertIn("S-MASTER", dojo.support_source_keys())
 
-        for category, identifier in (("flash", "sup-acp-is-cli"), ("combo", "pset-remote-sign-in")):
+        for category in ("flash", "combo"):
             invalid = copy.deepcopy(content)
-            item = next(entry for entry in invalid[category] if entry["id"] == identifier)
+            item = invalid[category][0]
             item["source"] = "NOT-A-SOURCE"
             with self.subTest(category=category):
                 with self.assertRaisesRegex(ValueError, "invalid source keys"):
@@ -552,17 +697,17 @@ class ContentTests(unittest.TestCase):
                 item.pop("confidence", None)
         self.assertTrue(dojo.validate_content(optional))
 
-    def test_old_integration_history_still_loads(self):
+    def test_old_slash_history_still_loads(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             home.mkdir(exist_ok=True)
             (home / "state.json").write_text(
-                json.dumps({"items": {"integration-old-card": {"box": 3}}}),
+                json.dumps({"items": {"slash-old-card": {"box": 3}}}),
                 encoding="utf-8",
             )
             state = dojo.load_state(home)
-        self.assertNotIn("integration", dojo.CATEGORIES)
-        self.assertEqual(state["items"]["integration-old-card"]["box"], 3)
+        self.assertNotIn("slash", dojo.CATEGORIES)
+        self.assertEqual(state["items"]["slash-old-card"]["box"], 3)
 
     def test_removed_flash_hypothesis_confidence_is_shown_on_synthetic_card(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -570,7 +715,7 @@ class ContentTests(unittest.TestCase):
             content = dojo.load_content(home)
             item = {
                 "id": "synthetic-hypothesis",
-                "topic": "debug",
+                "topic": "start",
                 "q": "What confidence label should this support answer show?",
                 "answers": ["hypothesis"],
                 "keywords": ["hypothesis"],
@@ -619,7 +764,7 @@ class EndToEndTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertIn("round 1/3", result.stdout)
-            self.assertNotIn("[L1 Freshman", result.stdout)
+            self.assertIn("pebble pup", result.stdout)
             state_path = Path(env["DOJO_HOME"]) / "state.json"
             self.assertTrue(state_path.exists())
             state = json.loads(state_path.read_text())
@@ -641,6 +786,113 @@ class PresentationTests(unittest.TestCase):
             "drill": [],
             "combo": [],
         })
+
+    def test_scripted_train_session_has_reproducible_vertical_rhythm(self):
+        screenshot_path = ROOT.parent / "tools" / "screenshots.py"
+        spec = importlib.util.spec_from_file_location("professor_screenshots", screenshot_path)
+        screenshots = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(screenshots)
+
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            content = dojo.load_content(home)
+            game = dojo.Dojo(home, content)
+            game.state["profile"] = "beginner"
+            recall = next(card for card in content["commands"] if card["id"] == "cmd-launch-print")
+            recognize = next(
+                card for card in content["commands"]
+                if card["kind"] == "write" and card["id"] != recall["id"]
+            )
+            flash = next(item for item in content["flash"] if item["id"] == "card-01")
+            exam = next(item for item in content["combo"] if item["id"] == "pset-resume-review")
+            curriculum_ids = {
+                item["id"]
+                for kind in ("commands", "flash", "combo")
+                for item in content[kind]
+            }
+            planned_ids = {recall["id"], recognize["id"], flash["id"], exam["id"]}
+            threshold_count = (len(curriculum_ids) * 20 + 99) // 100
+            seeded_ids = sorted(curriculum_ids - planned_ids)[:max(0, threshold_count - 2)]
+            game.state["items"] = {
+                item_id: {"box": 2, "correct": 1, "seen": 1}
+                for item_id in seeded_ids
+            }
+            answers = [
+                recall["answers"][0],
+                "not a listed choice",
+                "not the answer",
+                *exam["optimal"],
+                "solve",
+                str(exam["root_cause"]["answer"] + 1),
+                exam["fix"]["answers"][0],
+            ]
+
+            def scripted_train():
+                game.begin_session(seed=1)
+                game.print_session_header("Train %s scripted lesson" % dojo.glyph("separator"))
+                game.training_header(recall, "recall", 1, 4)
+                game.ask_command_card(recall, content["commands"], "recall")
+                game.print_level_up()
+                game.training_header(recognize, "recognize", 2, 4)
+                game.ask_command_card(recognize, content["commands"], "recognize")
+                game.print_level_up()
+                game.header(flash, "flash", 3, 4)
+                game.play_flash(flash)
+                game.print_level_up()
+                game.header(exam, "combo", 4, 4)
+                game.play_combo(exam)
+                game.print_level_up()
+                game.print_summary(training=True)
+
+            text, marks = screenshots.capture_session(scripted_train, answers, tty=True)
+
+        self.assertIsNone(marks["eof"])
+        plain = dojo.SGR_PATTERN.sub("", text)
+        lines = plain.splitlines()
+        budget_index = next(
+            index for index, line in enumerate(lines)
+            if line.startswith("you have 6 investigation turns")
+        )
+        self.assertEqual(lines[budget_index - 1], "")
+        self.assertTrue(lines[budget_index - 2])
+        blank_run = 0
+        for line in lines:
+            blank_run = blank_run + 1 if not line else 0
+            self.assertLess(blank_run, 3)
+
+        headers = [
+            index for index, line in enumerate(lines)
+            if re.match(r"^round \d+/\d+", line)
+        ]
+        self.assertEqual(len(headers), 4)
+        for index in headers:
+            preceding = 0
+            cursor = index - 1
+            while cursor >= 0 and not lines[cursor]:
+                preceding += 1
+                cursor -= 1
+            self.assertEqual(preceding, 2)
+
+        hairline = re.compile(r"^(?:─|-){20,}$")
+        closing_rules = [
+            index + 1 for index, line in enumerate(lines[:-1])
+            if line.startswith("❭ ") and hairline.match(lines[index + 1])
+        ]
+        self.assertTrue(closing_rules)
+        for index in closing_rules:
+            self.assertEqual(lines[index + 1], "")
+
+        evidence_index = next(
+            index for index, line in enumerate(lines)
+            if line.startswith("evidence ") and " · combo " not in line
+        )
+        self.assertEqual(lines[evidence_index + 1], "● new best 230")
+        self.assertTrue(lines[evidence_index + 2].startswith("● level up:"))
+
+        self.assertFalse(any(
+            first and first == second
+            for first, second in zip(lines, lines[1:])
+        ))
 
     @staticmethod
     def answer_with_prompt(responses):
@@ -679,7 +931,7 @@ class PresentationTests(unittest.TestCase):
             )
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("\x1b", result.stdout)
-        self.assertIn("[not quite]", result.stdout)
+        self.assertIn("[✕ not quite]", result.stdout)
         self.assertIn("Professor Devin %s play" % dojo.glyph("separator"), result.stdout)
         self.assertRegex(result.stdout, r"round \d+/\d+")
         self.assertEqual(result.stdout.count("labs are off (--no-live)"), 1)
@@ -688,7 +940,7 @@ class PresentationTests(unittest.TestCase):
     def test_color_wrong_flash_uses_inverse_danger_and_accent_marker_only(self):
         item = {
             "id": "path-card",
-            "topic": "debug",
+            "topic": "start",
             "q": "Where is the PATH?",
             "answers": ["the answer"],
             "keywords": ["answer"],
@@ -698,7 +950,7 @@ class PresentationTests(unittest.TestCase):
         output = TerminalCapture(tty=True)
         with tempfile.TemporaryDirectory() as directory:
             game = self.make_game(directory, item)
-            responses = iter(["wrong", "n"])
+            responses = iter(["wrong"])
             with patch.dict(os.environ, {"DOJO_ACCENT": "208"}):
                 with patch.object(dojo, "use_color", return_value=True):
                     with redirect_stdout(output):
@@ -708,7 +960,7 @@ class PresentationTests(unittest.TestCase):
                         ):
                             game.play_flash(item)
         text = output.getvalue()
-        self.assertIn("\x1b[1;7mnot quite\x1b[0m", text)
+        self.assertIn("\x1b[1;7m✕ not quite\x1b[0m", text)
         self.assertIn("Where is the PATH?", text)
         self.assertNotIn("\x1b[31m", text)
         self.assertNotIn("\x1b[32m", text)
@@ -758,7 +1010,7 @@ class PresentationTests(unittest.TestCase):
                     output = TerminalCapture(encoding=encoding)
                     with patch.object(dojo, "terminal_width", return_value=width):
                         with patch.object(dojo, "use_color", return_value=False), redirect_stdout(output):
-                            dojo.print_banner("First run")
+                            dojo.print_banner("Setup")
                     text = output.getvalue()
                     text.encode(encoding)
                     lines = text.splitlines()
@@ -806,7 +1058,7 @@ class PresentationTests(unittest.TestCase):
                 self.assertEqual(text.count(leave), int(alternate))
                 if alternate:
                     self.assertTrue(text.endswith(leave))
-                self.assertIn("lesson:", text)
+                self.assertIn("0-4 to choose", text)
 
     def test_splash_centers_both_caption_lines_and_reports_version(self):
         for installed, status in (("3000.17.2", "your version 3000.17.2"), (None, "Devin CLI not found")):
@@ -831,8 +1083,11 @@ class PresentationTests(unittest.TestCase):
             svg = subprocess.check_output([sys.executable, str(repo / "tools/otter_svg.py"), *flags], text=True)
             self.assertEqual(svg, (repo / "assets" / name).read_text(encoding="utf-8"))
 
-    def test_first_run_and_explicit_setup_show_splash_only_on_placement_screen(self):
-        for command, answers in (("menu", ["2", "q"]), ("setup", ["2"])):
+    def test_first_menu_shows_splash_and_setup_shows_books(self):
+        for command, answers, art in (
+            ("menu", ["q"], dojo.OTTER_LARGE_UNICODE),
+            ("setup", ["2"], dojo.BOOKS_UNICODE),
+        ):
             with self.subTest(command=command), tempfile.TemporaryDirectory() as directory:
                 output = TerminalCapture(tty=True)
                 env = {"TERM": "xterm", "WT_SESSION": "test", "PROFESSOR_HOME": directory}
@@ -842,12 +1097,14 @@ class PresentationTests(unittest.TestCase):
                     ):
                         with patch("builtins.input", side_effect=self.answer_with_prompt(iter(answers))):
                             self.assertEqual(dojo.main([command]), 0)
-                art = "\n".join(dojo.OTTER_LARGE_UNICODE)
                 text = output.getvalue()
-                self.assertEqual(text.count(art), 1)
-                self.assertLess(text.index(art), text.index("profile:"))
                 if command == "menu":
-                    self.assertIn("\x1b[?1049h\x1b[2J\x1b[H\x1b[1mProfessor Devin", text)
+                    self.assertEqual(text.count("\n".join(art)), 1)
+                    self.assertEqual(text.count(dojo.OTTER_LARGE_UNICODE[0]), 1)
+                else:
+                    self.assertEqual(text.count(dojo.BOOKS_UNICODE[0]), 1)
+                    self.assertEqual(text.count(dojo.BOOKS_UNICODE[2]), 1)
+                    self.assertNotIn(dojo.OTTER_LARGE_UNICODE[0], text)
 
     def test_menu_pages_restore_the_study_buffer_on_navigation_and_quit(self):
         output = TerminalCapture(tty=True)
@@ -866,8 +1123,7 @@ class PresentationTests(unittest.TestCase):
         text = output.getvalue()
         self.assertEqual(text.count("\n".join(dojo.OTTER_LARGE_UNICODE)), 1)
         for label in ("Professor Devin: What shall we practice today?",
-                      "Professor Devin: Which course shall we work through?", "report card", "orientation",
-                      "Professor Devin: How would you like to practice?"):
+                      "courses", "report card", "orientation", "study hall"):
             self.assertTrue(any(label in page.split(leave)[0] for page in text.split(enter)[1:]), label)
         self.assertEqual(text.count(enter), text.count(leave))
         self.assertIn(leave + "study log", text)
@@ -893,13 +1149,13 @@ class PresentationTests(unittest.TestCase):
                 expected = "\x1b[?1049h\x1b[2J\x1b[Hmenu\n\x1b[?1049l" if effects else "menu\n"
                 self.assertEqual(output.getvalue(), expected)
 
-    def test_flash_keeps_questions_answers_and_feedback_but_erases_the_count_it_prompt(self):
+    def test_flash_keeps_questions_answers_and_feedback_without_self_grade(self):
         item = {
-            "id": "path-card", "topic": "debug", "q": "Where is the PATH?",
+            "id": "path-card", "topic": "start", "q": "Where is the PATH?",
             "answers": ["the answer"], "keywords": ["answer"], "hint": "hint", "explain": "The explanation.",
         }
         output = TerminalCapture(tty=True)
-        responses = iter(["wrong input", "n", "the answer"])
+        responses = iter(["wrong input", "the answer"])
 
         def answer(prompt=""):
             response = next(responses)
@@ -919,7 +1175,8 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("The explanation.", text)
         self.assertIn("the answer\n", text)
         self.assertNotIn("\x1b[2J", text)
-        self.assertEqual(text.count("\x1b[1A\r\x1b[2K"), 1)
+        self.assertNotIn("does your answer mean the same thing? y/n", text)
+        self.assertEqual(text.count("\x1b[1A\r\x1b[2K"), 0)
 
     def test_say_wraps_to_width_with_hanging_indent(self):
         output = TerminalCapture()
@@ -983,7 +1240,7 @@ class PresentationTests(unittest.TestCase):
     def test_ascii_output_has_no_non_ascii(self):
         item = {
             "id": "ascii-card",
-            "topic": "debug",
+            "topic": "start",
             "q": "Question",
             "answers": ["the answer"],
             "keywords": ["answer"],
@@ -999,7 +1256,7 @@ class PresentationTests(unittest.TestCase):
                     with redirect_stdout(output):
                         dojo.print_banner(None)
                         dojo.footer("%s continue" % dojo.glyph("enter"))
-                        dojo.print_orientation()
+                        dojo.print_orientation(dojo.default_state())
                         game.coach_tip("flash")
         text = output.getvalue()
         text.encode("ascii")

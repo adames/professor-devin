@@ -16,19 +16,18 @@ Run the [quick installer](../README.md#install-and-start), or install from a clo
 that folder to your PATH. Run `professor-devin` to start, or skip the install
 and run `./professor-devin` from the project folder.
 
-## First run and profiles
+## Profiles
 
-The first time the menu opens you are asked how well you know the Devin CLI:
+You start on the beginner profile: command cards start as multiple choice,
+and your first rounds show one-line `tip` hints. Run `professor-devin setup`
+or open orientation (menu 0) to pick another:
 
-- **new to it** (default) — the beginner profile: command cards start as
-  multiple choice, and your first rounds show one-line `tip` hints.
+- **new to it** (default) — the beginner profile.
 - **already using it** — the veteran profile: every write card asks for the
   full command from the start, and no tips are shown.
 
 Profiles change the questions and tips, not points, levels, or review dates.
-Change your profile with `professor-devin setup`. Commands like `train`,
-`play`, and `stats` skip setup. If you already chose the beginner profile,
-you still get tips when you start a lesson with `professor-devin train`.
+Commands like `train`, `play`, and `stats` never ask about setup.
 
 ## The home menu
 
@@ -38,19 +37,25 @@ use next time.
 
 | Key | Activity | Same thing from the CLI |
 | - | - | - |
-| 0 | Orientation: how practice works | — |
-| 1 (or just ↵) | Today's class: 10 command rounds, then a problem set | `professor-devin train` |
-| 2 | Courses: practice one topic in a suggested order | `professor-devin train <topic>` |
-| 3 | Study hall: pick a pop quiz, problem set, or lab | `professor-devin play --mode flash\|combo\|drill` |
+| 0 | Orientation: how a round works, and your level | `professor-devin setup` |
+| 1 (or just ↵) | Today's class: 10 command rounds, then an exam | `professor-devin train` |
+| 2 | Courses: practice one course in a suggested order | `professor-devin train <course-id>` |
+| 3 | Study hall: pick a pop quiz, exam, or lab | `professor-devin play --mode flash\|combo\|drill` |
 | 4 | Report card: course grades, cards due, what to study next | `professor-devin stats` and `categories` show more detail |
 | q | Quit | — |
 
-Courses accepts a number or a topic name. Press Enter to go back. A course
-is done when all its command cards reach box 4 or 5. The first unfinished
-course is marked next. The report card uses the share of correct command
-answers in each course; it shows not started before any attempts.
+Courses accepts a number, course ID, or displayed title. Press Enter to go
+back. A course is done when all its command cards reach box 4 or 5. The first
+unfinished course is marked next. The report card uses the share of correct
+command answers in each course; it shows not started before any attempts.
+The ordered IDs and titles are `start`, `sessions`, `modes` (modes & plans),
+`models` (models & context), and `account` (repo & account).
+Today's class remains 10 command rounds and one exam. A single-course lesson,
+such as `professor-devin train sessions`, runs that course's command rounds,
+up to two of its due or unseen pop quizzes, then one of its exams if assigned.
+It never picks an exam from another course.
 
-In study hall, **pop quiz** asks short flashcard questions, **problem set**
+In study hall, **pop quiz** asks short flashcard questions, **exam**
 asks you to inspect evidence and decide what to do in a simulated shell, and **lab** runs
 real Devin CLI commands on this machine.
 
@@ -58,16 +63,18 @@ real Devin CLI commands on this machine.
 
 ![A training round](../assets/train.png)
 
-- `round 3/11 · launch · recall` counts the rounds, names the topic and the
-  form; the right side shows your level, XP, and streak multiplier.
+- `round 3/10 · sessions · recall` counts the rounds, names the course and the
+  form; the right side shows your level, curriculum progress, XP, and streak
+  multiplier.
 - `✱` marks the task to do.
 - The dim line above the prompt lists keys such as `?`, `skip`, and `quit`.
-- The prompt is labeled `❭ command:`, `❭ choice:`, or `❭ answer:`. An empty
+- Type at the bare `❭ ` prompt. An empty
   submission in a command round or flashcard doesn't count as an attempt.
 - `● well reasoned +15 xp` is a correct command answer. A miss shows `not quite`, then
   `answer`/`command`, the `devin --help` lines the answer came from, the
-  explanation. If your answer was valid, type `y` at
-  `❭ Professor Devin: Does your answer mean the same thing? y/n`.
+  explanation. Command-card answers are always judged and a miss stays wrong.
+- Only flashcards with long free-text answers ask whether to count a miss as
+  correct. Type `y` if your answer means the same thing; that halves the XP.
 - `?` shows the hint once (it halves that round's XP), `skip` reveals the
   answer and moves on, `quit` stops and saves. Ctrl-C saves too.
 
@@ -80,21 +87,20 @@ real Devin CLI commands on this machine.
 - **recall** — write the whole command from the task.
 - **fix** — a broken command and its real error; type the corrected command.
 
-## Problem sets
+## Exams
 
-![A problem set](../assets/ticket.png)
+![An exam](../assets/ticket.png)
 
-Work through developer tasks such as resuming a review, sharing repo
-instructions, connecting an issue tracker, or understanding an approval
-prompt. There are 12 core problem sets and an extra on Node and shell
-environments. The simulated shell never runs your commands. Each set
+Work through everyday tasks: resuming a review, sharing repo instructions,
+and sharing a checklist as a skill. The simulated shell never runs your commands. Each set
 shows how many turns you have. Type commands
 at the `❭ dev@… $` prompt; an empty command doesn't spend a turn. New
 evidence commands fill the evidence dots (`●○○○`) and build the combo
 multiplier (up to x3). `problem` shows the brief again, `hint` suggests a command
 and costs 10 XP, `solve` moves to the questions, and `quit` ends the
-session. When the turns run out, answer what the evidence shows and
-what you would do next from the numbered choices.
+session. When the turns run out, choose what the evidence shows, then type
+the command you'd use as the next step. Your best exam score is saved to beat
+on replay.
 
 ## Labs (live drills)
 
@@ -123,22 +129,28 @@ box 1 recognize, box 2 fill in, box 3+ recall.
 
 ## XP
 
-- Command rounds: recognize 5, fill in 10, recall or fix 15. A hint or a
-  self-grade halves the round.
-- Pop quizzes: 10, or 5 with a hint or self-grade.
+- Command rounds: recognize 5, fill in 10, recall or fix 15. A hint halves
+  the round.
+- Pop quizzes: 10, or 5 with a hint or a self-grade on a long free-text answer.
 - Live drills: 25 plus a speed bonus of up to 15.
-- Problem sets: 50 + 10 per evidence command + 5 per unused turn, times the best
+- Exams: 50 + 10 per evidence command + 5 per unused turn, times the best
   combo; a wrong evidence answer costs 20, a correct next step adds 25.
 
-The streak multiplier is `1 + 0.25 × streak`, capped at x3. Your level is
-`floor(sqrt(xp / 50)) + 1`: freshman (1–2), sophomore (3–4), junior (5–6),
-senior (7–8), graduate (9), and professor (10+). Crossing a level prints a
-notice after the round; `stats` shows XP needed for the next level.
+The streak multiplier is `1 + 0.25 × streak`, capped at x3. Your level tracks
+the share of command cards, flashcards, and exams answered correctly at least
+once; labs do not count. Its bands begin at 0% Pebble pup, 20% Shallows intern,
+40% River developer, 60% Boulder engineer, 80% Bedrock architect, and 95%
+Deep-sea CTO. XP does not set your level. Crossing a band prints a notice after
+the round, and `stats` shows progress toward the next band.
+
+Course accuracy includes command cards, pop quizzes, exams, and labs. The
+overall grade averages the accuracy of started courses equally, from A+ at 97%
+through D- at 60%; below 60% is F. No started courses means no overall grade.
 
 ## Command reference
 
     professor-devin [menu]                          home menu
-    professor-devin train [CATEGORY ...] [--rounds N] [--tier 1|2|3] [--seed N]
+    professor-devin train [COURSE ...] [--rounds N] [--tier 1|2|3] [--seed N]
     professor-devin play [--mode flash|drill|combo] [--topic REGEX]
                          [--rounds N] [--seed N] [--no-live] [--allow-credits]
     professor-devin stats

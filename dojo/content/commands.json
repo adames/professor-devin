@@ -1,7 +1,7 @@
 [
   {
     "id": "cmd-launch-continue",
-    "category": "launch",
+    "category": "sessions",
     "tier": 1,
     "task": "You need to reopen the latest conversation from this directory.",
     "answers": [
@@ -12,11 +12,11 @@
     "explain": "-c, --continue\nUse it when the latest conversation should be reopened in its current directory.",
     "source_file": "devin.txt",
     "kind": "write",
-    "topic": "launch"
+    "topic": "sessions"
   },
   {
     "id": "cmd-launch-model",
-    "category": "launch",
+    "category": "models",
     "tier": 1,
     "task": "You want the opus model for your next Devin session.",
     "answers": [
@@ -27,11 +27,11 @@
     "explain": "--model <MODEL>\nUse it when you want a particular model for the next session.",
     "source_file": "devin.txt",
     "kind": "write",
-    "topic": "launch"
+    "topic": "models"
   },
   {
     "id": "cmd-launch-permission-mode",
-    "category": "launch",
+    "category": "modes",
     "tier": 1,
     "task": "Start a session in Normal permission mode, even if your config sets a different mode.",
     "answers": [
@@ -42,26 +42,11 @@
     "explain": "--permission-mode <PERMISSION_MODE>\nUse it when you want the CLI to auto-approve read-only tools for this session.",
     "source_file": "devin.txt",
     "kind": "write",
-    "topic": "launch"
-  },
-  {
-    "id": "cmd-flag-root-process-model",
-    "category": "launch",
-    "tier": 2,
-    "task": "You need this local agent to run inside the command itself with no shared daemon (in-process).",
-    "answers": [
-      "devin --process-model in-process"
-    ],
-    "blank": "in-process",
-    "hint": "Check `devin --help` for the available local process models.",
-    "explain": "--process-model <PROCESS_MODEL>\nUse it when you need this agent to run inside the command instead of a shared background process.",
-    "source_file": "devin.txt",
-    "kind": "write",
-    "topic": "launch"
+    "topic": "modes"
   },
   {
     "id": "cmd-launch-print",
-    "category": "launch",
+    "category": "start",
     "tier": 1,
     "task": "You need one prompt answered without starting an interactive session.",
     "answers": [
@@ -72,11 +57,11 @@
     "explain": "-p, --print [<PROMPT>]\nUse it when you need a single response rather than an interactive session.",
     "source_file": "devin.txt",
     "kind": "write",
-    "topic": "launch"
+    "topic": "start"
   },
   {
     "id": "cmd-launch-prompt",
-    "category": "launch",
+    "category": "start",
     "tier": 1,
     "task": "You want your initial instructions treated as the session prompt.",
     "answers": [
@@ -87,11 +72,11 @@
     "explain": "Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]\nUse it when you need to start an interactive Devin session.",
     "source_file": "devin.txt",
     "kind": "write",
-    "topic": "launch"
+    "topic": "start"
   },
   {
     "id": "cmd-launch-resume",
-    "category": "launch",
+    "category": "sessions",
     "tier": 1,
     "task": "You know the session ID of the conversation you need to reopen.",
     "answers": [
@@ -102,11 +87,11 @@
     "explain": "-r, --resume [<SESSION_ID>]\nUse it when you want to browse the session monitor or resume a known session ID.",
     "source_file": "devin.txt",
     "kind": "write",
-    "topic": "launch"
+    "topic": "sessions"
   },
   {
     "id": "cmd-launch-start",
-    "category": "launch",
+    "category": "start",
     "tier": 1,
     "task": "You need to begin a new interactive Devin session.",
     "answers": [
@@ -117,41 +102,11 @@
     "explain": "Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]\nUse it when you need to start an interactive Devin session.",
     "source_file": "devin.txt",
     "kind": "write",
-    "topic": "launch"
-  },
-  {
-    "id": "cmd-flag-root-prompt-file",
-    "category": "launch",
-    "tier": 2,
-    "task": "You have initial instructions saved in a file for the next session.",
-    "answers": [
-      "devin --prompt-file <file>"
-    ],
-    "blank": "--prompt-file",
-    "hint": "Look for the startup option that reads the prompt from disk.",
-    "explain": "--prompt-file <FILE>\nUse it when the initial instructions already live in a file.",
-    "source_file": "devin.txt",
-    "kind": "write",
-    "topic": "launch"
-  },
-  {
-    "id": "cmd-flag-root-sandbox",
-    "category": "launch",
-    "tier": 2,
-    "task": "You need tool processes isolated by the platform sandbox.",
-    "answers": [
-      "devin --sandbox"
-    ],
-    "blank": "--sandbox",
-    "kind": "write",
-    "hint": "Look for the startup switch that confines where tools can write.",
-    "explain": "--sandbox\nUse it when tool execution needs the platform's sandbox isolation.",
-    "source_file": "devin.txt",
-    "topic": "launch"
+    "topic": "start"
   },
   {
     "id": "fix-misspelled-flag",
-    "category": "launch",
+    "category": "modes",
     "tier": 2,
     "task": "Fix the misspelled option so this session starts in Normal permission mode.",
     "answers": [
@@ -165,62 +120,7 @@
     "source_file": "devin.txt",
     "source": "recorded installed-binary parse error in throwaway HOME",
     "kind": "fix",
-    "topic": "launch"
-  },
-  {
-    "id": "fix-print-option-order",
-    "category": "launch",
-    "tier": 2,
-    "task": "You expect x to be the prompt while workspace trust is explicitly set to false.",
-    "answers": [
-      "devin --respect-workspace-trust=false -p <prompt>"
-    ],
-    "broken": "devin -p --respect-workspace-trust false \"x\"",
-    "error": "error: the argument '--print [<PROMPT>]' cannot be used with '[PATH]...'\n\nUsage: devin --print [<PROMPT>] --respect-workspace-trust [<RESPECT_WORKSPACE_TRUST>] [PATH]... [-- <PROMPT>...]\n\nFor more information, try '--help'.",
-    "blank": "--respect-workspace-trust=false",
-    "hint": "Attach the boolean value with an equals sign so it doesn't get mistaken for the prompt.",
-    "explain": "--respect-workspace-trust [<RESPECT_WORKSPACE_TRUST>]\nUse it when you need this behavior for the current operation.",
-    "source_file": "devin.txt",
-    "source": "User-recorded against the installed binary while logged out in a throwaway directory; clap parse error, exit 2.",
-    "kind": "fix",
-    "topic": "launch"
-  },
-  {
-    "id": "fix-print-untrusted-workspace",
-    "category": "launch",
-    "tier": 2,
-    "task": "Your current directory is untrusted; request a print response while workspace trust stays false.",
-    "answers": [
-      "devin --respect-workspace-trust=false -p <prompt>"
-    ],
-    "broken": "devin -p \"x\"",
-    "error": "Error: Refusing to run in an untrusted workspace: /home/dev/app\nStart `devin` interactively in this directory to trust it, or set `respect_workspace_trust: false` in your config to restore the previous behavior.",
-    "blank": "--respect-workspace-trust=false",
-    "hint": "Print mode can't ask you to trust the workspace. Set the trust check explicitly for this run.",
-    "explain": "--respect-workspace-trust [<RESPECT_WORKSPACE_TRUST>]\nUse it when a fresh CI checkout is untrusted; keep the false trust setting before the prompt flag.",
-    "source_file": "devin.txt",
-    "source": "transcripts/drill-d-print-pong-right.txt:4-5; S-MASTER, S-RE",
-    "kind": "fix",
-    "topic": "launch",
-    "confidence": "confirmed",
-    "tags": [
-      "support"
-    ]
-  },
-  {
-    "id": "cmd-sessions-forward",
-    "category": "sessions",
-    "tier": 1,
-    "task": "You need to forward cloud-session ports to localhost.",
-    "answers": [
-      "devin forward <session> <ports>"
-    ],
-    "blank": "forward",
-    "hint": "The port mapping goes after the session identifier.",
-    "explain": "forward    Forward ports from a cloud Devin session's box to localhost\nUse it when you need to forward cloud-session ports to localhost.",
-    "source_file": "forward.txt",
-    "kind": "write",
-    "topic": "sessions"
+    "topic": "modes"
   },
   {
     "id": "cmd-sessions-list",
@@ -239,83 +139,8 @@
     "topic": "sessions"
   },
   {
-    "id": "cmd-path-daemon-status",
-    "category": "sessions",
-    "tier": 2,
-    "task": "You need to check whether the shared agent process is running and how many sessions it holds.",
-    "answers": [
-      "devin daemon status"
-    ],
-    "blank": "status",
-    "hint": "Check the daemon subcommands for the status check.",
-    "explain": "Show whether the daemon is running and how many sessions it holds\nUse it when you need to check the shared background process.",
-    "source_file": "daemon-status.txt",
-    "kind": "write",
-    "topic": "sessions"
-  },
-  {
-    "id": "cmd-path-daemon-stop",
-    "category": "sessions",
-    "tier": 2,
-    "task": "You need to stop the shared background process after saving and unloading its sessions.",
-    "answers": [
-      "devin daemon stop"
-    ],
-    "blank": "stop",
-    "hint": "Check the daemon subcommands for the shutdown operation.",
-    "explain": "stop    Stop the daemon; its loaded sessions are saved and unloaded. Busy sessions are stopped only with `--force` or after asking\nUse it when you need to stop the shared process and unload its sessions.",
-    "source_file": "daemon-stop.txt",
-    "kind": "write",
-    "topic": "sessions"
-  },
-  {
-    "id": "cmd-sessions-ssh",
-    "category": "sessions",
-    "tier": 1,
-    "task": "You need to connect to a cloud session's machine.",
-    "answers": [
-      "devin ssh"
-    ],
-    "blank": "ssh",
-    "hint": "Use the standard name of the secure shell protocol as a top-level command.",
-    "explain": "ssh        SSH into a cloud Devin session's box\nUse it when you need to connect to a cloud session's machine.",
-    "source_file": "ssh.txt",
-    "kind": "write",
-    "topic": "sessions"
-  },
-  {
-    "id": "cmd-flag-list-format",
-    "category": "sessions",
-    "tier": 2,
-    "task": "A script needs your session list in a selected output format.",
-    "answers": [
-      "devin list --format <format>"
-    ],
-    "blank": "--format",
-    "hint": "In the session listing help, look for the option that chooses how results are rendered.",
-    "explain": "--format <FORMAT>\nUse it when another tool expects a particular output format.",
-    "source_file": "list.txt",
-    "kind": "write",
-    "topic": "sessions"
-  },
-  {
-    "id": "cmd-path-rm",
-    "category": "sessions",
-    "tier": 2,
-    "task": "You need to delete a session by its identifier or name.",
-    "answers": [
-      "devin rm <target>"
-    ],
-    "blank": "rm",
-    "hint": "The top-level delete command uses the same short verb as the Unix command for deleting a file.",
-    "explain": "rm         Delete a session by id or name\nUse it when you need to delete a session by its identifier or name.",
-    "source_file": "rm.txt",
-    "kind": "write",
-    "topic": "sessions"
-  },
-  {
     "id": "cmd-auth-login",
-    "category": "auth",
+    "category": "account",
     "tier": 1,
     "task": "You need to sign in to Devin on this machine.",
     "answers": [
@@ -326,11 +151,11 @@
     "explain": "login   Log in to Devin\nUse it when you need to sign in to Devin on this machine.",
     "source_file": "auth-login.txt",
     "kind": "write",
-    "topic": "auth"
+    "topic": "account"
   },
   {
     "id": "cmd-auth-status",
-    "category": "auth",
+    "category": "account",
     "tier": 1,
     "task": "You need to confirm whether you are signed in.",
     "answers": [
@@ -341,47 +166,7 @@
     "explain": "status  Check authentication status\nUse it when checking a 'Not authorized' report, then verify the role includes the 'Use Devin CLI' permission.",
     "source_file": "auth-status.txt",
     "kind": "write",
-    "topic": "auth",
-    "source": "docs/cli_enterprise_devin-auth.md",
-    "confidence": "confirmed",
-    "tags": [
-      "support"
-    ]
-  },
-  {
-    "id": "cmd-flag-auth-login-force-manual-token-flow",
-    "category": "auth",
-    "tier": 2,
-    "task": "You need to sign in by pasting a token instead of opening a browser.",
-    "answers": [
-      "devin auth login --force-manual-token-flow"
-    ],
-    "blank": "--force-manual-token-flow",
-    "hint": "Use the sign-in option for environments where the browser callback won't reach the CLI.",
-    "explain": "--force-manual-token-flow\nUse it when signing in remotely by pasting a token; use the code from this CLI's printed PKCE link.",
-    "source_file": "auth-login.txt",
-    "kind": "write",
-    "topic": "auth",
-    "source": "S-MASTER, DOCS",
-    "confidence": "confirmed",
-    "tags": [
-      "support"
-    ]
-  },
-  {
-    "id": "cmd-path-auth-logout",
-    "category": "auth",
-    "tier": 2,
-    "task": "You need to clear your stored Devin credentials.",
-    "answers": [
-      "devin auth logout"
-    ],
-    "blank": "logout",
-    "hint": "Use the sign-out action in the authentication command group.",
-    "explain": "logout  Log out and remove stored credentials\nUse it when a revoked token needs replacement; the stored CLI token persists until logout.",
-    "source_file": "auth-logout.txt",
-    "kind": "write",
-    "topic": "auth",
+    "topic": "account",
     "source": "docs/cli_enterprise_devin-auth.md",
     "confidence": "confirmed",
     "tags": [
@@ -390,7 +175,7 @@
   },
   {
     "id": "cmd-rules-list",
-    "category": "config-rules",
+    "category": "account",
     "tier": 1,
     "task": "You need to review your available agent rules.",
     "answers": [
@@ -401,56 +186,11 @@
     "explain": "list   List all available rules\nUse it when you need to review your available agent rules.",
     "source_file": "rules-list.txt",
     "kind": "write",
-    "topic": "config-rules"
-  },
-  {
-    "id": "cmd-path-rules-paths",
-    "category": "config-rules",
-    "tier": 2,
-    "task": "You need to find where your agent rules are stored.",
-    "answers": [
-      "devin rules paths"
-    ],
-    "blank": "paths",
-    "hint": "In the rules command group, look for file locations rather than rule contents.",
-    "explain": "paths  Show rule directory locations\nUse it when you need to find where your agent rules are stored.",
-    "source_file": "rules-paths.txt",
-    "kind": "write",
-    "topic": "config-rules"
-  },
-  {
-    "id": "cmd-path-rules-show",
-    "category": "config-rules",
-    "tier": 2,
-    "task": "You need to inspect a named agent rule.",
-    "answers": [
-      "devin rules show <name>"
-    ],
-    "blank": "show",
-    "hint": "Choose the rules action that takes a rule name and opens its contents.",
-    "explain": "show   Show details for a specific rule\nUse it when you need to inspect a named agent rule.",
-    "source_file": "rules-show.txt",
-    "kind": "write",
-    "topic": "config-rules"
-  },
-  {
-    "id": "cmd-flag-root-config",
-    "category": "config-rules",
-    "tier": 3,
-    "task": "You need Devin to read a specific configuration file.",
-    "answers": [
-      "devin --config '<path>'"
-    ],
-    "blank": "--config",
-    "kind": "write",
-    "hint": "Set the file on the command line before Devin starts.",
-    "explain": "--config <PATH>\nUse it when the CLI must use a particular configuration file.",
-    "source_file": "devin.txt",
-    "topic": "config-rules"
+    "topic": "account"
   },
   {
     "id": "cmd-skills-list",
-    "category": "skills",
+    "category": "account",
     "tier": 1,
     "task": "You need to review your available skills.",
     "answers": [
@@ -461,270 +201,7 @@
     "explain": "list   List all available skills\nUse it when you need to review your available skills.",
     "source_file": "skills-list.txt",
     "kind": "write",
-    "topic": "skills"
-  },
-  {
-    "id": "cmd-path-skills-paths",
-    "category": "skills",
-    "tier": 2,
-    "task": "You need to find where your skills are stored.",
-    "answers": [
-      "devin skills paths"
-    ],
-    "blank": "paths",
-    "hint": "In the skills command group, look for file locations rather than skill contents.",
-    "explain": "paths  Show skill directory locations\nUse it when you need to find where your skills are stored.",
-    "source_file": "skills-paths.txt",
-    "kind": "write",
-    "topic": "skills"
-  },
-  {
-    "id": "cmd-path-skills-show",
-    "category": "skills",
-    "tier": 2,
-    "task": "You need to inspect a named skill.",
-    "answers": [
-      "devin skills show <name>"
-    ],
-    "blank": "show",
-    "hint": "Choose the skills action that takes a skill name and displays its contents.",
-    "explain": "show   Show details for a specific skill\nUse it when you need to inspect a named skill.",
-    "source_file": "skills-show.txt",
-    "kind": "write",
-    "topic": "skills"
-  },
-  {
-    "id": "cmd-mcp-add",
-    "category": "mcp",
-    "tier": 1,
-    "task": "Your MCP server should be added with its provided name and endpoint.",
-    "answers": [
-      "devin mcp add <name> <url>"
-    ],
-    "blank": "add",
-    "hint": "Look in the MCP group for the registration action. Give the server name before its URL.",
-    "explain": "add      Add a new MCP server\nUse it when you need to add a new MCP server.",
-    "source_file": "mcp-add.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-mcp-list",
-    "category": "mcp",
-    "tier": 1,
-    "task": "You need to review your configured MCP servers.",
-    "answers": [
-      "devin mcp list"
-    ],
-    "blank": "list",
-    "hint": "Look in the MCP group for the action that shows all servers, not just one.",
-    "explain": "list     List all configured MCP servers\nUse it when you need to review your configured MCP servers.",
-    "source_file": "mcp-list.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-add-command",
-    "category": "mcp",
-    "tier": 2,
-    "task": "Your MCP server must launch a local stdio command named in the request.",
-    "answers": [
-      "devin mcp add <name> --transport stdio --command <command>"
-    ],
-    "blank": "--command",
-    "kind": "write",
-    "hint": "A stdio server needs a launch command rather than an endpoint URL.",
-    "explain": "--command <COMMAND>\nUse it when a local stdio server must be launched as a process.",
-    "source_file": "mcp-add.txt",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-add-scope",
-    "category": "mcp",
-    "tier": 2,
-    "task": "Your MCP server should apply only to this repo; add it at local scope over HTTP.",
-    "answers": [
-      "devin mcp add --transport http --scope local <name> <url>"
-    ],
-    "blank": "--scope",
-    "kind": "write",
-    "hint": "Choose the scope that writes personal project settings instead of settings shared with the repo.",
-    "explain": "-s, --scope <SCOPE>\nUse it when the same server can have configuration at more than one scope.",
-    "source_file": "mcp-add.txt",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-add-transport",
-    "category": "mcp",
-    "tier": 2,
-    "task": "Your MCP endpoint uses HTTP request-and-response transport.",
-    "answers": [
-      "devin mcp add --transport http <name> <url>"
-    ],
-    "blank": "--transport",
-    "hint": "Select the transport explicitly when you register the URL.",
-    "explain": "-t, --transport <TRANSPORT>\nUse it when the server's connection method must match its endpoint or local process.",
-    "source_file": "mcp-add.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-path-mcp-disable",
-    "category": "mcp",
-    "tier": 2,
-    "task": "You need to turn off an MCP server without removing it.",
-    "answers": [
-      "devin mcp disable <name>"
-    ],
-    "blank": "disable",
-    "hint": "Look for the reversible off switch in the MCP command group.",
-    "explain": "disable  Disable an MCP server without removing it\nUse it when you need to turn off an MCP server without removing it.",
-    "source_file": "mcp-disable.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-path-mcp-enable",
-    "category": "mcp",
-    "tier": 2,
-    "task": "You need to restore a disabled MCP server.",
-    "answers": [
-      "devin mcp enable <name>"
-    ],
-    "blank": "enable",
-    "hint": "Use the inverse of the MCP action that turns a server off.",
-    "explain": "enable   Enable a disabled MCP server\nUse it when you need to restore a disabled MCP server.",
-    "source_file": "mcp-enable.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-path-mcp-get",
-    "category": "mcp",
-    "tier": 2,
-    "task": "You need to inspect one configured MCP server's details.",
-    "answers": [
-      "devin mcp get <name>"
-    ],
-    "blank": "get",
-    "hint": "Look for the MCP action that takes one server name and returns its details.",
-    "explain": "get      Get details for a specific MCP server\nUse it when you need to inspect one configured MCP server's details.",
-    "source_file": "mcp-get.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-path-mcp-login",
-    "category": "mcp",
-    "tier": 2,
-    "task": "You need to authenticate with your MCP server.",
-    "answers": [
-      "devin mcp login <name>"
-    ],
-    "blank": "login",
-    "hint": "Look for the OAuth action in the MCP group, not the one for signing in to Devin.",
-    "explain": "login    Authenticate with an MCP server via OAuth\nUse it when the CLI needs its own server login; authentication in another client does not carry over.",
-    "source_file": "mcp-login.txt",
-    "kind": "write",
-    "topic": "mcp",
-    "source": "docs/cli_extensibility_mcp_configuration.md",
-    "confidence": "confirmed",
-    "tags": [
-      "support"
-    ]
-  },
-  {
-    "id": "cmd-path-mcp-remove",
-    "category": "mcp",
-    "tier": 2,
-    "task": "You need to remove your MCP server configuration.",
-    "answers": [
-      "devin mcp remove <name>"
-    ],
-    "blank": "remove",
-    "hint": "Use the MCP action that deletes a server's entry rather than toggling its status.",
-    "explain": "remove   Remove an MCP server\nUse it when you need to remove your MCP server configuration.",
-    "source_file": "mcp-remove.txt",
-    "kind": "write",
-    "topic": "mcp"
-  },
-  {
-    "id": "fix-mcp-add-required-name",
-    "category": "mcp",
-    "tier": 2,
-    "task": "Your HTTP MCP server must be added with its required name and endpoint.",
-    "answers": [
-      "devin mcp add <name> <url>"
-    ],
-    "broken": "devin mcp add",
-    "error": "error: the following required arguments were not provided:\n  <NAME>\n\nUsage: devin mcp add --transport http <NAME> <URL>\n       devin mcp add <NAME> -- <COMMAND> [ARGS...]\n       devin mcp add <NAME> --url <URL>\n       devin mcp add <NAME> --transport <stdio|sse|http> [OPTIONS]\n\nFor more information, try '--help'.",
-    "blank": "<name>",
-    "hint": "The URL identifies the endpoint, but the first argument should be the name you want to see in the server list.",
-    "explain": "add      Add a new MCP server\nUse it when you need to add a new MCP server.",
-    "source_file": "mcp-add.txt",
-    "source": "recorded installed-binary parse error in throwaway HOME",
-    "kind": "fix",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-flag-mcp-add-header",
-    "category": "mcp",
-    "tier": 3,
-    "task": "Your HTTP MCP endpoint requires an additional request header.",
-    "answers": [
-      "devin mcp add --transport http <name> <url> --header \"<header: value>\""
-    ],
-    "blank": "--header",
-    "kind": "write",
-    "hint": "Use the registration option that takes a quoted name-and-value pair separated by a colon.",
-    "explain": "-H, --header <HEADER: VALUE>\nUse it when the HTTP service requires an additional request header.",
-    "source_file": "mcp-add.txt",
-    "topic": "mcp"
-  },
-  {
-    "id": "cmd-path-plugins-install",
-    "category": "plugins",
-    "tier": 2,
-    "task": "You need to install a plugin for your workflow.",
-    "answers": [
-      "devin plugins install <source>"
-    ],
-    "blank": "install",
-    "hint": "The plugin action takes a source, not just the name of an installed plugin.",
-    "explain": "install  Install a plugin from a source (auto-installs its required plugins)\nUse it when you need to install a plugin for your workflow.",
-    "source_file": "plugins-install.txt",
-    "kind": "write",
-    "topic": "plugins"
-  },
-  {
-    "id": "cmd-path-plugins-list",
-    "category": "plugins",
-    "tier": 2,
-    "task": "You need to review installed plugins and their status.",
-    "answers": [
-      "devin plugins list"
-    ],
-    "blank": "list",
-    "hint": "Look for the plugin action that doesn't need a source or a name.",
-    "explain": "list     List installed plugins with their version and blocked status\nUse it when you need to review installed plugins and their status.",
-    "source_file": "plugins-list.txt",
-    "kind": "write",
-    "topic": "plugins"
-  },
-  {
-    "id": "cmd-path-plugins-remove",
-    "category": "plugins",
-    "tier": 2,
-    "task": "You need to remove an installed plugin.",
-    "answers": [
-      "devin plugins remove <name>"
-    ],
-    "blank": "remove",
-    "hint": "Use the installed plugin's name, not its original source URL.",
-    "explain": "Remove an installed plugin (and the auto-installed requireds nothing else needs)\nUse it when you need to remove an installed plugin.",
-    "source_file": "plugins-remove.txt",
-    "kind": "write",
-    "topic": "plugins"
+    "topic": "account"
   },
   {
     "id": "cmd-models-list",
@@ -748,7 +225,7 @@
   },
   {
     "id": "cmd-flag-root-cloud",
-    "category": "cloud",
+    "category": "sessions",
     "tier": 2,
     "task": "You need a new session to run through Devin Cloud rather than the local agent.",
     "answers": [
@@ -759,26 +236,11 @@
     "hint": "Use a startup flag to choose where the session runs.",
     "explain": "--cloud\nUse it when the request needs the cloud agent rather than the local agent.",
     "source_file": "devin.txt",
-    "topic": "cloud"
-  },
-  {
-    "id": "cmd-maintenance-doctor",
-    "category": "maintenance",
-    "tier": 1,
-    "task": "You need to diagnose your local Devin configuration.",
-    "answers": [
-      "devin doctor"
-    ],
-    "blank": "doctor",
-    "hint": "The top-level diagnostic command is named for a health check.",
-    "explain": "doctor     Diagnose the local Devin configuration\nUse it when you need to diagnose your local Devin configuration.",
-    "source_file": "doctor.txt",
-    "kind": "write",
-    "topic": "maintenance"
+    "topic": "sessions"
   },
   {
     "id": "cmd-maintenance-update",
-    "category": "maintenance",
+    "category": "account",
     "tier": 1,
     "task": "You need to check for and install a Devin CLI update.",
     "answers": [
@@ -789,11 +251,11 @@
     "explain": "update     Check for updates and optionally install them\nUse it when you need to check for and install a Devin CLI update.",
     "source_file": "update.txt",
     "kind": "write",
-    "topic": "maintenance"
+    "topic": "account"
   },
   {
     "id": "cmd-maintenance-version",
-    "category": "maintenance",
+    "category": "account",
     "tier": 1,
     "task": "Before digging into a problem, record the exact CLI version in use.",
     "answers": [
@@ -804,7 +266,7 @@
     "explain": "-V, --version\nUse it when recording the CLI release before a repro, alongside the OS, shell, model ID and exact invocation.",
     "source_file": "devin.txt",
     "kind": "write",
-    "topic": "maintenance",
+    "topic": "account",
     "source": "S-REPROS",
     "confidence": "confirmed",
     "tags": [
@@ -812,38 +274,8 @@
     ]
   },
   {
-    "id": "cmd-flag-doctor-json",
-    "category": "maintenance",
-    "tier": 2,
-    "task": "A script needs local configuration diagnostics as machine-readable JSON.",
-    "answers": [
-      "devin doctor --json"
-    ],
-    "blank": "--json",
-    "hint": "The diagnostic command has an option for structured output.",
-    "explain": "--json\nUse it when a script needs structured diagnostic results.",
-    "source_file": "doctor.txt",
-    "kind": "write",
-    "topic": "maintenance"
-  },
-  {
-    "id": "cmd-path-sandbox-setup",
-    "category": "maintenance",
-    "tier": 3,
-    "task": "You need to check sandbox prerequisites for the current platform.",
-    "answers": [
-      "devin sandbox setup"
-    ],
-    "blank": "setup",
-    "hint": "Look for the action in the sandbox group that prints platform prerequisites.",
-    "explain": "setup  [Research Preview] Print the sandbox prerequisites for the current platform\nUse it when you need to check sandbox prerequisites for the current platform.",
-    "source_file": "sandbox-setup.txt",
-    "kind": "write",
-    "topic": "maintenance"
-  },
-  {
     "id": "cmd-slash-ask",
-    "category": "slash",
+    "category": "modes",
     "tier": 1,
     "task": "You need a one-off answer without making code changes.",
     "answers": [
@@ -854,28 +286,29 @@
     "explain": "| `/ask <question>` | Ask a question without making code changes (oneshot) |\nUse it when you want one answer without changing the session's mode.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "modes",
     "source": "cli_reference_commands.md:493"
   },
   {
     "id": "cmd-slash-handoff",
-    "category": "slash",
+    "category": "sessions",
     "tier": 1,
     "task": "Local work should continue in a cloud session, or a cloud session should return locally.",
     "answers": [
-      "/handoff"
+      "/handoff",
+      "/handoff <task>"
     ],
     "blank": "/handoff",
     "hint": "Look for the slash command named for passing work to another session.",
     "explain": "| `/handoff [task]` | Local session: continue the task in a cloud session. Cloud session: check out the session's pull request branch and continue locally. See [Hand off to cloud Devins](/cli/handoff). |\nUse it when you want to continue work in another environment without starting over.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "sessions",
     "source": "cli_reference_commands.md:579"
   },
   {
     "id": "cmd-slash-model",
-    "category": "slash",
+    "category": "models",
     "tier": 1,
     "task": "You want to inspect or change the model for this session.",
     "answers": [
@@ -887,12 +320,12 @@
     "explain": "| `/model [name]` | Show or change the current model |\nUse it when you want to try another model without opening a new session.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "models",
     "source": "cli_reference_commands.md:496"
   },
   {
     "id": "cmd-slash-plan",
-    "category": "slash",
+    "category": "modes",
     "tier": 1,
     "task": "You want Devin to produce a read-only plan before changing files.",
     "answers": [
@@ -903,12 +336,12 @@
     "explain": "| `/plan` | Switch to Plan mode (read-only planning) |\nUse it when you want to review proposed changes before Devin can edit files.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "modes",
     "source": "cli_reference_commands.md:492"
   },
   {
     "id": "cmd-slash-shortcuts",
-    "category": "slash",
+    "category": "start",
     "tier": 1,
     "task": "You want to browse keyboard bindings and find an action to rebind.",
     "answers": [
@@ -919,44 +352,12 @@
     "explain": "| `/shortcuts` | Browse keyboard shortcuts in an interactive, searchable list grouped by category. Press `Enter` on a row to [rebind it](/cli/reference/keyboard-shortcuts#customizing-keybindings), and see each action's `context.action` identifier |\nUse it when a key binding conflicts with your terminal or you want to find a faster way to trigger an action.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "start",
     "source": "cli_reference_commands.md:549"
   },
   {
-    "id": "cmd-slash-accept-edits",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want workspace edits approved automatically for the current session.",
-    "answers": [
-      "/accept-edits"
-    ],
-    "blank": "/accept-edits",
-    "hint": "Choose the mode that approves workspace edits without approving every action.",
-    "explain": "| `/accept-edits` | Switch to Accept Edits mode (auto-approve file edits in workspace) |\nUse it when you want workspace edits approved automatically without giving every tool the same access.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:490"
-  },
-  {
-    "id": "cmd-slash-add-dir",
-    "category": "slash",
-    "tier": 2,
-    "task": "Your second repository directory must be available in the active workspace.",
-    "answers": [
-      "/add-dir <path>"
-    ],
-    "blank": "/add-dir",
-    "hint": "The slash command takes a directory path and extends the current workspace.",
-    "explain": "| `/add-dir [path]` | Add an additional workspace directory. With no path, list the directories you have added |\nUse it when the current workspace needs another directory or you want to list added directories.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:527"
-  },
-  {
     "id": "cmd-slash-btw",
-    "category": "slash",
+    "category": "modes",
     "tier": 2,
     "task": "You need a side question answered without adding it to the main conversation.",
     "answers": [
@@ -967,44 +368,12 @@
     "explain": "| `/btw <prompt>` | Ask a quick side question. Runs a sidechain using the current conversation context and prints the answer in a box, without adding the question to the main conversation. |\nUse it when you want to clarify something without interrupting the main task.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "modes",
     "source": "cli_reference_commands.md:535"
   },
   {
-    "id": "cmd-slash-bug",
-    "category": "slash",
-    "tier": 2,
-    "task": "You have a CLI defect to report to the developers.",
-    "answers": [
-      "/bug <description>"
-    ],
-    "blank": "/bug",
-    "hint": "Use the command for filing a report from the session you're in.",
-    "explain": "| `/bug [description]` | Report a bug to the Devin CLI developers |\nUse it when you can share what happened and what you expected.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:551"
-  },
-  {
-    "id": "cmd-slash-bypass",
-    "category": "slash",
-    "tier": 2,
-    "task": "You explicitly authorize automatic approval of all actions.",
-    "answers": [
-      "/bypass"
-    ],
-    "blank": "/bypass",
-    "hint": "Look for the interaction mode that skips approval prompts rather than judging actions one at a time.",
-    "explain": "| `/bypass [prompt]` | Switch to Bypass mode (auto-approve all actions), or run a prompt in it |\nUse it when you trust all actions to run without approval.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:494"
-  },
-  {
     "id": "cmd-slash-clear",
-    "category": "slash",
+    "category": "models",
     "tier": 2,
     "task": "You want earlier conversation context removed before continuing.",
     "answers": [
@@ -1015,28 +384,12 @@
     "explain": "| `/clear` | Clear conversation history and start a new session. Alias: `/new` |\nUse it when you're switching to an unrelated task and don't need the current conversation's context.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "models",
     "source": "cli_reference_commands.md:509"
   },
   {
-    "id": "cmd-slash-cloud",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want a fresh local session to run in Devin Cloud before sending its first message.",
-    "answers": [
-      "/cloud"
-    ],
-    "blank": "/cloud",
-    "hint": "Use the slash command named for where you want this session to run.",
-    "explain": "| `/cloud` | Switch a fresh local session to run in Devin Cloud (before the first message; run `/clear` first otherwise) |\nUse it when you want a fresh interactive session in Devin Cloud rather than on this machine.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:578"
-  },
-  {
     "id": "cmd-slash-compact",
-    "category": "slash",
+    "category": "models",
     "tier": 2,
     "task": "A long conversation needs its context compacted before more work.",
     "answers": [
@@ -1047,28 +400,12 @@
     "explain": "| `/compact` | Force conversation compaction |\nUse it when the conversation is getting long but you still need its key context.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "models",
     "source": "cli_reference_commands.md:565"
   },
   {
-    "id": "cmd-slash-config",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to change an interactive CLI setting.",
-    "answers": [
-      "/config"
-    ],
-    "blank": "/config",
-    "hint": "Look for the settings command, not the model or mode picker.",
-    "explain": "| `/config` | Open the interactive config editor |\nUse it when you want to adjust CLI settings without opening a config file by hand.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:550"
-  },
-  {
     "id": "cmd-slash-context",
-    "category": "slash",
+    "category": "models",
     "tier": 2,
     "task": "You want to know how much of the context window remains in use.",
     "answers": [
@@ -1079,12 +416,12 @@
     "explain": "| `/context` | Show context window usage |\nUse it when you want to see how much room is left for new context.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "models",
     "source": "cli_reference_commands.md:562"
   },
   {
     "id": "cmd-slash-copy",
-    "category": "slash",
+    "category": "sessions",
     "tier": 2,
     "task": "You need the latest Devin response on the clipboard.",
     "answers": [
@@ -1095,28 +432,12 @@
     "explain": "| `/copy` | Copy the last response to the clipboard |\nUse it when you want to paste the last response into notes or a review.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "sessions",
     "source": "cli_reference_commands.md:558"
   },
   {
-    "id": "cmd-slash-fork",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want a separate session branching from a particular conversation step.",
-    "answers": [
-      "/fork <step>"
-    ],
-    "blank": "/fork",
-    "hint": "Use the branching action with the step you want to start from.",
-    "explain": "| `/fork [step]` | Fork the current session to a new session. Optionally fork from a specific step (see `/steps`). |\nUse it when you want to try a different approach without losing the original conversation.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:511"
-  },
-  {
     "id": "cmd-slash-help",
-    "category": "slash",
+    "category": "start",
     "tier": 2,
     "task": "A new CLI user needs to find the available slash-command reference.",
     "answers": [
@@ -1127,220 +448,63 @@
     "explain": "| `/help` | Show available slash commands |\nUse it when you don't remember what commands are available in this session.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "start",
     "source": "cli_reference_commands.md:548"
   },
   {
-    "id": "cmd-slash-hooks",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need the loaded hook IDs, event types, and source paths.",
-    "answers": [
-      "/hooks"
-    ],
-    "blank": "/hooks",
-    "hint": "Use the command that shows active hook definitions, not a file search.",
-    "explain": "| `/hooks` | List all loaded hooks with their IDs, event types, and source paths |\nUse it when a hook fires unexpectedly and you need to trace it to a file.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:541"
-  },
-  {
-    "id": "cmd-slash-login-status",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to confirm whether your account is authenticated.",
-    "answers": [
-      "/login-status"
-    ],
-    "blank": "/login-status",
-    "hint": "Look for the read-only account check in the slash-command list.",
-    "explain": "| `/login-status` | Show login and authentication status (advertised to ACP hosts as `/status`) |\nUse it when you're checking which account the session uses before troubleshooting an access issue.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:556"
-  },
-  {
-    "id": "cmd-slash-ls",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want to browse recent conversations from this working folder.",
-    "answers": [
-      "/ls"
-    ],
-    "blank": "/ls",
-    "hint": "Think of the two-letter Unix command for listing what's here.",
-    "explain": "| `/ls [--all]` | List recent sessions (current directory only by default). Alias: `/list-sessions` |\nUse it when you want to find a conversation to resume from this directory.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:515"
-  },
-  {
-    "id": "cmd-slash-mcp",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to inspect configured MCP servers and their status.",
-    "answers": [
-      "/mcp"
-    ],
-    "blank": "/mcp",
-    "hint": "The slash command shares a name with the server protocol.",
-    "explain": "| `/mcp` | List configured MCP servers and their status |\nUse it when a tool is missing and you want to check whether its server is connected.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:542"
-  },
-  {
     "id": "cmd-slash-mode",
-    "category": "slash",
+    "category": "modes",
     "tier": 2,
     "task": "You want to inspect or change the current interaction mode.",
     "answers": [
-      "/mode <mode>"
+      "/mode <mode>",
+      "/mode"
     ],
     "blank": "/mode",
     "hint": "Look for a general picker rather than a shortcut to one specific mode.",
     "explain": "| `/mode [normal\\|accept-edits\\|smart\\|plan\\|bypass]` | Show or switch the current mode (`autonomous` is available in sandbox sessions) |\nUse it when you want to check which actions Devin can take before you send the next prompt.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "modes",
     "source": "cli_reference_commands.md:487"
   },
   {
-    "id": "cmd-slash-normal",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want the default interaction mode restored.",
-    "answers": [
-      "/normal"
-    ],
-    "blank": "/normal",
-    "hint": "Choose the preset for everyday use rather than one that expands approvals.",
-    "explain": "| `/normal` | Switch to Normal mode (default) |\nUse it when you want to leave a more permissive or read-only mode.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:488"
-  },
-  {
-    "id": "cmd-slash-open",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to choose whether the cloud session opens in the web app or Devin Desktop.",
-    "answers": [
-      "/open <target>"
-    ],
-    "blank": "/open",
-    "hint": "Look for the action that opens this session in a different client.",
-    "explain": "| `/open [web\\|desktop]` | Open this cloud session in the web app (default) or Devin Desktop |\nUse it when you want to view the same cloud session in another client.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:582"
-  },
-  {
-    "id": "cmd-slash-pickup",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need to check out a cloud session's pull-request branch and continue locally.",
-    "answers": [
-      "/pickup"
-    ],
-    "blank": "/pickup",
-    "hint": "Think of the inverse of handing your work off to the cloud.",
-    "explain": "| `/pickup` | Check out this cloud session's pull request branch and continue locally (same as `/handoff` in a cloud session) |\nUse it when the cloud session has a pull request and you want to work on its branch locally.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:584"
-  },
-  {
-    "id": "cmd-slash-rename",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want to change the title of a cloud session.",
-    "answers": [
-      "/rename <title>"
-    ],
-    "blank": "/rename",
-    "hint": "Change the title in place instead of starting a new session.",
-    "explain": "| `/rename <new title>` | Rename this cloud session |\nUse it when you want to retitle the session; with no title, `/rename` generates one from the conversation.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:585"
-  },
-  {
     "id": "cmd-slash-resume",
-    "category": "slash",
+    "category": "sessions",
     "tier": 2,
     "task": "You need to open the session picker or reopen a known session.",
     "answers": [
-      "/resume <session>"
+      "/resume <session>",
+      "/resume"
     ],
     "blank": "/resume",
     "hint": "The action can take a known session ID or show a picker without one.",
     "explain": "| `/resume [session-id]` | Open the interactive session picker (all sessions, newest first; `Alt+G` narrows it to the current directory), or resume a specific session by ID |\nUse it when you want to browse recent sessions or resume a known session ID.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "sessions",
     "source": "cli_reference_commands.md:514"
   },
   {
     "id": "cmd-slash-revert",
-    "category": "slash",
+    "category": "modes",
     "tier": 2,
     "task": "You need file changes rolled back to a chosen conversation step.",
     "answers": [
-      "/revert <step>"
+      "/revert <step>",
+      "/revert"
     ],
     "blank": "/revert",
     "hint": "The undo action takes the conversation step you want to go back to.",
     "explain": "| `/revert [step]` | Open the interactive step picker, or revert file changes from a specific step onwards and rewind the conversation to before that step (see `/steps`) |\nUse it when you need to restore file changes from a conversation step.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "modes",
     "source": "cli_reference_commands.md:513"
   },
   {
-    "id": "cmd-slash-smart",
-    "category": "slash",
-    "tier": 2,
-    "task": "You want a fast model to approve actions it judges safe.",
-    "answers": [
-      "/smart"
-    ],
-    "blank": "/smart",
-    "hint": "Choose the preset that uses a second model to judge actions.",
-    "explain": "| `/smart [prompt]` | Switch to Smart mode (auto-approve actions a fast model judges safe), or run a prompt in it |\nUse it when a fast model should decide which actions are safe to approve.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:491"
-  },
-  {
-    "id": "cmd-slash-steps",
-    "category": "slash",
-    "tier": 2,
-    "task": "You need the conversation steps before forking or reverting work.",
-    "answers": [
-      "/steps"
-    ],
-    "blank": "/steps",
-    "hint": "Look for the command that lists where you can branch or roll back.",
-    "explain": "| `/steps` | List conversation steps (use with `/fork` and `/revert`) |\nUse it when you need to find the point to branch from or roll back to.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:512"
-  },
-  {
     "id": "cmd-slash-usage",
-    "category": "slash",
+    "category": "models",
     "tier": 2,
     "task": "You need estimated credit and ACU usage for the current and resumed session.",
     "answers": [
@@ -1351,222 +515,12 @@
     "explain": "| `/usage` | Show estimated credit/ACU usage for the session, including usage from previous openings of a resumed session |\nUse it when you want the estimate for the whole conversation, not just this opening.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "models",
     "source": "cli_reference_commands.md:563"
   },
   {
-    "id": "shell-command-v-node",
-    "category": "shell",
-    "tier": 2,
-    "task": "This shell cannot find node; identify the executable path it resolves.",
-    "answers": [
-      "command -v node"
-    ],
-    "blank": "command",
-    "hint": "Find the GUIDE.md comparison that checks Node in a login shell and the current shell.",
-    "explain": "9. Is it PATH? `bash -lic 'command -v node'` vs `command -v node` (Devin snapshots the *login* shell env once at startup)\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:180",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-curl-tls",
-    "category": "shell",
-    "tier": 2,
-    "task": "You cannot reach https://cli.devin.ai; collect connection, TLS, and HTTP evidence.",
-    "answers": [
-      "curl -sv https://cli.devin.ai -o /dev/null 2>&1 | rg -i 'connected|ssl|HTTP/'"
-    ],
-    "blank": "curl",
-    "hint": "Find the GUIDE.md check for CLI endpoint connectivity and TLS.",
-    "explain": "8. Is it the network? `curl -sv https://cli.devin.ai -o /dev/null 2>&1 | rg -i 'connected|ssl|HTTP/'`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:179",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-doctor-jq",
-    "category": "shell",
-    "tier": 2,
-    "task": "A script must print only failing checks from the CLI's JSON diagnostics.",
-    "answers": [
-      "devin doctor --json | jq -r '.checks[] | select(.status!=\"pass\") | \"\\(.check): \\(.detail)\"'"
-    ],
-    "blank": "devin",
-    "hint": "Use the GUIDE.md example that filters failed doctor checks.",
-    "explain": "5. Doctor failures only: `devin doctor --json | jq -r '.checks[] | select(.status!=\"pass\") | \"\\(.check): \\(.detail)\"'`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:176",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-jq-config",
-    "category": "shell",
-    "tier": 2,
-    "task": "You need to inspect ~/.config/devin/config.json as formatted JSON.",
-    "answers": [
-      "jq . ~/.config/devin/config.json"
-    ],
-    "blank": "jq",
-    "hint": "Look in GUIDE.md for the command that prints and compares config JSON.",
-    "explain": "6. Show the effective user config: `jq . ~/.config/devin/config.json`; diff two configs: `diff <(jq -S . a.json) <(jq -S . b.json)`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:177",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-latest-log",
-    "category": "shell",
-    "tier": 2,
-    "task": "The CLI failed recently; identify the newest file in the Devin log directory.",
-    "answers": [
-      "ls -t ~/.local/share/devin/cli/logs | head -1"
-    ],
-    "blank": "ls",
-    "hint": "Look in GUIDE.md for the command that finds the newest CLI log.",
-    "explain": "1. Find the newest Devin log: `ls -t ~/.local/share/devin/cli/logs | head -1`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:172",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-login-path",
-    "category": "shell",
-    "tier": 2,
-    "task": "The node path differs inside Devin; compare login-shell resolution with the current shell.",
-    "answers": [
-      "bash -lic 'command -v node'"
-    ],
-    "blank": "bash",
-    "hint": "Use the GUIDE.md command that checks the login-shell PATH.",
-    "explain": "9. Is it PATH? `bash -lic 'command -v node'` vs `command -v node` (Devin snapshots the *login* shell env once at startup)\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:180",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-rg-errors",
-    "category": "shell",
-    "tier": 2,
-    "task": "Something just failed; search compressed CLI logs for errors, panics, and denials.",
-    "answers": [
-      "rg -z -i 'error|panic|denied' ~/.local/share/devin/cli/logs/"
-    ],
-    "blank": "rg",
-    "hint": "Find the GUIDE.md command that searches compressed and plain logs.",
-    "explain": "3. Search every log, compressed or not: `rg -z -i 'error|panic|denied' ~/.local/share/devin/cli/logs/`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:174",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-running-devin",
-    "category": "shell",
-    "tier": 2,
-    "task": "A session is stuck; find running Devin processes and their arguments.",
-    "answers": [
-      "pgrep -fl devin"
-    ],
-    "blank": "pgrep",
-    "hint": "Use the GUIDE.md command that lists Devin processes and their parent.",
-    "explain": "7. What is Devin running right now? `pgrep -fl devin`; who launched it: `ps -o pid,ppid,command -p $(pgrep -d, -f devin)` (then `ps -p <ppid>` for the parent)\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:178",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-tail-log",
-    "category": "shell",
-    "tier": 2,
-    "task": "A CLI failure is happening live; follow the newest Devin log as it grows.",
-    "answers": [
-      "tail -F \"$(ls -t ~/.local/share/devin/cli/logs/*.log | head -1)\""
-    ],
-    "blank": "tail",
-    "hint": "Use the GUIDE.md example for following the active CLI log.",
-    "explain": "2. Follow it live in a second pane: `tail -F \"$(ls -t ~/.local/share/devin/cli/logs/*.log | head -1)\"`\nUse it when your investigation needs this evidence.",
-    "source": "../GUIDE.md:173",
-    "kind": "write",
-    "topic": "shell"
-  },
-  {
-    "id": "shell-type-a-devin",
-    "category": "shell",
-    "tier": 1,
-    "kind": "write",
-    "task": "You see the Devin-created-terminal warning from one shell. Show every definition of devin before choosing the binary.",
-    "answers": [
-      "type -a devin"
-    ],
-    "blank": "-a",
-    "hint": "bash builtin that reports what a name resolves to; all matches",
-    "explain": "- In terminals Devin creates, `type -a devin` shows `devin is a function` before `devin is ~/.local/bin/devin`; call the binary by path or with `command devin`.\nUse it when a command behaves unlike the installed binary: a shell function or alias may be shadowing it.",
-    "source": "../GUIDE.md:247",
-    "topic": "shell",
-    "confidence": "confirmed",
-    "tags": [
-      "support"
-    ]
-  },
-  {
-    "id": "sup-cmd-bypass-headless",
-    "category": "launch",
-    "tier": 1,
-    "task": "You want the CLI equivalent of Desktop's Bypass Permissions, run headless with a prompt.",
-    "answers": [
-      "devin --permission-mode dangerous -p <prompt>"
-    ],
-    "blank": "--permission-mode",
-    "hint": "Review the root help's permission-mode values.",
-    "explain": "--permission-mode <PERMISSION_MODE>\nUse it when a prompted headless run must use the dangerous permission mode.",
-    "source_file": "devin.txt",
-    "kind": "write",
-    "topic": "launch",
-    "tags": [
-      "support"
-    ],
-    "source": "S-RE, S-MASTER",
-    "confidence": "confirmed"
-  },
-  {
-    "id": "sup-fix-invented-flags",
-    "category": "launch",
-    "tier": 1,
-    "kind": "fix",
-    "task": "Your CI job exits 2 before starting. Rewrite the command assuming the script already changed into the project directory.",
-    "broken": "devin --cwd ~/app --mode bypass-permissions --prompt \"hi\"",
-    "error": "error: unexpected argument '--cwd' found\n\n  tip: to pass '--cwd' as a value, use '-- --cwd'\n\nUsage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]\n\nFor more information, try '--help'.",
-    "answers": [
-      "devin --permission-mode dangerous -p <prompt>"
-    ],
-    "hint": "Start with the first flag named in the error, then check the startup help for supported options.",
-    "explain": "Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]\nUse it when a script exits on unrecognized options; clap reports only the first unknown flag.",
-    "source_file": "devin.txt",
-    "topic": "launch",
-    "tags": [
-      "support"
-    ],
-    "source": "S-RE; content/support/RECORDINGS.md:R-CWD",
-    "confidence": "confirmed"
-  },
-  {
-    "id": "cmd-cloud-session",
-    "category": "cloud",
-    "tier": 2,
-    "task": "You want the REPL to drive Devin Cloud sessions and prefer the subcommand to the flag.",
-    "answers": [
-      "devin cloud"
-    ],
-    "blank": "cloud",
-    "hint": "Look at the root help's cloud command description.",
-    "explain": "With no subcommand, opens the REPL on Devin cloud sessions instead of the local agent. Subcommands manage Devin Cloud resources (environment setup, sandbox sessions, builds).\nUse it when you want to start a cloud session from the REPL without the flag.",
-    "source_file": "cloud.txt",
-    "kind": "write",
-    "topic": "cloud"
-  },
-  {
     "id": "slash-goal",
-    "category": "slash",
+    "category": "modes",
     "tier": 2,
     "task": "Keep Devin working on an objective across turns until it reports complete or blocked.",
     "answers": [
@@ -1577,39 +531,7 @@
     "explain": "/goal [<objective>|resume|clear]  Set a goal the agent keeps working on until it is done\nUse it when you want Devin to keep going on a goal until it finishes or gets blocked.",
     "source_file": "slash.txt",
     "kind": "write",
-    "topic": "slash",
+    "topic": "modes",
     "source": "slash-help.txt:31"
-  },
-  {
-    "id": "slash-recap",
-    "category": "slash",
-    "tier": 2,
-    "task": "Get a short summary of the session so far.",
-    "answers": [
-      "/recap"
-    ],
-    "blank": "/recap",
-    "hint": "Look for a short report you can read without changing the session's context.",
-    "explain": "| `/recap` | Recap the session so far with a short summary |\nUse it when you want a concise summary of the current session.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:517"
-  },
-  {
-    "id": "slash-code",
-    "category": "slash",
-    "tier": 2,
-    "task": "Switch back to Code mode after running Plan or Ask.",
-    "answers": [
-      "/code"
-    ],
-    "blank": "/code",
-    "hint": "Use the mode named for editing, rather than the general mode picker.",
-    "explain": "| `/code [prompt]` | Switch to Code mode (write and edit code), or run a prompt in it |\nUse it when you want to return to Code mode or run a prompt in that mode.",
-    "source_file": "slash.txt",
-    "kind": "write",
-    "topic": "slash",
-    "source": "cli_reference_commands.md:489"
   }
 ]
