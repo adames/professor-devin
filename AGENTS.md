@@ -24,7 +24,8 @@ scheduling.
 
 ## Constraints
 
-- `chrome()` lowercases chrome (labels/headers/status); content (questions,
+- `chrome()` lowercases chrome (labels/headers/status), except for the proper
+  names `Professor Devin` and `Devin CLI`; content (questions,
   answers, card text, command output) is never re-cased.
 - The Professor speaks plainly and precisely. A small otter pun is welcome;
   keep jokes out of command examples, error details, and source quotations.

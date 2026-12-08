@@ -653,7 +653,7 @@ class PresentationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("\x1b", result.stdout)
         self.assertIn("[not quite]", result.stdout)
-        self.assertIn("professor devin %s play" % dojo.glyph("separator"), result.stdout)
+        self.assertIn("Professor Devin %s play" % dojo.glyph("separator"), result.stdout)
         self.assertRegex(result.stdout, r"round \d+/\d+")
         self.assertEqual(result.stdout.count("live drills are off (--no-live)"), 1)
         self.assertIn("using flashcards for the drill rounds", result.stdout)
@@ -718,6 +718,12 @@ class PresentationTests(unittest.TestCase):
         for character in "❭✱●○·✕━─↵":
             self.assertNotIn(character, text)
 
+    def test_chrome_preserves_proper_names_only(self):
+        self.assertEqual(
+            dojo.chrome("PROFESSOR DEVIN: Practice For dEvIn cLi With professor-devin"),
+            "Professor Devin: practice for Devin CLI with professor-devin",
+        )
+
     def test_otter_banner_preserves_art_and_fits_narrow_terminals(self):
         for encoding, art, compact in (
             ("utf-8", dojo.OTTER_UNICODE, dojo.OTTER_COMPACT_UNICODE),
@@ -725,7 +731,7 @@ class PresentationTests(unittest.TestCase):
         ):
             self.assertIn(len(art), range(12, 17))
             self.assertIn(max(map(dojo.visible_length, art)), range(24, 33))
-            for width in (20, 30, 46, 90):
+            for width in (20, 30, 32, 46, 90):
                 with self.subTest(encoding=encoding, width=width):
                     output = TerminalCapture(encoding=encoding)
                     with patch.object(dojo, "terminal_width", return_value=width):
@@ -736,13 +742,13 @@ class PresentationTests(unittest.TestCase):
                     lines = text.splitlines()
                     self.assertTrue(all(dojo.visible_length(line) <= width for line in lines))
                     if width < 46:
-                        drawn = compact if width == 20 else art
+                        drawn = compact if width < max(map(dojo.visible_length, art)) else art
                         self.assertEqual(lines[:len(drawn)], list(drawn))
-                        self.assertEqual(lines[len(drawn)], "professor devin")
+                        self.assertEqual(lines[len(drawn)], "Professor Devin")
                     else:
                         drawn = compact if width == 46 else art
                         self.assertTrue(all(line.startswith(row) for line, row in zip(lines, drawn)))
-                        self.assertIn("professor devin", text)
+                        self.assertIn("Professor Devin", text)
 
     def test_menu_pages_restore_the_study_buffer_on_navigation_and_quit(self):
         output = TerminalCapture(tty=True)
@@ -895,7 +901,7 @@ class PresentationTests(unittest.TestCase):
                         game.coach_tip("flash")
         text = output.getvalue()
         text.encode("ascii")
-        self.assertIn("professor devin", text)
+        self.assertIn("Professor Devin", text)
         self.assertIn("enter continue", text)
 
     def test_configure_output_replaces_undecodable_characters(self):

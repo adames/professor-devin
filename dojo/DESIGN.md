@@ -25,7 +25,8 @@ ink, dim, bold, and inverse work on both light and dark terminals.
 
 ## Chrome vs content
 - chrome = labels the game owns (headers, prompt labels, status lines, summary/stats labels, level titles, banners).
-  Write source strings in natural case and pass them through `chrome()` which lowercases at render time.
+  Write source strings in natural case and pass them through `chrome()`, which lowercases at render time
+  except for the proper names `Professor Devin` and `Devin CLI`.
 - Content includes card questions, answers, explanations, hints, ticket
   titles and text, choices, command output, and user input. Preserve case.
   Write full questions in sentence case, including the Professor's prompts.
@@ -82,11 +83,11 @@ height; it may not provide scrollback.
 
 Session header (once, at start of `train` and `play`):
 ```
-professor devin · play · 6 flash · 2 drill · 4 flash · 1 ticket   (strong chrome line)
+Professor Devin · play · 6 flash · 2 drill · 4 flash · 1 ticket   (strong chrome line)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  (strong rule, W wide)
 next time: professor-devin play                                  (muted; only when launched from the menu)
 ```
-Train uses `professor devin · train · 10 command rounds · 1 mystery ticket`. The muted third line is the exact
+Train uses `Professor Devin · train · 10 command rounds · 1 mystery ticket`. The muted third line is the exact
 CLI equivalent of the menu choice.
 
 Round header:
@@ -112,8 +113,8 @@ no rules). Numbered options: `  1 choice` with the digit muted; the selected/def
 `❭ ` marker and a strong title (menu).
 
 The [Professor banner](../assets/home.png) traces Cognition's Devin otter
-with its laptop in plain-ink block glyphs. The open muzzle and seven-dot
-laptop mark stay distinct. Non-UTF-8 terminals use hand-drawn ASCII line art.
+in plain-ink block glyphs, with a round silhouette, an open muzzle, and an
+unmarked laptop. Non-UTF-8 terminals use hand-drawn ASCII line art.
 The Professor's name is strong and the two caption lines are muted. Below
 46 columns the art stacks above the text; the compact art fits tight widths
 and leaves room for menu choices on short interactive screens.
