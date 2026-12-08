@@ -77,6 +77,14 @@ class GradingTests(unittest.TestCase):
         self.assertTrue(dojo.grade_answer(item, "config.local.json is gitignored"))
         self.assertFalse(dojo.grade_answer(item, "config.local.json"))
 
+    def test_permission_modes_card_requires_normal_as_fallback(self):
+        cards = dojo.load_json_items(ROOT / "content" / "cards.json")
+        item = next(card for card in cards if card["id"] == "card-17")
+        modes = "normal, accept-edits, smart, dangerous, autonomous"
+        self.assertFalse(dojo.grade_answer(item, modes + "; uses config permission_mode"))
+        self.assertFalse(dojo.grade_answer(item, modes + "; uses config permission_mode, then auto"))
+        self.assertTrue(dojo.grade_answer(item, modes + "; uses config permission_mode, then normal"))
+
     def test_multiple_choice_letter_and_choice_text(self):
         item = {"answers": ["accept-edits"], "keywords": ["accept-edits"]}
         choices = ["auto", "accept-edits", "smart", "dangerous"]

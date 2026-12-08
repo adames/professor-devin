@@ -226,9 +226,10 @@
       "smart",
       "dangerous",
       "permission_mode",
-      "autonomous"
+      "autonomous",
+      "then normal"
     ],
-    "hint": "Think of the everyday preset and the mode that requires sandboxing, as well as the three approval presets in between.",
+    "hint": "List all five modes, then describe the fallback as 'config permission_mode, then …'.",
     "explain": "Modes: normal, accept-edits, smart, dangerous, autonomous. Without an explicit mode, Devin uses permission_mode from your config, then normal. Autonomous requires --sandbox."
   },
   {
