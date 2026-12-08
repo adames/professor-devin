@@ -65,6 +65,29 @@ COURSE_BLURBS = {
     "models": "pick models, watch usage and context",
     "account": "sign in, update, check rules and skills",
 }
+LEGACY_COURSES = {
+    "launch": "start",
+    "sessions": "sessions",
+    "cloud": "sessions",
+    "slash": "modes",
+    "permissions": "modes",
+    "modes": "modes",
+    "models": "models",
+    "auth": "account",
+    "config-rules": "account",
+    "rules": "account",
+    "skills": "account",
+    "maintenance": "account",
+    "config": "account",
+    "hooks": "account",
+    "mcp": "account",
+    "logs": "account",
+    "debug": "account",
+    "acp": "account",
+    "general-cli": "account",
+    "plugins": "account",
+    "integration": "account",
+}
 
 
 def course_title(course):
@@ -520,10 +543,19 @@ def load_content(home):
             for item in load_json_items(path):
                 if "root_cause" in item:
                     content["combo"].append(item)
+                elif "category" in item:
+                    content["commands"].append(item)
                 elif "kind" in item:
                     content["drill"].append(item)
                 else:
                     content["flash"].append(item)
+    for items in content.values():
+        for item in items:
+            if item.get("topic") in LEGACY_COURSES:
+                item["topic"] = LEGACY_COURSES[item["topic"]]
+    for card in content["commands"]:
+        if card.get("category") in LEGACY_COURSES:
+            card["category"] = LEGACY_COURSES[card["category"]]
     return content
 
 

@@ -643,6 +643,27 @@ class ContentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid fix answer in pset-resume-review"):
             dojo.validate_content(content)
 
+    def test_legacy_custom_topics_and_categories_map_to_courses(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            content = dojo.load_content(home)
+            command = copy.deepcopy(content["commands"][0])
+            command.update({"id": "custom-legacy-command", "category": "launch", "topic": "launch"})
+            flash = copy.deepcopy(content["flash"][0])
+            flash.update({"id": "custom-legacy-flash", "topic": "slash"})
+            custom_dir = home / "content"
+            custom_dir.mkdir()
+            (custom_dir / "legacy.json").write_text(
+                json.dumps([command, flash]),
+                encoding="utf-8",
+            )
+            loaded = dojo.load_content(home)
+        self.assertTrue(dojo.validate_content(loaded))
+        custom_command = next(item for item in loaded["commands"] if item["id"] == "custom-legacy-command")
+        custom_flash = next(item for item in loaded["flash"] if item["id"] == "custom-legacy-flash")
+        self.assertEqual((custom_command["category"], custom_command["topic"]), ("start", "start"))
+        self.assertEqual(custom_flash["topic"], "modes")
+
     def test_support_glob_loading_and_source_key_validation(self):
         with tempfile.TemporaryDirectory() as directory:
             content = dojo.load_content(Path(directory))
