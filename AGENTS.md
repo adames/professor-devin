@@ -19,6 +19,9 @@ card review dates.
 - Screenshots: `python3 tools/screenshots.py` → `assets/*.png` (regenerate
   after UI changes; needs `rsvg-convert` or `magick`). Pass
   `--text-dir dojo/transcripts` to refresh the matching text captures.
+- Website: `web/build.sh` → `_site/` runs `dojo.py` in the browser (Pyodide +
+  xterm.js). `.github/workflows/pages.yml` tests and deploys it to GitHub Pages on
+  every push to `main`. Preview: `cd _site && python3 -m http.server`.
 - Mascot art and SVG instructions: [dojo/DESIGN.md](dojo/DESIGN.md#mascot).
 
 ## Constraints

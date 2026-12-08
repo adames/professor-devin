@@ -4,6 +4,8 @@
 
 Learn the Devin CLI with command practice, pop quizzes (flashcards), and simulated problem sets. No Devin account is needed for these activities.
 
+**[Play in your browser](https://adames.github.io/professor-devin/)**, phone included. Nothing to install. It's the same game, rebuilt from `main` on every merge. Labs need a real terminal, so they only work in the install below.
+
 ## Install and start
 
 On macOS or Linux, you'll need Git and Python 3.8 or newer.

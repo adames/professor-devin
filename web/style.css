@@ -1,0 +1,45 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #141417; color: #e6edf3; }
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow: hidden;
+}
+a { color: #ff8700; }
+header, footer { padding: 6px 12px; flex: none; }
+header { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; border-bottom: 1px solid #2a2a31; }
+header details { color: #9a9aa5; }
+header summary { cursor: pointer; }
+header details p { max-width: 60ch; color: #e6edf3; }
+footer { color: #6e6e78; font-size: 12px; }
+#terminal { flex: 1; min-height: 0; padding: 8px 0 0 10px; }
+#chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; flex: none; min-height: 52px; }
+button {
+    font: inherit;
+    color: #e6edf3;
+    background: #22222a;
+    border: 1px solid #3a3a44;
+    border-radius: 8px;
+    padding: 6px 14px;
+    min-height: 36px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+button:active { background: #ff8700; color: #141417; }
+#line { display: none; gap: 8px; padding: 0 12px 8px; align-items: center; flex: none; }
+#line span { color: #ff8700; }
+#line input {
+    flex: 1;
+    min-width: 0;
+    font: 16px ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #e6edf3;
+    background: #0d0d10;
+    border: 1px solid #3a3a44;
+    border-radius: 8px;
+    padding: 10px;
+}
+body.touch #line { display: flex; }
+body.touch #chips button { min-height: 44px; }
+body.touch footer { display: none; }
