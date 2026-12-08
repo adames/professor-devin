@@ -21,18 +21,18 @@
  ▄█        ▀█▄▄                 ███         ██
 ▀██████████████████████████████████████████▀▀
 Professor Devin
-Devin CLI office hours · shell we begin?
+learn the Devin CLI
 practice for Devin CLI 3000.16.16 · installed 3000.16.16
 
 l1 otter pup · 0 xp · 0 cards due today · beginner
-✱ Which lesson shall we tackle?
+✱ What do you want to practice?
 ❭ 1 quick start     10 command rounds, then a mystery ticket
-  2 pick a topic    focus your command practice on one topic
+  2 pick a topic    practice commands for one topic
   3 flashcards      short questions, no commands run
-  4 mystery ticket  solve a simulated problem, one shell command at a time
-  5 live drills     practice with real devin commands on this machine
-  6 progress        your level, xp, topic scores, and cards due
-  7 how to play     the quick syllabus: rounds, hints, and progress
+  4 mystery ticket  find and fix a problem in a simulated shell
+  5 live drills     run real devin commands on this machine
+  6 progress        see your level, xp, scores, and cards due
+  7 how to play     see the rules and keys
 
 1-7 to choose · ↵ quick start · q quit
 ❭ lesson:

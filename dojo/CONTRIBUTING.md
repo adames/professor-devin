@@ -1,15 +1,13 @@
-# Contributing: how it works and how to add cards
+# Contributing to Professor Devin
 
-Professor Devin is built for anyone learning the Devin CLI. Its content comes
-from real CLI use, documentation, and hands-on investigation—including useful
-patterns first gathered during support work. This file explains where the
-facts come from and how to add more practice.
+Professor Devin uses real CLI help, docs, and examples from support.
+This guide shows which sources to use and how to add practice cards.
 
 ## Where the facts come from
 
-I use the captured help files in `content/help/` for Devin commands and flags.
-They come from Devin CLI 3000.16.16. If I update the CLI version, I capture its
-help again and save the version output in `content/help/VERSION`.
+Use saved help in `content/help/` for Devin commands and flags. It comes
+from Devin CLI 3000.16.16. When updating the CLI, save its help again and
+write the new version output to `content/help/VERSION`.
 
 Slash-command facts come from the documentation snapshots under `../docs/`,
 or from `content/help/slash-help.txt` (the REPL's own `/help` listing) when
@@ -25,18 +23,17 @@ Those facts can support flashcards and tickets when their `source` field names
 one or more keys from that table. Command cards stay limited to
 `content/help/`, `../GUIDE.md`, and `../docs/` for slash commands.
 
-I don't invent command behavior or output. The captured help and approved
-references are the source of truth.
+Don't make up command behavior or output. Use the saved help and approved
+sources.
 
 ## Install and files
 
-I run `install.sh` to make `dojo.py` executable and add the
-`~/.local/bin/professor-devin` symlink. The installer is safe to run again and
-prints a PATH hint if `~/.local/bin` is not on `PATH`. Content paths resolve
-from the real `dojo.py` location, so the symlink works from another directory.
-The command's help uses `professor-devin` as its program name.
+Run `install.sh` to make `dojo.py` executable and link it as
+`~/.local/bin/professor-devin`. It's safe to run again. If that folder is
+missing from `PATH`, it tells you how to add it. The link works from other
+folders because the game finds its cards next to `dojo.py`.
 
-I follow `DESIGN.md` for terminal styling, including every new screen.
+Follow `DESIGN.md` for every screen.
 
 ## Where cards live
 
@@ -100,7 +97,7 @@ Here is a command-card example. Change its ID and task before adding a copy:
 }
 ```
 
-### Tiers and deck coverage
+### Difficulty and which commands to teach
 
 The command deck is a curated core for Devin CLI 3000.16.16: 101 cards across
 12 categories. It is not meant to list every command or flag, and a new flag

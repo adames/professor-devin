@@ -367,7 +367,7 @@ def print_outcome(label, earned):
     ))
 
 
-def print_session_end(message="Class dismissed", leading_blank=False):
+def print_session_end(message="Lesson ended", leading_blank=False):
     if leading_blank:
         print()
     print("%s %s" % (glyph("quit"), muted(chrome(message))))
@@ -2070,9 +2070,9 @@ class Dojo:
                     self.play_combo(ticket)
                     self.print_level_up()
         except EOFError:
-            print_session_end("Input ended; closing the notebook", leading_blank=True)
+            print_session_end("Input ended", leading_blank=True)
         except KeyboardInterrupt:
-            print_session_end("Interrupted; closing the notebook", leading_blank=True)
+            print_session_end("Lesson interrupted", leading_blank=True)
         self.print_summary(training=True, next_up=self.next_new_up(filtered))
         save_state(self.home, self.state)
 
@@ -2603,9 +2603,9 @@ class Dojo:
                 if not self.play_requested_round(round_number, total, requested, options):
                     break
         except EOFError:
-            print_session_end("Input ended; closing the notebook", leading_blank=True)
+            print_session_end("Input ended", leading_blank=True)
         except KeyboardInterrupt:
-            print_session_end("Interrupted; closing the notebook", leading_blank=True)
+            print_session_end("Lesson interrupted", leading_blank=True)
         self.print_summary()
         save_state(self.home, self.state)
 
@@ -2974,36 +2974,35 @@ OTTER_LARGE_UNICODE = (
 
 MENU_OPTIONS = (
     ("Quick start", "10 command rounds, then a mystery ticket"),
-    ("Pick a topic", "focus your command practice on one topic"),
+    ("Pick a topic", "practice commands for one topic"),
     ("Flashcards", "short questions, no commands run"),
-    ("Mystery ticket", "solve a simulated problem, one shell command at a time"),
-    ("Live drills", "practice with real devin commands on this machine"),
-    ("Progress", "your level, xp, topic scores, and cards due"),
-    ("How to play", "the quick syllabus: rounds, hints, and progress"),
+    ("Mystery ticket", "find and fix a problem in a simulated shell"),
+    ("Live drills", "run real devin commands on this machine"),
+    ("Progress", "see your level, xp, scores, and cards due"),
+    ("How to play", "see the rules and keys"),
 )
 
 HOW_TO_PLAY = (
-    "Each round shows a job to do with the Devin CLI. Type the command you would "
-    "run and press ↵. Command rounds and tickets are simulated: nothing you type "
-    "there runs for real. Live drills do run real devin commands on this machine.",
+    "Each round shows a task. Type your answer and press ↵. Command rounds and "
+    "tickets do not run your commands. Live drills run real devin commands on this machine.",
     "",
-    "  recognize   see a command, pick what it does (1-4)",
-    "  fill in     type the missing piece of a command, or the whole command",
-    "  recall      write the whole command from the task",
-    "  fix         a broken command and its error; type the corrected command",
+    "  recognize   pick what the command does (1-4)",
+    "  fill in     type the missing part or the whole command",
+    "  recall      type the whole command",
+    "  fix         read the error and type the right command",
     "",
-    "A card moves up a step each time you get it right and comes back later: "
-    "1 day, 3 days, 7 days, 21 days. A miss sends it back to the start.",
+    "Get a card right and it comes back after 1, 3, 7, or 21 days. "
+    "Miss it and it is due again now.",
     "",
     "  ?      hint (halves the xp for that round)",
     "  skip   show the answer and move on",
     "  quit   stop and save (ctrl-c works too)",
     "",
-    "XP builds a streak multiplier (up to x3) and levels: otter pup, rock picker, "
+    "XP raises your level. Correct answers in a row can triple your XP. Levels: otter pup, rock picker, "
     "shell cracker, brisk otter, sidekick, raft captain, dangerous otter, keystone "
     "otter, laptop otter, then devin deity.",
     "",
-    "The same things from the command line:",
+    "Start from the command line:",
     "  professor-devin train [topic]",
     "  professor-devin play --mode flash",
     "  professor-devin play --mode combo",
@@ -3071,7 +3070,7 @@ def print_home_menu(state, *, splash=False, caption=None):
     print_banner(None, splash=splash, caption=caption)
     print()
     say(muted(chrome(menu_progress_line(state))))
-    question("Which lesson shall we tackle?")
+    question("What do you want to practice?")
     print_menu_options(MENU_OPTIONS)
     print()
     footer("1-7 to choose", "%s quick start" % glyph("enter"), "q quit")
@@ -3092,7 +3091,7 @@ def category_mastered_counts(content, state):
 
 def print_topic_menu(content, state):
     print()
-    question("Which topic merits a closer look?")
+    question("Which topic do you want to practice?")
     counts = category_mastered_counts(content, state)
     for index, category in enumerate(CATEGORIES, 1):
         total, mastered = counts[category]
@@ -3128,14 +3127,13 @@ def choose_topic_menu(content, state):
 
 
 SETUP_OPTIONS = (
-    ("New to it", "start with multiple choice and short tips"),
-    ("Already using it", "write full commands from the start; no tips"),
+    ("New to it", "start with choices and short tips"),
+    ("Already using it", "write full commands with no tips"),
 )
 
 HOW_IT_WORKS = (
-    "Each round shows a job to do with the Devin CLI. Type the command you would "
-    "run and press ↵. Nothing you type in command rounds or tickets runs for real. "
-    "Cards you miss come back sooner; cards you know wait longer.",
+    "Each round shows a task. Type your answer and press ↵. Command rounds and "
+    "tickets do not run your commands. Cards you miss come back sooner.",
     "",
     "  ?      hint",
     "  skip   show the answer and move on",
@@ -3162,7 +3160,7 @@ def banner_caption(lead):
     version_line = version_prefix + separator + version_note
     return (
         strong(chrome("Professor Devin")),
-        muted(chrome("Devin CLI office hours %s shell we begin?" % glyph("separator"))),
+        muted(chrome("Learn the Devin CLI")),
         muted(chrome(version_line)),
     )
 
@@ -3177,7 +3175,7 @@ def print_banner(lead, *, splash=False, caption=None):
 def print_profile_picker(*, splash=False, caption):
     print_banner(None, splash=splash, caption=caption)
     print()
-    question("A placement question: how well do you know the Devin CLI?")
+    question("Have you used the Devin CLI before?")
     print()
     print_menu_options(SETUP_OPTIONS)
     print()
@@ -3229,12 +3227,12 @@ def setup_wizard(home, state, first_run):
 
     def show_orientation():
         print()
-        print(strong(chrome("A brief orientation")))
+        print(strong(chrome("How practice works")))
         print(rule(is_strong=True))
         say_help(HOW_IT_WORKS)
         print()
         if first_run:
-            say(muted(chrome("Pick 1 in the menu for a quick start. No otter prerequisites.")))
+            say(muted(chrome("Pick 1 in the menu to start a lesson.")))
             say(muted(chrome("Change your profile with professor-devin setup.")))
 
     if first_run:
@@ -3304,20 +3302,20 @@ def home_menu(home, content):
         print()
 
 
-ROOT_HELP = """Professor Devin: learn the Devin CLI by typing real commands.
+ROOT_HELP = """Professor Devin: practice the Devin CLI.
 
 Usage: professor-devin [COMMAND] [OPTIONS]
 
 Commands:
   menu        Open the home menu (default in a terminal)
-  train       Practice writing devin commands, then solve a mystery ticket (default when piped)
+  train       Practice commands, then solve a mystery ticket (default when piped)
   play        Try flashcards, live drills, or mystery tickets
   stats       Show your level, XP, accuracy, and cards due
-  categories  Show every category with cards seen, mastered, and due
+  categories  Show cards seen, mastered, and due by topic
   list        List every card and its review box
   reset       Clear your saved progress and profile
-  setup       Choose guided practice or full commands from the start
-  help        Print this message or the help of the given subcommand(s)
+  setup       Choose your practice level
+  help        Show help for this program or a command
 
 Options:
   -h, --help     Print help
@@ -3337,8 +3335,8 @@ Arguments:
 
 Options:
       --rounds <N>     Number of command rounds [default: 10]
-      --tier <1|2|3>   Highest card difficulty to include [default: 3]
-      --seed <N>       Shuffle seed for a repeatable session
+      --tier <1|2|3>   Highest card difficulty (1 is easiest) [default: 3]
+      --seed <N>       Use the same number to repeat the shuffle
   -h, --help           Print help
 
 Examples:
@@ -3353,9 +3351,9 @@ Usage: professor-devin play [OPTIONS]
 
 Options:
       --mode <flash|drill|combo>   Choose flashcards, live drills, or a mystery ticket [default: mixed]
-      --topic <REGEX>              Limit items by topic
-      --rounds <N>                 Stop after at most N rounds
-      --seed <N>                   Shuffle seed for a repeatable session
+      --topic <REGEX>              Match topics with a regular expression
+      --rounds <N>                 Play up to N rounds
+      --seed <N>                   Use the same number to repeat the shuffle
       --no-live                    Skip live drills
       --allow-credits              Allow drills that may use credits
   -h, --help                       Print help
@@ -3379,7 +3377,7 @@ Usage: professor-devin stats [OPTIONS]
 Options:
   -h, --help  Print help"""
 
-CATEGORIES_HELP = """Show every category with cards seen, mastered, and due
+CATEGORIES_HELP = """Show cards seen, mastered, and due by topic
 
 Usage: professor-devin categories [OPTIONS]
 
@@ -3399,22 +3397,22 @@ RESET_HELP = """Clear your saved progress and profile.
 Usage: professor-devin reset [OPTIONS]
 
 Options:
-      --yes     Do not ask for confirmation
+      --yes     Reset without asking first
   -h, --help    Print help"""
 
-SETUP_HELP = """Choose guided practice or full commands from the start.
+SETUP_HELP = """Choose your practice level.
 
 Usage: professor-devin setup [OPTIONS]
 
 Options:
   -h, --help  Print help"""
 
-HELP_HELP = """Print this message or the help of the given subcommand(s)
+HELP_HELP = """Show help for this program or a command
 
 Usage: professor-devin help [COMMAND]
 
 Arguments:
-  [COMMAND]   Subcommand to show help for
+  [COMMAND]   Command to show help for
 
 Options:
   -h, --help  Print help"""
@@ -3582,9 +3580,9 @@ def main(argv=None):
         state = load_state(home)
         run_cli_command(args, parser, home, content, state)
     except EOFError:
-        print_session_end("Input ended; closing the notebook", leading_blank=True)
+        print_session_end("Input ended", leading_blank=True)
     except KeyboardInterrupt:
-        print_session_end("Interrupted; closing the notebook", leading_blank=True)
+        print_session_end("Lesson interrupted", leading_blank=True)
         save_state(home, load_state(home))
     except (OSError, ValueError) as error:
         print("%s: %s" % (chrome("Professor Devin can't proceed"), error), file=sys.stderr)

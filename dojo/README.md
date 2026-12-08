@@ -1,6 +1,6 @@
-# Professor Devin: player's manual
+# Professor Devin player guide
 
-Every screen, key, and score in the game. Run `professor-devin` (or
+Run `professor-devin` (or
 `./professor-devin` from the repo) to start.
 
 ## First run and profiles
@@ -12,18 +12,16 @@ The first time the menu opens you are asked how well you know the Devin CLI:
 - **already using it** — the veteran profile: every write card asks for the
   full command from the start, and no tips are shown.
 
-Profiles change only the question form and the tips — XP, levels, and spaced
-repetition work the same either way. Change it later with
-`professor-devin setup`. Subcommands never show the wizard: `train`, `play`,
-`stats` and friends run straight through. Tips belong to the profile, not the
-entry point — a beginner who runs `professor-devin train` directly still sees
-them in the first rounds.
+Profiles change the questions and tips, not points, levels, or review dates.
+Change your profile with `professor-devin setup`. Commands like `train`,
+`play`, and `stats` skip setup. If you already chose the beginner profile,
+you still get tips when you start a lesson with `professor-devin train`.
 
 ## The home menu
 
 In a terminal, `professor-devin` opens the home menu; `professor-devin menu`
-opens it anywhere. Practice sessions started here print their CLI equivalent
-under `next time:` in the session header.
+opens it anywhere. A lesson started from the menu shows the command you can
+use next time.
 
 | Key | Activity | Same thing from the CLI |
 | - | - | - |
@@ -39,25 +37,24 @@ under `next time:` in the session header.
 The topic picker accepts a number or a name. Press Enter to go back. If you
 mistype a topic, the picker may suggest a match; it won't choose for you.
 
-## A round, line by line
+## What you see in a round
 
 ![A training round](../assets/train.png)
 
 - `round 3/11 · launch · recall` counts the rounds, names the topic and the
   form; the right side shows your level, XP, and streak multiplier.
 - `✱` marks the task to do.
-- The muted footer (`? hint · skip · quit` or `1-4 to choose · ...`) lists
-  the keys that work right now.
+- The dim line above the prompt lists keys such as `?`, `skip`, and `quit`.
 - The prompt is labeled `❭ command:`, `❭ choice:`, or `❭ answer:`. An empty
   submission in a command round or flashcard doesn't count as an attempt.
 - `● well reasoned +15 xp` is a correct command answer. A miss shows `not quite`, then
   `answer`/`command`, the `devin --help` lines the answer came from, the
-  explanation, and `❭ count it as correct? y/n` — answer `y` if you were
-  right in spirit.
+  explanation. If your answer was valid, type `y` at
+  `❭ count it as correct? y/n`.
 - `?` shows the hint once (it halves that round's XP), `skip` reveals the
   answer and moves on, `quit` stops and saves. Ctrl-C saves too.
 
-## The four forms
+## Four kinds of command questions
 
 - **recognize** — you see a command and pick what it does (1-4, or a-d, or
   type the task text).
@@ -70,9 +67,9 @@ mistype a topic, the picker may suggest a match; it won't choose for you.
 
 ![A mystery ticket](../assets/ticket.png)
 
-A broken setup, one shell command at a time — realistic, but simulated: nothing
-runs for real. Some tickets reenact issues from earlier CLI releases. The
-ticket shows how many turns you have. Type shell commands
+Find the cause of a problem. The shell is simulated; it does not run your
+commands. Some tickets show problems from older releases. The ticket shows
+how many turns you have. Type shell commands
 at the `❭ dev@… $` prompt; an empty command doesn't spend a turn. New
 evidence commands fill the evidence dots (`●○○○`) and build the combo
 multiplier (up to x3). `ticket` shows the report again, `hint` suggests a command
@@ -90,7 +87,7 @@ a required program is missing, when `devin auth status` reports
 flashcard. Inside a drill, `!<command>` runs a shell command in the arena as
 often as you like; `give up` shows the explanation and `quit` ends the session.
 
-## Spaced repetition
+## Card review
 
 Every item lives in one of five boxes:
 
@@ -140,9 +137,10 @@ then Devin Deity at level 10+. Crossing a level prints
 
 ## Saved progress
 
-State lives in `$PROFESSOR_HOME/state.json` — `PROFESSOR_HOME` first, then
-`DOJO_HOME`, then `~/.professor-devin/`. Live-drill arenas sit under
-`arena/` in the same folder. `professor-devin reset` erases it.
+The game saves progress in `state.json`. It uses the folder in
+`PROFESSOR_HOME` first, then `DOJO_HOME`, then `~/.professor-devin/`.
+Live drills use the `arena/` folder there. To erase your profile and
+progress, run `professor-devin reset`.
 
 ## Troubleshooting
 
@@ -156,7 +154,7 @@ State lives in `$PROFESSOR_HOME/state.json` — `PROFESSOR_HOME` first, then
   ASCII automatically when the encoding isn't UTF-8.
 - Layout wider or narrower than expected — the game follows the terminal
   width up to 120 columns; set `COLUMNS=<n>` to override it.
-- `devin not installed` in the banner — the game still works; only live
+- `installed cli version unavailable` in the banner — the game still works; only live
   drills need the CLI.
 
 ## Development

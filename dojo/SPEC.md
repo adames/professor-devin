@@ -1,14 +1,14 @@
 # Professor Devin game spec
 
-Professor Devin is one terminal game for anyone learning the Devin CLI and
-general CLI work. It combines command writing, flashcards, live drills, and
-mystery tickets under one progress and XP system.
+Professor Devin is a terminal game for learning the Devin CLI. Command
+rounds, flashcards, live drills, and mystery tickets share points and progress.
 
-Command practice is pinned to Devin CLI 3000.16.16. The curated core has 101
+Command practice uses Devin CLI 3000.16.16. It has 101
 command cards in 12 categories: launch, sessions, auth, config-rules, skills, mcp,
 plugins, models, cloud, maintenance, slash, and shell. The flashcard pool has
 71 cards, including support cards; there are 11 mystery tickets and 13 live
-drills. This is not exhaustive CLI coverage; tickets may reenact an earlier release.
+drills. The cards cover the main commands, not every flag. Tickets can show
+problems from older releases.
 
 The engine is one standard-library Python 3.8+ file: `dojo.py`. It runs on
 macOS and Linux; Windows support is best-effort. For styling and the
@@ -45,16 +45,16 @@ under `arena/<drill-id>/`.
 State loading preserves item IDs that are no longer in the active deck, so
 history for a removed category such as `integration` remains readable.
 
-### Engine boundaries
+### What the code does
 
-- `load_content()` and `validate_content()` prepare the deck. Stable card IDs
-  connect the deck to state; prompts and answers are not state keys.
-- `help_index()` indexes the captured CLI help. `parse_devin_command()` and
+- `load_content()` and `validate_content()` load and check the cards. Saved
+  progress uses card IDs, not prompts or answers.
+- `help_index()` reads saved CLI help. `parse_devin_command()` and
   `command_answer_matches()` grade input without executing it.
 - `select_item()` and `review_item()` handle review selection and scheduling.
   `Dojo` owns session ordering, streaks, XP, and the per-session report.
-- `run_shell()` is the execution boundary for live drills. Tickets use recorded
-  or simulated output instead; command rounds only parse the answer.
+- `run_shell()` runs real commands for live drills. Tickets use saved or
+  simulated output. Command rounds just check the answer.
 
 ## Running the game
 
@@ -78,12 +78,11 @@ A one-line installer, `get.sh` at the repo root, clones the repo to
 `install.sh`, taking its answers from `/dev/tty` so it works under
 `curl | bash`.
 
-A bare run opens the home menu when stdin and stdout are both terminals; when
-piped it still starts 10 command-writing rounds and one mystery ticket, so
-scripts keep working. The menu offers quick start, a topic picker over the
-command-card categories, flashcards, a mystery ticket, live drills, progress,
-and a how-to-play screen; every activity also prints the exact CLI command
-that would have launched it (`next time: professor-devin train`). `train` can
+Running without a command opens the menu when input and output are both
+terminals. Otherwise it starts 10 command rounds and one mystery ticket.
+The menu offers quick start, a topic picker, flashcards, a mystery ticket,
+live drills, progress, and help. Each practice mode shows how to start
+it from the command line (`next time: professor-devin train`). `train` can
 limit the categories, number of rounds, highest tier, and random seed. `play`
 keeps the mixed flashcard, drill, and ticket game. Unknown categories produce
 an error listing valid categories and a likely correction when one exists.
@@ -110,12 +109,11 @@ and help stay in the normal buffer for reading or piping.
 ## Profiles and the first-run wizard
 
 `state.json` carries `profile` (`beginner`, `veteran`, or absent) and
-`tips_seen` (per-tip counters). When the home menu opens with no profile set,
-a first-run wizard asks a placement question: *new to it*
-saves `beginner`, *already using it* saves `veteran`; `professor-devin setup`
-re-runs the wizard any time. Subcommands and piped runs never trigger it.
-Standalone setup prints the next command and exits after saving; first-run
-setup for beginners shows a short orientation before the home menu.
+`tips_seen` (how often each tip has appeared). On the first home menu,
+*new to it* saves `beginner` and *already using it* saves `veteran`.
+Run `professor-devin setup` to choose again. Commands that don't open the
+menu skip this step. Standalone setup saves and shows the next command.
+On first run, beginners see a short guide before the home menu.
 
 On the veteran profile every write card asks for the full command (`recall`)
 regardless of its Leitner box; fix cards still ask for the fix. On the
@@ -135,7 +133,7 @@ with a `✱` marker, and takes the answer on a `❭ ` line between hairlines.
 The layout follows the terminal width (20–120 columns, 72 when piped, one
 column less on the legacy Windows console) and prose wraps inside it. Styling: see `DESIGN.md`.
 
-## Session plan and item selection
+## How the game picks cards
 
 The mixed `play` plan has six flashcards, two drills, four more flashcards,
 then one combo ticket. `--rounds N` caps the plan; a ticket counts as one
@@ -144,21 +142,18 @@ If a planned type has no eligible item, the game uses a flashcard instead.
 Unavailable drill and ticket pools are announced before the first round. If
 no flashcard can be selected either, the session ends with a next step.
 
-For each type, selection prefers due items, with the most overdue first. It
-then introduces new cards, up to five new items per session, and finally
-chooses a not-yet-due item with a low Leitner box. `--seed` makes shuffling
-repeatable.
+The game picks the most overdue cards first, then up to five new cards per
+session. If neither is available, it picks a card from a low box even if it
+isn't due yet. Reuse a `--seed` to get the same shuffle.
 
-An item appears at most once per session through normal selection. This
-applies to flashcards, drills, and tickets. A wrong flashcard goes back to box
-1 and may be requeued once later in the same session. The requeue becomes
-ready after three more flash rounds. If it is the only eligible card, it can
-appear early; the game never serves it on consecutive rounds.
+Flashcards, drills, and tickets normally appear only once per session.
+A missed flashcard goes back to box 1. It can come back once after three more
+flashcards, or sooner if no other card is available. It never appears twice
+in a row.
 
-## Spaced repetition
+## When to review cards
 
-Each item ID has a Leitner box from 1 to 5. The box is a simple measure of how
-well I know the item.
+Each card has a review box from 1 to 5. The box shows how well you know it.
 
 | Box after a correct answer | Wait before it is due |
 |---|---:|
@@ -170,11 +165,11 @@ well I know the item.
 New items start in box 1. A correct answer moves the box up by one, to a
 maximum of 5, and sets the due date using the new box's interval. A wrong
 answer resets the box to 1 and makes the item due now. The game tracks how
-often I saw and got each item right, and when I last saw it.
+often you saw and got each item right, and when you last saw it.
 
 ## XP, streaks, levels, and summary
 
-The global streak counts consecutive correct rounds. The multiplier is
+The streak counts correct rounds in a row. The multiplier is
 `min(1 + 0.25 * streak, 3.0)`. A wrong round resets it to zero.
 
 - Flashcards give 10 XP for an exact or automatic correct answer, 5 XP when a
@@ -196,7 +191,7 @@ the reveal for tickets). `stats` shows the next rank and the xp still needed
 (`next: l4 brisk otter in 30 xp`). A daily streak counts consecutive days with
 at least one session.
 
-The `lesson notes` summary shows XP gained, accuracy, topic accuracy, the weakest topics,
+The `lesson notes` summary shows XP earned, overall and topic scores, the weakest topics,
 missed items, items due tomorrow, and the best combo. Training summaries also
 show category performance and the next new cards, or note that only reviews
 remain. When nothing was graded, lesson notes say so instead of reporting an
@@ -204,13 +199,12 @@ accuracy of zero. Fresh stats suggest a first lesson.
 
 ## Command-card training
 
-Each card has one stable ID, a category, a tier, a task, answers, a hint, an
-explanation, and a `write` or `fix` kind. The task describes a real goal
-without giving away its command. Answers are checked against the captured
-help-derived parser, except shell answers, which use normalized exact matching,
-and slash answers, which use the command word and argument tokens.
+Each card has an ID, topic, difficulty, task, answers, hint, explanation,
+and a `write` or `fix` type. The task gives a goal but not the answer.
+The game checks Devin commands against its saved help. For shell commands it
+compares cleaned-up text. For slash commands it checks the name and arguments.
 
-The card's Leitner box chooses its question form:
+The card's review box sets the question type:
 
 - Box 1: recognize the command from four task choices.
 - Box 2: fill in the hidden part of a command template. Typing the whole
@@ -247,9 +241,9 @@ of those choices. Topics are `launch`, `sessions`, `auth`, `config`,
 The game lowercases answers, removes quotes and backticks, and collapses
 whitespace. An answer is correct if it matches a saved answer or contains all
 required keywords and matches the optional `keyword_pattern` anywhere in the
-normalized answer. The game shuffles the choices, displays them numbered,
-and accepts the displayed number, its corresponding letter, or the full choice text.
-An exact correct answer takes precedence if it also looks like a choice number.
+cleaned-up answer. The game shuffles and numbers the choices. Enter the
+number, letter, or full text. If the exact answer is also a choice number,
+the exact answer wins.
 
 Empty command and flashcard answers prompt again without grading. Type `?`
 once to see a hint. A wrong answer reveals the answer and explanation
@@ -258,9 +252,8 @@ without asking for self-grading. If the explanation is identical to the
 answer, it appears only once. Confidence is shown when the item has it.
 Command-card and ticket reveals also show confidence when the item has it.
 
-The original TSV facts stay as written. New cards must use the approved
-references; I also add multiple-choice questions about documented precedence
-and mode ordering.
+Keep the original TSV facts. Use approved sources for new cards, including
+questions about which settings win and how modes are ordered.
 
 ## Live drills
 
@@ -299,8 +292,8 @@ zero-based answer index.
 The ticket shell matches the first command entry whose case-insensitive
 regular expression fully matches the whitespace-normalized command. Each
 command costs one turn. A new evidence command adds evidence. Running the
-same command again costs a turn but adds no evidence. Recorded and simulated
-outputs get `[rec]` and `[sim]` provenance labels.
+same command again costs a turn but adds no evidence. The game labels saved
+output `[rec]` and simulated output `[sim]`.
 
 If a command's first token isn't in the known-command set, the simulator
 prints a bash command-not-found message. At a prompt starting with `PS `, it
@@ -319,7 +312,7 @@ command doesn't cost a turn. `ticket` reprints the problem report. `hint` reveal
 optimal command and costs 10 XP. `solve` ends shell work; `quit` ends the
 session. Running out of turns forces the player to solve.
 
-After solving, the game shows the correct cause and fix, the optimal chain,
+After solving, the game shows the correct cause and fix, the best commands,
 the explanation, and evidence found. A correct cause marks the ticket correct
 for spaced repetition. A correct fix adds its XP bonus.
 

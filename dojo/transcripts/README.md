@@ -1,16 +1,15 @@
-# transcripts/ — review captures
+# Saved terminal output
 
-The current 90-column captures are `prof-first-run.txt`, `prof-home.txt`,
+The current 90-column examples are `prof-first-run.txt`, `prof-home.txt`,
 `prof-train.txt`, `prof-ticket.txt`, and `prof-stats.txt`. Refresh them and
 the README images from the repo root with:
 
     python3 tools/screenshots.py --text-dir dojo/transcripts
 
-The drill, combo, Devin-state, session, `prof-forms`, `prof-color`, and
-render captures are earlier 72-column review records. They are not a source
-for current wording or layout.
+The other 72-column examples are older. Don't use them to check current
+wording or layout.
 
-## Pattern index
+## What the files show
 
 - `drill-d-<name>-right.txt` / `drill-d-<name>-wrong.txt` — live drill
   captures: the same drill passing and failing.

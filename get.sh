@@ -17,7 +17,7 @@ else
     git clone -q "$repo" "$dir"
 fi
 
-printf 'Installed into %s\n' "$dir"
+printf 'Installed in %s\n' "$dir"
 
 if ( : </dev/tty ) 2>/dev/null; then
     bash "$dir/install.sh" </dev/tty

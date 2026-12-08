@@ -1,15 +1,37 @@
 # Professor Devin
 
-I built Professor Devin so you can get comfortable with the Devin CLI a few
-minutes at a time. Write the commands you'd use at work, investigate a mystery
-ticket, and come back to the cards you missed. You don't need the Devin CLI
-or a Devin account for command rounds, flashcards, or mystery tickets.
+```text
+                        ▄▄▄▄███▄▄▄▄▄
+                     ▄█▀▀▀        ▀▀▀█▄
+                  ▄▄█▀                ▀█▄
+             ▄██▀▀                     ▀█▄
+             █▀                         ██
+             ▀█       ▄███▄        ▄███▄ █▄
+              ██      ▀███▀        ▀███▀ ██
+             ▄█               ▄██▄       ██
+             █▀      █       ▀████▀      █▀
+            ██       ▀█▄      ▄▄▄▄▄▄▄▄▄▄█▀
+           ▄█          ▀▀█████▀▀▀▀▀▀▀▀▀▀
+           █▀   █▄           ▄██████████████████▀
+          ▄█     ▀▀▀▀▀▀██▄   █▀               ██
+          █▀             ▀█▄▄█               ▄█
+          █                ██                █▀
+         ██         ▄▄▄▄▄▄▄█▀               ▄█
+         ██         █▄▄▄▄▄▄▄▄▄▄▄████▄▄▄▄▄▄██▀█▄
+       ▄▄██         ▀▀▀▀▀▀▀▀▀▀▀   ███▀▀▀▀▀    █▀
+    ▄█▀▀ ▀█                      ▄██▀        ▄█
+  ▄█▀     ▀█                     ███         █▀
+ ▄█        ▀█▄▄                 ███         ██
+▀██████████████████████████████████████████▀▀
+```
 
-![Professor Devin home menu](assets/home.png)
+Professor Devin helps you learn the Devin CLI. Practice commands, review
+flashcards, and solve example problems. Only live drills need the Devin CLI.
+The other activities don't need an account.
 
-## Install (about a minute)
+## Install
 
-You'll need Git and Python 3.8 or newer. On macOS, `xcode-select --install`
+You need Git and Python 3.8 or newer. On macOS, `xcode-select --install`
 installs the command-line tools if they're missing.
 
     curl -fsSL https://raw.githubusercontent.com/adames/professor-devin/main/get.sh | bash
@@ -23,8 +45,8 @@ Or from a clone:
     professor-devin
 
 `install.sh` links `professor-devin` into `~/.local/bin` and offers to add
-that folder to your PATH. Prefer not to install? `./professor-devin` runs it
-from the repo.
+that folder to your PATH. To run without installing, use `./professor-devin`
+from the project folder.
 
 ## Your first lesson
 
@@ -32,23 +54,21 @@ from the repo.
    to write full commands from the start.
 2. Press Enter at the home menu for **Quick start**: 10 command rounds and a
    mystery ticket. For a shorter lesson, run `professor-devin train --rounds 3`.
-3. Stuck on a card? Type `?` for a hint or `skip` to see the answer. Type
+3. Type `?` for a hint or `skip` to see the answer. Type
    `quit` to stop and save your progress.
 
-Want to practice a particular topic? Choose **Pick a topic**, then type its
-number or name. I kept the menu optional; either profile can use subcommands
-directly. Change profiles any time with `professor-devin setup`.
-
-![First run](assets/first-run.png)
+To study one topic, choose **Pick a topic** and enter a number or name.
+You can also start any activity from the command line. To change profiles,
+run `professor-devin setup`.
 
 ## What you practice
 
 | Mode | What happens | Start it |
 | - | - | - |
 | Command rounds | Find the right `devin` command for a task. Start with multiple choice or go straight to typing commands. | menu 1 or 2 · `professor-devin train [topic]` |
-| Mystery tickets | Follow a realistic problem report. Try simulated shell commands to gather evidence, then choose the cause and fix. | menu 4 · `professor-devin play --mode combo` |
-| Flashcards | Short questions on config, hooks, skills, rules, and the shell. | menu 3 · `professor-devin play --mode flash` |
-| Live drills | Real `devin` commands on your machine (version, doctor, rules, MCP). Credit-using drills stay off unless you opt in. | menu 5 · `professor-devin play --mode drill` |
+| Flashcards | Answer short questions about the CLI and shell. | menu 3 · `professor-devin play --mode flash` |
+| Mystery tickets | Use simulated shell commands to find the cause of a problem and choose a fix. | menu 4 · `professor-devin play --mode combo` |
+| Live drills | Run real `devin` commands, such as version, doctor, rules, and MCP. Drills that may use credits are off by default. | menu 5 · `professor-devin play --mode drill` |
 
 ![A training round](assets/train.png)
 
@@ -60,21 +80,21 @@ a flashcard instead.
 
 ![A mystery ticket](assets/ticket.png)
 
-## How it teaches
+## How practice works
 
-- **Real answers.** I check command cards against the Devin CLI's own help, so a wrong flag gets a precise correction, not just "wrong".
-- **Spaced repetition.** Each card sits in one of five boxes. Get it right and it moves up and comes back later (1, 3, 7, 21 days); miss it and it returns to box 1.
-- **Harder as you learn.** Box 1 cards are multiple choice, box 2 fill-in, box 3+ full recall. Fix cards show a broken command and its error.
-- **XP and levels.** Streaks multiply XP up to 3x. Levels run Otter Pup, Rock Picker, Shell Cracker, Brisk Otter, Sidekick, Raft Captain, Dangerous Otter, Keystone Otter, Laptop Otter, then Devin Deity.
+- **Answers.** Command cards use the Devin CLI's own help. After a miss, you can see the right command and why it works.
+- **Review.** A correct answer moves a card up one box. Review it again after 1, 3, 7, or 21 days. A miss moves it back to box 1.
+- **Difficulty.** In the beginner profile, box 1 uses choices, box 2 leaves a blank, and boxes 3–5 ask for the full command. Fix cards show a broken command and its error.
+- **Points and levels.** Correct answers earn XP. A streak can triple it. See the [player guide](dojo/README.md#xp) for level names and scoring.
 
 ![Progress](assets/stats.png)
 
 ## Topics
 
-I picked 101 command cards across 12 topics: launch, sessions, auth,
+There are 101 command cards across 12 topics: launch, sessions, auth,
 config-rules, skills, mcp, plugins, models, cloud, maintenance, slash (REPL
-commands), and shell (diagnostic one-liners). The deck covers the commands I
-wanted to practice, not every flag. There are also 71 flashcards, 11 mystery
+commands), and shell (short commands for checking problems). The deck covers
+main commands, not every flag. There are also 71 flashcards, 11 mystery
 tickets, and 13 live drills.
 
 ## From the command line
@@ -94,30 +114,30 @@ profile and its progress.
 
 ## Study material
 
-- [GUIDE.md](GUIDE.md): the written course the game is built from — a four-week plan, the CLI's file layout, labs, break-it drills, and a troubleshooting checklist. The shell commands in section 4 are the answers to the `shell` cards and the mystery tickets.
-- [cards.tsv](cards.tsv) + `./drill.sh [N] [regex]`: the same flashcards as a plain bash drill.
-- [docs/README.md](docs/README.md): offline snapshots of the docs.devin.ai CLI pages the content cites.
+- [Study guide](GUIDE.md): a four-week plan, practice tasks, and help with common problems. Section 4 has the commands used in the shell cards and mystery tickets.
+- [cards.tsv](cards.tsv) and `./drill.sh [N] [regex]`: flashcards you can run in Bash.
+- [CLI reference](docs/README.md): saved copies of the Devin CLI docs used here.
 
 ## Requirements and limits
 
-- macOS or Linux, Python 3.8+, no dependencies. Shell examples follow the platform assumptions in [GUIDE.md](GUIDE.md); some diagnostic tools differ between operating systems.
+- Use macOS or Linux and Python 3.8 or newer. No Python packages to install. Some shell tools in the [guide](GUIDE.md) differ by system.
 - Command practice follows Devin CLI 3000.16.16. The menu shows which version
   the cards teach and which version is on your PATH. Some mystery tickets
-  reenact issues from earlier releases. Slash commands can vary by host and
+  show problems from older versions. Slash commands can vary by host and
   account; check `/help` in your own session to see what's available.
 
 ## Contributing
 
-- [dojo/README.md](dojo/README.md): the player's manual (every screen, key, and score).
-- [dojo/CONTRIBUTING.md](dojo/CONTRIBUTING.md): where facts come from and how to add cards.
-- [dojo/SPEC.md](dojo/SPEC.md) and [dojo/DESIGN.md](dojo/DESIGN.md): exact behaviour and terminal styling.
+- [Player guide](dojo/README.md): screens, keys, and scores.
+- [Contributing](dojo/CONTRIBUTING.md): sources and how to add cards.
+- [Game rules](dojo/SPEC.md) and [terminal design](dojo/DESIGN.md): how the game works and what it displays.
 
-I run these from a clone before changing the engine or deck:
+Run these checks before changing the game or cards:
 
     cd dojo
     python3 -m unittest discover -s tests -v
     flake8 --max-line-length 120 dojo.py tests/
 
-After a UI change, regenerate the README images from the repo root:
-`python3 tools/screenshots.py`. PNG generation needs `rsvg-convert` or
+After a screen change, run this from the project folder:
+`python3 tools/screenshots.py --text-dir dojo/transcripts`. Screenshots need `rsvg-convert` or
 ImageMagick's `magick`.

@@ -13,11 +13,11 @@ mkdir -p "$bin_dir"
 
 if [ -L "$link" ]; then
     if [ "$(readlink -f "$link")" != "$target" ]; then
-        printf 'Refusing to replace existing symlink: %s\n' "$link" >&2
+        printf 'Did not replace the existing link: %s\n' "$link" >&2
         exit 1
     fi
 elif [ -e "$link" ]; then
-    printf 'Refusing to replace existing file: %s\n' "$link" >&2
+    printf 'Did not replace the existing file: %s\n' "$link" >&2
     exit 1
 else
     ln -s "$target" "$link"

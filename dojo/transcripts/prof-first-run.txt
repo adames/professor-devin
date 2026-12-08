@@ -21,13 +21,13 @@
  ▄█        ▀█▄▄                 ███         ██
 ▀██████████████████████████████████████████▀▀
 Professor Devin
-Devin CLI office hours · shell we begin?
+learn the Devin CLI
 first run · practice for Devin CLI 3000.16.16 · installed 3000.16.16
 
-✱ A placement question: how well do you know the Devin CLI?
+✱ Have you used the Devin CLI before?
 
-❭ 1 new to it         start with multiple choice and short tips
-  2 already using it  write full commands from the start; no tips
+❭ 1 new to it         start with choices and short tips
+  2 already using it  write full commands with no tips
 
 1-2 to choose · ↵ new to it · q cancel
 ❭ profile:
