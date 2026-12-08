@@ -1,6 +1,9 @@
 # Professor Devin
 
-<img src="assets/otter.svg" alt="PROF DEVIN above a stack of books, next to an otter with a laptop" width="148">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/otter-dark.svg">
+  <img src="assets/otter.svg" alt="PROF DEVIN above a stack of books, next to an otter with a laptop" width="148">
+</picture>
 
 Learn the Devin CLI with command practice, pop quizzes (flashcards), and simulated problem sets. No Devin account is needed for these activities.
 

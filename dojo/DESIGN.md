@@ -162,7 +162,10 @@ Summary and stats (app data surfaces):
 
 ## Mascot
 
-![PROF DEVIN above a stack of books, next to an otter with a laptop](../assets/otter.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/otter-dark.svg">
+  <img src="../assets/otter.svg" alt="PROF DEVIN above a stack of books, next to an otter with a laptop">
+</picture>
 
 The mascot is based on Cognition's Devin otter holding a laptop. The
 words “PROF DEVIN” sit above three books beside the otter. The
@@ -178,9 +181,12 @@ prompt fit in a UTF-8 terminal with screen effects. Otherwise, try the text-only
 page before giving up the alternate screen. Later menus, non-UTF-8 output, and
 append-only terminals use the plain banner.
 
-To copy the terminal art to the SVG, run this from the project folder:
+To copy the terminal art to the SVGs, run this from the project folder:
 
     python3 tools/otter_svg.py > assets/otter.svg
+    python3 tools/otter_svg.py --dark > assets/otter-dark.svg
+
+READMEs pick one with `<picture>` so GitHub's dark theme gets light pixels.
 
 ## NO_COLOR / non-TTY
 No SGR at all. `FORCE_COLOR` (any value except `""`/`0`) forces color on even when piped. Lowercase chrome,

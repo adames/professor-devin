@@ -827,8 +827,9 @@ class PresentationTests(unittest.TestCase):
 
     def test_svg_matches_the_launch_otter(self):
         repo = ROOT.parent
-        svg = subprocess.check_output([sys.executable, str(repo / "tools/otter_svg.py")], text=True)
-        self.assertEqual(svg, (repo / "assets/otter.svg").read_text(encoding="utf-8"))
+        for flags, name in (([], "otter.svg"), (["--dark"], "otter-dark.svg")):
+            svg = subprocess.check_output([sys.executable, str(repo / "tools/otter_svg.py"), *flags], text=True)
+            self.assertEqual(svg, (repo / "assets" / name).read_text(encoding="utf-8"))
 
     def test_first_run_and_explicit_setup_show_splash_only_on_placement_screen(self):
         for command, answers in (("menu", ["2", "q"]), ("setup", ["2"])):
