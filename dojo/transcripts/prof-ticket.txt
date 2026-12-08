@@ -36,15 +36,10 @@ Which conversation should you target?
 ──────────────────────────────────────────────────────────────────────────────────────────
 
 ✱ What would you do next?
-What would you run to reopen that exact conversation without a picker?
-  1 devin -c
-  2 devin -r
-  3 devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1
-  4 devin -p "Checkout review"
-
-1-4 to choose or type the answer
+Reopen that exact conversation without a picker. What do you run?
+type the command
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ 3
+❭ devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1
 ──────────────────────────────────────────────────────────────────────────────────────────
 ● evidence understood
 ● next step accepted +25 xp
@@ -55,4 +50,5 @@ optimal chain  devin list --format csv -> devin --help
 Continue picks the most recent conversation; resume with a specific ID lets you pick up
 older work.
 evidence ●●
+● new best 230
 ● level up: promoted to l3 sophomore

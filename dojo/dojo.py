@@ -584,7 +584,15 @@ def _validate_scenario_item(item, ids, source_keys):
     if not isinstance(item["turns"], int) or item["turns"] < 1:
         raise ValueError("invalid turn count: %s" % item["id"])
     _validate_scenario_question(item, "root_cause")
-    _validate_scenario_question(item, "fix")
+    fix = item.get("fix")
+    answers = fix.get("answers") if isinstance(fix, dict) else None
+    if not isinstance(answers, list) or not answers or not all(isinstance(answer, str) for answer in answers):
+        raise ValueError("invalid fix answer in %s" % item["id"])
+    for answer in answers:
+        try:
+            parse_devin_command(answer)
+        except CommandParseError as error:
+            raise ValueError("invalid fix answer in %s" % item["id"]) from error
     _validate_scenario_commands(item)
 
 
@@ -692,6 +700,7 @@ def default_state():
     return {
         "profile": None,
         "tips_seen": {},
+        "exam_best": {},
         "xp": 0,
         "streak": 0,
         "daily_streak": 0,
@@ -2500,8 +2509,20 @@ class Dojo:
         print()
         question("What would you do next?")
         say(scenario["fix"]["q"])
-        fix_index = self.ask_scenario_question(scenario["fix"])
-        fix_correct = fix_index == scenario["fix"]["answer"]
+        footer("type the command")
+        print(rule())
+        while True:
+            response = read_answer()
+            if response.strip():
+                break
+            say(muted(chrome("Type a command")))
+        print(rule())
+        fix_correct = command_answer_matches(
+            response,
+            {"category": "exam", "answers": scenario["fix"]["answers"]},
+        )
+        if not fix_correct:
+            say(muted(chrome("Not quite")))
         if root_correct:
             print(strong("%s %s" % (glyph("found"), chrome("Evidence understood"))))
         if fix_correct:
@@ -2518,7 +2539,7 @@ class Dojo:
         ), hang=25)
         say("%s  %s" % (
             muted(chrome("Recommended next step")),
-            scenario["fix"]["choices"][scenario["fix"]["answer"]],
+            scenario["fix"]["answers"][0],
         ), hang=23)
         say("%s  %s" % (
             muted(chrome("Optimal chain")),
@@ -2539,6 +2560,18 @@ class Dojo:
             root_correct,
             fix_correct,
         )
+        exam_best = self.state.setdefault("exam_best", {})
+        previous = exam_best.get(scenario["id"])
+        if previous is None or round_points > previous:
+            exam_best[scenario["id"]] = round_points
+            message = strong("%s %s" % (glyph("found"), chrome("New best %d" % round_points)))
+            if previous is not None:
+                message += muted(chrome(" · was %d" % previous))
+            print(message)
+        else:
+            print(muted(chrome(
+                "Best %d · fewer turns or more evidence beats it" % previous
+            )))
         self.award(levelled_xp(round_points, self.global_multiplier()))
         self.resolve_streak(root_correct)
 
@@ -2984,7 +3017,7 @@ MENU_OPTIONS = (
 )
 STUDY_HALL_OPTIONS = (
     ("flash", "answer short flashcard questions"),
-    ("combo", "inspect evidence and decide what to do in a simulated shell"),
+    ("combo", "find the clues, type the fix, beat your best"),
     ("drill", "practice with real Devin CLI commands on this machine"),
 )
 COURSE_ORDER = (

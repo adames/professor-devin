@@ -291,9 +291,10 @@ described behavior isn't true, fix or remove it and record why.
 An exam has an ID, topic, title, situation, shell prompt, turn limit,
 command patterns, unknown-command output, two questions, an optimal command
 chain, and an explanation. The evidence question still uses the
-`root_cause` key and the next-step question uses `fix`. Each question has
-four choices and a zero-based answer index. Sets can teach a workflow as
-well as diagnose an error.
+`root_cause` key and has four choices and a zero-based answer index. The
+`fix` question has a non-empty `answers` list of Devin commands; the player
+types a command instead of choosing from a list. Sets can teach a workflow
+as well as diagnose an error.
 
 The ticket shell matches the first command entry whose case-insensitive
 regular expression fully matches the whitespace-normalized command. Each
@@ -319,9 +320,15 @@ optimal command and costs 10 XP. `solve` ends shell work; `quit` ends the
 session. Running out of turns forces the player to solve.
 
 After solving, the game shows what the evidence means, the recommended next
-step, the best commands, the explanation, and evidence found. A correct
-evidence answer marks the set correct for spaced repetition. A correct
-next step adds its XP bonus.
+step, the best commands, the explanation, and evidence found. A blank next-step
+answer prompts again; an incorrect command prints `not quite` before the
+reveal. A correct evidence answer marks the set correct for spaced repetition.
+A correct next step adds its XP bonus.
+
+`exam_best` in saved state stores the highest `combo_score` for each exam ID,
+before the global streak multiplier. A new record prints `● new best <N>` and,
+on a replay, `· was <M>`; a lower or tied score prints
+`best <N> · fewer turns or more evidence beats it`.
 
 ## Recorded output rules
 

@@ -222,9 +222,8 @@ Here is an exam example. Replace the sample ID before saving it:
     "answer": 0
   },
   "fix": {
-    "q": "What should they do first?",
-    "choices": ["Read the version", "Restart the monitor", "Change the wallpaper", "Replace the mouse"],
-    "answer": 0
+    "q": "What command checks the installed version?",
+    "answers": ["devin --version"]
   },
   "optimal": ["devin --version"],
   "explain": "The version output identifies the installed CLI release.",
@@ -233,9 +232,10 @@ Here is an exam example. Replace the sample ID before saving it:
 }
 ```
 
-Tickets need a topic, problem report, prompt, turn limit, command matches,
-unknown-command output, four choices for both questions, an optimal command
-chain, and an explanation. Each command has its own ID, match patterns, output,
+Exams need a topic, problem report, prompt, turn limit, command matches,
+unknown-command output, four choices and an answer index for `root_cause`,
+typed Devin command answers for `fix`, an optimal command chain, and an
+explanation. Each command has its own ID, match patterns, output,
 evidence flag, and `recorded` or `simulated` label. The item's `source` names
 one or more support-source keys, separated by comma and space. Every key must
 exist in `SOURCES.md`.

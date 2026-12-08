@@ -38,14 +38,10 @@
       "answer": 1
     },
     "fix": {
-      "q": "What would you run to reopen that exact conversation without a picker?",
-      "choices": [
-        "devin -c",
-        "devin -r",
-        "devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1",
-        "devin -p \"Checkout review\""
-      ],
-      "answer": 2
+      "q": "Reopen that exact conversation without a picker. What do you run?",
+      "answers": [
+        "devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1"
+      ]
     },
     "optimal": [
       "devin list --format csv",
@@ -101,14 +97,10 @@
       "answer": 2
     },
     "fix": {
-      "q": "Where would you put it so every teammate gets it in this repo?",
-      "choices": [
-        "Commit the shared instruction in the repo’s AGENTS.md and verify it with `devin rules list`.",
-        "Ask everyone to edit their global AGENTS.md.",
-        "Save it in your local session notes.",
-        "Create a personal shell alias for the review command."
-      ],
-      "answer": 0
+      "q": "You commit the instruction to the repo's AGENTS.md. What do you run to check that Devin loads it?",
+      "answers": [
+        "devin rules list"
+      ]
     },
     "optimal": [
       "devin rules paths",
@@ -165,14 +157,11 @@
       "answer": 1
     },
     "fix": {
-      "q": "How should the group ship and verify it?",
-      "choices": [
-        "Keep it only in your personal skills directory.",
-        "Copy the whole checklist into every prompt.",
-        "Commit `.devin/skills/release-check/SKILL.md` with its frontmatter and checklist, then run `devin skills show release-check`.",
-        "Save it as `.devin/config.local.json`."
-      ],
-      "answer": 2
+      "q": "You commit `.devin/skills/release-check/SKILL.md`. What do you run to check that Devin loads it?",
+      "answers": [
+        "devin skills show release-check",
+        "devin skills list"
+      ]
     },
     "optimal": [
       "cat docs/release-checklist.md",

@@ -146,14 +146,17 @@ Outcomes:
   (SignalDots: ● per key evidence found, ○ per remaining). `[sim]`/`[rec]` provenance tag muted, appended to output from
   simulated/recorded commands (add `[rec]`; today only `[sim]` shows).
 - Evidence answer wrong: danger `evidence doesn't support that answer` + muted `-20 xp`; right: strong `● evidence understood`.
+- Exam score: before awarding XP, a new personal best is strong `● new best <N>` with optional muted `· was <M>`; a lower or tied score is muted `best <N> · fewer turns or more evidence beats it`.
 - Level up: strong `● level up: promoted to l4 sophomore`, after the outcome (after the reveal for exams).
 
 Exam intro: `✱ ` + strong chrome label `exam` + ` · <title>` (title is content), strong
 rule, then the brief, the turn limit, and a muted footer explaining
 `problem`, `hint (-10 xp)`, `solve`, and `quit`. Professor Devin asks
-“What does the evidence tell you?” and “What would you do next?” Each is
-followed by the specific question, numbered choices, a
-`1-4 to choose or type the answer` footer, and the `❭ ` answer box.
+“What does the evidence tell you?” with its numbered choices and a
+`1-4 to choose or type the answer` footer. “What would you do next?” asks
+the specific typed command, with a `type the command` footer and a bare
+`❭ ` answer box. An empty reply prints `type a command` and prompts again.
+A wrong command prints muted `not quite` before the reveal.
 
 Summary and stats (app data surfaces):
 - section title strong chrome (`lesson notes`, `stats`), strong rule `━` under it.

@@ -90,8 +90,9 @@ at the `❭ dev@… $` prompt; an empty command doesn't spend a turn. New
 evidence commands fill the evidence dots (`●○○○`) and build the combo
 multiplier (up to x3). `problem` shows the brief again, `hint` suggests a command
 and costs 10 XP, `solve` moves to the questions, and `quit` ends the
-session. When the turns run out, answer what the evidence shows and
-what you would do next from the numbered choices.
+session. When the turns run out, choose what the evidence shows, then type
+the command you'd use as the next step. Your best exam score is saved to beat
+on replay.
 
 ## Labs (live drills)
 

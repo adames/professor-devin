@@ -313,7 +313,11 @@ def shot_ticket():
     home, content = fresh_home()
     scenario = next(item for item in content["combo"] if item["id"] == "pset-resume-review")
     content["combo"] = [scenario]
-    answers = scenario["optimal"] + ["solve"] + [str(scenario[key]["answer"] + 1) for key in ("root_cause", "fix")]
+    answers = scenario["optimal"] + [
+        "solve",
+        str(scenario["root_cause"]["answer"] + 1),
+        scenario["fix"]["answers"][0],
+    ]
     env = dict(os.environ)
     env["FORCE_COLOR"] = "1"
     env["PROFESSOR_HOME"] = str(home)

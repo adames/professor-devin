@@ -427,12 +427,84 @@ class ScenarioTests(unittest.TestCase):
         scenario = dict(self.content["combo"][0], confidence="hypothesis")
         output = io.StringIO()
         with patch.object(dojo, "use_color", return_value=False):
-            with patch("builtins.input", side_effect=["solve", "1", "1"]):
+            with patch("builtins.input", side_effect=[
+                "solve",
+                str(scenario["root_cause"]["answer"] + 1),
+                scenario["fix"]["answers"][0],
+            ]):
                 with redirect_stdout(output):
                     self.game.play_combo(scenario)
         self.assertIn("confidence  hypothesis", output.getvalue())
         self.assertIn("What does the evidence tell you?", output.getvalue())
         self.assertIn("What would you do next?", output.getvalue())
+
+    def test_typed_exam_fix_accepts_resume_long_option(self):
+        scenario = next(item for item in self.content["combo"] if item["id"] == "pset-resume-review")
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=[
+            str(scenario["root_cause"]["answer"] + 1),
+            "devin --resume 09c29269-2be4-45ab-9155-712ceddfc3b1",
+        ]), redirect_stdout(output):
+            root_correct, fix_correct = self.game.ask_combo_questions(scenario)
+        self.assertTrue(root_correct)
+        self.assertTrue(fix_correct)
+        self.assertIn("next step accepted", output.getvalue())
+
+    def test_typed_exam_fix_rejects_continue_and_reveals_resume_command(self):
+        scenario = next(item for item in self.content["combo"] if item["id"] == "pset-resume-review")
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=[
+            str(scenario["root_cause"]["answer"] + 1),
+            "devin -c",
+        ]), redirect_stdout(output):
+            root_correct, fix_correct = self.game.ask_combo_questions(scenario)
+            self.game.show_combo_reveal(scenario, self.game.new_combo_state())
+        self.assertTrue(root_correct)
+        self.assertFalse(fix_correct)
+        self.assertIn("not quite", output.getvalue())
+        self.assertIn("recommended next step  devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1", output.getvalue())
+
+    def test_typed_exam_fix_reprompts_on_blank_without_grading(self):
+        scenario = next(item for item in self.content["combo"] if item["id"] == "pset-resume-review")
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=[
+            str(scenario["root_cause"]["answer"] + 1),
+            "",
+            scenario["fix"]["answers"][0],
+        ]), redirect_stdout(output):
+            root_correct, fix_correct = self.game.ask_combo_questions(scenario)
+        self.assertTrue(root_correct)
+        self.assertTrue(fix_correct)
+        self.assertIn("type a command", output.getvalue())
+        self.assertEqual(output.getvalue().count("next step accepted"), 1)
+        self.assertNotIn("not quite", output.getvalue())
+
+    def test_exam_best_persists_and_lower_score_does_not_replace_it(self):
+        scenario = next(item for item in self.content["combo"] if item["id"] == "pset-resume-review")
+        first_state = {
+            "best_combo": 2,
+            "evidence_ids": {"evidence-1", "evidence-2"},
+            "turns_used": 2,
+        }
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.game.record_combo_result(scenario, first_state, True, True)
+        best = 230
+        self.assertEqual(self.game.state["exam_best"][scenario["id"]], best)
+        self.assertIn("new best %d" % best, output.getvalue())
+        dojo.save_state(self.home, self.game.state)
+        self.assertEqual(dojo.load_state(self.home)["exam_best"][scenario["id"]], best)
+
+        second_state = {
+            "best_combo": 1,
+            "evidence_ids": set(),
+            "turns_used": scenario["turns"],
+        }
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.game.record_combo_result(scenario, second_state, False, False)
+        self.assertIn("best %d · fewer turns or more evidence beats it" % best, output.getvalue())
+        self.assertEqual(self.game.state["exam_best"][scenario["id"]], best)
 
     def test_developer_problem_sets_have_solvable_evidence_paths(self):
         scenarios = [item for item in self.content["combo"] if item["id"].startswith("pset-")]
@@ -506,6 +578,14 @@ class ContentTests(unittest.TestCase):
                 self.assertTrue(any(
                     pattern.fullmatch(dojo.normalize_whitespace(command)) for pattern in patterns
                 ))
+
+    def test_scenario_fix_answers_must_be_devin_commands(self):
+        with tempfile.TemporaryDirectory() as directory:
+            content = dojo.load_content(Path(directory))
+        scenario = next(item for item in content["combo"] if item["id"] == "pset-resume-review")
+        scenario["fix"]["answers"] = ["cat README.md"]
+        with self.assertRaisesRegex(ValueError, "invalid fix answer in pset-resume-review"):
+            dojo.validate_content(content)
 
     def test_support_glob_loading_and_source_key_validation(self):
         with tempfile.TemporaryDirectory() as directory:
