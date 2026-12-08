@@ -137,9 +137,11 @@ After the banner, show the dim progress line
 `✱ Professor Devin: What shall we practice today?`, numbered choices, the footer
 `0-4 to choose · ↵ today's class · q quit`, and a bare `❭ ` prompt.
 Courses and study hall show only their heading, options, and footer. The courses
-page puts each title in an 18-character name column, followed by its muted
-description in parentheses, status, and mastered-card count. Typed course
-titles and IDs select the same course.
+page gives each course two lines: the title in an 18-character name column and
+a muted blurb on the first; a muted status and mastered-card count on the
+second, indented to the blurb column. The `next` marker stays strong. There is
+no blank line between courses, and wrapped text hangs under the blurb. Typed
+course titles and IDs select the same course.
 Orientation appears first at 0. Today's class at 1 carries the default marker.
 Courses marks the first unfinished course next. Study hall lists three practice
 formats with no default. Report card shows each course's letter grade and

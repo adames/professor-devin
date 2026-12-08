@@ -1244,6 +1244,43 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertIn("sessions", text)
         self.assertIn("Next to study: sessions", text)
 
+    def test_courses_screen_uses_two_lines_without_parentheses(self):
+        content = dojo.load_content(self.home)
+        output = io.StringIO()
+        with patch("dojo.terminal_width", return_value=120), redirect_stdout(output):
+            dojo.print_courses(content, dojo.default_state())
+            separator = dojo.glyph("separator")
+        lines = output.getvalue().splitlines()
+        self.assertEqual(lines[1], "   1 start              open Devin, ask once, find help")
+        self.assertEqual(
+            lines[2],
+            " " * 24 + "next %s not started %s 0/5 mastered" % (separator, separator),
+        )
+        self.assertEqual(lines[3], "   2 sessions           come back to earlier work")
+        self.assertEqual(
+            lines[4],
+            " " * 24 + "not started %s 0/7 mastered" % separator,
+        )
+        course_lines = lines[1:11]
+        self.assertFalse(any(not line for line in course_lines))
+        self.assertNotIn("(", "\n".join(course_lines))
+        self.assertNotIn(")", "\n".join(course_lines))
+
+    def test_courses_screen_uses_append_mode_when_it_does_not_fit(self):
+        content = dojo.load_content(self.home)
+        for height, uses_alternate in ((24, True), (10, False)):
+            output = io.StringIO()
+            with self.subTest(height=height):
+                with patch.object(dojo, "screen_effects", return_value=True):
+                    with patch(
+                        "dojo.shutil.get_terminal_size",
+                        return_value=os.terminal_size((80, height)),
+                    ):
+                        with redirect_stdout(output):
+                            with dojo.menu_screen(dojo.print_courses, content, dojo.default_state()):
+                                pass
+                self.assertEqual("\x1b[?1049h" in output.getvalue(), uses_alternate)
+
     def test_bad_cli_topic_suggests_without_running_training(self):
         output, errors = io.StringIO(), io.StringIO()
         with patch.dict(os.environ, {"PROFESSOR_HOME": str(self.home)}):

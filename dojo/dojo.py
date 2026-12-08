@@ -3346,19 +3346,20 @@ def print_courses(content, state):
     print(strong(chrome("Courses")))
     courses = course_progress(content, state)
     upcoming = next_course(courses)
+    blurb_column = min(24, max(4, terminal_width() - 16))
     for index, (topic, (total, mastered, _, attempts, _)) in enumerate(courses.items(), 1):
-        status = "done" if mastered == total else "in progress" if attempts else "not started"
+        status_label = "done" if mastered == total else "in progress" if attempts else "not started"
+        title = chrome(course_title(topic).ljust(18))
+        blurb = muted(COURSE_BLURBS[topic])
+        say("  %s %s %s" % (muted("%2d" % index), title, blurb), hang=blurb_column)
+        status = []
         if topic == upcoming:
-            status = "%s %s %s" % (strong("next"), muted(glyph("separator")), muted(status))
+            status.append(strong(chrome("next")))
+            status.append(muted("%s %s" % (glyph("separator"), chrome(status_label))))
         else:
-            status = muted(status)
-        say("  %s %s %s %s %s" % (
-            muted("%2d" % index),
-            chrome(course_title(topic).ljust(18)),
-            muted("(%s)" % COURSE_BLURBS[topic]),
-            status,
-            muted("%s %d/%d mastered" % (glyph("separator"), mastered, total)),
-        ), hang=24)
+            status.append(muted(chrome(status_label)))
+        status.append(muted("%s %d/%d mastered" % (glyph("separator"), mastered, total)))
+        say(" " * blurb_column + " ".join(status), hang=blurb_column)
     print()
     footer(
         "number or course name to choose",
