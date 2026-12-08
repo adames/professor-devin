@@ -1,6 +1,5 @@
 import { Terminal } from "./vendor/xterm/xterm.mjs";
 import { FitAddon } from "./vendor/xterm/addon-fit.mjs";
-import { WebglAddon } from "./vendor/xterm/addon-webgl.mjs";
 
 const SAVE_KEY = "professor-devin/save";
 const touch = matchMedia("(pointer: coarse)").matches;
@@ -19,10 +18,6 @@ const term = new Terminal({
 const fit = new FitAddon();
 term.loadAddon(fit);
 term.open(document.getElementById("terminal"));
-// WebGL draws the otter's half-blocks without seams; the default renderer is the fallback.
-try {
-    term.loadAddon(new WebglAddon());
-} catch {}
 
 // Shared memory only exists once coi-serviceworker has isolated the page.
 const control = new Int32Array(crossOriginIsolated ? new SharedArrayBuffer(16) : 16);
