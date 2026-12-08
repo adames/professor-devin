@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 
 import argparse
+from contextlib import contextmanager, redirect_stdout
 import datetime as dt
 import difflib
 from functools import lru_cache
+import io
 import json
 import math
 import os
@@ -95,6 +97,51 @@ def interactive_terminal():
     stdin_tty = getattr(sys.stdin, "isatty", lambda: False)
     stdout_tty = getattr(sys.stdout, "isatty", lambda: False)
     return bool(stdin_tty() and stdout_tty())
+
+
+def screen_effects():
+    return (
+        interactive_terminal()
+        and os.environ.get("TERM", "").lower() not in ("", "dumb")
+        and "NO_COLOR" not in os.environ
+        and (os.name != "nt" or bool(os.environ.get("WT_SESSION")))
+        and terminal_width() >= 46
+    )
+
+
+class MenuPage(io.StringIO):
+    def __init__(self, stream):
+        super().__init__()
+        self.stream = stream
+
+    @property
+    def encoding(self):
+        return self.stream.encoding
+
+    def isatty(self):
+        return self.stream.isatty()
+
+
+@contextmanager
+def menu_screen(render, *args):
+    if not screen_effects():
+        render(*args)
+        yield
+        return
+    with MenuPage(sys.stdout) as page, redirect_stdout(page):
+        render(*args)
+        text = page.getvalue()
+    columns, height = shutil.get_terminal_size((72, 24))
+    rows = sum(max(1, (visible_length(line) + columns - 1) // columns) for line in text.splitlines())
+    alternate = rows + 2 <= height
+    try:
+        if alternate:
+            print("\x1b[?1049h\x1b[2J\x1b[H", end="", flush=True)
+        print(text, end="", flush=True)
+        yield
+    finally:
+        if alternate:
+            print("\x1b[?1049l", end="", flush=True)
 
 
 def utf8_output():
@@ -316,8 +363,15 @@ def print_choices(choices):
         say("  %s %s" % (muted(str(index)), choice), hang=4)
 
 
-def read_answer(label=None):
-    return read_input(input_prompt(label))
+def read_answer(label=None, *, transient=False):
+    prompt = input_prompt(label)
+    answer = read_input(prompt)
+    if transient and screen_effects():
+        columns = shutil.get_terminal_size((72, 24)).columns
+        cells = visible_length(prompt) + visible_length(answer)
+        rows = (cells - 1) // columns + 1
+        print("\x1b[1A\r\x1b[2K" * rows, end="", flush=True)
+    return answer
 
 
 def read_round_answer(label):
@@ -1891,7 +1945,7 @@ class Dojo:
 
     def record_missed_command_card(self, card, form, response, hint_used):
         self.show_command_reveal(card, response, form)
-        count_it = read_answer("Count it as correct? y/n")
+        count_it = read_answer("Count it as correct? y/n", transient=True)
         correct = count_it.strip().lower() == "y"
         self.record_command_result(card, form, correct, hint_used, self_graded=correct)
         return correct
@@ -2129,9 +2183,17 @@ class Dojo:
         if value.lower().startswith("!"):
             command = value[1:].strip()
             if command:
-                if interactive_terminal():
-                    print(chrome("Running in the drill arena..."), file=sys.stderr, flush=True)
-                print_process_output(run_shell(command, arena))
+                status = interactive_terminal()
+                transient = status and sys.stderr.isatty() and screen_effects()
+                if status:
+                    print(chrome("Running in the drill arena..."), end="" if transient else "\n",
+                          file=sys.stderr, flush=True)
+                try:
+                    result = run_shell(command, arena)
+                finally:
+                    if transient:
+                        print("\r\x1b[2K", end="", file=sys.stderr, flush=True)
+                print_process_output(result)
             return "continue", False
         if value.lower() == "quit":
             print_session_end()
@@ -2233,7 +2295,7 @@ class Dojo:
         if correct:
             return True, hint_used, False
         self.reveal_flash_answer(item)
-        count_it = read_answer("Count it as correct? y/n")
+        count_it = read_answer("Count it as correct? y/n", transient=True)
         self_graded = count_it.strip().lower() == "y"
         return self_graded, hint_used, self_graded
 
@@ -2834,7 +2896,7 @@ def list_items(content, state, item_type=None):
 
 def ask_reset():
     try:
-        return read_answer("Reset all dojo progress? y/N").strip().lower() == "y"
+        return read_answer("Reset all dojo progress? y/N", transient=True).strip().lower() == "y"
     except EOFError:
         return False
 
@@ -2871,27 +2933,63 @@ def version_string():
 
 
 OTTER_UNICODE = (
-    "    ╭◜╮─────╭◝╮",
-    "   ╭╯         ╰╮",
-    "   │  ●     ●  │",
-    "   ╰╮ ╲─▼─╱  ╭╯",
-    "   ╭╰╭───────╮╯╮",
-    "   │●│  ❯_   │●│  ╭╮",
-    "   ╰─╰───────╯─╯╭─╯│",
-    "    ╭──╮   ╭──╮─╯ ╭╯",
-    "    ╰──┴───┴──┴───╯",
+    "             ⣀⣤⣴⠶⠶⣶⣤⣀⡀",
+    "          ⣀⣴⠞⠋⠁    ⠈⠉⠛⢷⣄",
+    "        ⣰⠟⣛⠻⠃          ⠹⣧",
+    "        ⢿⣆⠙⠷ ⢸⣛⡇     ⢰⣟⡆⣿⡀",
+    "        ⣸⡏  ⢀⣘⠛⠃  ⣠⠤⣄⠈⠛⠁⢸⡇",
+    "       ⢠⡿   ⠈⣿⡴   ⠛⠶⠛  ⠐⣾⡇",
+    "       ⣾⠇   ⠘⠋⣿⠿⣤⣴⣾⣿⣶⣦⣴⣿⣧⣬⣤⣤⣤⡄",
+    "      ⢰⡟ ⠸⣷⣤⣤⣤⣤⣄⡀⢰⡟         ⣼⠃",
+    "      ⣾⠃       ⠉⣷⣾⠃  ⢐⣶⣯⡶  ⢠⡟",
+    "     ⢰⣿    ⢀⣠⣤⣤⣤⣼⡟   ⠈⠱⠊⠉  ⣼⠁",
+    "     ⠸⣿    ⢸⣿⣭⣭⣭⣭⣵⡾⠛⠻⣦⣀⣀⣴⠟⠛⢿⡄",
+    "  ⢀⣤⡶⠿⣿⡄    ⠉⠉⠉⠉⠉  ⢰⣿⠉⠉⠁  ⣼⠇",
+    " ⣰⡟⠁  ⠘⢿⣄⡀          ⣾⡏    ⢰⡿",
+    "⠰⠿⠶⠶⠶⠶⠶⠶⠿⠿⠷⠶⠶⠶⠶⠶⠶⠶⠶⠾⠿⠶⠶⠶⠶⠶⠿⠁",
 )
 
 OTTER_ASCII = (
-    "    .o.-----.o.",
-    "   /           \\",
-    "   |  o     o  |",
-    r"   \_ \-v-/  _/",
-    "   / .-------. \\",
-    "   |o|  >_   |o|  /|",
-    "   '-+-------+-'_/ |",
-    "    /--\\   /--\\/  /",
-    "    '---'--'---'--'",
+    "             -=+++*=-:",
+    "         ..+*+=--:-==+*=",
+    "        +**#-::::::::::**",
+    "        #+++:+%+:::::=#+%.",
+    "        **---++-:-===-+-++",
+    "       :%--:=@=.  =*+  :#=",
+    "       #+==:-+#*==*%+==##+===:",
+    "      =#-+#**+*=:=%:....... #-",
+    "      %=-------=#%=. -**+. -*",
+    "     -%-==-=+++=#*::::=-::.#.",
+    "     =%-==-+%*##***++*--+++#-",
+    "  .=++%+--=------=-:=%++=::#=",
+    " +#=--=#*==---------%*----+#",
+    "-%+++*+*%#********+*#+***+*:",
+)
+
+OTTER_COMPACT_UNICODE = (
+    "        ⣀⡤⠖⠒⠶⢤⣄",
+    "     ⢀⡴⠾⠅     ⠈⠳⡄",
+    "     ⢸⡌⠳ ⣶⡆   ⢰⡦⣧",
+    "     ⣸⠃ ⢰⡌  ⣔⣢⠈⠁⣸",
+    "    ⢀⡏  ⠘⢳⢦⣤⣴⣦⣤⣴⣯⣤⣤⡀",
+    "    ⣸⠁⠘⠶⠶⠶⢤⢠⡇  ⢀⡀ ⢠⠇",
+    "    ⡏   ⢀⣀⣈⡿  ⠸⠕⠇ ⡼",
+    "   ⢀⡇  ⠰⣯⣭⣭⣥⠖⠓⣦⣤⡴⠚⢧",
+    " ⣠⠖⠋⢷⡀       ⢠⡇   ⡟",
+    "⠰⠧⠤⠤⠤⠽⠦⠤⠤⠤⠤⠤⠤⠾⠤⠤⠤⠼⠃",
+)
+
+OTTER_COMPACT_ASCII = (
+    "        -===+=-",
+    "     .=*+::::--+:",
+    "     =*+:*=:::+*+",
+    "     ++:+*:.++::*",
+    "    :*=-+#-:#*:=*-::",
+    "    +==+++=+*.:-:.-+",
+    "   .*---==+%:.-+-.+",
+    "   -*-==#***+++-==*",
+    " -==*+-------+*=-=*",
+    "=#+=+#*++++++#+++*:",
 )
 
 MENU_OPTIONS = (
@@ -2990,12 +3088,15 @@ def print_menu_options(options):
 
 
 def print_home_menu(state):
+    compact = screen_effects() and shutil.get_terminal_size((72, 24)).lines < 30
     print_banner(None)
     print()
     say(muted(chrome(menu_progress_line(state))))
-    print()
+    if not compact:
+        print()
     question("Which lesson shall we tackle?")
-    print()
+    if not compact:
+        print()
     print_menu_options(MENU_OPTIONS)
     print()
     footer("1-7 to choose", "%s quick start" % glyph("enter"), "q quit")
@@ -3014,7 +3115,7 @@ def category_mastered_counts(content, state):
     return counts
 
 
-def choose_topic_menu(content, state):
+def print_topic_menu(content, state):
     print()
     question("Which topic merits a closer look?")
     counts = category_mastered_counts(content, state)
@@ -3030,21 +3131,25 @@ def choose_topic_menu(content, state):
         "number or topic name to choose",
         "%s back" % glyph("enter"),
     )
+
+
+def choose_topic_menu(content, state):
     numbered = {str(index): category for index, category in enumerate(CATEGORIES, 1)}
-    while True:
-        response = read_answer("Topic:").strip().lower()
-        if not response:
-            return None
-        if response.lstrip("0") in numbered:
-            return numbered[response.lstrip("0")]
-        if response in CATEGORIES:
-            return response
-        suggestion = _suggestion(response, CATEGORIES, cutoff=0.7)
-        if not suggestion:
-            suggestion = "enter a number from 1 to %d or a topic name" % len(CATEGORIES)
-        else:
-            suggestion = "did you mean %s? type it to select that topic" % suggestion
-        say(muted(chrome(suggestion)))
+    with menu_screen(print_topic_menu, content, state):
+        while True:
+            response = read_answer("Topic:", transient=True).strip().lower()
+            if not response:
+                return None
+            if response.lstrip("0") in numbered:
+                return numbered[response.lstrip("0")]
+            if response in CATEGORIES:
+                return response
+            suggestion = _suggestion(response, CATEGORIES, cutoff=0.7)
+            if not suggestion:
+                suggestion = "enter a number from 1 to %d or a topic name" % len(CATEGORIES)
+            else:
+                suggestion = "did you mean %s? type it to select that topic" % suggestion
+            say(muted(chrome(suggestion)))
 
 
 SETUP_OPTIONS = (
@@ -3068,35 +3173,45 @@ def print_banner(lead):
     version_note = (
         "installed %s" % installed if installed else "installed cli version unavailable"
     )
-    lead_line = "%s %s " % (lead, glyph("separator")) if lead else ""
+    separator = " %s " % glyph("separator")
+    lead_line = lead + separator if lead else ""
+    version_prefix = "%spractice for Devin CLI %s" % (lead_line, content_cli_version())
+    version_line = version_prefix + separator + version_note
     lines = (
         strong(chrome("Professor Devin")),
         muted(chrome("Devin CLI office hours %s shell we begin?" % glyph("separator"))),
-        muted(chrome(
-            "%spractice for Devin CLI %s %s %s" % (
-                lead_line,
-                content_cli_version(),
-                glyph("separator"),
-                version_note,
-            )
-        )),
+        muted(chrome(version_line)),
     )
-    otter = OTTER_UNICODE if utf8_output() else OTTER_ASCII
+    width = terminal_width()
+    unicode = utf8_output()
+    otter = OTTER_UNICODE if unicode else OTTER_ASCII
     art_width = max(visible_length(row) for row in otter)
-    if terminal_width() < 46:
+    tight_caption = 46 <= width < art_width + 2 + visible_length(lines[0])
+    short_screen = screen_effects() and shutil.get_terminal_size((72, 24)).lines < 30
+    if width < art_width or tight_caption or short_screen:
+        otter = OTTER_COMPACT_UNICODE if unicode else OTTER_COMPACT_ASCII
+        art_width = max(visible_length(row) for row in otter)
+    if width < 46:
         print("\n".join(otter))
         for text in lines:
             say(text)
         return
-    for index, row in enumerate(otter):
-        if 2 <= index < 2 + len(lines):
-            gap = " " * (art_width + 2 - visible_length(row))
-            say(row + gap + lines[index - 2], hang=art_width + 2)
+    caption_column = art_width + 2
+    caption_width = width - caption_column
+    if visible_length(version_line) > caption_width >= visible_length(version_note):
+        lines = lines[:2] + (muted(chrome(version_prefix + separator.rstrip())), muted(chrome(version_note)))
+    caption = [line for text in lines for line in wrap_line(text, caption_width, 0)]
+    caption_top = max(0, (len(otter) - len(caption)) // 2)
+    for index in range(max(len(otter), caption_top + len(caption))):
+        row = otter[index] if index < len(otter) else ""
+        if caption_top <= index < caption_top + len(caption):
+            gap = " " * (caption_column - visible_length(row))
+            print(row + gap + caption[index - caption_top])
         else:
             print(row)
 
 
-def setup_wizard(home, state, first_run):
+def print_profile_picker(first_run):
     print_banner("First run" if first_run else "Setup")
     print()
     question("A placement question: how well do you know the Devin CLI?")
@@ -3108,20 +3223,39 @@ def setup_wizard(home, state, first_run):
         "%s new to it" % glyph("enter"),
         "q cancel",
     )
-    while True:
-        try:
-            choice = read_answer("Profile:").strip().lower()
-        except EOFError:
-            print()
-            return
-        if choice in ("q", "quit"):
-            return
-        if choice in ("", "1", "2"):
-            break
-        print(muted(chrome("Choose 1 for guided practice or 2 for full commands")))
-    if choice == "2":
-        state["profile"] = "veteran"
-        save_state(home, state)
+
+
+def choose_profile(first_run):
+    try:
+        with menu_screen(print_profile_picker, first_run):
+            while True:
+                choice = read_answer("Profile:", transient=True).strip().lower()
+                if choice in ("q", "quit"):
+                    return
+                if choice in ("", "1", "2"):
+                    return "veteran" if choice == "2" else "beginner"
+                print(muted(chrome("Choose 1 for guided practice or 2 for full commands")))
+    except EOFError:
+        print()
+
+
+def menu_return(allow_quit=False):
+    hints = ["%s menu" % glyph("enter")]
+    if allow_quit:
+        hints.append("q quit")
+    if not screen_effects():
+        footer(*hints)
+        return read_answer().strip().lower()
+    return read_answer((" %s " % glyph("separator")).join(hints), transient=True).strip().lower()
+
+
+def setup_wizard(home, state, first_run):
+    profile = choose_profile(first_run)
+    if profile is None:
+        return
+    state["profile"] = profile
+    save_state(home, state)
+    if profile == "veteran":
         print("%s %s" % (
             strong("%s %s" % (glyph("found"), chrome("Veteran profile saved"))),
             muted(chrome("full commands from the start; no tips")),
@@ -3129,65 +3263,77 @@ def setup_wizard(home, state, first_run):
         if not first_run:
             say(muted(chrome("Start a lesson with professor-devin train.")))
         return
-    state["profile"] = "beginner"
-    save_state(home, state)
-    print()
-    print(strong(chrome("A brief orientation")))
-    print(rule(is_strong=True))
-    say_help(HOW_IT_WORKS)
-    print()
+
+    def show_orientation():
+        print()
+        print(strong(chrome("A brief orientation")))
+        print(rule(is_strong=True))
+        say_help(HOW_IT_WORKS)
+        print()
+        if first_run:
+            say(muted(chrome("Pick 1 in the menu for a quick start. No otter prerequisites.")))
+            say(muted(chrome("Change your profile with professor-devin setup.")))
+
     if first_run:
-        say(muted(chrome("Pick 1 in the menu for a quick start. No otter prerequisites.")))
-        say(muted(chrome("Change your profile with professor-devin setup.")))
-        footer("%s menu" % glyph("enter"))
-        try:
-            read_answer()
-        except EOFError:
-            print()
+        with menu_screen(show_orientation):
+            try:
+                menu_return()
+            except EOFError:
+                print()
     else:
+        show_orientation()
         say(muted(chrome("Start a lesson with professor-devin train.")))
 
 
-def home_menu(home, content):
+def menu_lesson(content, state):
     lesson_numbers = {str(index) for index in range(1, len(MENU_OPTIONS) + 1)}
+    with menu_screen(print_home_menu, state):
+        while True:
+            choice = read_answer("Lesson:", transient=True).strip().lower() or "1"
+            if choice in lesson_numbers or choice in ("q", "quit"):
+                break
+            say(muted(chrome("Choose a lesson from 1 to 7, or press q to leave")))
+    if choice == "2":
+        category = choose_topic_menu(content, state)
+        return (choice, [category]) if category else (None, [])
+    if choice in ("6", "7"):
+        with menu_screen(print_menu_reference, choice, content, state):
+            choice = menu_return(allow_quit=True)
+        return (choice if choice in ("q", "quit") else None), []
+    return choice, []
+
+
+def print_menu_reference(choice, content, state):
+    if choice == "6":
+        show_stats(state)
+        show_categories(content, state)
+    else:
+        print_how_to_play()
+    print()
+
+
+def home_menu(home, content):
     state = load_state(home)
     if state.get("profile") is None:
         setup_wizard(home, state, first_run=True)
         print()
     while True:
-        state = load_state(home)
-        print_home_menu(state)
-        while True:
-            choice = read_answer("Lesson:").strip().lower() or "1"
-            if choice in lesson_numbers or choice in ("q", "quit"):
-                break
-            say(muted(chrome("Choose a lesson from 1 to 7, or press q to leave")))
+        choice, categories = menu_lesson(content, load_state(home))
+        if choice is None:
+            continue
         if choice in ("q", "quit"):
             return
         if choice in ("1", "2"):
-            categories = []
-            if choice == "2":
-                category = choose_topic_menu(content, state)
-                if category is None:
-                    print()
-                    continue
-                categories.append(category)
             game = Dojo(home, content)
             game.session_hint = " ".join(["professor-devin train"] + categories)
             game.train(categories, 10, 3, None)
-        elif choice in ("3", "4", "5"):
+        else:
             mode = {"3": "flash", "4": "combo", "5": "drill"}[choice]
             game = Dojo(home, content)
             game.session_hint = "professor-devin play --mode %s" % mode
             game.play(mode=mode)
-        elif choice == "6":
-            show_stats(state)
-            show_categories(content, state)
-        else:
-            print_how_to_play()
         print()
-        footer("%s menu" % glyph("enter"), "q quit")
-        again = read_answer().strip().lower()
+        again = menu_return(allow_quit=True)
         if again in ("q", "quit"):
             return
         print()

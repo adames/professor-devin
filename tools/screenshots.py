@@ -185,15 +185,12 @@ class TerminalCapture(io.StringIO):
     def encoding(self):
         return "utf-8"
 
-    def isatty(self):
-        return True
-
 
 def capture_session(run, answers):
-    """Capture output and character offsets after the EOF prompt and last answer."""
+    """Capture output and the character offset of the last, unanswered prompt."""
     capture = TerminalCapture()
     scripted = iter(answers)
-    marks = {"eof": None, "after_answer": None}
+    marks = {"eof": None}
 
     def fake_input(prompt=""):
         try:
@@ -203,7 +200,6 @@ def capture_session(run, answers):
             marks["eof"] = len(capture.getvalue())
             raise EOFError
         print(prompt + answer)
-        marks["after_answer"] = len(capture.getvalue())
         return answer
 
     class TtyStdin(io.StringIO):
@@ -292,7 +288,6 @@ def shot_train():
         "",
         dojo.command_blank(fill_card),
         "2",
-        "n",
     ]
     env = dict(os.environ)
     env["FORCE_COLOR"] = "1"
@@ -302,7 +297,7 @@ def shot_train():
         text, marks = capture_session(
             lambda: game.train(["launch"], 3, 3, 1), answers
         )
-    return slice_at(text, marks["after_answer"]), "professor-devin train launch"
+    return slice_at(text, marks["eof"]) + CURSOR, "professor-devin train launch"
 
 
 def shot_ticket():

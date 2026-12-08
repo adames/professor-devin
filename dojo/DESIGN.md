@@ -54,6 +54,32 @@ but their ScoreBar shrinks from 10 cells to 4 as the width tightens and disappea
 prefix when ≥ 30 columns remain; simulated/recorded shell output, fix-card error blocks and CLI help stay
 verbatim.
 
+### Screen model
+
+Menus are temporary views; lessons are a study log. Use the alternate screen
+for menu navigation so it doesn't overwrite the shell or the lesson the
+learner just finished. Keep standalone command output in the normal buffer
+so it stays visible after the command exits.
+
+| Surface | Behavior | Why |
+| --- | --- | --- |
+| Home, topic picker, setup selection and orientation, in-menu progress and how-to-play | Start a clean alternate-screen page when it fits; otherwise append so the whole page can be reviewed. Redraw only on navigation. | Focus on the current choices without filling shell scrollback or hiding the top of a long page. |
+| Standalone stats/help and setup result | Append in the normal buffer. | Output stays readable and copyable after exit. |
+| Lesson intro | Return to the normal buffer and start a new section with a lesson heading and rule. | Give every lesson a clear start without deleting prior shell output. |
+| Cards and rounds | Append the question, learner input, and round outcome; never clear between rounds. | Learners can scroll back while studying. |
+| Feedback, hints, and retries | Keep feedback, correct answers, hints and submissions; use brief retry messages rather than redraw the whole question. | Preserve what the learner tried and what helped. |
+| Ticket evidence and drill output | Append evidence and real output; clear the temporary running status when the drill command finishes. | Preserve what happened rather than the waiting message. |
+| End-of-lesson summary | Keep it in the normal buffer, including after returning to the menu or exiting. | Make results and review notes available after the lesson. |
+| Transient prompts | Erase the prompt and its submitted reply after Enter for confirmations, self-assessment, and continue actions. Keep the result. | These replies are navigation or bookkeeping, not study answers. |
+| Errors, quit, Ctrl-C, and exit | Keep errors contextual. Restore the normal screen on every menu exit; keep lesson output and progress as before. | Don't strand the terminal in a menu or hide the learner's work. |
+
+Cursor and alternate-screen controls require terminal input and output,
+at least 46 layout columns, a non-dumb terminal, and no `NO_COLOR`.
+They work on ANSI-capable Linux/macOS terminals and Windows Terminal;
+legacy Windows consoles, narrow windows, and pipes use append-only output.
+The alternate screen is used only when the page and its prompt fit the terminal
+height; it may not provide scrollback.
+
 Session header (once, at start of `train` and `play`):
 ```
 professor devin · play · 6 flash · 2 drill · 4 flash · 1 ticket   (strong chrome line)
@@ -85,24 +111,12 @@ run a command in the arena, give up, or quit. The count-it prompt is `❭ count 
 no rules). Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
 
-Professor banner (home menu):
-```
-    ╭◜╮─────╭◝╮
-   ╭╯         ╰╮
-   │  ●     ●  │      professor devin
-   ╰╮ ╲─▼─╱  ╭╯       devin cli office hours · shell we begin?
-   ╭╰╭───────╮╯╮      practice for devin cli <content> · installed <ver>
-   │●│  ❯_   │●│  ╭╮
-   ╰─╰───────╯─╯╭─╯│
-    ╭──╮   ╭──╮─╯ ╭╯
-    ╰──┴───┴──┴───╯
-```
-The otter adapts [Cognition's Devin plush with its laptop][devin-plush] from
-the Cognition × Talofa Games campaign. It stays in plain ink. The Professor's
-name is strong; the two lines below it are muted. Below 46 columns the otter
-stacks above the text instead of squeezing it into a narrow column.
-
-[devin-plush]: https://www.talofagames.com/devin-for-gaming/#plushie
+The [Professor banner](../assets/home.png) uses a plain-ink braille rendering
+of the supplied illustration of Cognition's Devin otter with a laptop. On
+non-UTF-8 output, it uses a grayscale-to-ASCII rendering of the same image.
+The Professor's name is strong and the two caption lines are muted. Below
+46 columns the art stacks above the text; the compact art fits tight widths
+and leaves room for menu choices on short interactive screens.
 
 The banner is followed by the muted progress line
 (`l1 otter pup · 0 xp · 0 cards due today`), the question

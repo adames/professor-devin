@@ -719,8 +719,11 @@ class PresentationTests(unittest.TestCase):
             self.assertNotIn(character, text)
 
     def test_otter_banner_preserves_art_and_fits_narrow_terminals(self):
-        for encoding, art in (("utf-8", dojo.OTTER_UNICODE), ("ascii", dojo.OTTER_ASCII)):
-            for width in (30, 90):
+        for encoding, art, compact in (
+            ("utf-8", dojo.OTTER_UNICODE, dojo.OTTER_COMPACT_UNICODE),
+            ("ascii", dojo.OTTER_ASCII, dojo.OTTER_COMPACT_ASCII),
+        ):
+            for width in (20, 30, 46, 90):
                 with self.subTest(encoding=encoding, width=width):
                     output = TerminalCapture(encoding=encoding)
                     with patch.object(dojo, "terminal_width", return_value=width):
@@ -730,13 +733,83 @@ class PresentationTests(unittest.TestCase):
                     text.encode(encoding)
                     lines = text.splitlines()
                     self.assertTrue(all(dojo.visible_length(line) <= width for line in lines))
-                    if width == 30:
-                        self.assertEqual(lines[:len(art)], list(art))
-                        self.assertEqual(lines[len(art)], "professor devin")
+                    if width < 46:
+                        drawn = compact if width == 20 else art
+                        self.assertEqual(lines[:len(drawn)], list(drawn))
+                        self.assertEqual(lines[len(drawn)], "professor devin")
                     else:
-                        self.assertEqual(len(lines), len(art))
-                        self.assertTrue(all(line.startswith(row) for line, row in zip(lines, art)))
-                        self.assertIn("professor devin", lines[2])
+                        drawn = compact if width == 46 else art
+                        self.assertTrue(all(line.startswith(row) for line, row in zip(lines, drawn)))
+                        self.assertIn("professor devin", text)
+
+    def test_menu_pages_restore_the_study_buffer_on_navigation_and_quit(self):
+        output = TerminalCapture(tty=True)
+        env = {"TERM": "xterm-256color", "WT_SESSION": "test"}
+        responses = iter(["2", "", "6", "", "7", "", "3", "", "q"])
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            dojo.save_state(home, dict(dojo.default_state(), profile="beginner"))
+            with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
+                with patch.object(sys, "stdin", TerminalCapture(tty=True)):
+                    with patch.object(dojo.shutil, "get_terminal_size", return_value=os.terminal_size((90, 55))):
+                        with patch("builtins.input", side_effect=self.answer_with_prompt(responses)):
+                            with patch.object(dojo.Dojo, "play", side_effect=lambda **_: print("study log")):
+                                dojo.home_menu(home, dojo.load_content(home))
+        enter, leave = "\x1b[?1049h\x1b[2J\x1b[H", "\x1b[?1049l"
+        text = output.getvalue()
+        for label in ("Which lesson shall we tackle?", "Which topic merits a closer look?", "stats", "how to play"):
+            self.assertTrue(any(label in page.split(leave)[0] for page in text.split(enter)[1:]), label)
+        self.assertEqual(text.count(enter), text.count(leave))
+        self.assertIn(leave + "study log", text)
+        self.assertIn("\x1b[1A\r\x1b[2K", text.split("study log", 1)[1].split(enter, 1)[0])
+
+    def test_screen_controls_are_optional_and_restore_the_terminal_on_interrupt(self):
+        for tty, env, size, effects in (
+            (True, {"TERM": "xterm", "WT_SESSION": "test"}, (90, 35), True),
+            (False, {"TERM": "xterm", "WT_SESSION": "test"}, (90, 35), False),
+            (True, {"TERM": "dumb", "WT_SESSION": "test"}, (90, 35), False),
+            (True, {"TERM": "xterm", "WT_SESSION": "test", "NO_COLOR": "1"}, (90, 35), False),
+            (True, {"TERM": "xterm", "WT_SESSION": "test"}, (40, 35), False),
+            (True, {"TERM": "xterm", "WT_SESSION": "test"}, (90, 2), False),
+        ):
+            with self.subTest(tty=tty, env=env, size=size):
+                output = TerminalCapture(tty=tty)
+                with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
+                    with patch.object(sys, "stdin", TerminalCapture(tty=True)):
+                        with patch.object(dojo.shutil, "get_terminal_size", return_value=os.terminal_size(size)):
+                            with self.assertRaises(KeyboardInterrupt):
+                                with dojo.menu_screen(print, "menu"):
+                                    raise KeyboardInterrupt
+                expected = "\x1b[?1049h\x1b[2J\x1b[Hmenu\n\x1b[?1049l" if effects else "menu\n"
+                self.assertEqual(output.getvalue(), expected)
+
+    def test_flash_keeps_questions_answers_and_feedback_but_erases_the_count_it_prompt(self):
+        item = {
+            "id": "path-card", "topic": "debug", "q": "Where is the PATH?",
+            "answers": ["the answer"], "keywords": ["answer"], "hint": "hint", "explain": "The explanation.",
+        }
+        output = TerminalCapture(tty=True)
+        responses = iter(["wrong input", "n", "the answer"])
+
+        def answer(prompt=""):
+            response = next(responses)
+            print(prompt + response)
+            return response
+
+        with tempfile.TemporaryDirectory() as directory:
+            game = self.make_game(directory, item)
+            env = {"TERM": "xterm-256color", "WT_SESSION": "test"}
+            with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
+                with patch.object(sys, "stdin", TerminalCapture(tty=True)), patch("builtins.input", side_effect=answer):
+                    game.play_flash(item)
+                    game.play_flash(item)
+        text = output.getvalue()
+        self.assertEqual(text.count("Where is the PATH?"), 2)
+        self.assertIn("wrong input\n", text)
+        self.assertIn("The explanation.", text)
+        self.assertIn("the answer\n", text)
+        self.assertNotIn("\x1b[2J", text)
+        self.assertEqual(text.count("\x1b[1A\r\x1b[2K"), 1)
 
     def test_say_wraps_to_width_with_hanging_indent(self):
         output = TerminalCapture()

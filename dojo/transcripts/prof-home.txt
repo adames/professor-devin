@@ -1,12 +1,17 @@
-    ╭◜╮─────╭◝╮
-   ╭╯         ╰╮
-   │  ●     ●  │      professor devin
-   ╰╮ ╲─▼─╱  ╭╯       devin cli office hours · shell we begin?
-   ╭╰╭───────╮╯╮      practice for devin cli 3000.16.16 · installed 3000.16.16
-   │●│  ❯_   │●│  ╭╮
-   ╰─╰───────╯─╯╭─╯│
-    ╭──╮   ╭──╮─╯ ╭╯
-    ╰──┴───┴──┴───╯
+             ⣀⣤⣴⠶⠶⣶⣤⣀⡀
+          ⣀⣴⠞⠋⠁    ⠈⠉⠛⢷⣄
+        ⣰⠟⣛⠻⠃          ⠹⣧
+        ⢿⣆⠙⠷ ⢸⣛⡇     ⢰⣟⡆⣿⡀
+        ⣸⡏  ⢀⣘⠛⠃  ⣠⠤⣄⠈⠛⠁⢸⡇
+       ⢠⡿   ⠈⣿⡴   ⠛⠶⠛  ⠐⣾⡇      professor devin
+       ⣾⠇   ⠘⠋⣿⠿⣤⣴⣾⣿⣶⣦⣴⣿⣧⣬⣤⣤⣤⡄  devin cli office hours · shell we begin?
+      ⢰⡟ ⠸⣷⣤⣤⣤⣤⣄⡀⢰⡟         ⣼⠃  practice for devin cli 3000.16.16 · installed 3000.16.16
+      ⣾⠃       ⠉⣷⣾⠃  ⢐⣶⣯⡶  ⢠⡟
+     ⢰⣿    ⢀⣠⣤⣤⣤⣼⡟   ⠈⠱⠊⠉  ⣼⠁
+     ⠸⣿    ⢸⣿⣭⣭⣭⣭⣵⡾⠛⠻⣦⣀⣀⣴⠟⠛⢿⡄
+  ⢀⣤⡶⠿⣿⡄    ⠉⠉⠉⠉⠉  ⢰⣿⠉⠉⠁  ⣼⠇
+ ⣰⡟⠁  ⠘⢿⣄⡀          ⣾⡏    ⢰⡿
+⠰⠿⠶⠶⠶⠶⠶⠶⠿⠿⠷⠶⠶⠶⠶⠶⠶⠶⠶⠾⠿⠶⠶⠶⠶⠶⠿⠁
 
 l1 otter pup · 0 xp · 0 cards due today · beginner
 

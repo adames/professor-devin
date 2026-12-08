@@ -45,4 +45,4 @@ content/help/devin.txt: Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMA
 content/help/devin.txt: -p, --print [<PROMPT>]
 -p, --print [<PROMPT>]
 Use it when you need a single response rather than an interactive session.
-❭ count it as correct? y/n n
+❭ count it as correct? y/n
