@@ -348,6 +348,7 @@ def shot_train():
     answers = scripted_course_train_answers(home, content, recall_card, fill_card)
     env = dict(os.environ)
     env["FORCE_COLOR"] = "1"
+    env.pop("NO_COLOR", None)
     env["PROFESSOR_HOME"] = str(home)
     with patch.dict(os.environ, env, clear=True):
         game = dojo.Dojo(home, content)
@@ -368,6 +369,7 @@ def shot_ticket():
     ]
     env = dict(os.environ)
     env["FORCE_COLOR"] = "1"
+    env.pop("NO_COLOR", None)
     env["PROFESSOR_HOME"] = str(home)
     with patch.dict(os.environ, env, clear=True):
         game = dojo.Dojo(home, content)
@@ -413,7 +415,10 @@ def shot_stats():
             "last_seen": (now - dt.timedelta(days=1)).isoformat(),
             "topic": card["category"],
         }
-    with patch.dict(os.environ, {"FORCE_COLOR": "1"}, clear=False):
+    env = dict(os.environ)
+    env["FORCE_COLOR"] = "1"
+    env.pop("NO_COLOR", None)
+    with patch.dict(os.environ, env, clear=True):
         text, _ = capture_session(lambda: (
             dojo.show_stats(state, content),
         ), [])
