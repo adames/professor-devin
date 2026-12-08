@@ -779,10 +779,12 @@ def combo_score(evidence_found, unused_turns, best_combo, root_correct, fix_corr
 
 
 PROFILE_ALIASES = {
-    "beginner": "open-book",
-    "veteran": "closed-book",
-    "open-book": "open-book",
-    "closed-book": "closed-book",
+    "beginner": "with tips",
+    "veteran": "no tips",
+    "open-book": "with tips",
+    "closed-book": "no tips",
+    "with tips": "with tips",
+    "no tips": "no tips",
 }
 
 
@@ -790,12 +792,12 @@ def normalize_profile(profile):
     return PROFILE_ALIASES.get(profile)
 
 
-def is_closed_book(state):
-    return normalize_profile(state.get("profile")) == "closed-book"
+def tips_disabled(state):
+    return normalize_profile(state.get("profile")) == "no tips"
 
 
-def is_open_book(state):
-    return normalize_profile(state.get("profile")) == "open-book"
+def tips_enabled(state):
+    return normalize_profile(state.get("profile")) == "with tips"
 
 
 def default_state():
@@ -1858,7 +1860,7 @@ class Dojo:
     def command_form(self, card):
         if card["kind"] == "fix":
             return "fix"
-        if is_closed_book(self.state):
+        if tips_disabled(self.state):
             return "recall"
         correct = self.state.get("items", {}).get(card["id"], {}).get("correct", 0)
         return "recognize" if correct == 0 else "fill in" if correct == 1 else "recall"
@@ -1986,7 +1988,7 @@ class Dojo:
     }
 
     def coach_tip(self, key):
-        if not is_open_book(self.state):
+        if not tips_enabled(self.state):
             return
         tips = self.state.setdefault("tips_seen", {})
         if tips.get(key, 0) >= 2:
@@ -3155,7 +3157,7 @@ OTTER_LARGE_UNICODE = (
 )
 
 MENU_OPTIONS = (
-    ("Orientation", "how it works; open-book or closed-book"),
+    ("Orientation", "how it works; toggle tips on or off"),
     ("Today's class", "4 commands across courses"),
     ("Courses", "3 commands and a quiz, one course at a time"),
     ("Study hall", "pop quiz (3), exam (1), or lab (1)"),
@@ -3202,8 +3204,8 @@ def print_orientation(state, *, books=False):
     print(rule(is_strong=True))
     say_help(ORIENTATION)
     print()
-    question("How would you like to practice?", spoken=True)
-    print_menu_options(SETUP_OPTIONS, default=2 if is_closed_book(state) else 1)
+    question("Want tips toggled on?", spoken=True)
+    print_menu_options(SETUP_OPTIONS, default=2 if tips_disabled(state) else 1)
     print()
     footer("1-2 to choose", "%s back" % glyph("enter"), "q quit")
 
@@ -3425,8 +3427,8 @@ def print_report_card(content, state):
 
 
 SETUP_OPTIONS = (
-    ("Open-book", "choices, fill-ins, and tips"),
-    ("Closed-book", "type full commands, no tips"),
+    ("With tips", "choices, fill-ins, and tips"),
+    ("No tips", "type full commands, no tips"),
 )
 
 
@@ -3489,7 +3491,7 @@ def orientation(home, state):
     except EOFError:
         print()
         return "q"
-    state["profile"] = "closed-book" if choice == "2" else "open-book"
+    state["profile"] = "no tips" if choice == "2" else "with tips"
     save_state(home, state)
     return choice
 
@@ -3504,7 +3506,7 @@ def menu_return(allow_quit=False):
 
 def setup_wizard(home, state):
     if orientation(home, state) in ("1", "2"):
-        print("%s %s" % (glyph("found"), chrome("%s mode saved" % state["profile"])))
+        print("%s %s" % (glyph("found"), chrome("%s saved" % state["profile"])))
     say(muted(chrome("Start a lesson with professor-devin train.")))
 
 
@@ -3533,7 +3535,7 @@ def menu_lesson(content, state, *, splash=False):
 def home_menu(home, content):
     state = load_state(home)
     if state.get("profile") is None:
-        state["profile"] = "open-book"
+        state["profile"] = "with tips"
         save_state(home, state)
     splash = True
     while True:

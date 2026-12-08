@@ -44,11 +44,11 @@ plain text; `FORCE_COLOR` can enable styling on redirected output unless
 Each item saves only `seen`, `correct`, and `missed` — no dates or schedules.
 A session pulls up to two missed cards first, then unseen cards (lowest tier
 first, rotating across courses), and falls back to remaining missed or
-lowest-accuracy cards. In `open-book` mode, cards progress by pass count:
-0 passes uses `recognize`, 1 pass uses `fill in`, and 2 or more passes uses
-`recall`, with short tips on new card types. In `closed-book` mode, write cards
-go straight to `recall` without tips. A card is mastered after 2 or more passes
-without a current miss.
+lowest-accuracy cards. With tips on (`with tips`), cards progress by pass
+count: 0 passes uses `recognize`, 1 pass uses `fill in`, and 2 or more passes
+uses `recall`, with short tips on new card types. With tips off (`no tips`),
+write cards go straight to `recall` without tips. A card is mastered after 2
+or more passes without a current miss.
 
 ## Command rounds
 

@@ -51,7 +51,7 @@ under the blurb column.
 
 Orientation, courses, study hall, and report card share the home page style.
 Orientation puts the full-size books cropped from the home splash on top and
-asks whether to practice `open-book` or `closed-book`.
+asks whether to toggle tips on (`with tips` or `no tips`).
 Report card shows the current level and bar, the equal-weight overall grade
 with bar, mode and new/missed counts, and per-course grades with bars and
 correct/attempt counts.

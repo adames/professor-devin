@@ -16,9 +16,9 @@ Type the command and press ↵.
 Nothing runs, except in labs.
 Missed cards come back first.
 
-✱ Professor Devin: How would you like to practice?
-❭ 1 open-book    choices, fill-ins, and tips
-  2 closed-book  type full commands, no tips
+✱ Professor Devin: Want tips toggled on?
+❭ 1 with tips  choices, fill-ins, and tips
+  2 no tips    type full commands, no tips
 
 1-2 to choose · ↵ back · q quit
 ❭

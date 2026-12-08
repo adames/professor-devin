@@ -262,14 +262,14 @@ def shot_launch(home, launch):
 def shot_home():
     home, _ = fresh_home()
     dojo.save_state(
-        home, dict(dojo.default_state(), profile="open-book")
+        home, dict(dojo.default_state(), profile="with tips")
     )
     return shot_launch(home, lambda: dojo.main(["menu"]))
 
 
 def shot_orientation():
     home, _ = fresh_home()
-    state = dict(dojo.default_state(), profile="open-book")
+    state = dict(dojo.default_state(), profile="with tips")
     dojo.save_state(home, state)
     return shot_launch(home, lambda: dojo.orientation(home, state))
 
@@ -368,7 +368,7 @@ def shot_stats():
     state = dojo.default_state()
     state["xp"] = 230
     state["streak"] = 4
-    state["profile"] = "open-book"
+    state["profile"] = "with tips"
     pool = []
     for category, count in zip(dojo.COURSE_ORDER, (5, 7, 8, 7, 6)):
         pool.extend(

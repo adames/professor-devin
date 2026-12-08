@@ -26,7 +26,7 @@
 
 ────────────────────  0%
 ✱ Professor Devin: What shall we practice today?
-  0 orientation    how it works; open-book or closed-book
+  0 orientation    how it works; toggle tips on or off
 ❭ 1 today's class  4 commands across courses
   2 courses        3 commands and a quiz, one course at a time
   3 study hall     pop quiz (3), exam (1), or lab (1)
