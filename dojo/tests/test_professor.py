@@ -1211,7 +1211,7 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertIn("pebble pup", text)
         self.assertIn("12%% %s next: shallows intern at 20%%" % separator, text)
         self.assertIn("no tips %s 21 new" % separator, text)
-        self.assertRegex(text, r"overall\s+B\+\s+.*88%.*3 started courses")
+        self.assertRegex(text, r"overall\s+B\+\s+.*87%.*3 started courses")
         self.assertRegex(text, r"start\s+B\+\s+.*7/8 correct")
         self.assertRegex(text, r"sessions\s+B\+\s+.*7/8 correct")
 

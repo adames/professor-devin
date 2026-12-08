@@ -3390,7 +3390,7 @@ def print_report_card(content, state):
             + "  "
             + bar
             + muted("  %d%% %s %d started course%s" % (
-                round(average),
+                int(average),
                 glyph("separator"),
                 started,
                 "" if started == 1 else "s",
