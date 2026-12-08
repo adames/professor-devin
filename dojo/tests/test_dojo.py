@@ -750,6 +750,34 @@ class PresentationTests(unittest.TestCase):
                         self.assertTrue(all(line.startswith(row) for line, row in zip(lines, drawn)))
                         self.assertIn("Professor Devin", text)
 
+    def test_home_menu_selects_the_largest_banner_that_fits(self):
+        for size, encoding, art in (
+            ((80, 40), "utf-8", dojo.OTTER_LARGE_UNICODE),
+            ((80, 24), "utf-8", dojo.OTTER_COMPACT_UNICODE),
+            ((52, 38), "utf-8", dojo.OTTER_UNICODE),
+            ((51, 50), "utf-8", dojo.OTTER_UNICODE),
+            ((80, 40), "ascii", dojo.OTTER_ASCII),
+        ):
+            with self.subTest(size=size, encoding=encoding):
+                output = TerminalCapture(encoding=encoding, tty=True)
+                env = {"TERM": "xterm-256color", "WT_SESSION": "test"}
+                with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
+                    with patch.object(sys, "stdin", TerminalCapture(tty=True)), patch.object(
+                        dojo, "use_color", return_value=False
+                    ):
+                        with patch.object(dojo.shutil, "get_terminal_size", return_value=os.terminal_size(size)):
+                            with patch("builtins.input", side_effect=self.answer_with_prompt(iter(["q"]))):
+                                dojo.menu_lesson(None, dict(dojo.default_state(), profile="beginner"))
+                enter, leave = "\x1b[?1049h\x1b[2J\x1b[H", "\x1b[?1049l"
+                text = output.getvalue()
+                text.encode(encoding)
+                self.assertTrue(text.startswith(enter + art[0]), text)
+                self.assertTrue(text.endswith(leave))
+                self.assertIn("lesson:", text)
+                self.assertTrue(all(row in text for row in art))
+                if art == dojo.OTTER_LARGE_UNICODE:
+                    self.assertTrue(text.startswith(enter + "\n".join(art) + "\nProfessor Devin"), text)
+
     def test_menu_pages_restore_the_study_buffer_on_navigation_and_quit(self):
         output = TerminalCapture(tty=True)
         env = {"TERM": "xterm-256color", "WT_SESSION": "test"}

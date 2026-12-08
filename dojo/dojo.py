@@ -123,17 +123,28 @@ class MenuPage(io.StringIO):
 
 
 @contextmanager
-def menu_screen(render, *args):
-    if not screen_effects():
+def menu_screen(render, *args, preferred=None):
+    effects = screen_effects()
+    if not effects and preferred is None:
         render(*args)
         yield
         return
-    with MenuPage(sys.stdout) as page, redirect_stdout(page):
-        render(*args)
-        text = page.getvalue()
+
+    def capture(draw):
+        with MenuPage(sys.stdout) as page, redirect_stdout(page):
+            draw(*args)
+            return page.getvalue()
+
     columns, height = shutil.get_terminal_size((72, 24))
-    rows = sum(max(1, (visible_length(line) + columns - 1) // columns) for line in text.splitlines())
-    alternate = rows + 2 <= height
+
+    def fits(text):
+        rows = sum(max(1, (visible_length(line) + columns - 1) // columns) for line in text.splitlines())
+        return rows + 2 <= height
+
+    text = capture(preferred) if preferred is not None else None
+    if text is None or not fits(text):
+        text = capture(render)
+    alternate = effects and fits(text)
     try:
         if alternate:
             print("\x1b[?1049h\x1b[2J\x1b[H", end="", flush=True)
@@ -2936,19 +2947,45 @@ def version_string():
     )
 
 
+OTTER_LARGE_UNICODE = (
+    "                        ▄▄▄▄███▄▄▄▄▄",
+    "                     ▄█▀▀▀        ▀▀▀█▄",
+    "                ▄▄▄▄▀▀                ▀█▄",
+    "             ▄█▀▀▀▀▀                   ▀█▄",
+    "             █▀       ▄▄▄           ▄▄▄ ▀█",
+    "             ▀█       ████         ████  █▄",
+    "              ██      ▀█▀           ▀█▀  ██",
+    "             ▄█               ▄██▄       ██",
+    "             █▀      █       ▀████▀      █▀",
+    "            ██       ▀█▄      ▄▄▄      ▄█▀",
+    "           ▄█          ▀▀██████▄████████▄▄▄▄▄▄▄▄",
+    "           █▀   █▄           ▄█▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀█▀",
+    "          ▄█     ▀▀▀▀▀▀██▄   █▀               ██",
+    "          █▀             ▀█▄██               ▄█",
+    "          █                ██                █▀",
+    "         ██         ▄▄▄▄▄▄▄█▀               ▄█",
+    "         ██         █▄▄▄▄▄▄▄▄▄▄▄████▄▄▄▄▄▄██▀█▄",
+    "       ▄▄██         ▀▀▀▀▀▀▀▀▀▀▀   ███▀▀▀▀▀    █▀",
+    "    ▄█▀▀ ▀█                      ▄██▀        ▄█",
+    "  ▄█▀     ▀█                     ███         █▀",
+    " ▄█        ▀█▄▄                 ███         ██",
+    "▀██████████████████████████████████████████▀▀",
+)
+
 OTTER_UNICODE = (
-    "          ▗▄▄▄▄▄▄▄▄▄▄▄",
-    "      ▗▄▄▀▀           ▀▀▄▖",
-    "     ▟▀                  ▜▖",
-    "     ▝▙    ●        ●     ▟",
-    "     ▗▛         ◆         ▛",
-    "    ▗▛    ▝▀▄▄▄▀ ▀▄▄▄▛▀▀▀▀▀▀▀▀▀█",
-    "    ▟  ▝▀▀▀▀▚▖      ▗▛        ▟▘",
-    "   ▐▌        ▝▀▄   ▗▛        ▟▘",
-    "   ▐▌      ▗▄▄▄▟▄▄▟▘        ▟▘",
-    "  ▗▄█▖     ▝▀▀▀▀▀▀▀▀▀▀▜▄▄▄▀▀▜▖",
-    "▗▄▀ ▝▙▖               ▟▘     ▟▘",
-    "▀▀▀▀▀▀▀▚▄▄▄▄▄▄▄▄▄▄▄▄▄▄▟▄▄▄▄▄▛",
+    "           ▗▄▄▄▄▄▄▄▄",
+    "       ▗▄▄▀▀        ▀▀▄▖",
+    "      ▟▘               ▜▖",
+    "      ▝▙   ▐█▌    ▐█▌   ▙",
+    "      ▗▛        ▟█▙     ▛",
+    "     ▗▛    ▀▄▄▄▀▀ ▀▀▄▄▄▀",
+    "    ▐▌              ▗▄▄▄▄▄▄▄▄▄",
+    "    ▟  ▀▀▀▀▀▚▖      ▟       ▟▘",
+    "    ▌         ▜▖   ▟▘      ▟▘",
+    "    ▙      ▄▄▄▟▄▄▄▟▘      ▟▘",
+    "  ▗▄▜▖     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▜▖",
+    "▄▀   ▜▄              ▗▛    ▟",
+    "▀▀▀▀▀▀▚▄▄▄▄▄▄▄▄▄▄▄▄▄▟▙▄▄▄▄▛",
 )
 
 OTTER_ASCII = (
@@ -3085,9 +3122,9 @@ def print_menu_options(options):
         ), hang=4 + title_width + 2)
 
 
-def print_home_menu(state):
-    compact = screen_effects() and shutil.get_terminal_size((72, 24)).lines < 30
-    print_banner(None)
+def print_home_menu(state, *, large=False):
+    compact = large or (screen_effects() and shutil.get_terminal_size((72, 24)).lines < 30)
+    print_banner(None, large=large)
     print()
     say(muted(chrome(menu_progress_line(state))))
     if not compact:
@@ -3166,7 +3203,14 @@ HOW_IT_WORKS = (
 )
 
 
-def print_banner(lead):
+def banner_menu(render, *args):
+    height = shutil.get_terminal_size((72, 24)).lines
+    if utf8_output() and terminal_width() >= 52 and height >= len(OTTER_LARGE_UNICODE) + 5:
+        return menu_screen(render, *args, preferred=lambda *args: render(*args, large=True))
+    return menu_screen(render, *args)
+
+
+def print_banner(lead, *, large=False):
     installed = installed_cli_version()
     version_note = (
         "installed %s" % installed if installed else "installed cli version unavailable"
@@ -3180,6 +3224,11 @@ def print_banner(lead):
         muted(chrome("Devin CLI office hours %s shell we begin?" % glyph("separator"))),
         muted(chrome(version_line)),
     )
+    if large:
+        print("\n".join(OTTER_LARGE_UNICODE))
+        for text in lines:
+            say(text)
+        return
     width = terminal_width()
     unicode = utf8_output()
     otter = OTTER_UNICODE if unicode else OTTER_ASCII
@@ -3209,8 +3258,8 @@ def print_banner(lead):
             print(row)
 
 
-def print_profile_picker(first_run):
-    print_banner("First run" if first_run else "Setup")
+def print_profile_picker(first_run, *, large=False):
+    print_banner("First run" if first_run else "Setup", large=large)
     print()
     question("A placement question: how well do you know the Devin CLI?")
     print()
@@ -3225,7 +3274,7 @@ def print_profile_picker(first_run):
 
 def choose_profile(first_run):
     try:
-        with menu_screen(print_profile_picker, first_run):
+        with banner_menu(print_profile_picker, first_run):
             while True:
                 choice = read_answer("Profile:", transient=True).strip().lower()
                 if choice in ("q", "quit"):
@@ -3285,7 +3334,7 @@ def setup_wizard(home, state, first_run):
 
 def menu_lesson(content, state):
     lesson_numbers = {str(index) for index in range(1, len(MENU_OPTIONS) + 1)}
-    with menu_screen(print_home_menu, state):
+    with banner_menu(print_home_menu, state):
         while True:
             choice = read_answer("Lesson:", transient=True).strip().lower() or "1"
             if choice in lesson_numbers or choice in ("q", "quit"):

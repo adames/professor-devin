@@ -114,10 +114,13 @@ no rules). Numbered options: `  1 choice` with the digit muted; the selected/def
 
 The [Professor banner](../assets/home.png) traces Cognition's Devin otter
 in plain-ink block glyphs, with a round silhouette, an open muzzle, and an
-unmarked laptop. Non-UTF-8 terminals use hand-drawn ASCII line art.
-The Professor's name is strong and the two caption lines are muted. Below
-46 columns the art stacks above the text; the compact art fits tight widths
-and leaves room for menu choices on short interactive screens.
+unmarked laptop. At 52 columns or more, the large half-block otter sits above
+the title if the entire menu and its prompt fit. Half-blocks provide two
+vertical pixels per terminal cell without assuming support for inline images.
+Otherwise a smaller outline sits beside the title, and below 46 columns it
+stacks above it. Short interactive screens and very narrow widths use the
+compact art. Non-UTF-8 terminals use hand-drawn ASCII line art.
+The Professor's name is strong and the two caption lines are muted.
 
 The banner is followed by the muted progress line
 (`l1 otter pup · 0 xp · 0 cards due today`), the question

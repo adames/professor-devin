@@ -186,7 +186,7 @@ class TerminalCapture(io.StringIO):
         return "utf-8"
 
 
-def capture_session(run, answers):
+def capture_session(run, answers, *, rows=24):
     """Capture output and the character offset of the last, unanswered prompt."""
     capture = TerminalCapture()
     scripted = iter(answers)
@@ -208,7 +208,7 @@ def capture_session(run, answers):
 
     try:
         with patch.object(sys, "stdin", TtyStdin()), redirect_stdout(capture), patch("builtins.input", fake_input):
-            with patch.object(shutil, "get_terminal_size", return_value=os.terminal_size((COLUMNS, 24))):
+            with patch.object(shutil, "get_terminal_size", return_value=os.terminal_size((COLUMNS, rows))):
                 with patch.object(dojo, "installed_cli_version", return_value=dojo.content_cli_version()):
                     run()
     except EOFError:
@@ -246,7 +246,7 @@ def shot_home():
     env["FORCE_COLOR"] = "1"
     env["PROFESSOR_HOME"] = str(home)
     with patch.dict(os.environ, env, clear=True):
-        text, marks = capture_session(lambda: dojo.main(["menu"]), [])
+        text, marks = capture_session(lambda: dojo.main(["menu"]), [], rows=40)
     return slice_at(text, marks["eof"]) + CURSOR, "professor-devin"
 
 
@@ -275,7 +275,7 @@ def shot_first_run():
     env["PROFESSOR_HOME"] = str(home)
     with patch.dict(os.environ, env, clear=True):
         text, marks = capture_session(
-            lambda: dojo.setup_wizard(home, dojo.load_state(home), True), []
+            lambda: dojo.setup_wizard(home, dojo.load_state(home), True), [], rows=40
         )
     return slice_at(text, marks["eof"]) + CURSOR, "professor-devin"
 

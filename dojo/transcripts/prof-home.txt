@@ -1,20 +1,31 @@
-          ▗▄▄▄▄▄▄▄▄▄▄▄
-      ▗▄▄▀▀           ▀▀▄▖
-     ▟▀                  ▜▖
-     ▝▙    ●        ●     ▟
-     ▗▛         ◆         ▛       Professor Devin
-    ▗▛    ▝▀▄▄▄▀ ▀▄▄▄▛▀▀▀▀▀▀▀▀▀█  Devin CLI office hours · shell we begin?
-    ▟  ▝▀▀▀▀▚▖      ▗▛        ▟▘  practice for Devin CLI 3000.16.16 · installed 3000.16.16
-   ▐▌        ▝▀▄   ▗▛        ▟▘
-   ▐▌      ▗▄▄▄▟▄▄▟▘        ▟▘
-  ▗▄█▖     ▝▀▀▀▀▀▀▀▀▀▀▜▄▄▄▀▀▜▖
-▗▄▀ ▝▙▖               ▟▘     ▟▘
-▀▀▀▀▀▀▀▚▄▄▄▄▄▄▄▄▄▄▄▄▄▄▟▄▄▄▄▄▛
+                        ▄▄▄▄███▄▄▄▄▄
+                     ▄█▀▀▀        ▀▀▀█▄
+                ▄▄▄▄▀▀                ▀█▄
+             ▄█▀▀▀▀▀                   ▀█▄
+             █▀       ▄▄▄           ▄▄▄ ▀█
+             ▀█       ████         ████  █▄
+              ██      ▀█▀           ▀█▀  ██
+             ▄█               ▄██▄       ██
+             █▀      █       ▀████▀      █▀
+            ██       ▀█▄      ▄▄▄      ▄█▀
+           ▄█          ▀▀██████▄████████▄▄▄▄▄▄▄▄
+           █▀   █▄           ▄█▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀█▀
+          ▄█     ▀▀▀▀▀▀██▄   █▀               ██
+          █▀             ▀█▄██               ▄█
+          █                ██                █▀
+         ██         ▄▄▄▄▄▄▄█▀               ▄█
+         ██         █▄▄▄▄▄▄▄▄▄▄▄████▄▄▄▄▄▄██▀█▄
+       ▄▄██         ▀▀▀▀▀▀▀▀▀▀▀   ███▀▀▀▀▀    █▀
+    ▄█▀▀ ▀█                      ▄██▀        ▄█
+  ▄█▀     ▀█                     ███         █▀
+ ▄█        ▀█▄▄                 ███         ██
+▀██████████████████████████████████████████▀▀
+Professor Devin
+Devin CLI office hours · shell we begin?
+practice for Devin CLI 3000.16.16 · installed 3000.16.16
 
 l1 otter pup · 0 xp · 0 cards due today · beginner
-
 ✱ Which lesson shall we tackle?
-
 ❭ 1 quick start     10 command rounds, then a mystery ticket
   2 pick a topic    focus your command practice on one topic
   3 flashcards      short questions, no commands run
