@@ -25,7 +25,8 @@ ink, dim, bold, and inverse work on both light and dark terminals.
 
 ## Chrome vs content
 - chrome = labels the game owns (headers, prompt labels, status lines, summary/stats labels, level titles, banners).
-  Write source strings in natural case and pass them through `chrome()` which lowercases at render time.
+  Write source strings in natural case and pass them through `chrome()`, which lowercases at render time
+  except for the proper names `Professor Devin` and `Devin CLI`.
 - Content includes card questions, answers, explanations, hints, ticket
   titles and text, choices, command output, and user input. Preserve case.
   Write full questions in sentence case, including the Professor's prompts.
@@ -35,7 +36,7 @@ ink, dim, bold, and inverse work on both light and dark terminals.
 `✕` give-up/quit notice.
 Rules: strong rule `━`, hairline `─`. ScoreBar cells: filled `━` (ink), empty `─` (muted).
 ASCII fallback when `sys.stdout.encoding` is not UTF-8: `❭`->`>`, `✱`->`*`, `●`->`*`, `○`->`o`, `·`->`-`, `✕`->`x`,
-`━`->`=`, `─`->`-`, `↵`->`enter`; the MENU_LOGO column is omitted entirely on non-UTF-8 output.
+`━`->`=`, `─`->`-`, `↵`->`enter`.
 
 ## Layout
 Width `W = clamp(shutil.get_terminal_size((72, 24)).columns - margin, 20, 120)`: the layout follows the live
@@ -54,13 +55,39 @@ but their ScoreBar shrinks from 10 cells to 4 as the width tightens and disappea
 prefix when ≥ 30 columns remain; simulated/recorded shell output, fix-card error blocks and CLI help stay
 verbatim.
 
+### Screen model
+
+Menus are temporary views; lessons are a study log. Use the alternate screen
+for menu navigation so it doesn't overwrite the shell or the lesson the
+learner just finished. Keep standalone command output in the normal buffer
+so it stays visible after the command exits.
+
+| Surface | Behavior | Why |
+| --- | --- | --- |
+| Home, topic picker, setup selection and orientation, in-menu progress and how-to-play | Start a clean alternate-screen page when it fits; otherwise append so the whole page can be reviewed. Redraw only on navigation. | Focus on the current choices without filling shell scrollback or hiding the top of a long page. |
+| Standalone stats/help and setup result | Append in the normal buffer. | Output stays readable and copyable after exit. |
+| Lesson intro | Return to the normal buffer and start a new section with a lesson heading and rule. | Give every lesson a clear start without deleting prior shell output. |
+| Cards and rounds | Append the question, learner input, and round outcome; never clear between rounds. | Learners can scroll back while studying. |
+| Feedback, hints, and retries | Keep feedback, correct answers, hints and submissions; use brief retry messages rather than redraw the whole question. | Preserve what the learner tried and what helped. |
+| Ticket evidence and drill output | Append evidence and real output; clear the temporary running status when the drill command finishes. | Preserve what happened rather than the waiting message. |
+| End-of-lesson summary | Keep it in the normal buffer, including after returning to the menu or exiting. | Make results and review notes available after the lesson. |
+| Transient prompts | Erase the prompt and its submitted reply after Enter for confirmations, self-assessment, and continue actions. Keep the result. | These replies are navigation or bookkeeping, not study answers. |
+| Errors, quit, Ctrl-C, and exit | Keep errors contextual. Restore the normal screen on every menu exit; keep lesson output and progress as before. | Don't strand the terminal in a menu or hide the learner's work. |
+
+Cursor and alternate-screen controls require terminal input and output,
+at least 46 layout columns, a non-dumb terminal, and no `NO_COLOR`.
+They work on ANSI-capable Linux/macOS terminals and Windows Terminal;
+legacy Windows consoles, narrow windows, and pipes use append-only output.
+The alternate screen is used only when the page and its prompt fit the terminal
+height; it may not provide scrollback.
+
 Session header (once, at start of `train` and `play`):
 ```
-professor devin · play · 6 flash · 2 drill · 4 flash · 1 ticket   (strong chrome line)
+Professor Devin · play · 6 flash · 2 drill · 4 flash · 1 ticket   (strong chrome line)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  (strong rule, W wide)
 next time: professor-devin play                                  (muted; only when launched from the menu)
 ```
-Train uses `professor devin · train · 10 command rounds · 1 ticket boss`. The muted third line is the exact
+Train uses `Professor Devin · train · 10 command rounds · 1 mystery ticket`. The muted third line is the exact
 CLI equivalent of the menu choice.
 
 Round header:
@@ -79,27 +106,31 @@ Then a blank line, a muted `·`-separated footer of key hints (`? hint · skip �
 marker is accented. A closing hairline precedes the outcome. Re-prompts
 inside the box (for example, after an empty answer or a hint) print no new rules.
 The combo shell is exempt: its prompt is `❭ ` + the scenario's own prompt string (content, keep case), with
-the turn budget and a footer printed after the ticket text. Drills label the
-prompt `❭ drill:` and list how to submit (`↵ check work` or `type your answer`),
+the turn budget, a reminder that you can type `solve` when ready, and a footer printed after the ticket text.
+Drills label the prompt `❭ drill:` and list how to submit (`↵ check work` or `type your answer`),
 run a command in the arena, give up, or quit. The count-it prompt is `❭ count it as correct? y/n ` (muted chrome label,
 no rules). Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
 
-Menu logo banner (home menu):
-```
-⠀⣴⣾⣶⡄⠀⠀⠀⠀
-⠀⠛⠿⠟⠻⣶⣾⣶⡄  professor devin                       (strong)
-⠀⣤⣶⣦⣴⠿⢿⠿⠃  devin cli office hours · shell we begin?  (muted)
-⠀⠻⢿⠿⠃⠀⠀⠀⠀  cards written for devin cli <content> · you have <ver>   (muted)
-```
+The [launch splash](../assets/home.png) traces Cognition's Devin otter
+in plain-ink block glyphs, with solid eyes and an unmarked laptop. The 49×22
+otter sits above the title on the first home or setup screen of a launch,
+only when the whole page and its prompt fit in a UTF-8 terminal that supports
+screen effects. Half-blocks provide two vertical pixels per terminal cell
+without requiring inline image support. If it doesn't fit, try the text-only
+page before giving up the alternate screen. Later menus, non-UTF-8 output,
+and append-only terminals omit the art.
+The Professor's name is strong and the two caption lines are muted.
+
 The banner is followed by the muted progress line
 (`l1 otter pup · 0 xp · 0 cards due today`), the question
 `✱ Which lesson shall we tackle?`, numbered choices, the footer
 `1-7 to choose · ↵ quick start · q quit`, and the `❭ lesson:` prompt.
 Invalid input gets a short recovery line without redrawing the menu.
+If `devin --version` cannot report a version, the banner says `installed cli version unavailable`.
 
-The setup wizard (first run or `professor-devin setup`) reuses the same banner with the fourth line reading
-`first run · cards written for devin cli <content> · you have <ver>` (or
+The setup wizard (first run or `professor-devin setup`) reuses the same banner with the version line reading
+`first run · practice for devin cli <content> · installed <ver>` (or
 `setup · ...`), then a placement question with the same numbered choices
 and a `❭ profile:` prompt. Its footer lists the default and how to cancel.
 

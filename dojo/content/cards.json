@@ -218,18 +218,19 @@
     "topic": "modes",
     "q": "What permission modes does --permission-mode accept, and what is its default?",
     "answers": [
-      "auto, accept-edits, smart, dangerous; defaults to config permission_mode, then auto (env DEVIN_PERMISSION_MODE)"
+      "normal, accept-edits, smart, dangerous, autonomous; defaults to config permission_mode, then normal (env DEVIN_PERMISSION_MODE)"
     ],
     "keywords": [
-      "auto",
+      "normal",
       "accept-edits",
       "smart",
       "dangerous",
       "permission_mode",
-      "devin_permission_mode"
+      "autonomous"
     ],
-    "hint": "Modes: auto, accept-edits, smart, dangerous",
-    "explain": "Modes: auto, accept-edits, smart, dangerous. Defaults to `permission_mode` from the config file, then \"auto\". (env DEVIN_PERMISSION_MODE)"
+    "keyword_pattern": "(?x) \\b (?: (?: falls?\\ back\\ to | defaults?(?:\\ (?:is|to|of))? | fall\\ ?back(?:\\ (?:is|to|of))? ) [\\s:=]+ normal | (?: then | otherwise | by\\ default | (?:if|when)\\ (?:(?:it|permission_mode)\\ (?:is\\ )?)?(?:unset|not\\ (?:set|configured)) | without\\ (?:setting\\ )?(?:an?\\ |the\\ )?(?:it|permission_mode(?:\\ (?:setting|value|override))?|(?:config\\ )?override) ) [\\s,:=]+ (?:(?:it|devin|the\\ cli|the\\ mode)\\ )? (?:(?:uses?|defaults?\\ to|falls?\\ back\\ to|runs?\\ in|is|will\\ (?:use|be))\\ )? normal | (?<!not\\ )(?<!rather\\ than\\ )(?<!instead\\ of\\ ) normal\\ (?: (?:mode\\ )?(?:by\\ default|(?:if|when)\\ (?:(?:it|permission_mode)\\ (?:is\\ )?)?(?:unset|not\\ set)) | (?:is\\ )?(?:the\\ )?(?:default|fall\\ ?back) ) ) \\b",
+    "hint": "List all five modes, then say which mode Devin uses if permission_mode is not set.",
+    "explain": "Modes: normal, accept-edits, smart, dangerous, autonomous. Without an explicit mode, Devin uses permission_mode from your config, then normal. Autonomous requires --sandbox."
   },
   {
     "id": "card-18",
@@ -242,7 +243,7 @@
       "Auto-approves workspace edits",
       "fast model"
     ],
-    "hint": "Auto-approves workspace edits; a fast model judges other actions; prompts if unsafe or uns",
+    "hint": "Start with what Accept Edits approves, then think about how Smart handles other actions.",
     "explain": "Auto-approves workspace edits; a fast model judges other actions; prompts if unsafe or unsure"
   },
   {

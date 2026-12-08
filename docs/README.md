@@ -2,7 +2,8 @@
 
 Offline copies of the Devin CLI 3000.15.14 release bundle
 (`share/devin/docs`), fetched 2026-12-01. If a snapshot disagrees with the
-installed binary, the binary's `--help` output wins. `slash-help.txt` is a
+installed binary, the binary's `--help` output wins. The game captures
+3000.16.16 command help under `dojo/content/help/`. `slash-help.txt` is a
 historical 3000.11.92 capture; slash commands vary by host and account.
 
 | File | Source URL | What it covers |

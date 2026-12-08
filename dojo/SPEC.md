@@ -4,11 +4,11 @@ Professor Devin is one terminal game for anyone learning the Devin CLI and
 general CLI work. It combines command writing, flashcards, live drills, and
 mystery tickets under one progress and XP system.
 
-Content is pinned to Devin CLI 3000.15.14. The curated core has 101 command
-cards in 12 categories: launch, sessions, auth, config-rules, skills, mcp,
+Command practice is pinned to Devin CLI 3000.16.16. The curated core has 101
+command cards in 12 categories: launch, sessions, auth, config-rules, skills, mcp,
 plugins, models, cloud, maintenance, slash, and shell. The flashcard pool has
 71 cards, including support cards; there are 11 mystery tickets and 13 live
-drills. This is not exhaustive CLI coverage.
+drills. This is not exhaustive CLI coverage; tickets may reenact an earlier release.
 
 The engine is one standard-library Python 3.8+ file: `dojo.py`. It runs on
 macOS and Linux; Windows support is best-effort. For styling and the
@@ -79,7 +79,7 @@ A one-line installer, `get.sh` at the repo root, clones the repo to
 `curl | bash`.
 
 A bare run opens the home menu when stdin and stdout are both terminals; when
-piped it still starts 10 command-writing rounds and one ticket boss, so
+piped it still starts 10 command-writing rounds and one mystery ticket, so
 scripts keep working. The menu offers quick start, a topic picker over the
 command-card categories, flashcards, a mystery ticket, live drills, progress,
 and a how-to-play screen; every activity also prints the exact CLI command
@@ -87,10 +87,25 @@ that would have launched it (`next time: professor-devin train`). `train` can
 limit the categories, number of rounds, highest tier, and random seed. `play`
 keeps the mixed flashcard, drill, and ticket game. Unknown categories produce
 an error listing valid categories and a likely correction when one exists.
+The first home or setup screen of a launch can show a 49×22 splash of
+Cognition's Devin otter holding its laptop. It appears above the title only
+on UTF-8 terminals with screen effects and enough room for the whole page
+and prompt. Otherwise, and on all subsequent menus, use a text-only banner.
+If the text-only page doesn't fit or screen effects aren't supported, print
+the menu in the normal buffer.
 The topic picker accepts numbers and names; invalid input stays on the
 same screen and a suggestion is never selected automatically. An empty
 topic entry returns to the home menu. `--help` and `help [COMMAND]` print
 clap-style help; `-V`/`--version` prints the game and content versions.
+
+On supported terminals, menu views open a fresh alternate-screen page when
+there is enough room to show the whole page. The normal terminal buffer is
+restored when leaving a menu view. Lessons use that buffer from their intro
+through their summary, retaining answers, feedback, hints and evidence for
+scrollback. Continue, confirmation, and self-assessment prompts disappear on
+submission; the result stays. Piped output, `NO_COLOR`, `TERM=dumb`, narrow
+terminals, and legacy Windows consoles stay append-only. Standalone stats
+and help stay in the normal buffer for reading or piping.
 
 ## Profiles and the first-run wizard
 
@@ -231,8 +246,10 @@ of those choices. Topics are `launch`, `sessions`, `auth`, `config`,
 
 The game lowercases answers, removes quotes and backticks, and collapses
 whitespace. An answer is correct if it matches a saved answer or contains all
-required keywords. With choices, the game shuffles a/b/c/d labels and accepts
-the letter or the full choice text.
+required keywords and matches the optional `keyword_pattern` anywhere in the
+normalized answer. The game shuffles the choices, displays them numbered,
+and accepts the displayed number, its corresponding letter, or the full choice text.
+An exact correct answer takes precedence if it also looks like a choice number.
 
 Empty command and flashcard answers prompt again without grading. Type `?`
 once to see a hint. A wrong answer reveals the answer and explanation

@@ -371,7 +371,7 @@
       "devin --help | grep -A3 trust",
       "devin -p \"summarize the repo\""
     ],
-    "explain": "Print mode cannot show the workspace-trust prompt, so in a fresh clone it refuses to run (recorded from devin 3000.15.14). CI should pass --respect-workspace-trust false."
+    "explain": "The recorded CLI can't ask whether you trust the workspace in print mode. In CI, skip the prompt only if you've already decided to trust this checkout. Use --respect-workspace-trust=false to set that choice explicitly for this run."
   },
   {
     "id": "s5-org-policy",
@@ -471,7 +471,7 @@
       "ls ~/.cache/devin",
       "strings ~/.cache/devin/team_settings.bin | grep -i push"
     ],
-    "explain": "Team settings outrank local permission modes; the guide says organization deny/ask rules remain active even in dangerous or bypass mode."
+    "explain": "Team settings outrank local permission modes. If your organization requires approval for an action, changing your local mode won't remove that prompt."
   },
   {
     "id": "s6-stale-binary",

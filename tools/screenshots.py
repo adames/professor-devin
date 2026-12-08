@@ -181,19 +181,23 @@ def render_svg(text, title):
 
 
 class TerminalCapture(io.StringIO):
+    def __init__(self, tty=False):
+        super().__init__()
+        self.tty = tty
+
     @property
     def encoding(self):
         return "utf-8"
 
     def isatty(self):
-        return True
+        return self.tty
 
 
-def capture_session(run, answers):
-    """Capture output and character offsets after the EOF prompt and last answer."""
-    capture = TerminalCapture()
+def capture_session(run, answers, *, rows=24, tty=False):
+    """Capture output and the character offset of the last, unanswered prompt."""
+    capture = TerminalCapture(tty=tty)
     scripted = iter(answers)
-    marks = {"eof": None, "after_answer": None}
+    marks = {"eof": None}
 
     def fake_input(prompt=""):
         try:
@@ -203,7 +207,6 @@ def capture_session(run, answers):
             marks["eof"] = len(capture.getvalue())
             raise EOFError
         print(prompt + answer)
-        marks["after_answer"] = len(capture.getvalue())
         return answer
 
     class TtyStdin(io.StringIO):
@@ -212,7 +215,7 @@ def capture_session(run, answers):
 
     try:
         with patch.object(sys, "stdin", TtyStdin()), redirect_stdout(capture), patch("builtins.input", fake_input):
-            with patch.object(shutil, "get_terminal_size", return_value=os.terminal_size((COLUMNS, 24))):
+            with patch.object(shutil, "get_terminal_size", return_value=os.terminal_size((COLUMNS, rows))):
                 with patch.object(dojo, "installed_cli_version", return_value=dojo.content_cli_version()):
                     run()
     except EOFError:
@@ -241,17 +244,24 @@ def fresh_home():
     return home, dojo.load_content(home)
 
 
+def shot_launch(home, launch):
+    env = dict(os.environ)
+    env["FORCE_COLOR"] = "1"
+    env["TERM"] = "xterm-256color"
+    env.pop("NO_COLOR", None)
+    env["PROFESSOR_HOME"] = str(home)
+    with patch.dict(os.environ, env, clear=True):
+        text, marks = capture_session(launch, [], rows=40, tty=True)
+    page = slice_at(text, marks["eof"]).replace("\x1b[?1049h\x1b[2J\x1b[H", "", 1)
+    return page + CURSOR, "professor-devin"
+
+
 def shot_home():
     home, _ = fresh_home()
     dojo.save_state(
         home, dict(dojo.default_state(), profile="beginner")
     )
-    env = dict(os.environ)
-    env["FORCE_COLOR"] = "1"
-    env["PROFESSOR_HOME"] = str(home)
-    with patch.dict(os.environ, env, clear=True):
-        text, marks = capture_session(lambda: dojo.main(["menu"]), [])
-    return slice_at(text, marks["eof"]) + CURSOR, "professor-devin"
+    return shot_launch(home, lambda: dojo.main(["menu"]))
 
 
 def seed_train_state(home, content):
@@ -274,14 +284,7 @@ def seed_train_state(home, content):
 
 def shot_first_run():
     home, _ = fresh_home()
-    env = dict(os.environ)
-    env["FORCE_COLOR"] = "1"
-    env["PROFESSOR_HOME"] = str(home)
-    with patch.dict(os.environ, env, clear=True):
-        text, marks = capture_session(
-            lambda: dojo.setup_wizard(home, dojo.load_state(home), True), []
-        )
-    return slice_at(text, marks["eof"]) + CURSOR, "professor-devin"
+    return shot_launch(home, lambda: dojo.setup_wizard(home, dojo.load_state(home), True))
 
 
 def shot_train():
@@ -292,7 +295,6 @@ def shot_train():
         "",
         dojo.command_blank(fill_card),
         "2",
-        "n",
     ]
     env = dict(os.environ)
     env["FORCE_COLOR"] = "1"
@@ -302,7 +304,7 @@ def shot_train():
         text, marks = capture_session(
             lambda: game.train(["launch"], 3, 3, 1), answers
         )
-    return slice_at(text, marks["after_answer"]), "professor-devin train launch"
+    return slice_at(text, marks["eof"]) + CURSOR, "professor-devin train launch"
 
 
 def shot_ticket():

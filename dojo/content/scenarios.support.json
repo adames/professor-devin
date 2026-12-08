@@ -2,8 +2,8 @@
   {
     "id": "sup-s-ci-exit2",
     "topic": "launch",
-    "title": "8 CI jobs exit 2 instantly",
-    "ticket": "My script fans out 8 devin jobs to load-test our account. Every one exits with code 2 in under a second. Nothing in the logs.",
+    "title": "Eight CI jobs exit before they start",
+    "ticket": "I started eight Devin jobs from a CI script. Every job exits with code 2 in under a second. I can't find a session log for any of them.",
     "prompt": "dev@ci ~/app$ ",
     "turns": 7,
     "commands": [
@@ -87,7 +87,7 @@
       "cat run.sh",
       "devin --help | grep permission"
     ],
-    "explain": "Real repro (resource_exhausted case): invented flags from other tools. Exit 2 = arg parse error. Also detach stdin or jobs suspend on tty output.",
+    "explain": "The first rejected option is the clue: the CLI exits before it starts a session or writes a session log. Check the installed CLI's help instead of borrowing flags from another tool. Give each background job its own output file and detach its stdin.",
     "source": "S-RE",
     "confidence": "confirmed"
   },
@@ -174,7 +174,7 @@
       "echo $SSH_CONNECTION",
       "devin auth login --help"
     ],
-    "explain": "Hit for real in the Master Devin CLI session: show-auth-code codes are Desktop-only; CLI codes come from its PKCE link.",
+    "explain": "The Desktop authorization page gives you a Desktop code. For CLI sign-in over SSH, open the link printed by your own CLI login command and paste the code from that page.",
     "source": "S-MASTER",
     "confidence": "confirmed"
   },
@@ -252,7 +252,7 @@
       "where bash",
       "$env:PATH"
     ],
-    "explain": "Generalized from a real case. Did NOT reproduce with Git Bash; MKS is the leading suspect, unconfirmed. Say so when you report it.",
+    "explain": "Git Bash did not reproduce the hang. The MKS shell is a lead, not a confirmed cause. In your report, include which bash.exe the agent found and which shells you tested.",
     "source": "R-WIN-BASH",
     "confidence": "hypothesis"
   }

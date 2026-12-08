@@ -1,4 +1,4 @@
-professor devin · play · 1 ticket
+Professor Devin · play · 1 ticket
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 round 1/1 · ticket · debug                                     l1 otter pup · 0 xp · x1.00
@@ -7,9 +7,9 @@ round 1/1 · ticket · debug                                     l1 otter pup ·
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Devin keeps saying `node: command not found`, but node works in my terminal.
 
-you have 8 investigation turns. you can solve the ticket early.
-type a shell command · ticket rereads the report · hint (-10 xp)
-solve gives your diagnosis · quit
+you have 8 investigation turns. type solve when you're ready.
+type a shell command · ticket shows the report again · hint (-10 xp)
+solve starts the diagnosis · quit
 ❭ dev@laptop ~/app$ type node
 node is aliased to `~/.nvm/versions/node/v20.11.1/bin/node' [sim]
 evidence ●○○○ · combo x1 · turns 1/8

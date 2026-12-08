@@ -77,12 +77,49 @@ class GradingTests(unittest.TestCase):
         self.assertTrue(dojo.grade_answer(item, "config.local.json is gitignored"))
         self.assertFalse(dojo.grade_answer(item, "config.local.json"))
 
+    def test_permission_modes_card_requires_normal_as_fallback(self):
+        cards = dojo.load_json_items(ROOT / "content" / "cards.json")
+        item = next(card for card in cards if card["id"] == "card-17")
+        modes = "normal, accept-edits, smart, dangerous, autonomous"
+        self.assertFalse(dojo.grade_answer(item, modes + "; uses config permission_mode"))
+        self.assertFalse(dojo.grade_answer(item, modes + "; uses config permission_mode, then auto"))
+        self.assertFalse(dojo.grade_answer(item, modes + "; permission_mode falls back to auto"))
+        self.assertFalse(dojo.grade_answer(item, modes + "; permission_mode defaults to auto, not normal"))
+        self.assertFalse(dojo.grade_answer(item, modes + "; if permission_mode is unset, it uses auto"))
+        self.assertFalse(dojo.grade_answer(item, modes + "; permission_mode uses auto rather than normal by default"))
+        self.assertFalse(dojo.grade_answer(item, modes + "; without permission_mode, auto is selected"))
+        self.assertTrue(dojo.grade_answer(item, modes + "; uses config permission_mode, then normal"))
+        self.assertTrue(dojo.grade_answer(item, modes + "; permission_mode falls back to `normal`"))
+        self.assertTrue(dojo.grade_answer(item, modes + "; normal is the default without permission_mode"))
+        self.assertTrue(dojo.grade_answer(
+            item,
+            "normal, accept-edits, smart, dangerous, autonomous. "
+            "It uses permission_mode from config; if unset, it uses normal.",
+        ))
+        self.assertTrue(dojo.grade_answer(item, modes + "; without a permission_mode override, Devin runs in normal"))
+        self.assertTrue(dojo.grade_answer(item, modes + "; uses permission_mode; otherwise, the CLI uses normal"))
+        self.assertTrue(dojo.grade_answer(item, modes + "; Devin uses normal when permission_mode is unset"))
+
     def test_multiple_choice_letter_and_choice_text(self):
         item = {"answers": ["accept-edits"], "keywords": ["accept-edits"]}
         choices = ["auto", "accept-edits", "smart", "dangerous"]
         self.assertTrue(dojo.grade_answer(item, "b", choices))
         self.assertTrue(dojo.grade_answer(item, "accept-edits", choices))
         self.assertFalse(dojo.grade_answer(item, "a", choices))
+
+    def test_flash_choice_number_uses_displayed_order(self):
+        item = {"answers": ["accept-edits"], "keywords": ["accept-edits"]}
+        choices = ["smart", "dangerous", "auto", "accept-edits"]
+        self.assertTrue(dojo.grade_answer(item, "4", choices))
+        self.assertFalse(dojo.grade_answer(item, "2", choices))
+        self.assertFalse(dojo.grade_answer(item, "²", choices))
+
+    def test_numeric_flash_answer_text_wins_over_its_position(self):
+        item = {"answers": ["2"], "keywords": ["2"]}
+        choices = ["3", "4", "2", "1"]
+        self.assertTrue(dojo.grade_answer(item, "2", choices))
+        self.assertTrue(dojo.grade_answer(item, "3", choices))
+        self.assertFalse(dojo.grade_answer(item, "1", choices))
 
 
 class LeitnerTests(unittest.TestCase):
@@ -616,7 +653,7 @@ class PresentationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("\x1b", result.stdout)
         self.assertIn("[not quite]", result.stdout)
-        self.assertIn("professor devin %s play" % dojo.glyph("separator"), result.stdout)
+        self.assertIn("Professor Devin %s play" % dojo.glyph("separator"), result.stdout)
         self.assertRegex(result.stdout, r"round \d+/\d+")
         self.assertEqual(result.stdout.count("live drills are off (--no-live)"), 1)
         self.assertIn("using flashcards for the drill rounds", result.stdout)
@@ -680,6 +717,153 @@ class PresentationTests(unittest.TestCase):
         text = output.getvalue()
         for character in "❭✱●○·✕━─↵":
             self.assertNotIn(character, text)
+
+    def test_chrome_preserves_proper_names_only(self):
+        self.assertEqual(
+            dojo.chrome("PROFESSOR DEVIN: Practice For dEvIn cLi With professor-devin"),
+            "Professor Devin: practice for Devin CLI with professor-devin",
+        )
+
+    def test_plain_banner_fits_narrow_terminals(self):
+        for encoding in ("utf-8", "ascii"):
+            for width in (20, 30, 32, 46, 90):
+                with self.subTest(encoding=encoding, width=width):
+                    output = TerminalCapture(encoding=encoding)
+                    with patch.object(dojo, "terminal_width", return_value=width):
+                        with patch.object(dojo, "use_color", return_value=False), redirect_stdout(output):
+                            dojo.print_banner("First run")
+                    text = output.getvalue()
+                    text.encode(encoding)
+                    lines = text.splitlines()
+                    self.assertTrue(all(dojo.visible_length(line) <= width for line in lines))
+                    self.assertEqual(lines[0], "Professor Devin")
+
+    def test_launch_splash_falls_back_to_plain_title(self):
+        self.assertEqual(len(dojo.OTTER_LARGE_UNICODE), 22)
+        self.assertEqual(max(map(dojo.visible_length, dojo.OTTER_LARGE_UNICODE)), 49)
+        for size, encoding, tty, env_override, splash, alternate in (
+            ((80, 40), "utf-8", True, {}, True, True),
+            ((80, 24), "utf-8", True, {}, False, True),
+            ((48, 33), "utf-8", True, {}, False, True),
+            ((48, 60), "utf-8", True, {}, False, True),
+            ((80, 17), "utf-8", True, {}, False, True),
+            ((52, 38), "utf-8", True, {}, False, True),
+            ((51, 50), "utf-8", True, {}, True, True),
+            ((80, 40), "ascii", True, {}, False, True),
+            ((80, 40), "utf-8", False, {}, False, False),
+            ((80, 40), "utf-8", True, {"TERM": "dumb"}, False, False),
+            ((80, 40), "utf-8", True, {"NO_COLOR": ""}, False, False),
+        ):
+            with self.subTest(size=size, encoding=encoding, tty=tty, env=env_override):
+                output = TerminalCapture(encoding=encoding, tty=tty)
+                env = {"TERM": "xterm-256color", "WT_SESSION": "test", **env_override}
+                with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
+                    with patch.object(sys, "stdin", TerminalCapture(tty=True)), patch.object(
+                        dojo, "use_color", return_value=False
+                    ):
+                        with patch.object(dojo.shutil, "get_terminal_size", return_value=os.terminal_size(size)):
+                            with patch("builtins.input", side_effect=self.answer_with_prompt(iter(["q"]))):
+                                dojo.menu_lesson(None, dict(dojo.default_state(), profile="beginner"), splash=True)
+                enter, leave = "\x1b[?1049h\x1b[2J\x1b[H", "\x1b[?1049l"
+                text = output.getvalue()
+                text.encode(encoding)
+                title = "Professor Devin"
+                if splash:
+                    title = "\n".join(dojo.OTTER_LARGE_UNICODE) + "\n" + title
+                self.assertTrue(text.startswith((enter if alternate else "") + title), text)
+                self.assertEqual(text.count(enter), int(alternate))
+                self.assertEqual(text.count(leave), int(alternate))
+                if alternate:
+                    self.assertTrue(text.endswith(leave))
+                self.assertIn("lesson:", text)
+
+    def test_first_run_and_explicit_setup_show_splash_only_on_placement_screen(self):
+        for command, answers in (("menu", ["2", "q"]), ("setup", ["2"])):
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as directory:
+                output = TerminalCapture(tty=True)
+                env = {"TERM": "xterm", "WT_SESSION": "test", "PROFESSOR_HOME": directory}
+                with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
+                    with patch.object(sys, "stdin", TerminalCapture(tty=True)), patch.object(
+                        dojo.shutil, "get_terminal_size", return_value=os.terminal_size((80, 40))
+                    ):
+                        with patch("builtins.input", side_effect=self.answer_with_prompt(iter(answers))):
+                            self.assertEqual(dojo.main([command]), 0)
+                art = "\n".join(dojo.OTTER_LARGE_UNICODE)
+                text = output.getvalue()
+                self.assertEqual(text.count(art), 1)
+                self.assertLess(text.index(art), text.index("profile:"))
+                if command == "menu":
+                    self.assertIn("\x1b[?1049h\x1b[2J\x1b[H\x1b[1mProfessor Devin", text)
+
+    def test_menu_pages_restore_the_study_buffer_on_navigation_and_quit(self):
+        output = TerminalCapture(tty=True)
+        env = {"TERM": "xterm-256color", "WT_SESSION": "test"}
+        responses = iter(["2", "", "6", "", "7", "", "3", "", "q"])
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            dojo.save_state(home, dict(dojo.default_state(), profile="beginner"))
+            with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
+                with patch.object(sys, "stdin", TerminalCapture(tty=True)):
+                    with patch.object(dojo.shutil, "get_terminal_size", return_value=os.terminal_size((90, 55))):
+                        with patch("builtins.input", side_effect=self.answer_with_prompt(responses)):
+                            with patch.object(dojo.Dojo, "play", side_effect=lambda **_: print("study log")):
+                                dojo.home_menu(home, dojo.load_content(home))
+        enter, leave = "\x1b[?1049h\x1b[2J\x1b[H", "\x1b[?1049l"
+        text = output.getvalue()
+        self.assertEqual(text.count("\n".join(dojo.OTTER_LARGE_UNICODE)), 1)
+        for label in ("Which lesson shall we tackle?", "Which topic merits a closer look?", "stats", "how to play"):
+            self.assertTrue(any(label in page.split(leave)[0] for page in text.split(enter)[1:]), label)
+        self.assertEqual(text.count(enter), text.count(leave))
+        self.assertIn(leave + "study log", text)
+        self.assertIn("\x1b[1A\r\x1b[2K", text.split("study log", 1)[1].split(enter, 1)[0])
+
+    def test_screen_controls_are_optional_and_restore_the_terminal_on_interrupt(self):
+        for tty, env, size, effects in (
+            (True, {"TERM": "xterm", "WT_SESSION": "test"}, (90, 35), True),
+            (False, {"TERM": "xterm", "WT_SESSION": "test"}, (90, 35), False),
+            (True, {"TERM": "dumb", "WT_SESSION": "test"}, (90, 35), False),
+            (True, {"TERM": "xterm", "WT_SESSION": "test", "NO_COLOR": "1"}, (90, 35), False),
+            (True, {"TERM": "xterm", "WT_SESSION": "test"}, (40, 35), False),
+            (True, {"TERM": "xterm", "WT_SESSION": "test"}, (90, 2), False),
+        ):
+            with self.subTest(tty=tty, env=env, size=size):
+                output = TerminalCapture(tty=tty)
+                with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
+                    with patch.object(sys, "stdin", TerminalCapture(tty=True)):
+                        with patch.object(dojo.shutil, "get_terminal_size", return_value=os.terminal_size(size)):
+                            with self.assertRaises(KeyboardInterrupt):
+                                with dojo.menu_screen(print, "menu"):
+                                    raise KeyboardInterrupt
+                expected = "\x1b[?1049h\x1b[2J\x1b[Hmenu\n\x1b[?1049l" if effects else "menu\n"
+                self.assertEqual(output.getvalue(), expected)
+
+    def test_flash_keeps_questions_answers_and_feedback_but_erases_the_count_it_prompt(self):
+        item = {
+            "id": "path-card", "topic": "debug", "q": "Where is the PATH?",
+            "answers": ["the answer"], "keywords": ["answer"], "hint": "hint", "explain": "The explanation.",
+        }
+        output = TerminalCapture(tty=True)
+        responses = iter(["wrong input", "n", "the answer"])
+
+        def answer(prompt=""):
+            response = next(responses)
+            print(prompt + response)
+            return response
+
+        with tempfile.TemporaryDirectory() as directory:
+            game = self.make_game(directory, item)
+            env = {"TERM": "xterm-256color", "WT_SESSION": "test"}
+            with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
+                with patch.object(sys, "stdin", TerminalCapture(tty=True)), patch("builtins.input", side_effect=answer):
+                    game.play_flash(item)
+                    game.play_flash(item)
+        text = output.getvalue()
+        self.assertEqual(text.count("Where is the PATH?"), 2)
+        self.assertIn("wrong input\n", text)
+        self.assertIn("The explanation.", text)
+        self.assertIn("the answer\n", text)
+        self.assertNotIn("\x1b[2J", text)
+        self.assertEqual(text.count("\x1b[1A\r\x1b[2K"), 1)
 
     def test_say_wraps_to_width_with_hanging_indent(self):
         output = TerminalCapture()
@@ -763,7 +947,7 @@ class PresentationTests(unittest.TestCase):
                         game.coach_tip("flash")
         text = output.getvalue()
         text.encode("ascii")
-        self.assertIn("professor devin", text)
+        self.assertIn("Professor Devin", text)
         self.assertIn("enter continue", text)
 
     def test_configure_output_replaces_undecodable_characters(self):

@@ -58,7 +58,11 @@ class DevinCommandParserTests(unittest.TestCase):
         self.assertTrue(dojo.command_answer_matches("devin ls", list_card))
 
         mode_card = self.card("cmd-launch-permission-mode")
-        self.assertTrue(dojo.command_answer_matches("devin --permission-mode=auto", mode_card))
+        self.assertTrue(dojo.command_answer_matches("devin --permission-mode=normal", mode_card))
+        self.assertFalse(dojo.command_answer_matches("devin --permission-mode=auto", mode_card))
+
+        prompt_file_card = self.card("cmd-flag-root-prompt-file")
+        self.assertTrue(dojo.command_answer_matches("devin --prompt-file task.md", prompt_file_card))
 
         fix_card = self.card("fix-print-option-order")
         self.assertTrue(dojo.command_answer_matches(
@@ -196,7 +200,7 @@ class ProfessorContentTests(unittest.TestCase):
             "devin -c",
             "devin -r <session>",
             "devin --model opus",
-            "devin --permission-mode auto",
+            "devin --permission-mode normal",
             "devin --permission-mode dangerous -p <prompt>",
             "devin list",
             "devin auth status",
@@ -293,6 +297,7 @@ class ProfessorContentTests(unittest.TestCase):
             self.assertNotIn(task, card["answers"], card["id"])
             self.assertNotEqual(card["explain"], task, card["id"])
             self.assertNotIn(card["explain"], card["answers"], card["id"])
+            self.assertNotIn("…", card["hint"], card["id"])
             self.assertEqual(len(explanation_lines), 2, card["id"])
             self.assertIn(" ".join(explanation_lines[0].split()), source_lines, card["id"])
             self.assertTrue(explanation_lines[1].startswith("Use it when "), card["id"])
@@ -341,7 +346,7 @@ class ProfessorContentTests(unittest.TestCase):
         self.assertIn("session", cards_by_id["cmd-flag-list-format"]["task"].casefold())
         self.assertEqual(
             permission_mode_values,
-            {"auto", "accept-edits", "smart", "dangerous"},
+            {"normal", "accept-edits", "smart", "dangerous", "autonomous"},
         )
         mode_card = cards_by_id["sup-cmd-bypass-headless"]
         mode_values = [
@@ -1167,10 +1172,12 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("--rounds", result.stdout)
         self.assertIn("--mode", result.stdout)
+        self.assertIn("Only live drills run real commands on this machine.", result.stdout)
 
         result = self.run_cli(["help", "train"])
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("--rounds", result.stdout)
+        self.assertIn("simulated mystery ticket", result.stdout)
 
         for flag in ("-V", "--version"):
             result = self.run_cli([flag])

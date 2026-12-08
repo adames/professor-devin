@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 
 import argparse
+from contextlib import contextmanager, redirect_stdout
 import datetime as dt
 import difflib
-from functools import lru_cache
+from functools import lru_cache, partial
+import io
 import json
 import math
 import os
@@ -97,6 +99,62 @@ def interactive_terminal():
     return bool(stdin_tty() and stdout_tty())
 
 
+def screen_effects():
+    return (
+        interactive_terminal()
+        and os.environ.get("TERM", "").lower() not in ("", "dumb")
+        and "NO_COLOR" not in os.environ
+        and (os.name != "nt" or bool(os.environ.get("WT_SESSION")))
+        and terminal_width() >= 46
+    )
+
+
+class MenuPage(io.StringIO):
+    def __init__(self, stream):
+        super().__init__()
+        self.stream = stream
+
+    @property
+    def encoding(self):
+        return self.stream.encoding
+
+    def isatty(self):
+        return self.stream.isatty()
+
+
+@contextmanager
+def menu_screen(render, *args, variants=()):
+    if not screen_effects():
+        render(*args)
+        yield
+        return
+
+    def capture(draw):
+        with MenuPage(sys.stdout) as page, redirect_stdout(page):
+            draw(*args)
+            return page.getvalue()
+
+    columns, height = shutil.get_terminal_size((72, 24))
+
+    def fits(text):
+        rows = sum(max(1, (visible_length(line) + columns - 1) // columns) for line in text.splitlines())
+        return rows + 2 <= height
+
+    for draw in (*variants, render):
+        text = capture(draw)
+        if fits(text):
+            break
+    alternate = fits(text)
+    try:
+        if alternate:
+            print("\x1b[?1049h\x1b[2J\x1b[H", end="", flush=True)
+        print(text, end="", flush=True)
+        yield
+    finally:
+        if alternate:
+            print("\x1b[?1049l", end="", flush=True)
+
+
 def utf8_output():
     encoding = getattr(sys.stdout, "encoding", None)
     return isinstance(encoding, str) and encoding.lower().replace("-", "").replace("_", "") in (
@@ -119,8 +177,12 @@ def configure_output():
         sys.stdout.reconfigure(errors="replace")
 
 
+CHROME_NAMES = {"professor devin": "Professor Devin", "devin cli": "Devin CLI"}
+CHROME_NAME_RE = re.compile(r"\b(?:%s)\b" % "|".join(map(re.escape, CHROME_NAMES)))
+
+
 def chrome(text):
-    return str(text).lower()
+    return CHROME_NAME_RE.sub(lambda match: CHROME_NAMES[match[0]], str(text).lower())
 
 
 def _style(text, code):
@@ -316,8 +378,15 @@ def print_choices(choices):
         say("  %s %s" % (muted(str(index)), choice), hang=4)
 
 
-def read_answer(label=None):
-    return read_input(input_prompt(label))
+def read_answer(label=None, *, transient=False):
+    prompt = input_prompt(label)
+    answer = read_input(prompt)
+    if transient and screen_effects():
+        columns = shutil.get_terminal_size((72, 24)).columns
+        cells = visible_length(prompt) + visible_length(answer)
+        rows = (cells - 1) // columns + 1
+        print("\x1b[1A\r\x1b[2K" * rows, end="", flush=True)
+    return answer
 
 
 def read_round_answer(label):
@@ -438,6 +507,14 @@ def _validate_flash_item(item, ids, source_keys):
         or not isinstance(item["keywords"], list)
     ):
         raise ValueError("invalid flash answers or keywords: %s" % item["id"])
+    if "keyword_pattern" in item:
+        pattern = item["keyword_pattern"]
+        if not isinstance(pattern, str) or not pattern:
+            raise ValueError("invalid flash keyword pattern: %s" % item["id"])
+        try:
+            re.compile(pattern)
+        except re.error as error:
+            raise ValueError("invalid flash keyword pattern: %s" % item["id"]) from error
     if "choices" in item and (
         len(item["choices"]) != 4 or item["answers"][0] not in item["choices"]
     ):
@@ -1405,21 +1482,20 @@ def normalize_whitespace(value):
 
 
 def grade_answer(item, response, displayed_choices=None):
-    candidate = response
-    if displayed_choices and len(response.strip()) == 1:
-        letter = response.strip().lower()
-        if letter in "abcd":
-            index = ord(letter) - ord("a")
-            if index < len(displayed_choices):
-                candidate = displayed_choices[index]
-    candidate_normalized = normalize(candidate)
+    candidate_normalized = normalize(response)
     answers = [normalize(value) for value in item.get("answers", [])]
     if candidate_normalized in answers:
         return True
+    if displayed_choices:
+        index = parse_choice(response, displayed_choices, displayed_choices)
+        if index is not None:
+            candidate_normalized = normalize(displayed_choices[index])
+            if candidate_normalized in answers:
+                return True
     return all(
         normalize(keyword) in candidate_normalized
         for keyword in item.get("keywords", [])
-    )
+    ) and ("keyword_pattern" not in item or re.search(item["keyword_pattern"], candidate_normalized) is not None)
 
 
 def parse_choice(value, choices, displayed_choices=None):
@@ -1429,7 +1505,7 @@ def parse_choice(value, choices, displayed_choices=None):
         if displayed_choices is not None and index < len(displayed_choices):
             text = displayed_choices[index]
             return next((i for i, choice in enumerate(choices) if normalize(choice) == normalize(text)), None)
-    if candidate.isdigit():
+    if candidate.isdecimal():
         index = int(candidate) - 1
         if 0 <= index < len(choices):
             return index
@@ -1833,7 +1909,7 @@ class Dojo:
         "fill in": "The missing piece will do; the full command also earns credit",
         "recall": "Write it as you would at a terminal. A hint is one ? away",
         "fix": "Make the smallest change that addresses the error",
-        "flash": "A few key words will do. This is a quiz, not a dissertation",
+        "flash": "A few key words will do. Focus on the main idea",
         "flash-choice": "Choose the best answer and enter its number",
     }
 
@@ -1884,7 +1960,7 @@ class Dojo:
 
     def record_missed_command_card(self, card, form, response, hint_used):
         self.show_command_reveal(card, response, form)
-        count_it = read_answer("Count it as correct? y/n")
+        count_it = read_answer("Count it as correct? y/n", transient=True)
         correct = count_it.strip().lower() == "y"
         self.record_command_result(card, form, correct, hint_used, self_graded=correct)
         return correct
@@ -1963,12 +2039,12 @@ class Dojo:
             if card["category"] in categories and card["tier"] <= tier
         ]
         if not filtered:
-            raise ValueError("no command cards match the selected categories and tier")
+            raise ValueError("no command cards match those topics and tier; try a higher --tier or a different topic")
         self.begin_session(seed)
         self.category_totals.clear()
         self.last_new_category = None
         self.last_new_tier = None
-        self.print_session_header("Train %s %d command rounds %s 1 ticket boss" % (
+        self.print_session_header("Train %s %d command rounds %s 1 mystery ticket" % (
             glyph("separator"),
             rounds,
             glyph("separator"),
@@ -1977,7 +2053,7 @@ class Dojo:
             for round_number in range(rounds):
                 card = self.choose_command_item(filtered)
                 if card is None:
-                    print(muted(chrome("No command cards available for this lesson")))
+                    print(muted(chrome("No more command cards for now. Try another topic or come back for review.")))
                     break
                 form = self.command_form(card)
                 self.training_header(card, form, round_number + 1, rounds + 1)
@@ -2122,9 +2198,17 @@ class Dojo:
         if value.lower().startswith("!"):
             command = value[1:].strip()
             if command:
-                if interactive_terminal():
-                    print(chrome("Running in the drill arena..."), file=sys.stderr, flush=True)
-                print_process_output(run_shell(command, arena))
+                status = interactive_terminal()
+                transient = status and sys.stderr.isatty() and screen_effects()
+                if status:
+                    print(chrome("Running in the drill arena..."), end="" if transient else "\n",
+                          file=sys.stderr, flush=True)
+                try:
+                    result = run_shell(command, arena)
+                finally:
+                    if transient:
+                        print("\r\x1b[2K", end="", file=sys.stderr, flush=True)
+                print_process_output(result)
             return "continue", False
         if value.lower() == "quit":
             print_session_end()
@@ -2226,7 +2310,7 @@ class Dojo:
         if correct:
             return True, hint_used, False
         self.reveal_flash_answer(item)
-        count_it = read_answer("Count it as correct? y/n")
+        count_it = read_answer("Count it as correct? y/n", transient=True)
         self_graded = count_it.strip().lower() == "y"
         return self_graded, hint_used, self_graded
 
@@ -2329,13 +2413,13 @@ class Dojo:
         say(scenario["ticket"])
         print()
         say(muted(chrome(
-            "You have %d investigation turns. You can solve the ticket early." % scenario["turns"]
+            "You have %d investigation turns. Type solve when you're ready." % scenario["turns"]
         )))
         footer(
             "type a shell command",
-            "ticket rereads the report",
+            "ticket shows the report again",
             "hint (-10 xp)",
-            "solve gives your diagnosis",
+            "solve starts the diagnosis",
             "quit",
         )
 
@@ -2463,7 +2547,7 @@ class Dojo:
         if solved is None:
             return None
         if not solved:
-            print(danger(chrome("No turns left; present your diagnosis")))
+            print(danger(chrome("Out of turns. What do you think went wrong?")))
         root_correct, fix_correct = self.ask_combo_questions(scenario)
         self.show_combo_reveal(scenario, state)
         self.record_combo_result(scenario, state, root_correct, fix_correct)
@@ -2495,7 +2579,8 @@ class Dojo:
         items = available if available else options["flash"]
         item = self.choose_item(category, items)
         if item is None:
-            say(muted(chrome("No more %s items available. Try a different topic or mode." % category)))
+            item_name = {"flash": "flashcards", "drill": "live drills", "combo": "mystery tickets"}[category]
+            say(muted(chrome("No %s available right now. Try a different topic or mode." % item_name)))
             return False
         self.new_seen.add(item["id"])
         self.header(item, category, round_number, total)
@@ -2826,7 +2911,7 @@ def list_items(content, state, item_type=None):
 
 def ask_reset():
     try:
-        return read_answer("Reset all dojo progress? y/N").strip().lower() == "y"
+        return read_answer("Reset all dojo progress? y/N", transient=True).strip().lower() == "y"
     except EOFError:
         return False
 
@@ -2862,21 +2947,39 @@ def version_string():
     )
 
 
-MENU_LOGO = (
-    "⠀⣴⣾⣶⡄⠀⠀⠀⠀",
-    "⠀⠛⠿⠟⠻⣶⣾⣶⡄",
-    "⠀⣤⣶⣦⣴⠿⢿⠿⠃",
-    "⠀⠻⢿⠿⠃⠀⠀⠀⠀",
+OTTER_LARGE_UNICODE = (
+    "                        ▄▄▄▄███▄▄▄▄▄",
+    "                     ▄█▀▀▀        ▀▀▀█▄",
+    "                  ▄▄█▀                ▀█▄",
+    "             ▄██▀▀                     ▀█▄",
+    "             █▀                         ██",
+    "             ▀█       ▄███▄        ▄███▄ █▄",
+    "              ██      ▀███▀        ▀███▀ ██",
+    "             ▄█               ▄██▄       ██",
+    "             █▀      █       ▀████▀      █▀",
+    "            ██       ▀█▄      ▄▄▄▄▄▄▄▄▄▄█▀",
+    "           ▄█          ▀▀█████▀▀▀▀▀▀▀▀▀▀",
+    "           █▀   █▄           ▄██████████████████▀",
+    "          ▄█     ▀▀▀▀▀▀██▄   █▀               ██",
+    "          █▀             ▀█▄▄█               ▄█",
+    "          █                ██                █▀",
+    "         ██         ▄▄▄▄▄▄▄█▀               ▄█",
+    "         ██         █▄▄▄▄▄▄▄▄▄▄▄████▄▄▄▄▄▄██▀█▄",
+    "       ▄▄██         ▀▀▀▀▀▀▀▀▀▀▀   ███▀▀▀▀▀    █▀",
+    "    ▄█▀▀ ▀█                      ▄██▀        ▄█",
+    "  ▄█▀     ▀█                     ███         █▀",
+    " ▄█        ▀█▄▄                 ███         ██",
+    "▀██████████████████████████████████████████▀▀",
 )
 
 MENU_OPTIONS = (
     ("Quick start", "10 command rounds, then a mystery ticket"),
-    ("Pick a topic", "practice commands in one cli category"),
+    ("Pick a topic", "focus your command practice on one topic"),
     ("Flashcards", "short questions, no commands run"),
-    ("Mystery ticket", "follow the evidence, one shell command at a time"),
-    ("Live drills", "take the lab to your terminal; these commands are real"),
+    ("Mystery ticket", "solve a simulated problem, one shell command at a time"),
+    ("Live drills", "practice with real devin commands on this machine"),
     ("Progress", "your level, xp, topic scores, and cards due"),
-    ("How to play", "the syllabus, mercifully brief"),
+    ("How to play", "the quick syllabus: rounds, hints, and progress"),
 )
 
 HOW_TO_PLAY = (
@@ -2964,13 +3067,11 @@ def print_menu_options(options):
         ), hang=4 + title_width + 2)
 
 
-def print_home_menu(state):
-    print_banner(None)
+def print_home_menu(state, *, splash=False, caption=None):
+    print_banner(None, splash=splash, caption=caption)
     print()
     say(muted(chrome(menu_progress_line(state))))
-    print()
     question("Which lesson shall we tackle?")
-    print()
     print_menu_options(MENU_OPTIONS)
     print()
     footer("1-7 to choose", "%s quick start" % glyph("enter"), "q quit")
@@ -2989,7 +3090,7 @@ def category_mastered_counts(content, state):
     return counts
 
 
-def choose_topic_menu(content, state):
+def print_topic_menu(content, state):
     print()
     question("Which topic merits a closer look?")
     counts = category_mastered_counts(content, state)
@@ -3005,21 +3106,25 @@ def choose_topic_menu(content, state):
         "number or topic name to choose",
         "%s back" % glyph("enter"),
     )
+
+
+def choose_topic_menu(content, state):
     numbered = {str(index): category for index, category in enumerate(CATEGORIES, 1)}
-    while True:
-        response = read_answer("Topic:").strip().lower()
-        if not response:
-            return None
-        if response.lstrip("0") in numbered:
-            return numbered[response.lstrip("0")]
-        if response in CATEGORIES:
-            return response
-        suggestion = _suggestion(response, CATEGORIES, cutoff=0.7)
-        if not suggestion:
-            suggestion = "enter a number from 1 to %d or a topic name" % len(CATEGORIES)
-        else:
-            suggestion = "did you mean %s? type it to select that topic" % suggestion
-        say(muted(chrome(suggestion)))
+    with menu_screen(print_topic_menu, content, state):
+        while True:
+            response = read_answer("Topic:", transient=True).strip().lower()
+            if not response:
+                return None
+            if response.lstrip("0") in numbered:
+                return numbered[response.lstrip("0")]
+            if response in CATEGORIES:
+                return response
+            suggestion = _suggestion(response, CATEGORIES, cutoff=0.7)
+            if not suggestion:
+                suggestion = "enter a number from 1 to %d or a topic name" % len(CATEGORIES)
+            else:
+                suggestion = "did you mean %s? type it to select that topic" % suggestion
+            say(muted(chrome(suggestion)))
 
 
 SETUP_OPTIONS = (
@@ -3038,36 +3143,39 @@ HOW_IT_WORKS = (
 )
 
 
-def print_banner(lead):
+def banner_menu(render, lead, *args, splash=False):
+    render = partial(render, caption=banner_caption(lead))
+    variants = ()
+    if splash and utf8_output() and terminal_width() >= max(map(visible_length, OTTER_LARGE_UNICODE)):
+        variants = (partial(render, splash=True),)
+    return menu_screen(render, *args, variants=variants)
+
+
+def banner_caption(lead):
     installed = installed_cli_version()
     version_note = (
-        "you have %s" % installed if installed else "devin not installed"
+        "installed %s" % installed if installed else "installed cli version unavailable"
     )
-    lead_line = "%s %s " % (lead, glyph("separator")) if lead else ""
-    lines = (
+    separator = " %s " % glyph("separator")
+    lead_line = lead + separator if lead else ""
+    version_prefix = "%spractice for Devin CLI %s" % (lead_line, content_cli_version())
+    version_line = version_prefix + separator + version_note
+    return (
         strong(chrome("Professor Devin")),
         muted(chrome("Devin CLI office hours %s shell we begin?" % glyph("separator"))),
-        muted(chrome(
-            "%scards written for Devin CLI %s %s %s" % (
-                lead_line,
-                content_cli_version(),
-                glyph("separator"),
-                version_note,
-            )
-        )),
+        muted(chrome(version_line)),
     )
-    if utf8_output():
-        hang = len(MENU_LOGO[0]) + 2
-        print(MENU_LOGO[0])
-        for logo, text in zip(MENU_LOGO[1:], lines):
-            say("%s  %s" % (logo, text), hang=hang)
-    else:
-        for text in lines:
-            say(text)
 
 
-def setup_wizard(home, state, first_run):
-    print_banner("First run" if first_run else "Setup")
+def print_banner(lead, *, splash=False, caption=None):
+    if splash:
+        print("\n".join(OTTER_LARGE_UNICODE))
+    for text in (caption if caption is not None else banner_caption(lead)):
+        say(text)
+
+
+def print_profile_picker(*, splash=False, caption):
+    print_banner(None, splash=splash, caption=caption)
     print()
     question("A placement question: how well do you know the Devin CLI?")
     print()
@@ -3078,20 +3186,39 @@ def setup_wizard(home, state, first_run):
         "%s new to it" % glyph("enter"),
         "q cancel",
     )
-    while True:
-        try:
-            choice = read_answer("Profile:").strip().lower()
-        except EOFError:
-            print()
-            return
-        if choice in ("q", "quit"):
-            return
-        if choice in ("", "1", "2"):
-            break
-        print(muted(chrome("For placement, enter 1 or 2")))
-    if choice == "2":
-        state["profile"] = "veteran"
-        save_state(home, state)
+
+
+def choose_profile(first_run):
+    try:
+        with banner_menu(print_profile_picker, "First run" if first_run else "Setup", splash=True):
+            while True:
+                choice = read_answer("Profile:", transient=True).strip().lower()
+                if choice in ("q", "quit"):
+                    return
+                if choice in ("", "1", "2"):
+                    return "veteran" if choice == "2" else "beginner"
+                print(muted(chrome("Choose 1 for guided practice or 2 for full commands")))
+    except EOFError:
+        print()
+
+
+def menu_return(allow_quit=False):
+    hints = ["%s menu" % glyph("enter")]
+    if allow_quit:
+        hints.append("q quit")
+    if not screen_effects():
+        footer(*hints)
+        return read_answer().strip().lower()
+    return read_answer((" %s " % glyph("separator")).join(hints), transient=True).strip().lower()
+
+
+def setup_wizard(home, state, first_run):
+    profile = choose_profile(first_run)
+    if profile is None:
+        return
+    state["profile"] = profile
+    save_state(home, state)
+    if profile == "veteran":
         print("%s %s" % (
             strong("%s %s" % (glyph("found"), chrome("Veteran profile saved"))),
             muted(chrome("full commands from the start; no tips")),
@@ -3099,65 +3226,79 @@ def setup_wizard(home, state, first_run):
         if not first_run:
             say(muted(chrome("Start a lesson with professor-devin train.")))
         return
-    state["profile"] = "beginner"
-    save_state(home, state)
-    print()
-    print(strong(chrome("A brief orientation")))
-    print(rule(is_strong=True))
-    say_help(HOW_IT_WORKS)
-    print()
+
+    def show_orientation():
+        print()
+        print(strong(chrome("A brief orientation")))
+        print(rule(is_strong=True))
+        say_help(HOW_IT_WORKS)
+        print()
+        if first_run:
+            say(muted(chrome("Pick 1 in the menu for a quick start. No otter prerequisites.")))
+            say(muted(chrome("Change your profile with professor-devin setup.")))
+
     if first_run:
-        say(muted(chrome("Pick 1 in the menu for a quick start. No otter prerequisites.")))
-        say(muted(chrome("Change your profile with professor-devin setup.")))
-        footer("%s menu" % glyph("enter"))
-        try:
-            read_answer()
-        except EOFError:
-            print()
+        with menu_screen(show_orientation):
+            try:
+                menu_return()
+            except EOFError:
+                print()
     else:
+        show_orientation()
         say(muted(chrome("Start a lesson with professor-devin train.")))
 
 
-def home_menu(home, content):
+def menu_lesson(content, state, *, splash=False):
     lesson_numbers = {str(index) for index in range(1, len(MENU_OPTIONS) + 1)}
-    state = load_state(home)
-    if state.get("profile") is None:
-        setup_wizard(home, state, first_run=True)
-        print()
-    while True:
-        state = load_state(home)
-        print_home_menu(state)
+    with banner_menu(print_home_menu, None, state, splash=splash):
         while True:
-            choice = read_answer("Lesson:").strip().lower() or "1"
+            choice = read_answer("Lesson:", transient=True).strip().lower() or "1"
             if choice in lesson_numbers or choice in ("q", "quit"):
                 break
             say(muted(chrome("Choose a lesson from 1 to 7, or press q to leave")))
+    if choice == "2":
+        category = choose_topic_menu(content, state)
+        return (choice, [category]) if category else (None, [])
+    if choice in ("6", "7"):
+        with menu_screen(print_menu_reference, choice, content, state):
+            choice = menu_return(allow_quit=True)
+        return (choice if choice in ("q", "quit") else None), []
+    return choice, []
+
+
+def print_menu_reference(choice, content, state):
+    if choice == "6":
+        show_stats(state)
+        show_categories(content, state)
+    else:
+        print_how_to_play()
+    print()
+
+
+def home_menu(home, content):
+    state = load_state(home)
+    splash = state.get("profile") is not None
+    if not splash:
+        setup_wizard(home, state, first_run=True)
+        print()
+    while True:
+        choice, categories = menu_lesson(content, load_state(home), splash=splash)
+        splash = False
+        if choice is None:
+            continue
         if choice in ("q", "quit"):
             return
         if choice in ("1", "2"):
-            categories = []
-            if choice == "2":
-                category = choose_topic_menu(content, state)
-                if category is None:
-                    print()
-                    continue
-                categories.append(category)
             game = Dojo(home, content)
             game.session_hint = " ".join(["professor-devin train"] + categories)
             game.train(categories, 10, 3, None)
-        elif choice in ("3", "4", "5"):
+        else:
             mode = {"3": "flash", "4": "combo", "5": "drill"}[choice]
             game = Dojo(home, content)
             game.session_hint = "professor-devin play --mode %s" % mode
             game.play(mode=mode)
-        elif choice == "6":
-            show_stats(state)
-            show_categories(content, state)
-        else:
-            print_how_to_play()
         print()
-        footer("%s menu" % glyph("enter"), "q quit")
-        again = read_answer().strip().lower()
+        again = menu_return(allow_quit=True)
         if again in ("q", "quit"):
             return
         print()
@@ -3169,13 +3310,13 @@ Usage: professor-devin [COMMAND] [OPTIONS]
 
 Commands:
   menu        Open the home menu (default in a terminal)
-  train       Command rounds: write real devin commands, then a mystery-ticket boss [default when piped]
-  play        Mixed session: flashcards, live drills, and a mystery ticket
+  train       Practice writing devin commands, then solve a mystery ticket (default when piped)
+  play        Try flashcards, live drills, or mystery tickets
   stats       Show your level, XP, accuracy, and cards due
   categories  Show every category with cards seen, mastered, and due
   list        List every card and its review box
-  reset       Erase saved progress
-  setup       Choose beginner or veteran profile (first-run wizard)
+  reset       Clear your saved progress and profile
+  setup       Choose guided practice or full commands from the start
   help        Print this message or the help of the given subcommand(s)
 
 Options:
@@ -3187,16 +3328,16 @@ Examples:
   professor-devin play --mode flash
   professor-devin help play"""
 
-TRAIN_HELP = """Command rounds: write real devin commands, then a mystery-ticket boss
+TRAIN_HELP = """Practice writing devin commands, then solve a simulated mystery ticket.
 
 Usage: professor-devin train [CATEGORY]... [OPTIONS]
 
 Arguments:
-  [CATEGORY]...   Limit rounds to these categories
+  [CATEGORY]...   Practice these topics (see professor-devin categories)
 
 Options:
       --rounds <N>     Number of command rounds [default: 10]
-      --tier <1|2|3>   Highest card tier [default: 3]
+      --tier <1|2|3>   Highest card difficulty to include [default: 3]
       --seed <N>       Shuffle seed for a repeatable session
   -h, --help           Print help
 
@@ -3204,14 +3345,16 @@ Examples:
   professor-devin train auth --rounds 3
   professor-devin train mcp --tier 1"""
 
-PLAY_HELP = """Mixed session: flashcards, live drills, and a mystery ticket
+PLAY_HELP = """Practice with flashcards, live drills, and mystery tickets.
+
+Only live drills run real commands on this machine.
 
 Usage: professor-devin play [OPTIONS]
 
 Options:
-      --mode <flash|drill|combo>   Session mode
+      --mode <flash|drill|combo>   Choose flashcards, live drills, or a mystery ticket [default: mixed]
       --topic <REGEX>              Limit items by topic
-      --rounds <N>                 Cap the session plan
+      --rounds <N>                 Stop after at most N rounds
       --seed <N>                   Shuffle seed for a repeatable session
       --no-live                    Skip live drills
       --allow-credits              Allow drills that may use credits
@@ -3251,7 +3394,7 @@ Options:
       --type <flash|drill|combo|command>   Only list one item type
   -h, --help                               Print help"""
 
-RESET_HELP = """Erase saved progress
+RESET_HELP = """Clear your saved progress and profile.
 
 Usage: professor-devin reset [OPTIONS]
 
@@ -3259,7 +3402,7 @@ Options:
       --yes     Do not ask for confirmation
   -h, --help    Print help"""
 
-SETUP_HELP = """Choose beginner or veteran profile (first-run wizard)
+SETUP_HELP = """Choose guided practice or full commands from the start.
 
 Usage: professor-devin setup [OPTIONS]
 
