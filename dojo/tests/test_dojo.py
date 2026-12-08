@@ -398,7 +398,7 @@ class ScenarioTests(unittest.TestCase):
         self.assertIn("problem shows the brief again", output.getvalue())
         self.assertIn("type problem, hint, solve, or quit", output.getvalue())
         self.assertNotIn("ticket", output.getvalue())
-        self.assertEqual(output.getvalue().count("You’re back in the capstone repo."), 3)
+        self.assertEqual(output.getvalue().count("You're back in the capstone project folder."), 3)
         self.assertEqual(engine["turns_used"], 0)
 
     def test_matching_unknown_turn_cost_and_repeat_evidence(self):

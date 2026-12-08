@@ -4,11 +4,11 @@ Professor Devin · play · 1 exam
 
 round 1/1 · exam · sessions                                 pebble pup · 0% · 0 xp · x1.00
 
-✱ exam · Pick up yesterday’s review
+✱ exam · Reopen yesterday's review
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-You’re back in the capstone repo. Yesterday Devin reviewed your checkout changes, but you
-ran a newer session about release notes this morning. Find the review conversation and
-reopen it without starting over.
+You're back in the capstone project folder. Yesterday Devin reviewed your checkout
+changes. Today you started a session about release notes. Find and reopen yesterday's
+session.
 
 you have 6 investigation turns. type solve when you're ready.
 
@@ -28,12 +28,12 @@ evidence ●● · combo x2 · turns 2/6
 ──────────────────────────────────────────────────────────────────────────────────────────
 
 ✱ What does the evidence tell you?
-Which conversation should you target?
+Which session should you reopen?
 
-  1 The newer release-notes session, because -c always picks yesterday’s work.
-  2 The checkout-review session, identified by its ID rather than recency.
-  3 A new conversation, because saved conversations cannot be reopened.
-  4 Either session; Devin merges conversations in the same repo.
+  1 The release notes session, because it's the newest.
+  2 The checkout review session. Use its ID to pick it.
+  3 A new session, because you can't reopen saved sessions.
+  4 Either session, because Devin joins sessions in the same folder.
 
 1-4 to choose or type the answer
 ──────────────────────────────────────────────────────────────────────────────────────────
@@ -41,7 +41,7 @@ Which conversation should you target?
 ──────────────────────────────────────────────────────────────────────────────────────────
 
 ✱ What would you do next?
-Reopen that exact conversation without a picker. What do you run?
+What command reopens that session by ID?
 
 type the command
 ──────────────────────────────────────────────────────────────────────────────────────────
@@ -51,13 +51,12 @@ type the command
 ● evidence understood
 ● next step accepted +25 xp
 
-what the evidence shows  The checkout-review session, identified by its ID rather than
-                         recency.
+what the evidence shows  The checkout review session. Use its ID to pick it.
 recommended next step    devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1
 optimal chain            devin list --format csv -> devin --help
 
-Continue picks the most recent conversation; resume with a specific ID lets you pick up
-older work.
+Use devin -c to reopen the last session. Use devin -r with a session ID to reopen a
+specific session.
 
 evidence ●●
 ● new best 230

@@ -2,7 +2,7 @@
   {
     "id": "d-version",
     "topic": "account",
-    "prompt": "Installed Devin CLI version number?",
+    "prompt": "What is your Devin CLI version number?",
     "platforms": [
       "linux",
       "darwin"
@@ -16,12 +16,12 @@
     "kind": "answer",
     "truth": "devin --version | awk '{print $2}'",
     "cleanup": [],
-    "explain": "Check the installed version with devin --version."
+    "explain": "Run devin --version to see the version number."
   },
   {
     "id": "d-auth",
     "topic": "account",
-    "prompt": "Is the CLI logged in? yes/no",
+    "prompt": "Are you signed in to Devin in this terminal? Answer yes or no.",
     "platforms": [
       "linux",
       "darwin"
@@ -35,12 +35,12 @@
     "kind": "answer",
     "truth": "if devin auth status 2>&1 | grep -q 'Not logged in'; then echo no; else echo yes; fi",
     "cleanup": [],
-    "explain": "devin auth status reports whether this CLI has credentials."
+    "explain": "Run devin auth status to check whether you're signed in."
   },
   {
     "id": "d-skill",
     "topic": "account",
-    "prompt": "Create a PROJECT skill named `log-triage` in this arena so `devin skills list` shows it.",
+    "prompt": "Add a project skill named `log-triage` in this folder. Check that `devin skills list` shows it.",
     "platforms": [
       "linux",
       "darwin"
@@ -55,12 +55,12 @@
     "kind": "check",
     "check": "devin skills list | grep -q log-triage",
     "cleanup": [],
-    "explain": "Project skills live in .devin/skills/<name>/SKILL.md."
+    "explain": "Put SKILL.md in a folder with the skill's name under .devin/skills."
   },
   {
     "id": "d-agents-rule",
     "topic": "account",
-    "prompt": "Add an always-on project rule via the file the docs recommend.",
+    "prompt": "Add a rule that Devin should always follow in this project. Use the file Devin checks for project rules.",
     "platforms": [
       "linux",
       "darwin"
@@ -75,6 +75,6 @@
     "kind": "check",
     "check": "devin rules list | grep -qi AGENTS",
     "cleanup": [],
-    "explain": "The docs recommend AGENTS.md at the project root for an always-on project rule."
+    "explain": "Put rules Devin should always follow in AGENTS.md in the project's main folder."
   }
 ]
