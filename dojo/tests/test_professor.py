@@ -663,18 +663,17 @@ class ProfessorEngineTests(unittest.TestCase):
         output = io.StringIO()
         with patch("dojo.shutil.get_terminal_size", return_value=os.terminal_size((60, 24))):
             with redirect_stdout(output):
-                dojo.print_orientation(dict(dojo.default_state(), profile="veteran"), books=True)
+                dojo.print_orientation(dict(dojo.default_state(), profile="no tips"), books=True)
         lines = output.getvalue().splitlines()
-        self.assertEqual(lines[0], dojo.BOOKS_UNICODE[0])
-        self.assertTrue(lines[1].startswith(dojo.BOOKS_UNICODE[1]))
-        heading = dojo.SGR_PATTERN.sub("", lines[1])
+        self.assertEqual(lines[:len(dojo.BOOKS_UNICODE)], list(dojo.BOOKS_UNICODE))
+        self.assertEqual(lines[len(dojo.BOOKS_UNICODE)], "")
+        heading = dojo.SGR_PATTERN.sub("", lines[len(dojo.BOOKS_UNICODE) + 1])
         self.assertIn("orientation", heading)
         self.assertTrue(heading.endswith("Professor Devin"))
-        self.assertEqual(lines[2], dojo.BOOKS_UNICODE[2])
         self.assertLessEqual(max(map(len, dojo.ORIENTATION)), 32)
-        familiar = "Professor Devin: How familiar are you with the Devin CLI?"
-        self.assertTrue(any(line.endswith(familiar) for line in lines))
-        self.assertTrue(any(line[:1] in "❭>" and line.endswith(" 2 already using it  full commands, no tips")
+        prompt = "Professor Devin: Want tips toggled on?"
+        self.assertTrue(any(line.endswith(prompt) for line in lines))
+        self.assertTrue(any(line[:1] in "❭>" and line.endswith(" 2 no tips    type full commands, no tips")
                             for line in lines))
 
     def test_recognize_choices_wrap_inside_rules(self):
@@ -1167,7 +1166,8 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(dojo.title_for_progress(dojo.curriculum_progress(state, self.content)), "Pebble pup")
         self.assertIsNone(dojo.overall_grade(self.content, state))
         line = dojo.menu_progress_line(state, self.content)
-        self.assertIn("pebble pup", line)
+        self.assertTrue(line.endswith("  0%"))
+        self.assertNotIn("pebble pup", line)
         self.assertNotIn("5000", line)
         self.assertNotIn("B+", line)
 
@@ -1188,7 +1188,7 @@ class ProfessorEngineTests(unittest.TestCase):
                     "id": "flash-%s-%d" % (topic, index),
                     "topic": topic,
                 })
-        state = {"xp": 420, "items": items}
+        state = {"xp": 420, "items": items, "profile": "no tips"}
         output = io.StringIO()
         with redirect_stdout(output):
             separator = dojo.glyph("separator")
@@ -1200,29 +1200,20 @@ class ProfessorEngineTests(unittest.TestCase):
             )
             dojo.show_stats(state, content)
             dojo.print_report_card(content, state)
-            profile_line = dojo.menu_progress_line(
-                dict(state, profile="veteran"),
-                content,
-            )
-        self.assertEqual(
-            line,
-            "pebble pup %s 12%% %s B+ %s 21 new" % (
-                separator,
-                separator,
-                separator,
-            ),
-        )
-        self.assertTrue(profile_line.endswith("%s veteran" % separator))
+        self.assertTrue(line.endswith("  12%"))
+        self.assertNotIn("pebble pup", line)
+        self.assertNotIn("no tips", line)
+        self.assertNotIn("B+", line)
+        self.assertNotIn("21 new", line)
         text = output.getvalue()
         self.assertIn(line, text)
         self.assertRegex(text, r"overall grade\s+B\+")
+        self.assertIn("pebble pup", text)
         self.assertIn("12%% %s next: shallows intern at 20%%" % separator, text)
-        self.assertIn(
-            "overall B+ %s average of 3 started courses" % separator,
-            text,
-        )
-        self.assertRegex(text, r"start\s+B\+\s+7/8 correct")
-        self.assertRegex(text, r"sessions\s+B\+\s+7/8 correct")
+        self.assertIn("no tips %s 21 new" % separator, text)
+        self.assertRegex(text, r"overall\s+B\+\s+.*87%.*3 started courses")
+        self.assertRegex(text, r"start\s+B\+\s+.*7/8 correct")
+        self.assertRegex(text, r"sessions\s+B\+\s+.*7/8 correct")
 
     def test_level_up_prints_only_when_a_round_crosses_a_band(self):
         target = next(item for item in self.content["flash"] if item["id"] == "card-01")
@@ -1379,7 +1370,7 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertIn("open Devin, ask once, find help", text)
         self.assertIn("done", text)
         self.assertIn("in progress", text)
-        self.assertIn("F  1/2 correct", text)
+        self.assertRegex(text, r"repo & account\s+F\s+.*1/2 correct")
         self.assertIn("sessions", text)
         self.assertIn("Next to study: sessions", text)
 
@@ -1495,21 +1486,22 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertIn("no rounds graded this lesson", result.stdout)
         self.assertNotIn("0/0", result.stdout)
 
-    def test_first_run_opens_home_menu_as_beginner(self):
+    def test_first_run_opens_home_menu_with_tips(self):
         result, text = self.run_main(["q"], profile=None)
         self.assertEqual(result, 0)
-        self.assertNotIn("How familiar are you with the Devin CLI?", text)
+        self.assertNotIn("Want tips toggled on?", text)
         self.assertIn("What shall we practice today?", text)
         state = json.loads((self.home / "state.json").read_text())
-        self.assertEqual(state["profile"], "beginner")
+        self.assertEqual(state["profile"], "with tips")
 
     def test_second_run_with_profile_skips_wizard(self):
         (self.home).mkdir(parents=True, exist_ok=True)
         dojo.save_state(self.home, dict(dojo.default_state(), profile="veteran"))
         result, text = self.run_main(["q"])
         self.assertEqual(result, 0)
-        self.assertNotIn("How familiar are you with the Devin CLI?", text)
+        self.assertNotIn("Want tips toggled on?", text)
         self.assertIn("What shall we practice today?", text)
+        self.assertEqual(dojo.load_state(self.home)["profile"], "no tips")
 
     def test_train_subcommand_never_shows_wizard(self):
         output = io.StringIO()
@@ -1518,7 +1510,7 @@ class MenuAndCliTests(unittest.TestCase):
                 with patch.object(dojo.Dojo, "train"):
                     with redirect_stdout(output):
                         self.assertEqual(dojo.main(["train", "--rounds", "2"]), 0)
-        self.assertNotIn("How familiar are you with the Devin CLI?", output.getvalue())
+        self.assertNotIn("Want tips toggled on?", output.getvalue())
 
     def test_setup_subcommand_and_help(self):
         output = io.StringIO()
@@ -1529,7 +1521,7 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertEqual(read.call_count, 1)
         self.assertIn("start a lesson with professor-devin train", output.getvalue())
         state = json.loads((self.home / "state.json").read_text())
-        self.assertEqual(state["profile"], "beginner")
+        self.assertEqual(state["profile"], "with tips")
 
         result = self.run_cli(["--help"])
         self.assertIn("setup", result.stdout)

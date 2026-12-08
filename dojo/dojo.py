@@ -778,6 +778,28 @@ def combo_score(evidence_found, unused_turns, best_combo, root_correct, fix_corr
     return base * max(1, best_combo)
 
 
+PROFILE_ALIASES = {
+    "beginner": "with tips",
+    "veteran": "no tips",
+    "open-book": "with tips",
+    "closed-book": "no tips",
+    "with tips": "with tips",
+    "no tips": "no tips",
+}
+
+
+def normalize_profile(profile):
+    return PROFILE_ALIASES.get(profile)
+
+
+def tips_disabled(state):
+    return normalize_profile(state.get("profile")) == "no tips"
+
+
+def tips_enabled(state):
+    return normalize_profile(state.get("profile")) == "with tips"
+
+
 def default_state():
     return {
         "profile": None,
@@ -803,6 +825,8 @@ def load_state(home):
         state = json.load(stream)
     base = default_state()
     base.update(state)
+    if base.get("profile") in PROFILE_ALIASES:
+        base["profile"] = PROFILE_ALIASES[base["profile"]]
     if not isinstance(base.get("items"), dict):
         raise ValueError("state.json items must be an object")
     return base
@@ -1836,7 +1860,7 @@ class Dojo:
     def command_form(self, card):
         if card["kind"] == "fix":
             return "fix"
-        if self.state.get("profile") == "veteran":
+        if tips_disabled(self.state):
             return "recall"
         correct = self.state.get("items", {}).get(card["id"], {}).get("correct", 0)
         return "recognize" if correct == 0 else "fill in" if correct == 1 else "recall"
@@ -1964,7 +1988,7 @@ class Dojo:
     }
 
     def coach_tip(self, key):
-        if self.state.get("profile") != "beginner":
+        if not tips_enabled(self.state):
             return
         tips = self.state.setdefault("tips_seen", {})
         if tips.get(key, 0) >= 2:
@@ -2955,8 +2979,7 @@ def stats_topic_totals(items, content=None):
     return topics
 
 
-def show_stats(state, content=None):
-    xp = state.get("xp", 0)
+def print_level_line(state, content=None):
     progress = curriculum_progress(state, content)
     band = level_band_index(progress)
     title = title_for_progress(progress)
@@ -2972,12 +2995,17 @@ def show_stats(state, content=None):
     bar = score_bar(progress_within_level(progress))
     detail = muted(chrome(progress_label))
     layout_hang = visible_length(title_label) + 2 + visible_length(bar) + 2
+    say("%s  %s  %s" % (title_label, bar, detail), hang=layout_hang)
+
+
+def show_stats(state, content=None):
+    xp = state.get("xp", 0)
     print_screen_heading("Stats")
     print(rule(is_strong=True))
-    say("%s  %s  %s" % (title_label, bar, detail), hang=layout_hang)
+    print_level_line(state, content)
     print(kv("XP", xp))
     print(kv("Streak", state.get("streak", 0)))
-    print(kv("Profile", state.get("profile") or "not set"))
+    print(kv("Mode", normalize_profile(state.get("profile")) or "not set"))
     grade = overall_grade(content, state)
     print(kv("Overall grade", grade or "not graded"))
     items = state.get("items", {})
@@ -3129,11 +3157,11 @@ OTTER_LARGE_UNICODE = (
 )
 
 MENU_OPTIONS = (
-    ("Orientation", "how it works; pick your level"),
+    ("Orientation", "how it works; toggle tips on or off"),
     ("Today's class", "4 commands across courses"),
     ("Courses", "3 commands and a quiz, one course at a time"),
     ("Study hall", "pop quiz (3), exam (1), or lab (1)"),
-    ("Report card", "see course grades, missed cards, and what's next"),
+    ("Report card", "level, course grades, missed cards, and what's next"),
 )
 STUDY_HALL_OPTIONS = (
     ("flash", "3 quick flashcard questions"),
@@ -3147,7 +3175,17 @@ ORIENTATION = (
     "Nothing runs, except in labs.",
     "Missed cards come back first.",
 )
-BOOKS_UNICODE = ("▄▀▀▄ ▄▄▄▄▄▄", "█▀▀█ █▄▄▄▄█", "▀▄▄▀ █▄▄▄▄█")
+BOOKS_UNICODE = (
+    "▄█▀▀▀▀▄",
+    "██▄▄▄▄█",
+    "██    █  ▄█▀▀▀▀▀▀▀▀█▀",
+    "██    █  ██  ▄▄▄▄▄ █",
+    "██▄▄▄ █  ██        █",
+    "██    █  ████████████▄",
+    "██    █ ██          █",
+    "██▀▀▀▀█ ██  ▀▀▀▀▀▀▀ █",
+    "▀█▄▄▄▄▀ ██▄▄▄▄▄▄▄▄▄▄█▄",
+)
 
 
 def say_help(lines):
@@ -3160,37 +3198,25 @@ def say_help(lines):
 
 def print_orientation(state, *, books=False):
     if books:
-        top, middle, bottom = BOOKS_UNICODE
-        print(top)
-        print_screen_heading("Orientation", prefix=middle + "  ")
-        print(bottom)
-    else:
-        print_screen_heading("Orientation")
+        print("\n".join(BOOKS_UNICODE))
+        print()
+    print_screen_heading("Orientation")
     print(rule(is_strong=True))
     say_help(ORIENTATION)
     print()
-    question("How familiar are you with the Devin CLI?", spoken=True)
-    print_menu_options(SETUP_OPTIONS, default=2 if state.get("profile") == "veteran" else 1)
+    question("Want tips toggled on?", spoken=True)
+    print_menu_options(SETUP_OPTIONS, default=2 if tips_disabled(state) else 1)
     print()
     footer("1-2 to choose", "%s back" % glyph("enter"), "q quit")
 
 
 def menu_progress_line(state, content=None):
     curriculum_percent = curriculum_progress(state, content)
-    counts = stats_item_counts(state.get("items", {}), content)
-    parts = [chrome(title_for_progress(curriculum_percent)), "%d%%" % round(curriculum_percent)]
-    grade = overall_grade(content, state) if content else None
-    if grade:
-        parts.append(grade)
-    if counts["new"]:
-        parts.append("%d new" % counts["new"])
-    if counts["missed"]:
-        parts.append("%d missed" % counts["missed"])
-    if not counts["new"] and not counts["missed"]:
-        parts.append("all seen")
-    if state.get("profile"):
-        parts.append(chrome(state["profile"]))
-    return (" %s " % glyph("separator")).join(parts)
+    cells = min(20, max(6, terminal_width() - 8))
+    return "%s  %s" % (
+        score_bar(curriculum_percent / 100, cells=cells),
+        muted("%d%%" % round(curriculum_percent)),
+    )
 
 
 def print_menu_options(options, *, start=1, default=None):
@@ -3214,7 +3240,7 @@ def print_menu_options(options, *, start=1, default=None):
 def print_home_menu(state, content=None, *, splash=False, caption=None):
     print_banner(None, splash=splash, caption=caption)
     print()
-    say(muted(menu_progress_line(state, content)))
+    say(menu_progress_line(state, content))
     question("What shall we practice today?", spoken=True)
     print_menu_options(MENU_OPTIONS, start=0, default=1)
     print()
@@ -3335,16 +3361,36 @@ def course_grade(attempts, percent):
     return grade_for_percent(percent)
 
 
+def report_card_meta_line(content, state):
+    counts = stats_item_counts(state.get("items", {}), content)
+    parts = []
+    mode = normalize_profile(state.get("profile"))
+    if mode:
+        parts.append(chrome(mode))
+    if counts["new"]:
+        parts.append("%d new" % counts["new"])
+    if counts["missed"]:
+        parts.append("%d missed" % counts["missed"])
+    if not counts["new"] and not counts["missed"]:
+        parts.append("all seen")
+    return (" %s " % glyph("separator")).join(parts)
+
+
 def print_report_card(content, state):
     print_screen_heading("Report card")
     print(rule(is_strong=True))
-    grade, started, _ = overall_grade_details(content, state)
+    print_level_line(state, content)
+    grade, started, average = overall_grade_details(content, state)
     if grade:
+        bar = score_bar(average / 100)
         say(
             strong(chrome("Overall"))
-            + " "
-            + strong(grade)
-            + muted(" %s average of %d started course%s" % (
+            + "  "
+            + strong(grade.ljust(2))
+            + "  "
+            + bar
+            + muted("  %d%% %s %d started course%s" % (
+                int(average),
                 glyph("separator"),
                 started,
                 "" if started == 1 else "s",
@@ -3355,6 +3401,9 @@ def print_report_card(content, state):
             strong(chrome("Overall"))
             + muted(" %s not graded; no started courses" % glyph("separator"))
         )
+    meta = report_card_meta_line(content, state)
+    if meta:
+        say(muted(meta))
     courses = course_progress(content, state)
     upcoming = next_course(courses)
     if upcoming is None:
@@ -3362,15 +3411,24 @@ def print_report_card(content, state):
     else:
         say("Next to study: %s (see courses)." % course_title(upcoming))
     print()
+    cells = bar_cells(42)
     for topic, (_, _, right, attempts, percent) in courses.items():
         grade = course_grade(attempts, percent)
-        result = "%s  %d/%d correct" % (grade, right, attempts) if attempts else grade
+        if attempts:
+            bar = "  %s" % score_bar(percent / 100, cells) if cells else ""
+            result = "%s%s  %s" % (
+                strong(grade.ljust(2)),
+                bar,
+                muted("%d/%d correct" % (right, attempts)),
+            )
+        else:
+            result = muted(grade)
         say("  %-18s %s" % (course_title(topic), result), hang=21)
 
 
 SETUP_OPTIONS = (
-    ("New to it", "choices and tips"),
-    ("Already using it", "full commands, no tips"),
+    ("With tips", "choices, fill-ins, and tips"),
+    ("No tips", "type full commands, no tips"),
 )
 
 
@@ -3433,7 +3491,7 @@ def orientation(home, state):
     except EOFError:
         print()
         return "q"
-    state["profile"] = "veteran" if choice == "2" else "beginner"
+    state["profile"] = "no tips" if choice == "2" else "with tips"
     save_state(home, state)
     return choice
 
@@ -3448,7 +3506,7 @@ def menu_return(allow_quit=False):
 
 def setup_wizard(home, state):
     if orientation(home, state) in ("1", "2"):
-        print("%s %s" % (glyph("found"), chrome("%s profile saved" % state["profile"])))
+        print("%s %s" % (glyph("found"), chrome("%s saved" % state["profile"])))
     say(muted(chrome("Start a lesson with professor-devin train.")))
 
 
@@ -3477,7 +3535,7 @@ def menu_lesson(content, state, *, splash=False):
 def home_menu(home, content):
     state = load_state(home)
     if state.get("profile") is None:
-        state["profile"] = "beginner"
+        state["profile"] = "with tips"
         save_state(home, state)
     splash = True
     while True:

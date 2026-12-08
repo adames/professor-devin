@@ -42,9 +42,7 @@ README shows only `assets/home.png`.
 
 ## Home and menus
 
-The home progress line shows level, curriculum percent, optional overall
-grade, new and missed counts, and the profile when set. Omit the grade before
-any course is started.
+The home progress line shows a visual curriculum progress bar and percentage.
 
 The courses page has two lines per course and no blank row between courses.
 Line one has the number, title, and muted blurb. Line two hangs under the
@@ -52,7 +50,10 @@ blurb and shows status and mastery; only `next` is strong. Wrap both lines
 under the blurb column.
 
 Orientation, courses, study hall, and report card share the home page style.
-Report card starts with the equal-weight overall grade, then course grades and
+Orientation puts the full-size books cropped from the home splash on top and
+asks whether to toggle tips on (`with tips` or `no tips`).
+Report card shows the current level and bar, the equal-weight overall grade
+with bar, mode and new/missed counts, and per-course grades with bars and
 correct/attempt counts.
 Menu headings end with a right-aligned muted `Professor Devin`; lesson notes end with the same mark.
 

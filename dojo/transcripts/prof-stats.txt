@@ -3,7 +3,7 @@ stats                                                                      Profe
 shallows intern  ━━━━━━━━──  36% · next: river developer at 40%
 xp                      230
 streak                    4
-profile            beginner
+mode              with tips
 overall grade             C
 accuracy       36/48  75.0%
 card status
