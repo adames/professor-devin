@@ -54,7 +54,7 @@
     ],
     "blank": "-p",
     "hint": "Look for the flag that prints the answer and then stops.",
-    "explain": "Use it when you want one answer and no follow-up prompts. Replace <prompt> with what you want to ask.",
+    "explain": "Use it when you want one answer and no follow-up prompts. Replace <prompt> with your prompt in quotes, like \"fix the bug\".",
     "source_file": "devin.txt",
     "kind": "write",
     "topic": "start"

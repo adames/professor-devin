@@ -90,6 +90,11 @@ class DevinCommandParserTests(unittest.TestCase):
             prompt_card,
         ))
 
+    def test_print_card_accepts_a_quoted_multiword_prompt(self):
+        card = self.card("cmd-launch-print")
+        self.assertTrue(dojo.command_answer_matches('devin -p "fix the bug"', card))
+        self.assertFalse(dojo.command_answer_matches("devin -p fix the bug", card))
+
     def test_cloud_without_subcommand_parses(self):
         parsed = dojo.parse_devin_command("devin cloud")
         self.assertEqual(parsed["path"], ("cloud",))
