@@ -111,9 +111,9 @@ run a command in the arena, give up, or quit. The count-it prompt is `❭ count 
 no rules). Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
 
-The [Professor banner](../assets/home.png) uses a plain-ink braille rendering
-of the supplied illustration of Cognition's Devin otter with a laptop. On
-non-UTF-8 output, it uses a grayscale-to-ASCII rendering of the same image.
+The [Professor banner](../assets/home.png) traces Cognition's Devin otter
+with its laptop in plain-ink block glyphs. The open muzzle and seven-dot
+laptop mark stay distinct. Non-UTF-8 terminals use hand-drawn ASCII line art.
 The Professor's name is strong and the two caption lines are muted. Below
 46 columns the art stacks above the text; the compact art fits tight widths
 and leaves room for menu choices on short interactive screens.

@@ -87,7 +87,7 @@ that would have launched it (`next time: professor-devin train`). `train` can
 limit the categories, number of rounds, highest tier, and random seed. `play`
 keeps the mixed flashcard, drill, and ticket game. Unknown categories produce
 an error listing valid categories and a likely correction when one exists.
-The home menu and setup wizard share a braille rendering of Cognition's Devin
+The home menu and setup wizard share block line art of Cognition's Devin
 otter holding its laptop, with an ASCII version for non-UTF-8 terminals and a
 stacked banner below 46 columns. Compact art fits tight widths and short menu
 screens.

@@ -723,6 +723,8 @@ class PresentationTests(unittest.TestCase):
             ("utf-8", dojo.OTTER_UNICODE, dojo.OTTER_COMPACT_UNICODE),
             ("ascii", dojo.OTTER_ASCII, dojo.OTTER_COMPACT_ASCII),
         ):
+            self.assertIn(len(art), range(12, 17))
+            self.assertIn(max(map(dojo.visible_length, art)), range(24, 33))
             for width in (20, 30, 46, 90):
                 with self.subTest(encoding=encoding, width=width):
                     output = TerminalCapture(encoding=encoding)
