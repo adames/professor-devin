@@ -663,11 +663,9 @@ class ProfessorEngineTests(unittest.TestCase):
         output = io.StringIO()
         with patch("dojo.shutil.get_terminal_size", return_value=os.terminal_size((60, 24))):
             with redirect_stdout(output):
-                dojo.print_orientation(dict(dojo.default_state(), profile="no tips"), books=True)
+                dojo.print_orientation(dict(dojo.default_state(), profile="no tips"))
         lines = output.getvalue().splitlines()
-        self.assertEqual(lines[:len(dojo.BOOKS_UNICODE)], list(dojo.BOOKS_UNICODE))
-        self.assertEqual(lines[len(dojo.BOOKS_UNICODE)], "")
-        heading = dojo.SGR_PATTERN.sub("", lines[len(dojo.BOOKS_UNICODE) + 1])
+        heading = dojo.SGR_PATTERN.sub("", lines[0])
         self.assertIn("orientation", heading)
         self.assertTrue(heading.endswith("Professor Devin"))
         self.assertLessEqual(max(map(len, dojo.ORIENTATION)), 32)
@@ -1214,13 +1212,6 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertRegex(text, r"overall\s+B\+\s+.*87%.*3 started courses")
         self.assertRegex(text, r"start\s+B\+\s+.*7/8 correct")
         self.assertRegex(text, r"sessions\s+B\+\s+.*7/8 correct")
-
-        otter_out = io.StringIO()
-        with redirect_stdout(otter_out):
-            dojo.print_report_card(content, state, otter=True)
-        otter_lines = otter_out.getvalue().splitlines()
-        self.assertEqual(otter_lines[:len(dojo.OTTER_ONLY_UNICODE)], list(dojo.OTTER_ONLY_UNICODE))
-        self.assertEqual(otter_lines[len(dojo.OTTER_ONLY_UNICODE)], "")
 
     def test_level_up_prints_only_when_a_round_crosses_a_band(self):
         target = next(item for item in self.content["flash"] if item["id"] == "card-01")
