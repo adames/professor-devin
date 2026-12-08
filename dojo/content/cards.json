@@ -285,7 +285,7 @@
       "session",
       "project",
       "always",
-      "edit the command"
+      "edit"
     ],
     "hint": "Think about what you can allow, how long it lasts, and how to edit the command.",
     "explain": "Choose Allow, Bypass mode, or Deny. On Allow, press left or right (or 1-4) to pick Once, Session, Project, or Always. Press e to edit the command before you allow it."

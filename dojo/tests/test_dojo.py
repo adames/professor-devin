@@ -92,6 +92,13 @@ class GradingTests(unittest.TestCase):
         self.assertTrue(dojo.grade_answer(item, "config.local.json is gitignored"))
         self.assertFalse(dojo.grade_answer(item, "config.local.json"))
 
+    def test_tool_approval_card_accepts_press_e_to_edit(self):
+        cards = dojo.load_json_items(ROOT / "content" / "cards.json")
+        item = next(card for card in cards if card["id"] == "card-78")
+        choices = "Allow, Bypass mode, or Deny. Allow lasts Once, Session, Project, or Always."
+        self.assertTrue(dojo.grade_answer(item, choices + " Press e to edit."))
+        self.assertFalse(dojo.grade_answer(item, choices))
+
     def test_permission_modes_card_requires_normal_as_fallback(self):
         cards = dojo.load_json_items(ROOT / "content" / "cards.json")
         item = next(card for card in cards if card["id"] == "card-17")
