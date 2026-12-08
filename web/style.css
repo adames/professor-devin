@@ -14,7 +14,8 @@ header details { color: #9a9aa5; }
 header summary { cursor: pointer; }
 header details p { max-width: 60ch; color: #e6edf3; }
 footer { color: #6e6e78; font-size: 12px; }
-#terminal { flex: 1; min-height: 0; overflow: hidden; padding: 8px 0 0 10px; }
+#terminal { flex: 1; min-height: 0; overflow: hidden; }
+#terminal .xterm { padding: 8px 0 0 10px; }
 #chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; flex: none; min-height: 52px; }
 button {
     font: inherit;
