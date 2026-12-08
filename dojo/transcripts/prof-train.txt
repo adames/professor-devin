@@ -1,7 +1,7 @@
-Professor Devin · train · 3 command rounds · 1 mystery ticket
+Professor Devin · train · 3 command rounds · 1 problem set
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-round 1/4 · launch · recall                                    l1 otter pup · 0 xp · x1.00
+round 1/4 · launch · recall                                     l1 freshman · 0 xp · x1.00
 
 ✱ Professor Devin: You need to reopen the latest conversation from this directory.
 
@@ -11,7 +11,7 @@ round 1/4 · launch · recall                                    l1 otter pup ·
 ──────────────────────────────────────────────────────────────────────────────────────────
 ● well reasoned +15 xp
 
-round 2/4 · launch · fill in                                  l1 otter pup · 15 xp · x1.25
+round 2/4 · launch · fill in                                   l1 freshman · 15 xp · x1.25
 
 ✱ Professor Devin: You want the opus model for your next Devin session.
   devin ___ opus
@@ -24,7 +24,7 @@ enter an answer, or type skip to move on
 ──────────────────────────────────────────────────────────────────────────────────────────
 ● well reasoned +12 xp
 
-round 3/4 · launch · recognize                                l1 otter pup · 27 xp · x1.50
+round 3/4 · launch · recognize                                 l1 freshman · 27 xp · x1.50
 
 ✱ Professor Devin: What would you expect this command to do?
   devin -p <prompt>

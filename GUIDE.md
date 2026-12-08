@@ -5,7 +5,7 @@ This guide uses the saved docs in `docs/`. Command practice uses Devin CLI
 `devin <cmd> --help` for your version. Some examples show an older release.
 
 [Professor Devin](README.md) uses the commands in section 4 for its shell
-cards and the problems in section 6 for its mystery tickets.
+cards and the examples in section 6 for its simulated problem sets.
 
 ---
 
@@ -207,7 +207,7 @@ Keep lab work in `~/professor-devin/lab/<N>/` and notes in `journal.md`.
 
 ---
 
-## 6. Practice problems and mystery tickets
+## 6. Practice problems and problem sets
 
 Set up each problem and reopen the shell. Write five short lines: what you saw, what you checked, the cause, the fix, and how to avoid it next time.
 1. Invalid JSON in `~/.config/devin/config.json` (trailing comma). What does the error say? Does `doctor` catch it?
@@ -240,8 +240,16 @@ report: /bug inside the CLI, or support@cognition.ai
 ## 7. Daily routine (60 min)
 - 10 min: flashcards (`professor-devin play --mode flash` or `./drill.sh`)
 - 5 min: read a docs page or changelog entry, then add two cards to `cards.tsv`
-- 40 min: one practice task, one practice problem, or one mystery ticket
+- 40 min: one practice task, one practice problem, or one simulated problem set
 - 5 min: note what you got wrong and which cards you added
 
 ## Short commands for checking problems
 - In terminals Devin creates, `type -a devin` shows `devin is a function` before `devin is ~/.local/bin/devin`; call the binary by path or with `command devin`.
+
+## Simulated problem sets
+
+Use **Study hall → Problem set** to practice a Devin workflow without
+running commands on your machine. Try resuming a specific review, sharing
+a rule or skill with teammates, connecting an MCP server, or figuring out
+which setting explains an error or approval prompt. Inspect the clues,
+then choose what the evidence tells you and what to do next.

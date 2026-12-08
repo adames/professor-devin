@@ -2,7 +2,7 @@
 
 <img src="assets/otter.svg" alt="PROF DEVIN above a stack of books, next to an otter with a laptop" width="148">
 
-Learn the Devin CLI with command practice, flashcards, and mystery tickets. No Devin account is needed for these activities.
+Learn the Devin CLI with command practice, pop quizzes (flashcards), and simulated problem sets. No Devin account is needed for these activities.
 
 ## Install and start
 
@@ -15,13 +15,13 @@ professor-devin
 
 Already cloned the repo? Run `./professor-devin` from the project folder, no install needed.
 
-Choose your experience level, then press Enter for **Quick start**.
+Choose your experience level, then press Enter for **Today’s class**. Pick **Courses** to follow the suggested order.
 
 ## Keep practicing
 
 - `professor-devin train --rounds 3` — a short lesson
-- `professor-devin play --mode flash` — flashcards
-- `professor-devin stats` — your progress
+- `professor-devin play --mode flash` — a pop quiz
+- `professor-devin stats` — level, accuracy, and cards due
 
 ## Learn more
 

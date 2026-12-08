@@ -1,7 +1,7 @@
 # AGENTS
 
-Professor Devin teaches the Devin CLI with command rounds, flashcards,
-simulated mystery tickets, and live drills. All modes share points and
+Professor Devin teaches the Devin CLI with command rounds, pop quizzes,
+simulated problem sets, and labs. All modes share points and
 card review dates.
 
 ## Layout and commands
@@ -11,7 +11,7 @@ card review dates.
   `Dojo` runs a session. The functions below it show reports and run CLI commands.
 - `dojo/content/*.json`: the cards. `dojo/content/help/` holds saved
   `--help` text used to grade command cards. Neither command rounds nor
-  tickets execute what the player types; only live drills do.
+  problem sets execute what the player types; only labs do.
 - Tests: `cd dojo && python3 -m unittest discover -s tests -v`
 - Lint: `cd dojo && flake8 --max-line-length 120 dojo.py tests/`
 - Install: `install.sh` (links into `~/.local/bin`) or `get.sh` (curl installer).
