@@ -24,15 +24,13 @@
                          teaches Devin using CLI
             lessons from 3000.16.16 · your version 3000.16.16
 
-l1 otter pup · 0 xp · 0 cards due today · beginner
+l1 freshman · 0 xp · 0 cards due today · beginner
 ✱ Professor Devin: What shall we practice today?
-❭ 1 quick start     10 command rounds, then a mystery ticket
-  2 pick a topic    practice commands for one topic
-  3 flashcards      short questions, no commands run
-  4 mystery ticket  find and fix a problem in a simulated shell
-  5 live drills     run real devin commands on this machine
-  6 progress        see your level, xp, scores, and cards due
-  7 how to play     see the rules and keys
+  0 orientation    learn how practice works
+❭ 1 today's class  10 command rounds, then a problem set
+  2 courses        follow a study plan one topic at a time
+  3 study hall     choose a pop quiz, problem set, or lab
+  4 report card    see course grades, cards due, and what to study next
 
-1-7 to choose · ↵ quick start · q quit
+0-4 to choose · ↵ today's class · q quit
 ❭ lesson:

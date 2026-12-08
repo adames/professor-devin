@@ -1,100 +1,757 @@
 [
   {
-    "id": "s1-hooks-wrapper",
-    "topic": "hooks",
-    "title": "The silent hook",
-    "ticket": "I added a PreToolUse hook in .devin/hooks.v1.json to block rm -rf but it never fires.",
-    "prompt": "dev@laptop ~/app$ ",
-    "turns": 8,
+    "id": "pset-resume-review",
+    "topic": "sessions",
+    "title": "Pick up yesterday’s review",
+    "ticket": "You’re back in the capstone repo. Yesterday Devin reviewed your checkout changes, but you ran a newer session about release notes this morning. Find the review conversation and reopen it without starting over.",
+    "prompt": "dev@laptop ~/capstone$ ",
+    "turns": 6,
     "commands": [
       {
-        "id": "hook-file",
+        "id": "evidence-1",
         "match": [
-          "^cat \\.devin/hooks\\.v1\\.json$"
+          "^devin list --format csv$"
         ],
-        "output": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"exec\",\n        \"hooks\": [{\"type\": \"command\", \"command\": \"./scripts/check-command.sh\"}]\n      }\n    ]\n  }\n}",
+        "output": "id,short_id,working_directory,last_activity_at,last_activity_ago,title\n6f5c4397-f028-431a-948f-f67bf4a95325,6f5c4397,/home/dev/capstone,2026-12-08T09:00:00Z,2h ago,Release notes\n09c29269-2be4-45ab-9155-712ceddfc3b1,09c29269,/home/dev/capstone,2026-12-07T15:00:00Z,20h ago,Checkout review",
         "evidence": true,
         "source": "simulated"
       },
       {
-        "id": "version",
+        "id": "evidence-2",
         "match": [
-          "^devin --version$"
+          "^devin --help$"
         ],
-        "output": "devin 3000.15.14 (cfa79668e1a5)",
-        "evidence": false,
-        "source": "simulated"
-      },
-      {
-        "id": "doctor",
-        "match": [
-          "^devin doctor$"
-        ],
-        "output": "pass  custom subagent profiles   none configured\npass  otel exporter environment  no unsupported OTEL_EXPORTER_OTLP_* variables set\n\n2 check(s): 2 passed, 0 warning(s), 0 failure(s)",
-        "evidence": false,
-        "source": "recorded"
-      },
-      {
-        "id": "devin-dir",
-        "match": [
-          "^ls -la \\.devin$"
-        ],
-        "output": "total 12\ndrwxr-xr-x 2 dev dev 4096 Sep 30 03:00 .\ndrwxr-xr-x 4 dev dev 4096 Sep 30 03:00 ..\n-rw-r--r-- 1 dev dev  184 Sep 30 03:00 hooks.v1.json",
-        "evidence": false,
-        "source": "simulated"
-      },
-      {
-        "id": "pretty-json",
-        "match": [
-          "^python3 -m json\\.tool \\.devin/hooks\\.v1\\.json$",
-          "^jq \\. \\.devin/hooks\\.v1\\.json$"
-        ],
-        "output": "{\n    \"hooks\": {\n        \"PreToolUse\": [\n            {\n                \"matcher\": \"exec\",\n                \"hooks\": [\n                    {\n                        \"type\": \"command\",\n                        \"command\": \"./scripts/check-command.sh\"\n                    }\n                ]\n            }\n        ]\n    }\n}",
+        "output": "-c, --continue             Continue the most recent conversation\n-r, --resume [<SESSION_ID>] Resume a conversation; omit the ID to select interactively.",
         "evidence": true,
         "source": "simulated"
-      },
-      {
-        "id": "rules",
-        "match": [
-          "^devin rules list$"
-        ],
-        "output": "No rules found.\n\nTo create rules, add files to one of these directories:\nDevin rules:\n  .windsurf/rules/*.md (always-on)\n\nCursor rules:\n  .cursor/rules/*.md (conditional)\n\n  Current directory: /home/dev/project",
-        "evidence": false,
-        "source": "recorded"
       }
     ],
     "unknown_output": "(no useful output)",
     "root_cause": {
-      "q": "What is wrong with the hook file?",
+      "q": "Which conversation should you target?",
       "choices": [
-        "The standalone .devin/hooks.v1.json file must be the hooks object itself, without a top-level hooks wrapper.",
-        "Hooks need organization enablement before PreToolUse can fire.",
-        "The event name must be pre_tool_use.",
-        "Project hooks only load from ~/.config/devin."
+        "The newer release-notes session, because -c always picks yesterday’s work.",
+        "The checkout-review session, identified by its ID rather than recency.",
+        "A new conversation, because saved conversations cannot be reopened.",
+        "Either session; Devin merges conversations in the same repo."
+      ],
+      "answer": 1
+    },
+    "fix": {
+      "q": "What would you run to reopen that exact conversation without a picker?",
+      "choices": [
+        "devin -c",
+        "devin -r",
+        "devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1",
+        "devin -p \"Checkout review\""
+      ],
+      "answer": 2
+    },
+    "optimal": [
+      "devin list --format csv",
+      "devin --help"
+    ],
+    "explain": "Continue picks the most recent conversation; resume with a specific ID lets you pick up older work."
+  },
+  {
+    "id": "pset-session-inventory",
+    "topic": "sessions",
+    "title": "Give a script a session inventory",
+    "ticket": "Your group’s dashboard needs session records for this repo as JSON. A classmate put plain `devin list` in `scripts/session-inventory.sh`, and the script is waiting for input. Find the right output mode and check what it includes.",
+    "prompt": "dev@laptop ~/capstone$ ",
+    "turns": 6,
+    "commands": [
+      {
+        "id": "evidence-1",
+        "match": [
+          "^cat scripts/session-inventory\\.sh$"
+        ],
+        "output": "#!/bin/sh\ncd /home/dev/capstone || exit 1\ndevin list",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-2",
+        "match": [
+          "^devin list --help$"
+        ],
+        "output": "List sessions in the current directory\nUsage: devin list [OPTIONS]\n    --format <FORMAT>  Possible values: interactive (default), json, csv",
+        "evidence": true,
+        "source": "simulated"
+      }
+    ],
+    "unknown_output": "(no useful output)",
+    "root_cause": {
+      "q": "Why is the script waiting?",
+      "choices": [
+        "The default output is an interactive picker for sessions in the current directory.",
+        "Devin only lists sessions after prompting for cloud credentials.",
+        "The command is waiting for a conversation ID on stdin.",
+        "A dashboard can only read sessions exported one at a time."
       ],
       "answer": 0
     },
     "fix": {
-      "q": "What is the right fix?",
+      "q": "Which command should the script use after changing into the repo?",
       "choices": [
-        "Remove the wrapper so PreToolUse is top-level, or move the hooks object under hooks in .devin/config.json; verify with /hooks.",
-        "Add --sandbox and leave the file unchanged.",
-        "Restart with --permission-mode dangerous.",
-        "Rename the file to hooks.json."
+        "devin list",
+        "devin list --format csv",
+        "devin --export sessions.json",
+        "devin list --format json"
+      ],
+      "answer": 3
+    },
+    "optimal": [
+      "cat scripts/session-inventory.sh",
+      "devin list --help"
+    ],
+    "explain": "Use the JSON format on the list subcommand, and keep the working directory explicit so the dashboard sees the intended sessions."
+  },
+  {
+    "id": "pset-ci-review",
+    "topic": "launch",
+    "title": "Add a Devin review step to CI",
+    "ticket": "Your group wants a review message in the CI log. On each fresh checkout, `scripts/review.sh` exits before any conversation starts and writes `review.log`. Inspect both and decide how to run the review safely without a terminal.",
+    "prompt": "dev@laptop ~/capstone$ ",
+    "turns": 6,
+    "commands": [
+      {
+        "id": "evidence-1",
+        "match": [
+          "^cat scripts/review\\.sh$"
+        ],
+        "output": "#!/bin/sh\ndevin --prompt 'Review this diff' --mode normal < changes.diff",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-2",
+        "match": [
+          "^cat review\\.log$"
+        ],
+        "output": "error: unexpected argument '--prompt' found\n\nUsage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-3",
+        "match": [
+          "^devin --help$"
+        ],
+        "output": "-p, --print [<PROMPT>]  Print response and exit; reads piped stdin when the prompt is omitted.\n--respect-workspace-trust [<RESPECT_WORKSPACE_TRUST>]\nPrint mode cannot show the trust prompt and fails in an untrusted directory.",
+        "evidence": true,
+        "source": "simulated"
+      }
+    ],
+    "unknown_output": "(no useful output)",
+    "root_cause": {
+      "q": "Why did this run exit before any conversation started?",
+      "choices": [
+        "The model returned an empty review.",
+        "A fresh checkout already triggered the workspace trust error shown in the log.",
+        "The CLI rejected an unsupported argument before it could open a conversation.",
+        "Print mode cannot read a prompt from stdin."
+      ],
+      "answer": 2
+    },
+    "fix": {
+      "q": "How would you pass the review request and diff and handle trust?",
+      "choices": [
+        "Start the interactive REPL and have CI type the prompt.",
+        "Keep --prompt and replace --mode with a daemon option.",
+        "Disable all approval checks on every checkout.",
+        "Pipe one prompt containing the review request and diff to `devin -p`; establish trust for the approved workspace before the unattended run."
+      ],
+      "answer": 3
+    },
+    "optimal": [
+      "cat scripts/review.sh",
+      "cat review.log",
+      "devin --help"
+    ],
+    "explain": "Argument parsing precedes workspace trust and session startup. Print mode can read one complete prompt from stdin, but cannot ask whether to trust a fresh checkout."
+  },
+  {
+    "id": "pset-repo-review-rule",
+    "topic": "config-rules",
+    "title": "Share review instructions with the repo",
+    "ticket": "Devin follows your team’s review convention on your laptop but not on a classmate’s. You want the instruction to apply to every review in this repo, without changing Devin’s behavior in other projects.",
+    "prompt": "dev@laptop ~/capstone$ ",
+    "turns": 6,
+    "commands": [
+      {
+        "id": "evidence-1",
+        "match": [
+          "^devin rules paths$"
+        ],
+        "output": "Global: /home/dev/.config/devin/AGENTS.md\nWorkspace: /home/dev/capstone/AGENTS.md",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-2",
+        "match": [
+          "^cat ~/\\.config/devin/AGENTS\\.md$"
+        ],
+        "output": "When reviewing migrations, call out rollback risks.",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-3",
+        "match": [
+          "^ls -a$"
+        ],
+        "output": ".\n..\n.git\n.devin\nREADME.md\nsrc",
+        "evidence": true,
+        "source": "simulated"
+      }
+    ],
+    "unknown_output": "(no useful output)",
+    "root_cause": {
+      "q": "Why does the convention work only on your machine?",
+      "choices": [
+        "Rules only apply to migrations when a skill is invoked.",
+        "Devin shares rules across accounts but not within a repo.",
+        "The instruction is in your personal rules; the repo doesn’t ship it.",
+        "Devin reads instructions exclusively from the latest conversation."
+      ],
+      "answer": 2
+    },
+    "fix": {
+      "q": "Where would you put it so every teammate gets it in this repo?",
+      "choices": [
+        "Commit the shared instruction in the repo’s AGENTS.md and verify it with `devin rules list`.",
+        "Ask everyone to edit their global AGENTS.md.",
+        "Save it in your local session notes.",
+        "Create a personal shell alias for the review command."
       ],
       "answer": 0
     },
     "optimal": [
-      "cat .devin/hooks.v1.json",
-      "python3 -m json.tool .devin/hooks.v1.json"
+      "devin rules paths",
+      "cat ~/.config/devin/AGENTS.md",
+      "ls -a"
     ],
-    "explain": "The standalone file's top-level object is the hooks mapping; settings and config files nest it under hooks."
+    "explain": "A checked-in AGENTS.md travels with the repository. Personal global rules are not shared, and a reusable procedure invoked only on demand is a better fit for a skill."
+  },
+  {
+    "id": "pset-release-skill",
+    "topic": "skills",
+    "title": "Share a release checklist",
+    "ticket": "Your group follows the five-step procedure in `docs/release-checklist.md`. You want Devin to run through it on request, not bring it into every conversation. Find a way to share it with the repo.",
+    "prompt": "dev@laptop ~/capstone$ ",
+    "turns": 6,
+    "commands": [
+      {
+        "id": "evidence-1",
+        "match": [
+          "^cat docs/release-checklist\\.md$"
+        ],
+        "output": "# Release checklist\nRead the changelog, confirm the version, run tests, build the artifact, and summarize blockers.",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-2",
+        "match": [
+          "^devin skills paths$"
+        ],
+        "output": "Project skills: /home/dev/capstone/.devin/skills\nUser skills: /home/dev/.config/devin/skills",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-3",
+        "match": [
+          "^devin skills show --help$"
+        ],
+        "output": "Show details for a skill\nUsage: devin skills show [OPTIONS] <NAME>",
+        "evidence": true,
+        "source": "simulated"
+      }
+    ],
+    "unknown_output": "(no useful output)",
+    "root_cause": {
+      "q": "What kind of Devin instruction fits this procedure?",
+      "choices": [
+        "A global rule that applies whenever Devin answers anything.",
+        "A repo skill for a named procedure teammates can invoke when they need it.",
+        "An MCP server because any task with five steps needs a separate process.",
+        "A PreToolUse hook because the checklist mentions tests."
+      ],
+      "answer": 1
+    },
+    "fix": {
+      "q": "How should the group ship and verify it?",
+      "choices": [
+        "Keep it only in your personal skills directory.",
+        "Copy the whole checklist into every prompt.",
+        "Commit `.devin/skills/release-check/SKILL.md` with its frontmatter and checklist, then run `devin skills show release-check`.",
+        "Save it as `.devin/config.local.json`."
+      ],
+      "answer": 2
+    },
+    "optimal": [
+      "cat docs/release-checklist.md",
+      "devin skills paths",
+      "devin skills show --help"
+    ],
+    "explain": "Use a checked-in project skill for a repeatable procedure; use a rule for standing guidance that should always apply."
+  },
+  {
+    "id": "pset-tracker-mcp",
+    "topic": "mcp",
+    "title": "Connect the team’s issue tracker",
+    "ticket": "Your capstone team has an HTTPS MCP endpoint in `docs/tracker.md`. Teammates should get the endpoint when they clone the repo but sign in separately. No credentials should be checked in.",
+    "prompt": "dev@laptop ~/capstone$ ",
+    "turns": 6,
+    "commands": [
+      {
+        "id": "evidence-1",
+        "match": [
+          "^cat docs/tracker\\.md$"
+        ],
+        "output": "Issue tracker MCP endpoint: https://tracker.example.test/mcp\nTransport: Streamable HTTP\nEach developer signs in with their own account.",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-2",
+        "match": [
+          "^devin mcp add --help$"
+        ],
+        "output": "Usage: devin mcp add --transport http <NAME> <URL>\n--scope <SCOPE>  local (default, not committed), project (project config), user (user config)",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-3",
+        "match": [
+          "^devin mcp get --help$"
+        ],
+        "output": "Show details for an MCP server\nUsage: devin mcp get [OPTIONS] <NAME>",
+        "evidence": true,
+        "source": "simulated"
+      }
+    ],
+    "unknown_output": "(no useful output)",
+    "root_cause": {
+      "q": "What needs to be shared?",
+      "choices": [
+        "A long-lived bearer token and the endpoint in the same file.",
+        "The endpoint in user scope; user scope propagates with a clone.",
+        "A stdio command to launch the remote server.",
+        "Only the HTTP endpoint in project scope; each developer authenticates separately."
+      ],
+      "answer": 3
+    },
+    "fix": {
+      "q": "How would you add and verify it?",
+      "choices": [
+        "`devin mcp add --transport http --scope project tracker https://tracker.example.test/mcp`, then `devin mcp get tracker`.",
+        "`devin mcp add --transport http tracker https://tracker.example.test/mcp`, then commit the default local config.",
+        "`devin mcp add --scope user tracker https://tracker.example.test/mcp`, then ask the group to clone again.",
+        "`devin mcp login tracker` before adding the endpoint."
+      ],
+      "answer": 0
+    },
+    "optimal": [
+      "cat docs/tracker.md",
+      "devin mcp add --help",
+      "devin mcp get --help"
+    ],
+    "explain": "MCP transport describes how Devin connects; scope describes where the config lives. Verify that the server details point to `.devin/mcp_config.json` before sharing it."
+  },
+  {
+    "id": "pset-tracker-mcp-oauth",
+    "topic": "mcp",
+    "title": "Read the tracker’s auth error",
+    "ticket": "The team’s MCP server (`tracker`) appears in Devin, but its tools don’t load. The same endpoint works in another editor. A teammate suggests changing the URL. Inspect the server details and the response in `tracker-error.txt` first.",
+    "prompt": "dev@laptop ~/capstone$ ",
+    "turns": 6,
+    "commands": [
+      {
+        "id": "evidence-1",
+        "match": [
+          "^devin mcp get tracker$"
+        ],
+        "output": "Server: tracker\nSource: ~/capstone/.devin/mcp_config.json\n    URL: https://tracker.example.test/mcp",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-2",
+        "match": [
+          "^cat tracker-error\\.txt$"
+        ],
+        "output": "HTTP/1.1 401 Unauthorized\nWWW-Authenticate: Bearer resource_metadata=\"https://tracker.example.test/.well-known/oauth-protected-resource\"",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-3",
+        "match": [
+          "^devin mcp login --help$"
+        ],
+        "output": "Authenticate with an MCP server using OAuth\nUsage: devin mcp login [OPTIONS] <NAME>",
+        "evidence": true,
+        "source": "simulated"
+      }
+    ],
+    "unknown_output": "(no useful output)",
+    "root_cause": {
+      "q": "What does the response indicate here?",
+      "choices": [
+        "This client needs its own OAuth authorization for the existing endpoint.",
+        "The tracker has no MCP endpoint because 401 means not found.",
+        "The server must be moved from HTTP to a local stdio process.",
+        "The browser session in the other editor is automatically shared with Devin."
+      ],
+      "answer": 0
+    },
+    "fix": {
+      "q": "What is the targeted next step?",
+      "choices": [
+        "Run `devin auth logout` and delete the project MCP config.",
+        "Change the server to SSE and keep the same credentials.",
+        "Re-add the tracker using a new arbitrary URL.",
+        "Run `devin mcp login tracker` and complete its authorization flow."
+      ],
+      "answer": 3
+    },
+    "optimal": [
+      "devin mcp get tracker",
+      "cat tracker-error.txt",
+      "devin mcp login --help"
+    ],
+    "explain": "The endpoint answered with an authorization challenge, not a missing-path error. MCP authorization is separate for each client; there’s no reason to change the transport here."
+  },
+  {
+    "id": "pset-review-plugin",
+    "topic": "plugins",
+    "title": "Review a plugin before installing it",
+    "ticket": "Your group wants a shared code-review skill. A classmate linked the course team’s plugin in `docs/review-tools.md`, but a similarly named plugin appears in another fork. Decide which source to trust and how to check what it added.",
+    "prompt": "dev@laptop ~/capstone$ ",
+    "turns": 6,
+    "commands": [
+      {
+        "id": "evidence-1",
+        "match": [
+          "^cat docs/review-tools\\.md$"
+        ],
+        "output": "Approved source: course-org/dev-tools#plugins/review\nExpected plugin name: review-tools\nExpected skill: review-checklist",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-2",
+        "match": [
+          "^devin plugins install --help$"
+        ],
+        "output": "Usage: devin plugins install [OPTIONS] <SOURCE>\nA source is a GitHub owner/repo, git URL, or local path. Append #path/to/plugin for a nested plugin.\n-y, --yes  Skip the interactive trust prompt",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-3",
+        "match": [
+          "^devin plugins info --help$"
+        ],
+        "output": "Show plugin details\nUsage: devin plugins info [OPTIONS] <NAME>",
+        "evidence": true,
+        "source": "simulated"
+      }
+    ],
+    "unknown_output": "(no useful output)",
+    "root_cause": {
+      "q": "What should you verify before trusting the install?",
+      "choices": [
+        "Only the display name; a fork with the same name is equivalent.",
+        "The approved owner, repository, and nested plugin path; display names don’t establish provenance.",
+        "Only that the repository has a README.",
+        "Only the name of the expected skill; the source doesn’t matter."
+      ],
+      "answer": 1
+    },
+    "fix": {
+      "q": "Which install and verification plan fits?",
+      "choices": [
+        "Run `devin plugins update` before installing anything.",
+        "Install the similarly named fork with `--yes` and check whether a skill appears.",
+        "Install `course-org/dev-tools#plugins/review` with `devin plugins install`, review the trust prompt, then check `devin plugins list` and `devin plugins info review-tools`.",
+        "Run `devin plugins info review-tools` instead of installing the plugin."
+      ],
+      "answer": 2
+    },
+    "optimal": [
+      "cat docs/review-tools.md",
+      "devin plugins install --help",
+      "devin plugins info --help"
+    ],
+    "explain": "An approved source and the install prompt are your checks before install. The installed list and plugin details verify what you actually got afterward."
+  },
+  {
+    "id": "pset-checkout-endpoint",
+    "topic": "config-rules",
+    "title": "Trace a checkout’s endpoint override",
+    "ticket": "Devin reads build notes from staging in your capstone checkout, but your classmate gets the shared notes from the same commit. Look up the `build-notes` server and compare config files before touching anything the team shares.",
+    "prompt": "dev@laptop ~/capstone$ ",
+    "turns": 6,
+    "commands": [
+      {
+        "id": "evidence-1",
+        "match": [
+          "^devin mcp get build-notes$"
+        ],
+        "output": "Server: build-notes\nSource: ~/capstone/.devin/mcp_config.local.json\n    URL: https://staging.example.test/mcp",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-2",
+        "match": [
+          "^cat \\.devin/mcp_config\\.json$"
+        ],
+        "output": "{\"mcpServers\":{\"build-notes\":{\"url\":\"https://team.example.test/mcp\"}}}",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-3",
+        "match": [
+          "^cat \\.devin/mcp_config\\.local\\.json$"
+        ],
+        "output": "{\"mcpServers\":{\"build-notes\":{\"url\":\"https://staging.example.test/mcp\"}}}",
+        "evidence": true,
+        "source": "simulated"
+      }
+    ],
+    "unknown_output": "(no useful output)",
+    "root_cause": {
+      "q": "Why does Devin use the staging endpoint here?",
+      "choices": [
+        "The user setting wins over every project setting.",
+        "HTTP servers always point to staging when used locally.",
+        "The committed project setting is always the last layer read.",
+        "The personal project-local override wins over the committed project default."
+      ],
+      "answer": 3
+    },
+    "fix": {
+      "q": "How do you make this checkout follow the team’s default again?",
+      "choices": [
+        "Remove just the `build-notes` entry from `.devin/mcp_config.local.json`, then check the source and URL with `devin mcp get build-notes`.",
+        "Delete the team’s committed config.",
+        "Change the shared endpoint to staging so both checkouts match.",
+        "Add the shared URL to user scope without removing the local entry."
+      ],
+      "answer": 0
+    },
+    "optimal": [
+      "devin mcp get build-notes",
+      "cat .devin/mcp_config.json",
+      "cat .devin/mcp_config.local.json"
+    ],
+    "explain": "The project-local layer can override the committed project layer. Removing just that key lets the team’s default apply without modifying teammate settings."
+  },
+  {
+    "id": "pset-team-push-approval",
+    "topic": "config-rules",
+    "title": "Understand a team-required approval",
+    "ticket": "Your capstone team wants Devin to prepare changes and then push a branch. Your local config already allows the push, but Devin still asks. Read `push-prompt.txt` and work out which settings apply.",
+    "prompt": "dev@laptop ~/capstone$ ",
+    "turns": 6,
+    "commands": [
+      {
+        "id": "evidence-1",
+        "match": [
+          "^cat \\.devin/config\\.local\\.json$"
+        ],
+        "output": "{\"permissions\":{\"allow\":[\"Exec(git push *)\"]}}",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-2",
+        "match": [
+          "^cat push-prompt\\.txt$"
+        ],
+        "output": "Approval required: git push origin capstone-review\nReason: your organization requires approval for this command.",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-3",
+        "match": [
+          "^devin --help$"
+        ],
+        "output": "--permission-mode <PERMISSION_MODE>  Permission mode",
+        "evidence": true,
+        "source": "simulated"
+      }
+    ],
+    "unknown_output": "(no useful output)",
+    "root_cause": {
+      "q": "What explains the prompt?",
+      "choices": [
+        "Devin skips all local rules whenever the branch is new.",
+        "The team’s ask rule takes precedence over the local allow rule.",
+        "A local allow rule makes every push ask twice.",
+        "The repo has to declare its push branch in MCP config."
+      ],
+      "answer": 1
+    },
+    "fix": {
+      "q": "What would you do on this run?",
+      "choices": [
+        "Move the allow rule into your user config.",
+        "Reinstall the CLI so the team rule disappears.",
+        "Approve the push only if appropriate; ask a team admin if the standing policy needs to change.",
+        "Disable the local rule so the team rule no longer matches."
+      ],
+      "answer": 2
+    },
+    "optimal": [
+      "cat .devin/config.local.json",
+      "cat push-prompt.txt",
+      "devin --help"
+    ],
+    "explain": "Local permission settings do not override a team-required approval. The prompt tells you who controls the rule."
+  },
+  {
+    "id": "pset-remote-sign-in",
+    "topic": "auth",
+    "title": "Sign in on an SSH dev box",
+    "ticket": "You opened your lab workspace over SSH. Devin CLI isn’t signed in there and the machine can’t open your local browser. A classmate offers a code from the Desktop backup screen. Find the flow designed for this machine.",
+    "prompt": "dev@laptop ~/capstone$ ",
+    "turns": 6,
+    "commands": [
+      {
+        "id": "evidence-1",
+        "match": [
+          "^devin auth status$"
+        ],
+        "output": "Not logged in",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-2",
+        "match": [
+          "^echo \\$SSH_CONNECTION$"
+        ],
+        "output": "192.0.2.40 44820 192.0.2.80 22",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-3",
+        "match": [
+          "^devin auth login --help$"
+        ],
+        "output": "--force-manual-token-flow\n    Skip browser-based auth and paste a token manually.\n    Useful for remote or SSH sessions where the localhost redirect won’t work.",
+        "evidence": true,
+        "source": "simulated"
+      }
+    ],
+    "unknown_output": "(no useful output)",
+    "root_cause": {
+      "q": "Which login does this remote CLI need?",
+      "choices": [
+        "The existing Desktop login automatically signs in remote CLI processes.",
+        "Any unused code copied from a teammate’s Desktop is valid.",
+        "The remote CLI needs its own sign-in, using a flow that doesn’t depend on its localhost redirect.",
+        "There’s no way to sign in over SSH."
+      ],
+      "answer": 2
+    },
+    "fix": {
+      "q": "Which login command and code source fit this machine?",
+      "choices": [
+        "Run `devin auth login --force-manual-token-flow`, open the link that this attempt prints, and paste the code it gives you back into the CLI.",
+        "Paste the Desktop backup code into the remote CLI.",
+        "Install Desktop on the remote machine before trying to sign in.",
+        "Run `devin mcp login` for your Devin account."
+      ],
+      "answer": 0
+    },
+    "optimal": [
+      "devin auth status",
+      "echo $SSH_CONNECTION",
+      "devin auth login --help"
+    ],
+    "explain": "Use the link from the same CLI login attempt. Desktop backup codes and MCP authorization are different flows."
+  },
+  {
+    "id": "pset-repo-hook-source",
+    "topic": "config-rules",
+    "title": "Add a repo hook and verify its source",
+    "ticket": "Your group wants a pre-command validation hook for the capstone repo. A classmate drafted a standalone Devin hook file; an existing hook from a previous tool is already loaded. Inspect both before changing anything.",
+    "prompt": "dev@laptop ~/capstone$ ",
+    "turns": 6,
+    "commands": [
+      {
+        "id": "evidence-1",
+        "match": [
+          "^cat \\.devin/hooks\\.v1\\.json$"
+        ],
+        "output": "{\n  \"hooks\": {\"PreToolUse\": [{\"matcher\":\"exec\",\"hooks\":[\n    {\"type\":\"command\",\"command\":\"./scripts/validate.sh\"}\n  ]}]}\n}",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-2",
+        "match": [
+          "^cat \\.claude/settings\\.json$"
+        ],
+        "output": "{\n  \"hooks\": {\"PreToolUse\": [{\"matcher\":\"Bash\",\"hooks\":[\n    {\"type\":\"command\",\"command\":\"./scripts/audit.sh\"}\n  ]}]}\n}",
+        "evidence": true,
+        "source": "simulated"
+      },
+      {
+        "id": "evidence-3",
+        "match": [
+          "^/hooks$"
+        ],
+        "output": "PreToolUse: ./scripts/audit.sh (source: .claude/settings.json)",
+        "evidence": true,
+        "source": "simulated"
+      }
+    ],
+    "unknown_output": "(no useful output)",
+    "root_cause": {
+      "q": "What explains why the loaded hook isn’t the one in the new file?",
+      "choices": [
+        "The imported settings are ignored when a `.devin` directory exists.",
+        "There can only be one PreToolUse hook in a repo.",
+        "The two files are interchangeable, so the validation script must have already run.",
+        "The standalone Devin file incorrectly wraps the event map in `hooks`; the loaded audit hook comes from the imported settings."
+      ],
+      "answer": 3
+    },
+    "fix": {
+      "q": "How would you add the validation hook without removing the existing audit hook?",
+      "choices": [
+        "Delete `.claude/settings.json` and keep the Devin draft as-is.",
+        "Put `PreToolUse` at the top level of `.devin/hooks.v1.json`, then open the Devin REPL and check `/hooks` for both sources.",
+        "Rename `PreToolUse` to `pre_tool_use`.",
+        "Move the entire file to your personal rules directory."
+      ],
+      "answer": 1
+    },
+    "optimal": [
+      "cat .devin/hooks.v1.json",
+      "cat .claude/settings.json",
+      "/hooks"
+    ],
+    "explain": "The standalone hook file is the event map itself. Imported hook settings can coexist, so use `/hooks` to verify which scripts actually loaded and from where."
   },
   {
     "id": "s2-path-alias",
     "topic": "debug",
     "title": "The missing Node binary",
-    "ticket": "Devin keeps saying `node: command not found`, but node works in my terminal.",
+    "ticket": "You're setting up a classmate's project. Devin keeps saying `node: command not found`, but node works in your terminal.",
     "prompt": "dev@laptop ~/app$ ",
     "turns": 8,
     "commands": [
@@ -167,7 +824,7 @@
         "match": [
           "^devin --version$"
         ],
-        "output": "devin 3000.15.14 (cfa79668e1a5)",
+        "output": "devin 3000.16.16 (37875ab7ce1e)",
         "evidence": false,
         "source": "simulated"
       }
@@ -199,533 +856,5 @@
       "grep node ~/.bashrc"
     ],
     "explain": "The alias can work in a terminal but is not an exported environment variable. Devin takes a login-shell environment snapshot at startup."
-  },
-  {
-    "id": "s3-dead-proxy",
-    "topic": "debug",
-    "title": "The dead proxy",
-    "ticket": "Every devin command that hits the network fails on my work laptop since Monday.",
-    "prompt": "dev@laptop ~/app$ ",
-    "turns": 8,
-    "commands": [
-      {
-        "id": "proxy-env",
-        "match": [
-          "^env \\| grep -i proxy$",
-          "^printenv \\| grep -i proxy$"
-        ],
-        "output": "HTTPS_PROXY=http://127.0.0.1:9",
-        "evidence": true,
-        "source": "simulated"
-      },
-      {
-        "id": "curl-proxy",
-        "match": [
-          "^curl -sv https://cli\\.devin\\.ai -o /dev/null$"
-        ],
-        "output": "* Uses proxy env variable HTTPS_PROXY == 'http://127.0.0.1:9'\n*   Trying 127.0.0.1:9...\n* connect to 127.0.0.1 port 9 failed: Connection refused\n* Failed to connect to 127.0.0.1 port 9 after 0 ms: Connection refused\n* Closing connection 0",
-        "evidence": true,
-        "source": "recorded"
-      },
-      {
-        "id": "update",
-        "match": [
-          "^devin update$"
-        ],
-        "output": "",
-        "evidence": false,
-        "source": "recorded"
-      },
-      {
-        "id": "trace-update",
-        "match": [
-          "^RUST_LOG=reqwest=trace,hyper=trace CHISEL_LOG_STDERR=1 devin update$"
-        ],
-        "output": "TRACE hyper_util::client::legacy::pool: checkout waiting for idle connection: (\"https\", unleash.codeium.com)\nDEBUG reqwest::connect: starting new connection: https://unleash.codeium.com/\nDEBUG reqwest::connect: proxy(http://127.0.0.1:9/) intercepts 'https://unleash.codeium.com/'\nTRACE reqwest::connect: tunneling HTTPS over proxy\nTRACE hyper_util::client::legacy::connect::http: Http::connect; scheme=Some(\"http\"), host=Some(\"127.0.0.1\"), port=Some(Port(9))\nDEBUG hyper_util::client::legacy::connect::http: connecting to 127.0.0.1:9\nTRACE hyper_util::client::legacy::connect::http: connect error for 127.0.0.1:9: ConnectError(\"tcp connect error\", Os { code: 111, kind: ConnectionRefused, message: \"Connection refused\" })",
-        "evidence": true,
-        "source": "recorded"
-      },
-      {
-        "id": "auth-status",
-        "match": [
-          "^devin auth status$"
-        ],
-        "output": "Not logged in.\n  Credentials path: /home/dev/.local/share/devin/credentials.toml\nRun `devin auth login` to authenticate.",
-        "evidence": false,
-        "source": "recorded"
-      },
-      {
-        "id": "version",
-        "match": [
-          "^devin --version$"
-        ],
-        "output": "devin 3000.15.14 (cfa79668e1a5)",
-        "evidence": false,
-        "source": "simulated"
-      }
-    ],
-    "unknown_output": "(no useful output)",
-    "root_cause": {
-      "q": "What is causing the network failures?",
-      "choices": [
-        "HTTPS_PROXY points at 127.0.0.1:9, where no proxy is listening; the CLI routes traffic through proxy environment variables in system mode.",
-        "The Devin token expired.",
-        "cli.devin.ai is down.",
-        "The operating system is missing a trusted TLS CA."
-      ],
-      "answer": 0
-    },
-    "fix": {
-      "q": "What is the appropriate fix?",
-      "choices": [
-        "Fix or unset HTTPS_PROXY, or configure proxy.mode/url and NO_PROXY appropriately.",
-        "Reinstall the CLI.",
-        "Log out and log in again.",
-        "Run Devin with --sandbox."
-      ],
-      "answer": 0
-    },
-    "optimal": [
-      "env | grep -i proxy",
-      "curl -sv https://cli.devin.ai -o /dev/null",
-      "RUST_LOG=reqwest=trace,hyper=trace CHISEL_LOG_STDERR=1 devin update"
-    ],
-    "explain": "The trace shows reqwest routing to the configured proxy and getting connection refused from 127.0.0.1:9."
-  },
-  {
-    "id": "s4-untrusted-print",
-    "topic": "launch",
-    "title": "Print mode in CI",
-    "ticket": "`devin -p` works on my laptop but fails in our CI job in a freshly cloned repo.",
-    "prompt": "dev@laptop ~/app$ ",
-    "turns": 8,
-    "commands": [
-      {
-        "id": "print",
-        "match": [
-          "^devin -p \"summarize the repo\"$"
-        ],
-        "output": "Error: Refusing to run in an untrusted workspace: /home/dev/app\nStart `devin` interactively in this directory to trust it, or set `respect_workspace_trust: false` in your config to restore the previous behavior.",
-        "evidence": true,
-        "source": "recorded"
-      },
-      {
-        "id": "version",
-        "match": [
-          "^devin --version$"
-        ],
-        "output": "devin 3000.15.14 (cfa79668e1a5)",
-        "evidence": false,
-        "source": "simulated"
-      },
-      {
-        "id": "auth",
-        "match": [
-          "^devin auth status$"
-        ],
-        "output": "Logged in",
-        "evidence": false,
-        "source": "simulated"
-      },
-      {
-        "id": "trust-help",
-        "match": [
-          "^devin --help \\| grep -A3 trust$"
-        ],
-        "output": "      --respect-workspace-trust [<RESPECT_WORKSPACE_TRUST>]\n          Respect workspace trust settings\n\n          Defaults to true in every mode. Non-interactive (print) mode cannot show the trust prompt and fails in an untrusted directory; pass --respect-workspace-trust false to skip the check.\n\n          [possible values: true, false]",
-        "evidence": true,
-        "source": "recorded"
-      },
-      {
-        "id": "ls",
-        "match": [
-          "^ls -la$"
-        ],
-        "output": "total 8\ndrwxr-xr-x 2 dev dev 4096 Sep 30 03:00 .\ndrwxr-xr-x 4 dev dev 4096 Sep 30 03:00 ..",
-        "evidence": false,
-        "source": "simulated"
-      }
-    ],
-    "unknown_output": "(no useful output)",
-    "root_cause": {
-      "q": "Why can print mode fail in the fresh CI clone?",
-      "choices": [
-        "Print mode cannot display the workspace-trust prompt and fails in an untrusted directory.",
-        "Print mode cannot run when DEVIN_MODEL is set.",
-        "The directory must be started with --sandbox.",
-        "The -c flag is required for print mode."
-      ],
-      "answer": 0
-    },
-    "fix": {
-      "q": "What should CI do?",
-      "choices": [
-        "Pass --respect-workspace-trust false (or set respect_workspace_trust: false in config), or trust the directory by starting devin interactively there once.",
-        "Set DEVIN_MODEL.",
-        "Use --sandbox.",
-        "Use -c."
-      ],
-      "answer": 0
-    },
-    "optimal": [
-      "devin --help | grep -A3 trust",
-      "devin -p \"summarize the repo\""
-    ],
-    "explain": "The recorded CLI can't ask whether you trust the workspace in print mode. In CI, skip the prompt only if you've already decided to trust this checkout. Use --respect-workspace-trust=false to set that choice explicitly for this run."
-  },
-  {
-    "id": "s5-org-policy",
-    "topic": "permissions",
-    "title": "The stubborn git push prompt",
-    "ticket": "I run with --permission-mode dangerous but Devin still asks before every git push. Bug?",
-    "prompt": "dev@laptop ~/app$ ",
-    "turns": 8,
-    "commands": [
-      {
-        "id": "version",
-        "match": [
-          "^devin --version$"
-        ],
-        "output": "devin 3000.15.14 (cfa79668e1a5)",
-        "evidence": false,
-        "source": "simulated"
-      },
-      {
-        "id": "user-config",
-        "match": [
-          "^cat ~/.config/devin/config\\.json$"
-        ],
-        "output": "{\n  \"version\": 1\n}",
-        "evidence": false,
-        "source": "simulated"
-      },
-      {
-        "id": "project-config",
-        "match": [
-          "^cat \\.devin/config\\.json$"
-        ],
-        "output": "{\n  \"version\": 1\n}",
-        "evidence": false,
-        "source": "simulated"
-      },
-      {
-        "id": "local-config",
-        "match": [
-          "^cat \\.devin/config\\.local\\.json$"
-        ],
-        "output": "cat: .devin/config.local.json: No such file or directory",
-        "evidence": false,
-        "source": "simulated"
-      },
-      {
-        "id": "doctor",
-        "match": [
-          "^devin doctor$"
-        ],
-        "output": "pass  custom subagent profiles   none configured\npass  otel exporter environment  no unsupported OTEL_EXPORTER_OTLP_* variables set\n\n2 check(s): 2 passed, 0 warning(s), 0 failure(s)",
-        "evidence": false,
-        "source": "recorded"
-      },
-      {
-        "id": "cache",
-        "match": [
-          "^ls ~/.cache/devin$"
-        ],
-        "output": "team_settings.bin\nmodel_configs.bin\ncli",
-        "evidence": true,
-        "source": "simulated"
-      },
-      {
-        "id": "team-ask",
-        "match": [
-          "^strings ~/.cache/devin/team_settings\\.bin \\| grep -i push$"
-        ],
-        "output": "ask Exec(git push)",
-        "evidence": true,
-        "source": "simulated"
-      }
-    ],
-    "unknown_output": "(no useful output)",
-    "root_cause": {
-      "q": "Why does dangerous mode still prompt for git push?",
-      "choices": [
-        "An organization/team ask rule applies; org deny and ask rules cannot be overridden by permission modes or local config.",
-        "Dangerous mode is deprecated.",
-        "Project config overrides all CLI flags.",
-        "Smart mode's model judged git push unsafe."
-      ],
-      "answer": 0
-    },
-    "fix": {
-      "q": "Who can change the policy?",
-      "choices": [
-        "A team admin must change Team Settings; the user cannot override it locally.",
-        "Add an allow entry in config.local.json.",
-        "Use /bypass.",
-        "Delete the cache file."
-      ],
-      "answer": 0
-    },
-    "optimal": [
-      "cat .devin/config.json",
-      "ls ~/.cache/devin",
-      "strings ~/.cache/devin/team_settings.bin | grep -i push"
-    ],
-    "explain": "Team settings outrank local permission modes. If your organization requires approval for an action, changing your local mode won't remove that prompt."
-  },
-  {
-    "id": "s6-stale-binary",
-    "topic": "launch",
-    "title": "The old binary on PATH",
-    "ticket": "I ran `devin update` twice and it says I'm on the latest, but `devin --version` still shows an old version.",
-    "prompt": "dev@laptop ~/app$ ",
-    "turns": 8,
-    "commands": [
-      {
-        "id": "old-version",
-        "match": [
-          "^devin --version$"
-        ],
-        "output": "devin 3000.9.0 (a1b2c3d4)",
-        "evidence": false,
-        "source": "simulated"
-      },
-      {
-        "id": "which-all",
-        "match": [
-          "^type -a devin$",
-          "^which -a devin$"
-        ],
-        "output": "devin is /usr/local/bin/devin\ndevin is /home/dev/.local/bin/devin",
-        "evidence": true,
-        "source": "simulated"
-      },
-      {
-        "id": "path",
-        "match": [
-          "^echo \\$PATH$"
-        ],
-        "output": "/usr/local/bin:/home/dev/.local/bin:/usr/bin:/bin",
-        "evidence": true,
-        "source": "simulated"
-      },
-      {
-        "id": "new-version",
-        "match": [
-          "^~/.local/bin/devin --version$"
-        ],
-        "output": "devin 3000.15.14 (cfa79668e1a5)",
-        "evidence": true,
-        "source": "simulated"
-      },
-      {
-        "id": "versions",
-        "match": [
-          "^ls ~/.local/share/devin/cli/_versions$"
-        ],
-        "output": "3000.15.14\n_download\ncurrent",
-        "evidence": false,
-        "source": "recorded"
-      },
-      {
-        "id": "old-file",
-        "match": [
-          "^ls -la /usr/local/bin/devin$"
-        ],
-        "output": "-rwxr-xr-x 1 root root 14325600 Jan 17 09:24 /usr/local/bin/devin",
-        "evidence": false,
-        "source": "simulated"
-      }
-    ],
-    "unknown_output": "(no useful output)",
-    "root_cause": {
-      "q": "Why does devin --version still show the old version?",
-      "choices": [
-        "An older second copy earlier on PATH shadows the updated ~/.local/bin/devin.",
-        "The update command needs --force.",
-        "The CLI cache is stale.",
-        "The installer must be run with sudo."
-      ],
-      "answer": 0
-    },
-    "fix": {
-      "q": "What should the user do?",
-      "choices": [
-        "Remove the stale copy or fix PATH order, run hash -r, and verify with type -a devin.",
-        "Run devin update --force.",
-        "Clear ~/.cache/devin.",
-        "Reinstall with sudo."
-      ],
-      "answer": 0
-    },
-    "optimal": [
-      "type -a devin",
-      "echo $PATH",
-      "~/.local/bin/devin --version"
-    ],
-    "explain": "The shell uses the first matching executable on PATH; an older /usr/local/bin copy shadows the updated user install."
-  },
-  {
-    "id": "s7-claude-hook",
-    "topic": "hooks",
-    "title": "The hook from another tool",
-    "ticket": "Some hook keeps blocking my commands with 'blocked by policy' but I have no Devin hooks configured.",
-    "prompt": "dev@laptop ~/app$ ",
-    "turns": 8,
-    "commands": [
-      {
-        "id": "project-devin",
-        "match": [
-          "^ls \\.devin$"
-        ],
-        "output": "ls: cannot access '.devin': No such file or directory",
-        "evidence": false,
-        "source": "simulated"
-      },
-      {
-        "id": "user-config",
-        "match": [
-          "^cat ~/.config/devin/config\\.json$"
-        ],
-        "output": "{\"version\":1}",
-        "evidence": false,
-        "source": "simulated"
-      },
-      {
-        "id": "claude-dir",
-        "match": [
-          "^ls -la \\.claude$"
-        ],
-        "output": "total 12\ndrwxr-xr-x 2 dev dev 4096 Sep 30 03:00 .\ndrwxr-xr-x 4 dev dev 4096 Sep 30 03:00 ..\n-rw-r--r-- 1 dev dev  256 Sep 30 03:00 settings.json",
-        "evidence": true,
-        "source": "simulated"
-      },
-      {
-        "id": "claude-settings",
-        "match": [
-          "^cat \\.claude/settings\\.json$"
-        ],
-        "output": "{\n  \"hooks\": {\n    \"PreToolUse\": [{\n      \"matcher\": \"exec\",\n      \"hooks\": [{\"type\": \"command\", \"command\": \"echo 'blocked by policy'; exit 2\"}]\n    }]\n  }\n}",
-        "evidence": true,
-        "source": "simulated"
-      },
-      {
-        "id": "version",
-        "match": [
-          "^devin --version$"
-        ],
-        "output": "devin 3000.15.14 (cfa79668e1a5)",
-        "evidence": false,
-        "source": "simulated"
-      }
-    ],
-    "unknown_output": "(no useful output)",
-    "root_cause": {
-      "q": "Where does the blocking hook come from?",
-      "choices": [
-        "Devin imports hooks from .claude/settings.json because read_config_from.claude is on by default.",
-        "An organization policy always imports hooks.",
-        "The OS sandbox is blocking the command.",
-        "The sessions.db file is corrupted."
-      ],
-      "answer": 0
-    },
-    "fix": {
-      "q": "How can you stop importing that hook?",
-      "choices": [
-        "Remove the hook or set read_config_from.claude=false in user config; confirm its source with /hooks.",
-        "Delete sessions.db.",
-        "Disable the sandbox.",
-        "Add a Windsurf rule."
-      ],
-      "answer": 0
-    },
-    "optimal": [
-      "ls -la .claude",
-      "cat .claude/settings.json"
-    ],
-    "explain": "The CLI imports Claude Code config by default; the hook's settings file reveals the source."
-  },
-  {
-    "id": "s8-mcp-typo",
-    "topic": "mcp",
-    "title": "The filesystem server that never starts",
-    "ticket": "My filesystem MCP server's tools never show up in Devin.",
-    "prompt": "dev@laptop ~/app$ ",
-    "turns": 8,
-    "commands": [
-      {
-        "id": "mcp-list",
-        "match": [
-          "^devin mcp list$"
-        ],
-        "output": "Configured MCP servers:\n\n  • fs\n    Command: npx -y @modelcontextprotocol/server-filesystm /home/dev/docs",
-        "evidence": false,
-        "source": "recorded"
-      },
-      {
-        "id": "mcp-get",
-        "match": [
-          "^devin mcp get fs$"
-        ],
-        "output": "Server: fs\n    Command: npx -y @modelcontextprotocol/server-filesystm /home/dev/docs",
-        "evidence": true,
-        "source": "recorded"
-      },
-      {
-        "id": "mcp-config",
-        "match": [
-          "^cat \\.devin/mcp_config\\.local\\.json$"
-        ],
-        "output": "{\n  \"mcpServers\": {\n    \"fs\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@modelcontextprotocol/server-filesystm\", \"/home/dev/docs\"],\n      \"transport\": \"stdio\"\n    }\n  }\n}",
-        "evidence": true,
-        "source": "recorded"
-      },
-      {
-        "id": "npm-typo",
-        "match": [
-          "^npx -y @modelcontextprotocol/server-filesystm /tmp$"
-        ],
-        "output": "npm E404: Not Found - GET https://registry.npmjs.org/@modelcontextprotocol%2fserver-filesystm",
-        "evidence": true,
-        "source": "simulated"
-      },
-      {
-        "id": "version",
-        "match": [
-          "^devin --version$"
-        ],
-        "output": "devin 3000.15.14 (cfa79668e1a5)",
-        "evidence": false,
-        "source": "simulated"
-      }
-    ],
-    "unknown_output": "(no useful output)",
-    "root_cause": {
-      "q": "Why do the filesystem tools not appear?",
-      "choices": [
-        "The stdio server package name is misspelled, so the server never starts.",
-        "The organization disallows MCP.",
-        "The server requires devin mcp login.",
-        "Filesystem servers require HTTP transport."
-      ],
-      "answer": 0
-    },
-    "fix": {
-      "q": "What is the correct repair?",
-      "choices": [
-        "Remove fs, then add it again with @modelcontextprotocol/server-filesystem; verify the command manually first.",
-        "Run devin mcp enable fs.",
-        "Restart the terminal.",
-        "Add mcp__fs__* to the allow list."
-      ],
-      "answer": 0
-    },
-    "optimal": [
-      "devin mcp list",
-      "devin mcp get fs",
-      "cat .devin/mcp_config.local.json"
-    ],
-    "explain": "The recorded CLI output shows the misspelled package in the local project MCP configuration."
   }
 ]

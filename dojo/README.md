@@ -38,17 +38,21 @@ use next time.
 
 | Key | Activity | Same thing from the CLI |
 | - | - | - |
-| 1 (or just ↵) | Quick start: 10 command rounds, then a mystery ticket | `professor-devin train` |
-| 2 | Pick a topic: the same session on one category | `professor-devin train <topic>` |
-| 3 | Flashcards | `professor-devin play --mode flash` |
-| 4 | Mystery ticket | `professor-devin play --mode combo` |
-| 5 | Live drills | `professor-devin play --mode drill` |
-| 6 | Progress: level, accuracy by topic, cards due | `professor-devin stats` + `categories` |
-| 7 | How to play: the rules on one screen | — |
+| 0 | Orientation: how practice works | — |
+| 1 (or just ↵) | Today's class: 10 command rounds, then a problem set | `professor-devin train` |
+| 2 | Courses: practice one topic in a suggested order | `professor-devin train <topic>` |
+| 3 | Study hall: pick a pop quiz, problem set, or lab | `professor-devin play --mode flash\|combo\|drill` |
+| 4 | Report card: course grades, cards due, what to study next | `professor-devin stats` and `categories` show more detail |
 | q | Quit | — |
 
-The topic picker accepts a number or a name. Press Enter to go back. If you
-mistype a topic, the picker may suggest a match; it won't choose for you.
+Courses accepts a number or a topic name. Press Enter to go back. A course
+is done when all its command cards reach box 4 or 5. The first unfinished
+course is marked next. The report card uses the share of correct command
+answers in each course; it shows not started before any attempts.
+
+In study hall, **pop quiz** asks short flashcard questions, **problem set**
+asks you to inspect evidence and decide what to do in a simulated shell, and **lab** runs
+real Devin CLI commands on this machine.
 
 ## What you see in a round
 
@@ -63,7 +67,7 @@ mistype a topic, the picker may suggest a match; it won't choose for you.
 - `● well reasoned +15 xp` is a correct command answer. A miss shows `not quite`, then
   `answer`/`command`, the `devin --help` lines the answer came from, the
   explanation. If your answer was valid, type `y` at
-  `❭ count it as correct? y/n`.
+  `❭ Professor Devin: Does your answer mean the same thing? y/n`.
 - `?` shows the hint once (it halves that round's XP), `skip` reveals the
   answer and moves on, `quit` stops and saves. Ctrl-C saves too.
 
@@ -76,21 +80,23 @@ mistype a topic, the picker may suggest a match; it won't choose for you.
 - **recall** — write the whole command from the task.
 - **fix** — a broken command and its real error; type the corrected command.
 
-## Mystery tickets
+## Problem sets
 
-![A mystery ticket](../assets/ticket.png)
+![A problem set](../assets/ticket.png)
 
-Find the cause of a problem. The shell is simulated; it does not run your
-commands. Some tickets show problems from older releases. The ticket shows
-how many turns you have. Type shell commands
+Work through developer tasks such as resuming a review, sharing repo
+instructions, connecting an issue tracker, or understanding an approval
+prompt. There are 12 core problem sets and an extra on Node and shell
+environments. The simulated shell never runs your commands. Each set
+shows how many turns you have. Type commands
 at the `❭ dev@… $` prompt; an empty command doesn't spend a turn. New
 evidence commands fill the evidence dots (`●○○○`) and build the combo
-multiplier (up to x3). `ticket` shows the report again, `hint` suggests a command
-and costs 10 XP, `solve` moves to the diagnosis questions,
-`quit` ends the session. When the turns run out you have to solve. Name the
-root cause and the fix from the numbered choices.
+multiplier (up to x3). `problem` shows the brief again, `hint` suggests a command
+and costs 10 XP, `solve` moves to the questions, and `quit` ends the
+session. When the turns run out, answer what the evidence shows and
+what you would do next from the numbered choices.
 
-## Live drills
+## Labs (live drills)
 
 Only live drills need the [Devin CLI](https://docs.devin.ai/cli/introducing-devin-cli).
 Drills run real `devin` commands on your machine inside
@@ -119,17 +125,15 @@ box 1 recognize, box 2 fill in, box 3+ recall.
 
 - Command rounds: recognize 5, fill in 10, recall or fix 15. A hint or a
   self-grade halves the round.
-- Flashcards: 10, or 5 with a hint or self-grade.
+- Pop quizzes: 10, or 5 with a hint or self-grade.
 - Live drills: 25 plus a speed bonus of up to 15.
-- Tickets: 50 + 10 per evidence command + 5 per unused turn, times the best
-  combo; a wrong root cause costs 20, a correct fix adds 25.
+- Problem sets: 50 + 10 per evidence command + 5 per unused turn, times the best
+  combo; a wrong evidence answer costs 20, a correct next step adds 25.
 
 The streak multiplier is `1 + 0.25 × streak`, capped at x3. Your level is
-`floor(sqrt(xp / 50)) + 1`: Otter Pup, Rock Picker, Shell Cracker, Brisk
-Otter, Sidekick, Raft Captain, Dangerous Otter, Keystone Otter, Laptop Otter,
-then Devin Deity at level 10+. Crossing a level prints
-`● level up: promoted to l4 brisk otter` after the round; `stats` shows
-`next: l4 brisk otter in 30 xp`.
+`floor(sqrt(xp / 50)) + 1`: freshman (1–2), sophomore (3–4), junior (5–6),
+senior (7–8), graduate (9), and professor (10+). Crossing a level prints a
+notice after the round; `stats` shows XP needed for the next level.
 
 ## Command reference
 

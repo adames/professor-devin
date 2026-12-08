@@ -1,12 +1,12 @@
 # Professor Devin game spec
 
 Professor Devin is a terminal game for learning the Devin CLI. Command
-rounds, flashcards, live drills, and mystery tickets share points and progress.
+rounds, pop quizzes (flashcards), labs (live drills), and problem sets share points and progress.
 
 Command practice uses Devin CLI 3000.16.16. It has 101
 command cards in 12 categories: launch, sessions, auth, config-rules, skills, mcp,
 plugins, models, cloud, maintenance, slash, and shell. The flashcard pool has
-71 cards, including support cards; there are 11 mystery tickets and 13 live
+71 cards, including support cards; there are 11 problem sets and 13 live
 drills. The cards cover the main commands, not every flag. Tickets can show
 problems from older releases.
 
@@ -79,9 +79,14 @@ A one-line installer, `get.sh` at the repo root, clones the repo to
 `curl | bash`.
 
 Running without a command opens the menu when input and output are both
-terminals. Otherwise it starts 10 command rounds and one mystery ticket.
-The menu offers quick start, a topic picker, flashcards, a mystery ticket,
-live drills, progress, and help. Each practice mode shows how to start
+terminals. Otherwise it starts 10 command rounds and one problem set.
+The menu offers 0 orientation, 1 today's class (the Enter default), 2 courses,
+3 study hall, and 4 report card. Study hall offers a pop quiz, problem set, or
+lab. Courses shows topics in a suggested order. A course is done when all its
+command cards are in box 4 or 5; the first unfinished course is marked next.
+The report card shows the next course, cards due, and grades based on correct
+command answers divided by attempts (A at 90%, B at 80%, C at 70%, D at 60%,
+F below 60%, or not started before any attempts). Each practice mode shows how to start
 it from the command line (`next time: professor-devin train`). `train` can
 limit the categories, number of rounds, highest tier, and random seed. `play`
 keeps the mixed flashcard, drill, and ticket game. Unknown categories produce
@@ -93,7 +98,7 @@ The splash replaces the plain title and has a centered tagline and version
 line below it. Otherwise, and on all subsequent menus, use a text-only banner.
 If the text-only page doesn't fit or screen effects aren't supported, print
 the menu in the normal buffer.
-The topic picker accepts numbers and names; invalid input stays on the
+Courses accepts numbers and topic names; invalid input stays on the
 same screen and a suggestion is never selected automatically. An empty
 topic entry returns to the home menu. `--help` and `help [COMMAND]` print
 clap-style help; `-V`/`--version` prints the game and content versions.
@@ -177,19 +182,18 @@ The streak counts correct rounds in a row. The multiplier is
   hint was used or the player self-grades.
 - Live drills give 25 XP plus a speed bonus:
   `max(0, 15 - elapsed_seconds // 20)`.
-- Tickets start at 50 XP, add 10 for each evidence command and 5 for each
-  unused turn, then use the best in-ticket combo multiplier. A wrong root
-  cause costs 20 XP, down to zero; a correct fix adds 25 XP.
+- Problem sets start at 50 XP, add 10 for each evidence command and 5 for each
+  unused turn, then use the best combo multiplier. A wrong evidence answer
+  costs 20 XP, down to zero; a correct next step adds 25 XP.
 - Command cards give 5 XP for recognize, 10 for fill-in, and 15 for recall or
   fix. A hint or self-grade halves that command round's XP.
 
 The global streak multiplier applies to round XP. Level is
-`floor(sqrt(xp / 50)) + 1`. Titles are Otter Pup, Rock Picker, Shell Cracker,
-Brisk Otter, Sidekick, Raft Captain, Dangerous Otter, Keystone Otter, Laptop
-Otter, then Devin Deity for level 10 and above. When a round raises the level,
-the game prints `● level up: promoted to l4 brisk otter` after that round's outcome (after
-the reveal for tickets). `stats` shows the next rank and the xp still needed
-(`next: l4 brisk otter in 30 xp`). A daily streak counts consecutive days with
+`floor(sqrt(xp / 50)) + 1`. Titles are freshman (1–2), sophomore (3–4),
+junior (5–6), senior (7–8), graduate (9), and professor (10+). When a round
+raises the level, the game prints a notice after the outcome (after the
+reveal for problem sets). `stats` shows the next level and the XP still needed.
+A daily streak counts consecutive days with
 at least one session.
 
 The `lesson notes` summary shows XP earned, overall and topic scores, the weakest topics,
@@ -283,12 +287,14 @@ counts, log searches, invalid JSON, and print mode. Each drill must be checked
 against the installed CLI. If its
 described behavior isn't true, fix or remove it and record why.
 
-## Mystery tickets
+## Problem sets
 
-A ticket has an ID, topic, title, problem report, shell prompt, turn limit,
-command patterns, unknown-command output, root-cause question, fix question,
-optimal command chain, and explanation. Each question has four choices and a
-zero-based answer index.
+A problem set has an ID, topic, title, situation, shell prompt, turn limit,
+command patterns, unknown-command output, two questions, an optimal command
+chain, and an explanation. The evidence question still uses the
+`root_cause` key and the next-step question uses `fix`. Each question has
+four choices and a zero-based answer index. Sets can teach a workflow as
+well as diagnose an error.
 
 The ticket shell matches the first command entry whose case-insensitive
 regular expression fully matches the whitespace-normalized command. Each
@@ -309,13 +315,14 @@ ticket's unknown output. Command lookup ignores case. The known set includes
 Consecutive new evidence commands build the in-ticket combo from x1 to x3.
 A non-evidence command resets it to x1. The best combo reached is used for
 scoring. The intro shows the turn budget before the first command. A blank
-command doesn't cost a turn. `ticket` reprints the problem report. `hint` reveals the next
+command doesn't cost a turn. `problem` reprints the brief. `hint` reveals the next
 optimal command and costs 10 XP. `solve` ends shell work; `quit` ends the
 session. Running out of turns forces the player to solve.
 
-After solving, the game shows the correct cause and fix, the best commands,
-the explanation, and evidence found. A correct cause marks the ticket correct
-for spaced repetition. A correct fix adds its XP bonus.
+After solving, the game shows what the evidence means, the recommended next
+step, the best commands, the explanation, and evidence found. A correct
+evidence answer marks the set correct for spaced repetition. A correct
+next step adds its XP bonus.
 
 ## Recorded output rules
 
@@ -329,7 +336,11 @@ scenario, report that instead of making up output. Mark output `SIM` only when
 the scenario says to. Simulated output must look like ordinary tool output
 from commands such as Bash, `ls`, or `cat`. Do not invent Devin error text.
 
-### S1: hooks file has an extra wrapper
+### Archived scenario notes
+
+These notes describe an older deck, not the current problem sets.
+
+#### S1: hooks file has an extra wrapper
 
 The ticket is: “I added a PreToolUse hook in `.devin/hooks.v1.json` to block
 `rm -rf` but it never fires.” The fault is a hooks file wrapped in
@@ -348,7 +359,7 @@ move the hook under `hooks` in `.devin/config.json`, then verify with `/hooks`.
 Distractors: org enablement, event-name casing, user-only hook loading,
 `--sandbox`, dangerous permission mode, or renaming the file.
 
-### S2: an alias hides the executable from Devin
+#### S2: an alias hides the executable from Devin
 
 The ticket is: “Devin keeps saying `node: command not found`, but node works
 in my terminal.” Simulated Bash output should show an interactive alias but
@@ -364,7 +375,7 @@ the nvm bin directory in the shell profile and restart Devin. Distractors:
 the sandbox blocks node, nvm is unsupported, PATH is too long, `/clear`,
 `devin update`, or `--sandbox`.
 
-### S3: a dead proxy blocks network calls
+#### S3: a dead proxy blocks network calls
 
 The fault is `HTTPS_PROXY=http://127.0.0.1:9` with nothing listening there.
 Use `env | grep -i proxy` or `printenv | grep -i proxy` as simulated evidence.
@@ -379,7 +390,7 @@ configured proxy is dead. Fix or unset `HTTPS_PROXY`, or set proxy mode and
 URL in config or use `NO_PROXY`. Distractors: expired token, Devin service
 outage, missing TLS CA, reinstall, logging in again, or `--sandbox`.
 
-### S4: print mode can't show a trust prompt
+#### S4: print mode can't show a trust prompt
 
 The ticket is: “`devin -p` works on my laptop but fails in our CI job in a
 freshly cloned repo.” Record `devin -p "summarize the repo"` in a fresh
@@ -391,7 +402,7 @@ Cause: print mode can't show the workspace-trust prompt. Fix: pass
 `--respect-workspace-trust false` in CI or trust the directory first.
 Distractors: `DEVIN_MODEL`, `--sandbox`, or `-c`.
 
-### S5: team policy still asks in dangerous mode
+#### S5: team policy still asks in dangerous mode
 
 The ticket is: “I run with `--permission-mode dangerous` but Devin still asks
 before every git push. Bug?” Simulate the local config files without ask
@@ -404,7 +415,7 @@ local config. The admin must change Team Settings. Distractors: deprecated
 dangerous mode, project config overriding CLI flags, model judgment, a local
 allow rule, `/bypass`, or deleting the cache.
 
-### S6: an old binary comes first on PATH
+#### S6: an old binary comes first on PATH
 
 The ticket is: “I ran `devin update` twice and it says I'm on the latest, but
 `devin --version` still shows an old version.” Simulate an old version and
@@ -419,7 +430,7 @@ PATH order or remove the stale copy, run `hash -r`, and check `type -a devin`.
 Distractors: `devin update --force`, clearing the cache, or reinstalling with
 sudo.
 
-### S7: Devin imported a Claude hook
+#### S7: Devin imported a Claude hook
 
 The ticket is: “Some hook keeps blocking my commands with ‘blocked by policy’
 but I have no Devin hooks configured.” Simulate no `.devin` directory, a
@@ -432,7 +443,7 @@ Cause: Devin imports hooks from `.claude/settings.json` because
 the source. Distractors: org policy, sandbox, damaged sessions DB, or
 Windsurf rules.
 
-### S8: the MCP package name is misspelled
+#### S8: the MCP package name is misspelled
 
 The fault is an stdio server called `fs` whose command is
 `npx -y @modelcontextprotocol/server-filesystm /home/dev/docs`. With a

@@ -60,12 +60,12 @@ standalone command output on the normal screen so it stays after exit.
 
 | Screen | What happens | Why |
 | --- | --- | --- |
-| Home, topic picker, setup selection and orientation, in-menu progress and how-to-play | Start a clean alternate-screen page when it fits; otherwise append so the whole page can be reviewed. Redraw only on navigation. | Focus on the current choices without filling shell scrollback or hiding the top of a long page. |
+| Home, courses, study hall, setup selection, orientation, and report card | Start a clean alternate-screen page when it fits; otherwise append so the whole page can be reviewed. Redraw only on navigation. | Focus on the current choices without filling shell scrollback or hiding the top of a long page. |
 | Standalone stats/help and setup result | Append in the normal buffer. | Output stays readable and copyable after exit. |
 | Lesson intro | Return to the normal buffer and start a new section with a lesson heading and rule. | Give every lesson a clear start without deleting prior shell output. |
 | Cards and rounds | Append the question, learner input, and round outcome; never clear between rounds. | Learners can scroll back while studying. |
 | Feedback, hints, and retries | Keep feedback, correct answers, hints and submissions; use brief retry messages rather than redraw the whole question. | Preserve what the learner tried and what helped. |
-| Ticket evidence and drill output | Append evidence and real output; clear the temporary running status when the drill command finishes. | Preserve what happened rather than the waiting message. |
+| Problem-set evidence and lab output | Append evidence and real output; clear the temporary running status when the lab command finishes. | Preserve what happened rather than the waiting message. |
 | End-of-lesson summary | Keep it in the normal buffer, including after returning to the menu or exiting. | Make results and review notes available after the lesson. |
 | Temporary prompts | Clear the prompt and reply after Enter for confirmations, marking your own answer, and moving on. Keep the result. | These replies aren't study answers. |
 | Errors, quit, Ctrl-C, and exit | Show errors where they happen. Restore the normal screen on menu exit. Keep lesson output and progress. | Don't hide the learner's work. |
@@ -79,17 +79,17 @@ height; it may not provide scrollback.
 
 Session header (once, at start of `train` and `play`):
 ```
-Professor Devin · play · 6 flash · 2 drill · 4 flash · 1 ticket   (strong chrome line)
+Professor Devin · play · 6 pop quizzes · 2 labs · 4 pop quizzes · 1 problem set
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  (strong rule, W wide)
 next time: professor-devin play                                  (muted; only when launched from the menu)
 ```
-Train uses `Professor Devin · train · 10 command rounds · 1 mystery ticket`. The muted third line is the exact
+Train uses `Professor Devin · train · 10 command rounds · 1 problem set`. The muted third line is the exact
 CLI equivalent of the menu choice.
 
 Round header:
 ```
 (blank line)
-round 04/13 · flash · hooks            l3 shell cracker · 420 xp · x1.75
+round 04/13 · pop quiz · hooks            l3 sophomore · 420 xp · x1.75
 ```
 Left part ink, right part muted, right-aligned to W (if it doesn't fit, put the right part on its own line).
 Numbers zero-padded to the width of total rounds. Train headers are the same (`round 03/10 · launch · recall`),
@@ -114,9 +114,13 @@ The plain banner shows the Professor's name in strong text and the two caption
 lines in muted text. The splash uses its own two muted caption lines.
 
 After the banner, show the dim progress line
-(`l1 otter pup · 0 xp · 0 cards due today`), the question
+(`l1 freshman · 0 xp · 0 cards due today`), the question
 `✱ Professor Devin: What shall we practice today?`, numbered choices, the footer
-`1-7 to choose · ↵ quick start · q quit`, and the `❭ lesson:` prompt.
+`0-4 to choose · ↵ today's class · q quit`, and the `❭ lesson:` prompt.
+Orientation appears first at 0. Today's class at 1 carries the default marker.
+Courses marks the first unfinished topic next. Study hall lists three practice
+formats with no default. Report card shows each course's letter grade and
+number correct, or not started.
 For a wrong entry, show what to type. Do not redraw the menu.
 If `devin --version` cannot report a version, the plain banner says
 `installed cli version unavailable`; the splash says `Devin CLI not found`.
@@ -136,13 +140,14 @@ Outcomes:
 - combo: after each command, command output (content) then muted status line `evidence ●●○ · combo x2 · turns 2/8`
   (SignalDots: ● per key evidence found, ○ per remaining). `[sim]`/`[rec]` provenance tag muted, appended to output from
   simulated/recorded commands (add `[rec]`; today only `[sim]` shows).
-- Root cause wrong: danger `diagnosis not supported` + muted `-20 xp`; right: strong `● root cause`.
-- Level up: strong `● level up: promoted to l4 brisk otter`, after the outcome (after the reveal for tickets).
+- Evidence answer wrong: danger `evidence doesn't support that answer` + muted `-20 xp`; right: strong `● evidence understood`.
+- Level up: strong `● level up: promoted to l4 sophomore`, after the outcome (after the reveal for problem sets).
 
-Mystery ticket intro: `✱ ` + strong chrome label `mystery ticket` + ` · <title>` (title is content), strong
-rule, then ticket text, the turn limit, and a muted footer explaining
-`ticket`, `hint (-10 xp)`, `solve`, and `quit`. Professor Devin asks the
-root-cause and fix questions with muted labels, numbered choices, a
+Problem set intro: `✱ ` + strong chrome label `problem set` + ` · <title>` (title is content), strong
+rule, then the brief, the turn limit, and a muted footer explaining
+`problem`, `hint (-10 xp)`, `solve`, and `quit`. Professor Devin asks
+“What does the evidence tell you?” and “What would you do next?” Each is
+followed by the specific question, numbered choices, a
 `1-4 to choose or type the answer` footer, and the `❭ ` answer box.
 
 Summary and stats (app data surfaces):
@@ -153,7 +158,7 @@ Summary and stats (app data surfaces):
   right-aligned numbers and a 10-cell ScoreBar for acc. Sorted by topic.
 - weakest topics, missed items (`○ <question>` then indented `<answer>`), due tomorrow, best combo, leitner boxes
   (stats: `box 1  box 2 ...` as a DataTable header with counts).
-- level progress in stats: `l3 shell cracker` + ScoreBar of progress to next level + muted `420/450 xp`, followed by a muted `next: l4 brisk otter in 30 xp` line.
+- level progress in stats: `l3 sophomore` + ScoreBar of progress to next level + muted `420/450 xp`, followed by a muted `next: l4 sophomore in 30 xp` line.
 
 ## Mascot
 

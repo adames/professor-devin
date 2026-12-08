@@ -1,7 +1,7 @@
 stats
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-l3 shell cracker  ━─────────  230/450 xp
-next: l4 brisk otter in 220 xp
+l3 sophomore  ━─────────  230/450 xp
+next: l4 sophomore in 220 xp
 xp                      230
 streak                    4
 daily streak              3
@@ -22,7 +22,7 @@ sessions          20    27   74.1%  ━━━━━━━───
 slash             46    64   71.9%  ━━━━━━━───
 categories
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-category        cards  seen mastered   due  progress
+category        cards  seen mastered   due  mastery
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 launch             15    42        3     3  ━━────────
 sessions            7    27        3     2  ━━━━──────
