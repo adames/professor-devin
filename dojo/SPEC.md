@@ -34,6 +34,13 @@ command practice. `play` offers pop quizzes, labs, and exams. `stats`,
 `categories`, `list`, `reset`, `setup`, and `help` show progress or manage the
 game. A seed makes practice order repeatable. A tier limit includes lower tiers.
 
+Lessons stay in scrollback. A heavy rule marks the start of each new round
+after the first. Questions, numbered choices, hints, and answer reveals use
+distinct formatting and labels. Basic ANSI colors distinguish commands, hints,
+and correct and incorrect outcomes. `NO_COLOR` and redirected output show
+plain text; `FORCE_COLOR` can enable styling on redirected output unless
+`NO_COLOR` is set.
+
 New cards start at the lowest tier and rotate through courses. A session
 introduces at most five new cards. Due reviews are preferred. Each item uses
 five Leitner boxes, with review intervals of 0, 1, 3, 7, and 21 days.

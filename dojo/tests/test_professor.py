@@ -498,7 +498,7 @@ class ProfessorEngineTests(unittest.TestCase):
             output.getvalue().splitlines()[:2],
             [
                 "%s %s" % (marker, card["task"]),
-                "  " + card["answers"][0].replace(dojo.command_blank(card), "___", 1),
+                "command  " + card["answers"][0].replace(dojo.command_blank(card), "___", 1),
             ],
         )
 
@@ -699,6 +699,23 @@ class ProfessorEngineTests(unittest.TestCase):
             line.startswith("    ") and not line[4:5].isspace()
             for line in lines
         ), lines)
+
+    def test_recognition_feedback_is_separated_from_the_next_training_round(self):
+        card = next(card for card in self.content["commands"] if card["id"] == "cmd-launch-print")
+        output = io.StringIO()
+        with patch.object(dojo, "use_color", return_value=True), redirect_stdout(output):
+            with patch("builtins.input", side_effect=["?", "skip"]):
+                self.game.training_header(card, "recognize", 1, 2)
+                self.game.ask_command_card(card, self.content["commands"], "recognize")
+                self.game.training_header(card, "recall", 2, 2)
+        text = output.getvalue()
+        self.assertIn("\x1b[36m%s\x1b[0m" % card["answers"][0], text)
+        self.assertIn("  \x1b[1m1\x1b[0m ", text)
+        self.assertIn("\x1b[1mhelp excerpt\x1b[0m\n\x1b[2mUsage:", text)
+        self.assertIn("\n\x1b[1mexplanation\x1b[0m\n", text)
+        plain = dojo.SGR_PATTERN.sub("", text)
+        self.assertLess(plain.index("hint  "), plain.index("not quite"))
+        self.assertRegex(plain, r"\n\n[━=]+\n\nround 2/2")
 
     def test_training_session_output_fits_width(self):
         for profile in ("beginner", "veteran"):

@@ -32,8 +32,8 @@ DIM = "#8b8b8b"
 BORDER = "#333"
 
 PALETTE16 = [
-    "#000000", "#cd0000", "#00cd00", "#cdcd00", "#0000ee", "#cd00cd",
-    "#00cdcd", "#e5e5e5", "#7f7f7f", "#ff0000", "#00ff00", "#ffff00",
+    "#000000", "#ff7b72", "#7ee787", "#ffbd73", "#0000ee", "#cd00cd",
+    "#79d9ef", "#e5e5e5", "#7f7f7f", "#ff0000", "#00ff00", "#ffff00",
     "#5c5cff", "#ff00ff", "#00ffff", "#ffffff",
 ]
 CUBE_LEVELS = (0, 95, 135, 175, 215, 255)
@@ -78,6 +78,10 @@ def parse_line(line):
                 style["bold"] = style["dim"] = False
             elif code == 27:
                 style["inverse"] = False
+            elif 30 <= code <= 37:
+                style["fg"] = PALETTE16[code - 30]
+            elif 90 <= code <= 97:
+                style["fg"] = PALETTE16[code - 90 + 8]
             elif code == 38 and index + 2 < len(codes) and codes[index + 1] == 5:
                 style["fg"] = color_256(codes[index + 2])
                 index += 2
@@ -316,7 +320,7 @@ def scripted_course_train_answers(home, content, recall_card, fill_card):
             else:
                 response = card["answers"][0]
             if index == 2:
-                answers.append(response)
+                answers.extend(["?", response])
             correct = game.command_response_is_correct(card, form, response, choices)
             game.record_command_result(card, form, correct, False)
             game.print_level_up()

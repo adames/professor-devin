@@ -859,13 +859,11 @@ class PresentationTests(unittest.TestCase):
             if re.match(r"^round \d+/\d+", line)
         ]
         self.assertEqual(len(headers), 4)
-        for index in headers:
-            preceding = 0
-            cursor = index - 1
-            while cursor >= 0 and not lines[cursor]:
-                preceding += 1
-                cursor -= 1
-            self.assertEqual(preceding, 2)
+        self.assertEqual(lines[headers[0] - 2:headers[0]], ["", ""])
+        for index in headers[1:]:
+            self.assertEqual(lines[index - 3], "")
+            self.assertRegex(lines[index - 2], r"^[━=]{20,}$")
+            self.assertEqual(lines[index - 1], "")
 
         hairline = re.compile(r"^(?:─|-){20,}$")
         closing_rules = [
@@ -905,6 +903,7 @@ class PresentationTests(unittest.TestCase):
                 "DOJO_HOME": str(root / "dojo-home"),
                 "HOME": str(home),
                 "NO_COLOR": "1",
+                "FORCE_COLOR": "1",
             }
             env.pop("DEVIN_DESKTOP_AUTH_TOKEN", None)
             result = subprocess.run(
@@ -928,52 +927,42 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("[✕ not quite]", result.stdout)
         self.assertIn("Professor Devin %s play" % dojo.glyph("separator"), result.stdout)
         self.assertRegex(result.stdout, r"round \d+/\d+")
+        self.assertRegex(result.stdout, r"\n\n━+\n\nround 02/")
         self.assertEqual(result.stdout.count("labs are off (--no-live)"), 1)
         self.assertIn("using pop quizzes in place of labs", result.stdout)
 
-    def test_color_wrong_flash_uses_inverse_danger_and_accent_marker_only(self):
+    def test_color_flash_distinguishes_question_hint_and_feedback(self):
         item = {
             "id": "path-card",
             "topic": "start",
             "q": "Where is the PATH?",
             "answers": ["the answer"],
             "keywords": ["answer"],
-            "hint": "hint",
+            "hint": "Think of the environment.",
             "explain": "The explanation.",
         }
         output = TerminalCapture(tty=True)
         with tempfile.TemporaryDirectory() as directory:
             game = self.make_game(directory, item)
-            responses = iter(["wrong"])
-            with patch.dict(os.environ, {"DOJO_ACCENT": "208"}):
-                with patch.object(dojo, "use_color", return_value=True):
-                    with redirect_stdout(output):
-                        with patch(
-                            "builtins.input",
-                            side_effect=self.answer_with_prompt(responses),
-                        ):
-                            game.play_flash(item)
+            responses = iter(["?", "wrong", "the answer"])
+            with patch.object(dojo, "use_color", return_value=True), redirect_stdout(output):
+                with patch("builtins.input", side_effect=self.answer_with_prompt(responses)):
+                    game.play_flash(item)
+                    game.play_flash(item)
         text = output.getvalue()
-        self.assertIn("\x1b[1;7m✕ not quite\x1b[0m", text)
-        self.assertIn("Where is the PATH?", text)
-        self.assertNotIn("\x1b[31m", text)
-        self.assertNotIn("\x1b[32m", text)
-        self.assertNotIn("\x1b[36m", text)
-        accent_sequence = "\x1b[%sm" % dojo.accent_code()
+        self.assertIn("\x1b[1m✱ Where is the PATH?\x1b[0m", text)
+        self.assertIn("\x1b[1;33mhint\x1b[0m  Think of the environment.", text)
+        self.assertIn("\x1b[1;31m✕ not quite\x1b[0m", text)
+        self.assertIn("answer  \x1b[1mthe answer\x1b[0m", text)
+        self.assertIn("\x1b[1;32m● well recalled\x1b[0m", text)
+        self.assertIn("\nThe explanation.\n", text)
+        accent_sequence = "\x1b[33m"
         accent_positions = [
             match.end() for match in re.finditer(re.escape(accent_sequence), text)
         ]
         self.assertTrue(accent_positions)
         self.assertTrue(all(text[position:].startswith("❭") for position in accent_positions))
         self.assertEqual(dojo.chrome("Session summary"), "session summary")
-
-    def test_accent_code_parsing_and_default(self):
-        with patch.dict(os.environ, {"DOJO_ACCENT": "33"}):
-            self.assertEqual(dojo.accent_code(), "38;5;33")
-        with patch.dict(os.environ, {"DOJO_ACCENT": "#ff6a00"}):
-            self.assertEqual(dojo.accent_code(), "38;2;255;106;0")
-        with patch.dict(os.environ, {"DOJO_ACCENT": "junk"}):
-            self.assertEqual(dojo.accent_code(), "38;5;208")
 
     def test_ascii_fallback_omits_all_unicode_glyphs(self):
         output = TerminalCapture(encoding="ascii")

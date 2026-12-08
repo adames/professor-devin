@@ -13,11 +13,12 @@ round 1/6 · sessions · recall                               pebble pup · 4% �
 
 ● well reasoned +15 xp
 
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 round 2/6 · sessions · fill in                             pebble pup · 4% · 15 xp · x1.25
 
 ✱ You know the session ID of the conversation you need to reopen.
-  devin ___ <session>
+command  devin ___ <session>
 
 type the missing part or the whole command · ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
@@ -28,11 +29,12 @@ enter an answer, or type skip to move on
 
 ● well reasoned +12 xp · 2 in a row
 
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 round 3/6 · sessions · recognize                           pebble pup · 4% · 27 xp · x1.50
 
 ✱ What would you expect this command to do?
-  devin list
+command  devin list
 
   1 You need a new session to run through Devin Cloud rather than the local agent.
   2 You know the session ID of the conversation you need to reopen.
@@ -42,6 +44,8 @@ round 3/6 · sessions · recognize                           pebble pup · 4% ·
 
 1-4 to choose · ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
+❭ ?
+hint  Look for the top-level command that opens the session monitor by default.
 ❭ 2
 ──────────────────────────────────────────────────────────────────────────────────────────
 
@@ -51,11 +55,14 @@ answer   You need to review recent sessions in the current directory with the in
          session monitor.
 command  devin list
 
+help excerpt
 Usage: devin list [OPTIONS]
 
+explanation
 list       List sessions in the current directory [aliases: ls]
 Use it when you want to browse recent sessions in the interactive monitor.
 
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 round 4/6 · pop quiz · sessions                            pebble pup · 4% · 27 xp · x1.00
 
@@ -68,6 +75,7 @@ round 4/6 · pop quiz · sessions                            pebble pup · 4% ·
 
 ● well recalled +10 xp
 
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 round 5/6 · pop quiz · sessions                            pebble pup · 5% · 37 xp · x1.25
 
@@ -80,6 +88,7 @@ round 5/6 · pop quiz · sessions                            pebble pup · 5% ·
 
 ● well recalled +12 xp · 2 in a row
 
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 round 6/6 · exam · sessions                                pebble pup · 7% · 49 xp · x1.50
 
