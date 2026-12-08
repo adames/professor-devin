@@ -28,6 +28,7 @@ const field = form.elements.answer;
 let waiting = false;
 let typed = "";
 let screen = "";
+let lastChips = [];
 
 function resize() {
     document.body.style.height = (visualViewport ? visualViewport.height : innerHeight) + "px";
@@ -53,8 +54,12 @@ function send(text, echoed = false) {
     Atomics.notify(control, 0);
 }
 
+// Leave reload and other browser shortcuts to the browser.
+term.attachCustomKeyEventHandler((event) => !((event.ctrlKey || event.metaKey) && "rlw".includes(event.key)));
+
 term.onData((data) => {
-    if (!waiting) return;
+    // Arrow, Home and Delete keys arrive as escape sequences; the line editor only appends and backspaces.
+    if (!waiting || data.startsWith("\x1b")) return;
     for (const char of data) {
         if (char === "\r" || char === "\n") {
             send(typed, true);
@@ -103,8 +108,15 @@ function footerChips(text) {
         add("y", "yes");
         add("n", "no");
     }
-    if (!found.length) add("", "↵ enter");
     return found;
+}
+
+// A hint or "enter an answer" nudge re-asks without reprinting the footer: keep the old buttons.
+function chipsFor(text) {
+    const found = footerChips(text);
+    if (found.length) lastChips = found;
+    else if (text.split("\n").filter((line) => line.trim()).length > 6) lastChips = [];
+    return lastChips.length ? lastChips : [{ value: "", label: "↵ enter" }];
 }
 
 function renderChips(list) {
@@ -115,6 +127,7 @@ function renderChips(list) {
         button.addEventListener("click", () => send(value));
         return button;
     }));
+    resize();
 }
 
 function plain(text) {
@@ -143,12 +156,13 @@ function boot() {
             screen = (screen + plain(decoder.decode(data.bytes, { stream: true }))).slice(-4000);
         } else if (data.type === "input") {
             waiting = true;
-            renderChips(footerChips(screen));
+            renderChips(chipsFor(screen));
             if (!touch) term.focus();
         } else if (data.type === "save") localStorage.setItem(SAVE_KEY, JSON.stringify(data.files));
         else if (data.type === "exit") {
             term.write("\r\n\x1b[2mclass dismissed. press enter to start again.\x1b[0m\r\n");
             screen = "";
+            lastChips = [];
         } else if (data.type === "error") term.write("\r\nProfessor Devin couldn't start: " + data.message + "\r\n");
     };
     worker.postMessage({ type: "start", control: control.buffer, inbox: inbox.buffer, files: load() });
