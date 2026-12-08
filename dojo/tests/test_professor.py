@@ -858,7 +858,8 @@ class ProfessorEngineTests(unittest.TestCase):
             ("cmd-sessions-list", "devin list",
              "Use it when you want to see recent sessions in this folder and pick one to reopen."),
             ("cmd-slash-plan", "/plan", "Use it when you want to check the plan before Devin edits files."),
-            ("cmd-launch-model", "devin --model opus", "Use it when you want to choose the model before a session starts."),
+            ("cmd-launch-model", "devin --model opus",
+             "Use it when you want to choose the model before a session starts."),
         ):
             for width in (40, 72):
                 with self.subTest(card=card_id, width=width):
