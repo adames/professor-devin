@@ -669,7 +669,9 @@ class ProfessorEngineTests(unittest.TestCase):
         lines = output.getvalue().splitlines()
         self.assertEqual(lines[0], dojo.BOOKS_UNICODE[0])
         self.assertTrue(lines[1].startswith(dojo.BOOKS_UNICODE[1]))
-        self.assertTrue(lines[1].endswith("orientation"))
+        heading = dojo.SGR_PATTERN.sub("", lines[1])
+        self.assertIn("orientation", heading)
+        self.assertTrue(heading.endswith("Professor Devin"))
         self.assertEqual(lines[2], dojo.BOOKS_UNICODE[2])
         self.assertLessEqual(max(map(len, dojo.ORIENTATION)), 32)
         familiar = "Professor Devin: How familiar are you with the Devin CLI?"
@@ -1227,6 +1229,29 @@ class ProfessorEngineTests(unittest.TestCase):
             dojo.show_stats({"xp": 4100, "items": {}}, self.content)
         self.assertIn("pebble pup", out.getvalue())
         self.assertIn("4100", out.getvalue())
+
+    def test_menu_heading_mark_aligns_and_hides_on_narrow_screens(self):
+        def heading(width):
+            output = io.StringIO()
+            with patch(
+                "dojo.shutil.get_terminal_size",
+                return_value=os.terminal_size((width, 24)),
+            ), redirect_stdout(output):
+                dojo.show_stats({"xp": 0, "items": {}}, self.content)
+            return dojo.SGR_PATTERN.sub("", output.getvalue().splitlines()[0])
+
+        wide = heading(90)
+        self.assertTrue(wide.endswith("Professor Devin"))
+        self.assertEqual(dojo.visible_length(wide), 90)
+        self.assertEqual(heading(30), "stats")
+
+    def test_summary_ends_with_one_muted_brand_line(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.game.print_summary()
+        plain = dojo.SGR_PATTERN.sub("", output.getvalue())
+        self.assertEqual(plain.splitlines()[-1], "Professor Devin")
+        self.assertEqual(plain.count("Professor Devin"), 1)
 
 
 class MenuAndCliTests(unittest.TestCase):

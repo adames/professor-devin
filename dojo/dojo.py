@@ -277,6 +277,7 @@ def accent_code():
 
 LAYOUT_MIN_WIDTH = 20
 LAYOUT_MAX_WIDTH = 120
+MIN_SCREEN_MARK_WIDTH = 36
 LEGACY_CONSOLE_MARGIN = 1 if os.name == "nt" and not os.environ.get("WT_SESSION") else 0
 
 
@@ -2981,6 +2982,8 @@ class Dojo:
         self.print_weakest_topics()
         self.print_missed_items()
         self.print_summary_progress(training, next_up)
+        gap()
+        say(muted(chrome("Professor Devin")))
 
 
 def print_topic_table(title, topics):
@@ -3026,6 +3029,17 @@ def print_category_table(title, categories):
         percent = 100 * correct / total if total else 0
         row = "%-18s %7d %5d %5.1f%%" % (course_title(category), correct, total, percent)
         print(row + ("  %s" % score_bar(percent / 100, cells) if cells else ""))
+
+
+def print_screen_heading(title, prefix=""):
+    heading = prefix + strong(chrome(title))
+    mark = muted(chrome("Professor Devin"))
+    width = terminal_width()
+    gap_width = width - visible_length(heading) - visible_length(mark)
+    if width < MIN_SCREEN_MARK_WIDTH or gap_width < 2:
+        print(heading)
+    else:
+        print(heading + " " * gap_width + mark)
 
 
 def stats_accuracy(items):
@@ -3081,7 +3095,7 @@ def show_stats(state, content=None):
     bar = score_bar(progress_within_level(progress))
     detail = muted(chrome(progress_label))
     layout_hang = visible_length(title_label) + 2 + visible_length(bar) + 2
-    print(strong(chrome("Stats")))
+    print_screen_heading("Stats")
     print(rule(is_strong=True))
     say("%s  %s  %s" % (title_label, bar, detail), hang=layout_hang)
     print(kv("XP", xp))
@@ -3111,7 +3125,7 @@ def show_stats(state, content=None):
 
 
 def show_categories(content, state):
-    print(strong(chrome("Courses")))
+    print_screen_heading("Courses")
     print(rule(is_strong=True))
     cells = bar_cells(47)
     bar_title = "Mastery"
@@ -3274,12 +3288,13 @@ def say_help(lines):
 
 
 def print_orientation(state, *, books=False):
-    heading = strong(chrome("Orientation"))
     if books:
         top, middle, bottom = BOOKS_UNICODE
-        print("\n".join((top, "%s  %s" % (middle, heading), bottom)))
+        print(top)
+        print_screen_heading("Orientation", prefix=middle + "  ")
+        print(bottom)
     else:
-        print(heading)
+        print_screen_heading("Orientation")
     print(rule(is_strong=True))
     say_help(ORIENTATION)
     print()
@@ -3379,7 +3394,7 @@ def next_course(courses):
 
 
 def print_courses(content, state):
-    print(strong(chrome("Courses")))
+    print_screen_heading("Courses")
     courses = course_progress(content, state)
     upcoming = next_course(courses)
     blurb_column = min(24, max(4, terminal_width() - 16))
@@ -3427,7 +3442,7 @@ def choose_course(content, state):
 
 
 def print_study_hall():
-    print(strong(chrome("Study hall")))
+    print_screen_heading("Study hall")
     print_menu_options([(ACTIVITY_NAMES[mode], description) for mode, description in STUDY_HALL_OPTIONS])
     print()
     footer("1-3 to choose", "%s back" % glyph("enter"))
@@ -3450,7 +3465,7 @@ def course_grade(attempts, percent):
 
 
 def print_report_card(content, state):
-    print(strong(chrome("Report card")))
+    print_screen_heading("Report card")
     print(rule(is_strong=True))
     grade, started, _ = overall_grade_details(content, state)
     if grade:

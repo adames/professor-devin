@@ -50,6 +50,8 @@ under the blurb column.
 Orientation, courses, study hall, and report card share the home page style.
 Report card starts with the equal-weight overall grade, then course grades and
 correct/attempt counts.
+Menu headings end with a right-aligned muted `Professor Devin`; lesson notes end with the same mark.
+
 ## Lessons
 
 Use two blank lines before each round header and lesson-notes heading. Use one
