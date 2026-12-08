@@ -740,7 +740,7 @@ class PresentationTests(unittest.TestCase):
 
     def test_launch_splash_falls_back_to_plain_title(self):
         self.assertEqual(len(dojo.OTTER_LARGE_UNICODE), 22)
-        self.assertEqual(max(map(dojo.visible_length, dojo.OTTER_LARGE_UNICODE)), 49)
+        self.assertEqual(max(map(dojo.visible_length, dojo.OTTER_LARGE_UNICODE)), 74)
         for size, encoding, tty, env_override, splash, alternate in (
             ((80, 40), "utf-8", True, {}, True, True),
             ((80, 24), "utf-8", True, {}, False, True),
@@ -748,7 +748,10 @@ class PresentationTests(unittest.TestCase):
             ((48, 60), "utf-8", True, {}, False, True),
             ((80, 17), "utf-8", True, {}, False, True),
             ((52, 38), "utf-8", True, {}, False, True),
-            ((51, 50), "utf-8", True, {}, True, True),
+            ((51, 50), "utf-8", True, {}, False, True),
+            ((73, 50), "utf-8", True, {}, False, True),
+            ((74, 38), "utf-8", True, {}, False, True),
+            ((74, 39), "utf-8", True, {}, True, True),
             ((80, 40), "ascii", True, {}, False, True),
             ((80, 40), "utf-8", False, {}, False, False),
             ((80, 40), "utf-8", True, {"TERM": "dumb"}, False, False),
