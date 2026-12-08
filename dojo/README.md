@@ -1,7 +1,20 @@
 # Professor Devin player guide
 
-Run `professor-devin` (or
-`./professor-devin` from the repo) to start.
+## Install
+
+Use macOS or Linux with Git and Python 3.8 or newer. No Python packages are
+needed. On macOS, run `xcode-select --install` if the command-line tools
+are missing.
+
+Run the [quick installer](../README.md#install-and-start), or install from a clone:
+
+    git clone https://github.com/adames/professor-devin.git
+    cd professor-devin
+    bash install.sh
+
+`install.sh` links `professor-devin` into `~/.local/bin` and offers to add
+that folder to your PATH. Run `professor-devin` to start, or skip the install
+and run `./professor-devin` from the project folder.
 
 ## First run and profiles
 
@@ -79,6 +92,7 @@ root cause and the fix from the numbered choices.
 
 ## Live drills
 
+Only live drills need the [Devin CLI](https://docs.devin.ai/cli/introducing-devin-cli).
 Drills run real `devin` commands on your machine inside
 `$PROFESSOR_HOME/arena/<drill-id>/`. A drill is skipped when your platform or
 a required program is missing, when `devin auth status` reports
@@ -135,6 +149,9 @@ then Devin Deity at level 10+. Crossing a level prints
 `--no-live` skips drills; `--allow-credits` permits credit-using ones.
 `reset` asks for confirmation unless `--yes`.
 
+For Bash flashcards, run `./drill.sh [N] [regex]` from the project folder.
+The questions are in [cards.tsv](../cards.tsv).
+
 ## Saved progress
 
 The game saves progress in `state.json`. It uses the folder in
@@ -161,8 +178,9 @@ progress, run `professor-devin reset`.
 
 - Tests: `cd dojo && python3 -m unittest discover -s tests -v`
   (`flake8 --max-line-length 120 dojo.py tests/` if you have flake8).
-- Screenshots in `assets/`: `python3 tools/screenshots.py` (regenerate after
-  UI changes).
+- After a screen change, run `python3 tools/screenshots.py --text-dir dojo/transcripts`
+  from the project folder. This refreshes the screenshots and transcripts. It
+  needs `rsvg-convert` or ImageMagick's `magick`.
 - Shell cards quote `../GUIDE.md` lines verbatim and cite them by line
   number. After editing the guide, run `python3 tools/relink_guide_sources.py`
   to re-point the citations (a test checks they match).
