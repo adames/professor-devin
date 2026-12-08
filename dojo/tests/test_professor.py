@@ -386,13 +386,13 @@ class ProfessorEngineTests(unittest.TestCase):
     def test_form_escalation_and_fix_override(self):
         card = next(card for card in self.content["commands"] if card["kind"] == "write")
         self.assertEqual(self.game.command_form(card), "recognize")
-        self.game.state["items"][card["id"]] = {"box": 2}
+        self.game.state["items"][card["id"]] = {"seen": 1, "correct": 1, "missed": False}
         self.assertEqual(self.game.command_form(card), "fill in")
-        self.game.state["items"][card["id"]]["box"] = 3
+        self.game.state["items"][card["id"]]["correct"] = 2
         self.assertEqual(self.game.command_form(card), "recall")
 
         fix = next(card for card in self.content["commands"] if card["kind"] == "fix")
-        self.game.state["items"][fix["id"]] = {"box": 5}
+        self.game.state["items"][fix["id"]] = {"seen": 3, "correct": 3, "missed": False}
         self.assertEqual(self.game.command_form(fix), "fix")
 
     def test_command_skip_reveals_without_invalid_command_feedback(self):
@@ -571,12 +571,12 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(summary.count(card["task"]), 1)
         self.assertNotIn(card["explain"], summary)
 
-    def test_summary_shows_zero_xp_and_due_count(self):
+    def test_summary_shows_zero_xp_and_missed_count(self):
         output = io.StringIO()
         with redirect_stdout(output):
             self.game.print_summary()
         self.assertRegex(output.getvalue(), r"xp gained\s+0")
-        self.assertRegex(output.getvalue(), r"items due tomorrow\s+0")
+        self.assertRegex(output.getvalue(), r"missed to review\s+0")
 
     def test_terminal_width_tracks_terminal_within_bounds(self):
         for columns, expected in (
@@ -821,7 +821,7 @@ class ProfessorEngineTests(unittest.TestCase):
         rows = [line for line in lines if re.search(r"\d\s", line)]
         self.assertTrue(rows)
         for row in rows:
-            self.assertEqual(bar_len(row), 7)
+            self.assertEqual(bar_len(row), 5)
 
         lines = capture(
             47, lambda: dojo.show_categories(self.content, dojo.default_state())
@@ -844,9 +844,9 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(dojo.visible_length(rows[0]), 35)
 
         lines = capture(40, lambda: dojo.show_stats(dojo.default_state()))
-        box_rows = [line for line in lines if "box" in line]
-        self.assertEqual(len(box_rows), 2)
-        for row in box_rows:
+        status_rows = [line for line in lines if "missed" in line or "card status" in line]
+        self.assertEqual(len(status_rows), 2)
+        for row in status_rows:
             self.assertLessEqual(dojo.visible_length(row), 40)
 
     def test_command_reveal_explains_the_answer_without_raw_help_or_color(self):
@@ -925,38 +925,61 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertIn("models & context", output.getvalue())
         self.assertIn("repo & account", output.getvalue())
 
-    def test_account_course_lesson_includes_pop_quizzes_and_an_exam(self):
+    def test_course_lesson_defaults_to_three_commands_and_one_pop_quiz(self):
         output = io.StringIO()
         with patch.object(self.game, "ask_command_card", return_value=True) as command, \
                 patch.object(self.game, "play_flash", return_value=True) as flash, \
                 patch.object(self.game, "play_combo", return_value=True) as exam, \
                 redirect_stdout(output):
-            self.game.train(["account"], rounds=10, seed=1)
-        self.assertEqual(command.call_count, 6)
-        self.assertEqual(flash.call_count, 2)
+            self.game.train(["account"], seed=1)
+        self.assertEqual(command.call_count, 3)
+        self.assertEqual(flash.call_count, 1)
         self.assertTrue(all(call.args[0]["topic"] == "account" for call in flash.call_args_list))
-        exam.assert_called_once()
-        self.assertEqual(exam.call_args.args[0]["topic"], "account")
+        exam.assert_not_called()
         text = output.getvalue()
-        self.assertIn("6 command rounds", text.splitlines()[0])
-        self.assertIn("2 pop quizzes", text.splitlines()[0])
-        self.assertIn("1 exam", text.splitlines()[0])
-        self.assertEqual(len(re.findall(r"round \d/9", text)), 9)
+        self.assertIn("3 command rounds", text.splitlines()[0])
+        self.assertIn("1 pop quiz", text.splitlines()[0])
+        self.assertNotIn("exam", text.splitlines()[0])
+        self.assertEqual(len(re.findall(r"round \d/4", text)), 4)
         self.assertIn("repo & account", text)
 
-    def test_start_course_lesson_has_no_random_exam_fallback(self):
+    def test_todays_class_defaults_to_four_command_rounds_without_exam(self):
         output = io.StringIO()
         with patch.object(self.game, "ask_command_card", return_value=True) as command, \
                 patch.object(self.game, "play_flash", return_value=True) as flash, \
                 patch.object(self.game, "play_combo", return_value=True) as exam, \
                 redirect_stdout(output):
-            self.game.train(["start"], rounds=10, seed=1)
-        self.assertEqual(command.call_count, 5)
-        self.assertEqual(flash.call_count, 2)
+            self.game.train([], seed=1)
+        self.assertEqual(command.call_count, 4)
+        flash.assert_not_called()
         exam.assert_not_called()
-        self.assertIn("5 command rounds", output.getvalue().splitlines()[0])
-        self.assertIn("2 pop quizzes", output.getvalue().splitlines()[0])
-        self.assertNotIn("exam", output.getvalue().splitlines()[0])
+        text = output.getvalue()
+        self.assertIn("4 command rounds", text.splitlines()[0])
+        self.assertNotIn("exam", text.splitlines()[0])
+        self.assertEqual(len(re.findall(r"round \d/4", text)), 4)
+
+    def test_play_plan_sizes_are_bite_size_and_proportional(self):
+        self.assertEqual(self.game.play_plan("flash", None), ["flash", "flash", "flash"])
+        self.assertEqual(self.game.play_plan("flash", 5), ["flash"] * 5)
+        self.assertEqual(self.game.play_plan("drill", None), ["drill"])
+        self.assertEqual(self.game.play_plan("combo", None), ["combo"])
+        self.assertEqual(self.game.play_plan(None, None), ["flash", "flash", "flash", "combo"])
+        self.assertEqual(self.game.play_plan(None, 2), ["flash", "flash"])
+
+    def test_command_selection_blends_missed_and_unseen_cards(self):
+        cards = [
+            card for card in self.content["commands"]
+            if card["category"] == "start" and card["tier"] == 1
+        ]
+        for card in cards[:3]:
+            self.game.state["items"][card["id"]] = {"seen": 1, "correct": 0, "missed": True}
+        self.game.begin_session(seed=2)
+        picks = [self.game.choose_command_item(cards)["id"] for _ in range(4)]
+        missed_ids = {card["id"] for card in cards[:3]}
+        unseen_ids = {card["id"] for card in cards[3:]}
+        self.assertEqual(len(picks), 4)
+        self.assertTrue(picks[0] in missed_ids and picks[1] in missed_ids)
+        self.assertIn(picks[2], unseen_ids)
 
     def test_state_home_precedence_and_symlink_from_other_directory(self):
         with patch.dict(os.environ, {
@@ -996,7 +1019,7 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertIn("courses", result.stdout)
         self.assertNotIn("integration", result.stdout)
 
-    def test_no_subcommand_defaults_to_ten_round_train(self):
+    def test_no_subcommand_defaults_to_short_train(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {
                 "PROFESSOR_HOME": str(Path(directory) / "state"),
@@ -1004,7 +1027,7 @@ class ProfessorEngineTests(unittest.TestCase):
                 with patch.object(dojo, "interactive_terminal", return_value=False):
                     with patch.object(dojo.Dojo, "train") as train:
                         self.assertEqual(dojo.main([]), 0)
-        train.assert_called_once_with([], 10, 3, None)
+        train.assert_called_once_with([], None, 3, None)
         self.assertEqual(dojo.build_parser().prog, "professor-devin")
 
     def test_unknown_course_lists_valid_courses(self):
@@ -1033,7 +1056,7 @@ class ProfessorEngineTests(unittest.TestCase):
                 patch.object(dojo.Dojo, "train") as train:
             result = dojo.main(["train", "models"])
         self.assertEqual(result, 0)
-        train.assert_called_once_with(["models"], 10, 3, None)
+        train.assert_called_once_with(["models"], None, 3, None)
 
     def test_installer_creates_an_idempotent_symlink(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -1170,7 +1193,7 @@ class ProfessorEngineTests(unittest.TestCase):
             )
         self.assertEqual(
             line,
-            "pebble pup %s 12%% %s B+ %s 0 cards due today" % (
+            "pebble pup %s 12%% %s B+ %s 21 new" % (
                 separator,
                 separator,
                 separator,
@@ -1291,19 +1314,19 @@ class MenuAndCliTests(unittest.TestCase):
         with patch.object(dojo.Dojo, "train") as train:
             result, _ = self.run_main(["1", "", "q"])
         self.assertEqual(result, 0)
-        train.assert_called_once_with([], 10, 3, None)
+        train.assert_called_once_with([], None, 3, None)
 
     def test_menu_enter_starts_quick_start(self):
         with patch.object(dojo.Dojo, "train") as train:
             result, _ = self.run_main(["", "", "q"])
         self.assertEqual(result, 0)
-        train.assert_called_once_with([], 10, 3, None)
+        train.assert_called_once_with([], None, 3, None)
 
     def test_menu_accepts_course_title(self):
         with patch.object(dojo.Dojo, "train") as train:
             result, _ = self.run_main(["2", "repo & account", "", "q"])
         self.assertEqual(result, 0)
-        train.assert_called_once_with(["account"], 10, 3, None)
+        train.assert_called_once_with(["account"], None, 3, None)
 
     def test_menu_retries_in_place_and_suggests_course(self):
         with patch.object(dojo.Dojo, "train") as train:
@@ -1313,7 +1336,7 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertEqual(text.count("number or course name to choose"), 1)
         self.assertIn("choose a lesson from 0 to 4", text)
         self.assertIn("did you mean sessions?", text)
-        train.assert_called_once_with(["sessions"], 10, 3, None)
+        train.assert_called_once_with(["sessions"], None, 3, None)
 
     def test_study_hall_keeps_the_three_existing_practice_modes(self):
         for choice, mode in (("1", "flash"), ("2", "combo"), ("3", "drill")):
@@ -1329,9 +1352,9 @@ class MenuAndCliTests(unittest.TestCase):
             {"id": "c", "category": "sessions"},
         ]}
         state = dict(dojo.default_state(), items={
-            "a": {"box": 4, "correct": 5, "seen": 5},
-            "b": {"box": 2, "correct": 4, "seen": 5},
-            "flash": {"topic": "sessions", "box": 4, "correct": 2, "seen": 2},
+            "a": {"correct": 5, "seen": 5, "missed": False},
+            "b": {"correct": 1, "seen": 2, "missed": False},
+            "flash": {"topic": "sessions", "correct": 2, "seen": 2, "missed": False},
         })
         self.assertEqual(dojo.COURSE_ORDER, dojo.CATEGORIES)
         with redirect_stdout(io.StringIO()) as out:
@@ -1343,7 +1366,7 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertIn("open Devin, ask once, find help", text)
         self.assertIn("done", text)
         self.assertIn("in progress", text)
-        self.assertIn("B-  4/5 correct", text)
+        self.assertIn("F  1/2 correct", text)
         self.assertIn("sessions", text)
         self.assertIn("Next to study: sessions", text)
 
@@ -1399,7 +1422,7 @@ class MenuAndCliTests(unittest.TestCase):
         with patch.object(dojo, "load_content", side_effect=AssertionError), redirect_stdout(output):
             self.assertEqual(dojo.main(["help", "train"]), 0)
         self.assertIn("Examples:", output.getvalue())
-        self.assertIn("professor-devin train account --rounds 3", output.getvalue())
+        self.assertIn("professor-devin train account", output.getvalue())
 
     def test_misspelled_subcommand_suggests_a_command(self):
         result = self.run_cli(["trian"])
@@ -1440,7 +1463,7 @@ class MenuAndCliTests(unittest.TestCase):
         result = self.run_cli(["help", "train"])
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("--rounds", result.stdout)
-        self.assertIn("simulated exam", result.stdout)
+        self.assertIn("short lessons", result.stdout)
 
         for flag in ("-V", "--version"):
             result = self.run_cli([flag])
@@ -1450,7 +1473,7 @@ class MenuAndCliTests(unittest.TestCase):
     def test_train_round_layout_no_color(self):
         result = self.run_cli(["train"], stdin="quit\n")
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertIn("round 01/", result.stdout)
+        self.assertIn("round 1/4", result.stdout)
         self.assertIn("✱ ", result.stdout)
         self.assertIn("? hint · skip · quit", result.stdout)
         self.assertIn("❭", result.stdout)

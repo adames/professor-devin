@@ -2,7 +2,6 @@
 """Render 90-column sessions as SVGs and, with rsvg-convert or magick, PNGs."""
 
 import argparse
-import datetime as dt
 import io
 import os
 import re
@@ -280,15 +279,11 @@ def seed_train_state(home, content):
         card for card in content["commands"]
         if card["category"] == "sessions" and card["tier"] == 1 and card["kind"] == "write"
     ]
-    now = dt.datetime.now().astimezone()
     state = dojo.default_state()
     recall_card = sessions[0]
     fill_card = sessions[1]
-    for card, days_ago in ((recall_card, 3), (fill_card, 2)):
-        progress = dojo.review_item(state, card["id"], True, now)
-        progress["due"] = (now - dt.timedelta(days=days_ago)).isoformat()
-    progress = dojo.review_item(state, recall_card["id"], True, now)
-    progress["due"] = (now - dt.timedelta(days=3)).isoformat()
+    state["items"][recall_card["id"]] = {"seen": 3, "correct": 2, "missed": True}
+    state["items"][fill_card["id"]] = {"seen": 2, "correct": 1, "missed": True}
     dojo.save_state(home, state)
     return recall_card, fill_card
 
@@ -303,42 +298,30 @@ def scripted_course_train_answers(home, content, recall_card, fill_card):
         card for card in content["commands"]
         if card["category"] == "sessions" and card["tier"] <= 3
     ]
-    answers = [recall_card["answers"][0], "", dojo.command_blank(fill_card)]
+    answers = []
     with redirect_stdout(io.StringIO()):
         for index in range(3):
             card = game.choose_command_item(commands)
             form = game.command_form(card)
             choices = game.show_command_prompt(card, commands, form)
-            if index == 0:
-                response = answers[0]
-            elif index == 1:
-                response = answers[2]
-            elif form == "recognize":
+            if form == "recognize":
                 response = "2"
+                answers.extend(["?", response])
             elif form == "fill in":
                 response = dojo.command_blank(card)
+                answers.extend(["", response])
             else:
                 response = card["answers"][0]
-            if index == 2:
-                answers.extend(["?", response])
+                answers.append(response)
             correct = game.command_response_is_correct(card, form, response, choices)
             game.record_command_result(card, form, correct, False)
             game.print_level_up()
         flash = [item for item in content["flash"] if item["topic"] == "sessions"]
-        for _ in range(2):
-            item = game.choose_item("flash", flash, new_seen=set())
-            answers.append(item["answers"][0])
-            with patch("builtins.input", return_value=item["answers"][0]):
-                game.play_flash(item)
-            game.print_level_up()
-    exams = [item for item in content["combo"] if item["topic"] == "sessions"]
-    scenario = game.rng.choice(exams)
-    answers.extend(scenario["optimal"])
-    answers.extend([
-        "solve",
-        str(scenario["root_cause"]["answer"] + 1),
-        scenario["fix"]["answers"][0],
-    ])
+        item = game.choose_item("flash", flash)
+        answers.append(item["answers"][0])
+        with patch("builtins.input", return_value=item["answers"][0]):
+            game.play_flash(item)
+        game.print_level_up()
     return answers
 
 
@@ -382,11 +365,9 @@ def shot_ticket():
 
 def shot_stats():
     home, content = fresh_home()
-    now = dt.datetime.now().astimezone()
     state = dojo.default_state()
     state["xp"] = 230
     state["streak"] = 4
-    state["daily_streak"] = 3
     state["profile"] = "beginner"
     pool = []
     for category, count in zip(dojo.COURSE_ORDER, (5, 7, 8, 7, 6)):
@@ -396,23 +377,13 @@ def shot_stats():
                 if card["category"] == category
             ][:count]
         )
-    boxes = (3, 4, 2, 5, 3, 4, 3, 2, 4, 5, 3, 1, 4, 3, 5, 2, 4, 3, 4, 2)
-    for index, card in enumerate(pool):
-        box = boxes[index % len(boxes)]
-        seen = box + 2 if box >= 2 else 3
-        correct = max(0, seen - 1 if box >= 4 else seen - 2)
-        if box <= 2:
-            due = now - dt.timedelta(days=1)
-        elif index % 5 == 4:
-            due = now
-        else:
-            due = now + dt.timedelta(days=box)
+    patterns = ((3, 2, False), (2, 2, False), (2, 1, True), (4, 3, False), (1, 1, False))
+    for index, card in enumerate(pool[:20]):
+        seen, correct, missed = patterns[index % len(patterns)]
         state["items"][card["id"]] = {
-            "box": box,
             "seen": seen,
             "correct": correct,
-            "due": due.isoformat(),
-            "last_seen": (now - dt.timedelta(days=1)).isoformat(),
+            "missed": missed,
             "topic": card["category"],
         }
     env = dict(os.environ)

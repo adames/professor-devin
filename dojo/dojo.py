@@ -2,7 +2,6 @@
 
 import argparse
 from contextlib import contextmanager, redirect_stdout
-import datetime as dt
 import difflib
 from functools import lru_cache, partial
 import io
@@ -19,12 +18,14 @@ import unicodedata
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-BOX_INTERVALS = {1: 0, 2: 1, 3: 3, 4: 7, 5: 21}
-NEW_ITEMS_PER_SESSION = 5
-FLASH_MODE_ROUNDS = 6
-DRILL_MODE_ROUNDS = 2
-MIXED_FLASH_OPENING_ROUNDS = 6
-MIXED_FLASH_CLOSING_ROUNDS = 4
+DEFAULT_CLASS_ROUNDS = 4
+COURSE_CLASS_ROUNDS = 3
+COURSE_QUIZ_ROUNDS = 1
+FLASH_MODE_ROUNDS = 3
+DRILL_MODE_ROUNDS = 1
+MIXED_FLASH_ROUNDS = 3
+MISSED_PER_LESSON = 2
+PASSES_TO_MASTER = 2
 DRILL_TIME_BONUS_CAP = 15
 DRILL_TIME_BONUS_SECONDS = 20
 DRILL_BASE_XP = 25
@@ -784,8 +785,6 @@ def default_state():
         "exam_best": {},
         "xp": 0,
         "streak": 0,
-        "daily_streak": 0,
-        "last_session_date": None,
         "sessions": 0,
         "items": {},
     }
@@ -817,64 +816,75 @@ def save_state(home, state):
     os.replace(str(temporary), str(target))
 
 
-def parse_time(value):
-    if not value:
-        return None
-    parsed = dt.datetime.fromisoformat(value)
-    if parsed.tzinfo is None:
-        return parsed.astimezone()
-    return parsed
+def item_is_missed(progress):
+    if not progress:
+        return False
+    if "missed" in progress:
+        return bool(progress["missed"])
+    if "box" in progress:
+        return progress.get("seen", 0) > 0 and progress["box"] <= 1
+    return progress.get("seen", 0) > 0 and progress.get("correct", 0) == 0
 
 
-def review_item(state, item_id, correct, now=None):
-    now = now or dt.datetime.now().astimezone()
+def item_is_mastered(progress):
+    if not progress or item_is_missed(progress):
+        return False
+    return progress.get("correct", 0) >= PASSES_TO_MASTER
+
+
+def item_status(progress):
+    if not progress or progress.get("seen", 0) == 0:
+        return "new"
+    if item_is_missed(progress):
+        return "missed"
+    if item_is_mastered(progress):
+        return "done"
+    return "seen"
+
+
+def item_accuracy(progress):
+    seen = progress.get("seen", 0)
+    return progress.get("correct", 0) / seen if seen else 0.0
+
+
+def review_item(state, item_id, correct):
     items = state.setdefault("items", {})
-    progress = items.setdefault(item_id, {"box": 1, "seen": 0, "correct": 0})
+    progress = items.setdefault(item_id, {"seen": 0, "correct": 0, "missed": False})
     progress["seen"] = progress.get("seen", 0) + 1
     if correct:
         progress["correct"] = progress.get("correct", 0) + 1
-        progress["box"] = min(5, progress.get("box", 1) + 1)
-        days = BOX_INTERVALS[progress["box"]]
-        progress["due"] = (now + dt.timedelta(days=days)).isoformat()
+        progress["missed"] = False
     else:
-        progress["box"] = 1
-        progress["due"] = now.isoformat()
-    progress["last_seen"] = now.isoformat()
+        progress["missed"] = True
     return progress
 
 
-def select_item(items, state, new_seen, rng, now=None, played=None):
-    now = now or dt.datetime.now().astimezone()
+def select_item(items, state, rng, played=None, missed_seen=0):
     played = set() if played is None else played
     progress_by_id = state.get("items", {})
     shuffled = list(items)
     rng.shuffle(shuffled)
 
-    due = []
-    new = []
-    not_due = []
+    missed = []
+    unseen = []
+    review = []
     for item in shuffled:
         if item["id"] in played:
             continue
         progress = progress_by_id.get(item["id"])
-        if progress is None:
-            new.append(item)
-            continue
-        due_date = parse_time(progress.get("due"))
-        if due_date is None or due_date <= now:
-            due.append((due_date or now, item))
+        if not progress or progress.get("seen", 0) == 0:
+            unseen.append(item)
+        elif item_is_missed(progress):
+            missed.append(item)
         else:
-            not_due.append((progress.get("box", 1), due_date, item))
-    if due:
-        due.sort(key=lambda pair: pair[0])
-        return due[0][1]
-    if len(new_seen) < 5 and new:
-        return new[0]
-    if not_due:
-        not_due.sort(key=lambda row: (row[0], row[1]))
-        return not_due[0][2]
-    if new:
-        return new[0]
+            review.append((item_accuracy(progress), progress.get("correct", 0), item))
+    if missed and (missed_seen < MISSED_PER_LESSON or not unseen):
+        return missed[0]
+    if unseen:
+        return unseen[0]
+    if review:
+        review.sort(key=lambda row: (row[0], row[1]))
+        return review[0][2]
     return None
 
 
@@ -1632,16 +1642,12 @@ class Dojo:
         self.state = load_state(home)
         self.content = content
         self.rng = random.Random()
-        self.new_seen = set()
+        self.missed_seen = 0
         self.session_missed = []
         self.topic_totals = {}
         self.session_xp = 0
         self.best_combo = 1
-        self.flash_rounds = 0
-        self.flash_requeues = {}
-        self.requeued = set()
         self.played = set()
-        self.last_flash_id = None
         self.auth_status = None
         self.stop_requested = False
         self.round_attempts = 0
@@ -1673,23 +1679,9 @@ class Dojo:
     def begin_session(self, seed=None):
         if seed is not None:
             self.rng.seed(seed)
-        self.new_seen.clear()
+        self.missed_seen = 0
         self.played.clear()
-        self.flash_rounds = 0
-        self.flash_requeues.clear()
-        self.requeued.clear()
-        self.last_flash_id = None
         self.stop_requested = False
-        today = dt.date.today()
-        previous = self.state.get("last_session_date")
-        if previous != today.isoformat():
-            yesterday = today - dt.timedelta(days=1)
-            self.state["daily_streak"] = (
-                self.state.get("daily_streak", 0) + 1
-                if previous and dt.date.fromisoformat(previous) == yesterday
-                else 1
-            )
-        self.state["last_session_date"] = today.isoformat()
         self.state["sessions"] = self.state.get("sessions", 0) + 1
         self.round_band = level_band_index(curriculum_progress(self.state, self.content))
 
@@ -1812,38 +1804,32 @@ class Dojo:
         return selected
 
     def choose_command_item(self, cards):
-        now = dt.datetime.now().astimezone()
         progress_by_id = self.state.get("items", {})
         available = [card for card in cards if card["id"] not in self.played]
         if not available:
             return None
-        due = []
-        new = []
-        not_due = []
+        missed = []
+        unseen = []
+        review = []
         for card in available:
             progress = progress_by_id.get(card["id"])
-            if progress is None:
-                new.append(card)
-                continue
-            due_date = parse_time(progress.get("due"))
-            if due_date is None or due_date <= now:
-                due.append((due_date or now, card))
+            if not progress or progress.get("seen", 0) == 0:
+                unseen.append(card)
+            elif item_is_missed(progress):
+                missed.append(card)
             else:
-                not_due.append((progress.get("box", 1), due_date, card))
-        if due:
-            due.sort(key=lambda pair: pair[0])
-            item = due[0][1]
-        elif new and len(self.new_seen) < 5:
-            item = self.choose_new_command(new)
-        elif not_due:
-            not_due.sort(key=lambda row: (row[0], row[1]))
-            item = not_due[0][2]
-        elif new:
-            item = self.choose_new_command(new)
+                review.append((item_accuracy(progress), progress.get("correct", 0), card))
+        if missed and (self.missed_seen < MISSED_PER_LESSON or not unseen):
+            item = self.rng.choice(missed)
+            self.missed_seen += 1
+        elif unseen:
+            item = self.choose_new_command(unseen)
+        elif review:
+            self.rng.shuffle(review)
+            review.sort(key=lambda row: (row[0], row[1]))
+            item = review[0][2]
         else:
             return None
-        if item["id"] not in progress_by_id:
-            self.new_seen.add(item["id"])
         self.played.add(item["id"])
         return item
 
@@ -1852,8 +1838,8 @@ class Dojo:
             return "fix"
         if self.state.get("profile") == "veteran":
             return "recall"
-        box = self.state.get("items", {}).get(card["id"], {}).get("box", 1)
-        return "recognize" if box <= 1 else "fill in" if box == 2 else "recall"
+        correct = self.state.get("items", {}).get(card["id"], {}).get("correct", 0)
+        return "recognize" if correct == 0 else "fill in" if correct == 1 else "recall"
 
     def recognition_choices(self, card, cards):
         same_course = []
@@ -2094,7 +2080,7 @@ class Dojo:
         )
         return count, tier, category
 
-    def train(self, categories=None, rounds=10, tier=3, seed=None):
+    def train(self, categories=None, rounds=None, tier=3, seed=None):
         categories = list(dict.fromkeys(categories or CATEGORIES))
         filtered = [
             card for card in self.content["commands"]
@@ -2108,13 +2094,10 @@ class Dojo:
             course_flash = [
                 item for item in self.content["flash"] if item["topic"] == course
             ]
-            course_exams = [
-                item for item in self.content["combo"] if item["topic"] == course
-            ]
-            command_rounds = min(rounds, len(filtered))
-            quiz_rounds = min(2, len(course_flash))
-            exam_rounds = int(bool(course_exams))
-            total_rounds = command_rounds + quiz_rounds + exam_rounds
+            requested_rounds = COURSE_CLASS_ROUNDS if rounds is None else rounds
+            command_rounds = min(requested_rounds, len(filtered))
+            quiz_rounds = min(COURSE_QUIZ_ROUNDS, len(course_flash))
+            total_rounds = command_rounds + quiz_rounds
             parts = []
             if command_rounds:
                 parts.append("%d command round%s" % (
@@ -2126,22 +2109,20 @@ class Dojo:
                     quiz_rounds,
                     "" if quiz_rounds == 1 else "zes",
                 ))
-            if exam_rounds:
-                parts.append("1 exam")
             description = "Train %s %s" % (
                 glyph("separator"),
                 (" %s " % glyph("separator")).join(parts),
             )
         else:
             course_flash = []
-            course_exams = []
-            command_rounds = rounds
+            requested_rounds = DEFAULT_CLASS_ROUNDS if rounds is None else rounds
+            command_rounds = min(requested_rounds, len(filtered))
             quiz_rounds = 0
-            total_rounds = rounds + 1
-            description = "Train %s %d command rounds %s 1 exam" % (
+            total_rounds = command_rounds
+            description = "Train %s %d command round%s" % (
                 glyph("separator"),
-                rounds,
-                glyph("separator"),
+                command_rounds,
+                "" if command_rounds == 1 else "s",
             )
         self.begin_session(seed)
         self.category_totals.clear()
@@ -2152,7 +2133,7 @@ class Dojo:
             for round_number in range(command_rounds):
                 card = self.choose_command_item(filtered)
                 if card is None:
-                    print(muted(chrome("No more command cards for now. Try another topic or come back for review.")))
+                    print(muted(chrome("No more command cards for now. Try another topic or run another lesson.")))
                     break
                 form = self.command_form(card)
                 self.training_header(card, form, round_number + 1, total_rounds)
@@ -2160,38 +2141,18 @@ class Dojo:
                 self.print_level_up()
                 if result is None or self.stop_requested:
                     break
-            if not self.stop_requested:
-                if single_course:
-                    options = {"flash": course_flash, "drill": [], "combo": []}
-                    for round_number in range(command_rounds, command_rounds + quiz_rounds):
-                        if not self.play_requested_round(
-                            round_number + 1,
-                            total_rounds,
-                            "flash",
-                            options,
-                            new_seen=set(),
-                        ):
-                            break
-                        if self.stop_requested:
-                            break
-                    if not self.stop_requested and course_exams:
-                        ticket = self.rng.choice(course_exams)
-                        self.header(
-                            ticket,
-                            "combo",
-                            command_rounds + quiz_rounds + 1,
-                            total_rounds,
-                        )
-                        self.play_combo(ticket)
-                        self.print_level_up()
-                else:
-                    scenarios = self.content["combo"]
-                    matching = [scenario for scenario in scenarios if scenario.get("topic") in categories]
-                    ticket = self.rng.choice(matching or scenarios) if scenarios else None
-                    if ticket:
-                        self.header(ticket, "combo", rounds + 1, total_rounds)
-                        self.play_combo(ticket)
-                        self.print_level_up()
+            if not self.stop_requested and single_course:
+                options = {"flash": course_flash, "drill": [], "combo": []}
+                for round_number in range(command_rounds, command_rounds + quiz_rounds):
+                    if not self.play_requested_round(
+                        round_number + 1,
+                        total_rounds,
+                        "flash",
+                        options,
+                    ):
+                        break
+                    if self.stop_requested:
+                        break
         except EOFError:
             print_session_end("Input ended", leading_blank=True)
         except KeyboardInterrupt:
@@ -2241,41 +2202,18 @@ class Dojo:
         except (OSError, subprocess.TimeoutExpired):
             return "Not logged in."
 
-    def choose_item(self, category, items, new_seen=None):
-        ready = []
-        if category == "flash":
-            self.flash_rounds += 1
-            for item in items:
-                ready_after = self.flash_requeues.get(item["id"])
-                if ready_after is not None and ready_after <= self.flash_rounds:
-                    ready.append(item)
-            if ready:
-                item = min(ready, key=lambda candidate: self.flash_requeues[candidate["id"]])
-                del self.flash_requeues[item["id"]]
-                self.played.add(item["id"])
-                self.last_flash_id = item["id"]
-                return item
+    def choose_item(self, category, items):
         item = select_item(
             items,
             self.state,
-            self.new_seen if new_seen is None else new_seen,
             self.rng,
             played=self.played,
+            missed_seen=self.missed_seen,
         )
-        if item is None and category == "flash" and self.flash_requeues:
-            pending = [
-                (ready_after, candidate)
-                for candidate in items
-                for ready_after in [self.flash_requeues.get(candidate["id"])]
-                if ready_after is not None and candidate["id"] != self.last_flash_id
-            ]
-            if pending:
-                item = min(pending, key=lambda pair: pair[0])[1]
-                del self.flash_requeues[item["id"]]
         if item is not None:
+            if item_is_missed(self.state.get("items", {}).get(item["id"])):
+                self.missed_seen += 1
             self.played.add(item["id"])
-            if category == "flash":
-                self.last_flash_id = item["id"]
         return item
 
     def make_arena(self, drill):
@@ -2470,9 +2408,6 @@ class Dojo:
             label = None
             base = 0
         self.record_round(item, correct)
-        if not correct and item["id"] not in self.requeued:
-            self.requeued.add(item["id"])
-            self.flash_requeues[item["id"]] = self.flash_rounds + 3
         earned = self.award(levelled_xp(base, self.global_multiplier()))
         self.resolve_streak(correct)
         if label is not None:
@@ -2733,34 +2668,27 @@ class Dojo:
 
     def play_plan(self, mode, rounds):
         if mode == "flash":
-            plan = ["flash"] * FLASH_MODE_ROUNDS
-        elif mode == "drill":
-            plan = ["drill"] * DRILL_MODE_ROUNDS
-        elif mode == "combo":
-            plan = ["combo"]
-        else:
-            plan = (
-                ["flash"] * MIXED_FLASH_OPENING_ROUNDS
-                + ["drill"] * DRILL_MODE_ROUNDS
-                + ["flash"] * MIXED_FLASH_CLOSING_ROUNDS
-                + ["combo"]
-            )
+            return ["flash"] * (FLASH_MODE_ROUNDS if rounds is None else rounds)
+        if mode == "drill":
+            return ["drill"] * (DRILL_MODE_ROUNDS if rounds is None else rounds)
+        if mode == "combo":
+            return ["combo"] * (1 if rounds is None else rounds)
+        plan = ["flash"] * MIXED_FLASH_ROUNDS + ["combo"]
         if rounds is not None:
             plan = plan[:rounds]
         return plan
 
-    def play_requested_round(self, round_number, total, requested, options, new_seen=None):
+    def play_requested_round(self, round_number, total, requested, options):
         if self.stop_requested:
             return False
         available = options[requested]
         category = requested if available else "flash"
         items = available if available else options["flash"]
-        item = self.choose_item(category, items, new_seen=new_seen)
+        item = self.choose_item(category, items)
         if item is None:
             item_name = {"flash": "pop quizzes", "drill": "labs", "combo": "exams"}[category]
             say(muted(chrome("No %s available right now. Try a different course or mode." % item_name)))
             return False
-        self.new_seen.add(item["id"])
         self.header(item, category, round_number, total)
         if category == "flash":
             if self.play_flash(item) is None:
@@ -2900,16 +2828,13 @@ class Dojo:
                 print_answer_reveal(answer, item.get("explain"), item.get("confidence"))
 
     def print_summary_progress(self, training, next_up):
-        now = dt.datetime.now().astimezone()
-        tomorrow = now + dt.timedelta(days=1)
-        due_tomorrow = []
-        for item_id, progress in self.state.get("items", {}).items():
-            due = parse_time(progress.get("due"))
-            if due and due.date() == tomorrow.date():
-                due_tomorrow.append(item_id)
+        missed_total = sum(
+            1 for progress in self.state.get("items", {}).values()
+            if item_is_missed(progress)
+        )
         gap()
         print_facts([
-            ("Items due tomorrow", len(due_tomorrow)),
+            ("Missed to review", missed_total),
             ("Best combo", "x%d" % self.best_combo),
         ], muted_keys=True)
         if training and next_up:
@@ -2920,7 +2845,7 @@ class Dojo:
                     "Next up: %d new tier-%d cards in %s" % (count, tier, course_title(category))
                 )))
             else:
-                say(muted(chrome("No unseen cards in this selection. Due cards can still come back for review.")))
+                say(muted(chrome("No unseen cards left here. Missed or lowest-accuracy cards come up next.")))
 
     def print_summary(self, training=False, next_up=None):
         self.print_summary_header()
@@ -2995,16 +2920,22 @@ def stats_accuracy(items):
     return correct, seen, percent
 
 
-def stats_leitner_boxes(items, now):
-    boxes = {box: 0 for box in range(1, 6)}
-    due_today = 0
+def stats_item_counts(items, content=None):
+    counts = {"new": 0, "missed": 0, "seen": 0, "done": 0}
+    if content:
+        curriculum_ids = {
+            item["id"]
+            for kind in ("commands", "flash", "combo")
+            for item in content.get(kind, [])
+        }
+        for item_id in curriculum_ids:
+            status = item_status(items.get(item_id))
+            counts[status] += 1
+        return counts
     for progress in items.values():
-        box = progress.get("box", 1)
-        boxes[box] = boxes.get(box, 0) + 1
-        due = parse_time(progress.get("due"))
-        if due and due.date() <= now.date():
-            due_today += 1
-    return boxes, due_today
+        status = item_status(progress)
+        counts[status] += 1
+    return counts
 
 
 def stats_topic_totals(items, content=None):
@@ -3046,25 +2977,22 @@ def show_stats(state, content=None):
     say("%s  %s  %s" % (title_label, bar, detail), hang=layout_hang)
     print(kv("XP", xp))
     print(kv("Streak", state.get("streak", 0)))
-    print(kv("Daily streak", state.get("daily_streak", 0)))
     print(kv("Profile", state.get("profile") or "not set"))
     grade = overall_grade(content, state)
     print(kv("Overall grade", grade or "not graded"))
     items = state.get("items", {})
     correct, seen, percent = stats_accuracy(items)
     if not seen:
-        say(muted(chrome("No rounds graded yet. Start with professor-devin train --rounds 3.")))
+        say(muted(chrome("No rounds graded yet. Start with professor-devin train.")))
     else:
         print(kv("Accuracy", "%d/%d  %.1f%%" % (correct, seen, percent)))
-    now = dt.datetime.now().astimezone()
-    boxes, due_today = stats_leitner_boxes(items, now)
-    print(muted(chrome("Leitner boxes")))
-    cell = min(8, max(5, (terminal_width() - 8) // 5))
-    box_headings = "  ".join(chrome("Box %d" % box).rjust(cell) for box in range(1, 6))
-    print(muted(box_headings))
+    counts = stats_item_counts(items, content)
+    print(muted(chrome("Card status")))
+    statuses = ("new", "missed", "seen", "done")
+    cell = min(8, max(6, (terminal_width() - 6) // 4))
+    print(muted("  ".join(chrome(name).rjust(cell) for name in statuses)))
     print(rule(is_strong=True))
-    print("  ".join(str(boxes[box]).rjust(cell) for box in range(1, 6)))
-    print(kv("Due today", due_today))
+    print("  ".join(str(counts[name]).rjust(cell) for name in statuses))
     topics = stats_topic_totals(items, content)
     if topics:
         print_topic_table("Accuracy by course", topics)
@@ -3073,38 +3001,36 @@ def show_stats(state, content=None):
 def show_categories(content, state):
     print_screen_heading("Courses")
     print(rule(is_strong=True))
-    cells = bar_cells(47)
+    cells = bar_cells(49)
     bar_title = "Mastery"
-    headings = "%-18s %5s %5s %8s %5s" % (
+    headings = "%-18s %5s %5s %8s %6s" % (
         "Course",
         "Cards",
         "Seen",
         "Mastered",
-        "Due",
+        "Missed",
     )
     if cells:
         headings += "  " + bar_title if cells >= len(bar_title) else "  "
     print(muted(chrome(headings)))
     print(rule(is_strong=True))
-    now = dt.datetime.now().astimezone()
     for category in CATEGORIES:
         cards = [card for card in content["commands"] if card["category"] == category]
         seen = 0
         mastered = 0
-        due = 0
+        missed = 0
         for card in cards:
             progress = state.get("items", {}).get(card["id"])
             if not progress:
                 continue
             seen += progress.get("seen", 0)
-            if progress.get("box", 1) >= 4:
+            if item_is_mastered(progress):
                 mastered += 1
-            due_time = parse_time(progress.get("due"))
-            if due_time and due_time <= now:
-                due += 1
+            if item_is_missed(progress):
+                missed += 1
         total = len(cards)
         fraction = mastered / total if total else 0
-        row = "%-18s %5d %5d %8d %5d" % (course_title(category), total, seen, mastered, due)
+        row = "%-18s %5d %5d %8d %6d" % (course_title(category), total, seen, mastered, missed)
         print(row + ("  %s" % score_bar(fraction, cells) if cells else ""))
 
 
@@ -3131,11 +3057,10 @@ def list_items(content, state, item_type=None):
                 )
             else:
                 description = item["topic"]
-            say("%s  %s  %s %d" % (
+            say("%s  %s  %s" % (
                 item["id"],
                 description,
-                muted(chrome("Box")),
-                progress.get("box", 1),
+                muted(chrome(item_status(progress))),
             ), hang=len(item["id"]) + 2)
 
 
@@ -3205,22 +3130,22 @@ OTTER_LARGE_UNICODE = (
 
 MENU_OPTIONS = (
     ("Orientation", "how it works; pick your level"),
-    ("Today's class", "10 command rounds, then an exam"),
-    ("Courses", "follow a study plan one course at a time"),
-    ("Study hall", "choose a pop quiz, exam, or lab"),
-    ("Report card", "see course grades, cards due, and what to study next"),
+    ("Today's class", "4 commands across courses"),
+    ("Courses", "3 commands and a quiz, one course at a time"),
+    ("Study hall", "pop quiz (3), exam (1), or lab (1)"),
+    ("Report card", "see course grades, missed cards, and what's next"),
 )
 STUDY_HALL_OPTIONS = (
-    ("flash", "answer short flashcard questions"),
-    ("combo", "find the clues, type the fix, beat your best"),
-    ("drill", "practice with real Devin CLI commands on this machine"),
+    ("flash", "3 quick flashcard questions"),
+    ("combo", "1 scenario: find the clues, type the fix"),
+    ("drill", "1 live lab with real Devin CLI commands"),
 )
 ORIENTATION = (
     "Each round gives you a task.",
     "Type the command and press ↵.",
     "",
     "Nothing runs, except in labs.",
-    "Missed cards come back sooner.",
+    "Missed cards come back first.",
 )
 BOOKS_UNICODE = ("▄▀▀▄ ▄▄▄▄▄▄", "█▀▀█ █▄▄▄▄█", "▀▄▄▀ █▄▄▄▄█")
 
@@ -3252,17 +3177,17 @@ def print_orientation(state, *, books=False):
 
 def menu_progress_line(state, content=None):
     curriculum_percent = curriculum_progress(state, content)
-    now = dt.datetime.now().astimezone()
-    due = 0
-    for item_progress in state.get("items", {}).values():
-        due_date = parse_time(item_progress.get("due"))
-        if due_date and due_date <= now:
-            due += 1
+    counts = stats_item_counts(state.get("items", {}), content)
     parts = [chrome(title_for_progress(curriculum_percent)), "%d%%" % round(curriculum_percent)]
     grade = overall_grade(content, state) if content else None
     if grade:
         parts.append(grade)
-    parts.append("%d cards due today" % due)
+    if counts["new"]:
+        parts.append("%d new" % counts["new"])
+    if counts["missed"]:
+        parts.append("%d missed" % counts["missed"])
+    if not counts["new"] and not counts["missed"]:
+        parts.append("all seen")
     if state.get("profile"):
         parts.append(chrome(state["profile"]))
     return (" %s " % glyph("separator")).join(parts)
@@ -3305,7 +3230,7 @@ def course_progress(content, state):
             for card in content.get("commands", [])
             if card["category"] == topic
         }
-        mastered = sum(progress.get("box", 1) >= 4 for progress in cards.values())
+        mastered = sum(item_is_mastered(progress) for progress in cards.values())
         course_items = {
             item["id"]: items.get(item["id"], {})
             for kind in ("commands", "flash", "drill", "combo")
@@ -3433,7 +3358,7 @@ def print_report_card(content, state):
     courses = course_progress(content, state)
     upcoming = next_course(courses)
     if upcoming is None:
-        say("All courses are done. Review any cards due.")
+        say("All courses are done. Run a quick class or exam anytime.")
     else:
         say("Next to study: %s (see courses)." % course_title(upcoming))
     print()
@@ -3569,7 +3494,7 @@ def home_menu(home, content):
         game = Dojo(home, content)
         if choice == "train":
             game.session_hint = " ".join(["professor-devin train"] + categories)
-            game.train(categories, 10, 3, None)
+            game.train(categories, None, 3, None)
         else:
             game.session_hint = "professor-devin play --mode %s" % choice
             game.play(mode=choice)
@@ -3586,11 +3511,11 @@ Usage: professor-devin [COMMAND] [OPTIONS]
 
 Commands:
   menu        Open the home menu (default in a terminal)
-  train       Practice commands, then work through an exam (default when piped)
-  play        Try a pop quiz, exam, or lab
-  stats       Show your level, XP, accuracy, and cards due
-  categories  Show cards seen, mastered, and due by course
-  list        List every card and its review box
+  train       Practice commands in short lessons (default when piped)
+  play        Try a pop quiz (3), exam (1), or lab (1)
+  stats       Show your level, XP, accuracy, and card status
+  categories  Show cards seen, mastered, and missed by course
+  list        List every card and its status
   reset       Clear your saved progress and profile
   setup       Choose your practice level
   help        Show help for this program or a command
@@ -3604,7 +3529,7 @@ Examples:
   professor-devin play --mode flash
   professor-devin help play"""
 
-TRAIN_HELP = """Practice writing devin commands, then work through a simulated exam.
+TRAIN_HELP = """Practice writing devin commands in short lessons.
 
 Usage: professor-devin train [COURSE]... [OPTIONS]
 
@@ -3612,16 +3537,16 @@ Arguments:
   [COURSE]...     Practice these courses (see professor-devin categories)
 
 Options:
-      --rounds <N>     Number of command rounds [default: 10]
+      --rounds <N>     Number of command rounds [default: 4, or 3 per course]
       --tier <1|2|3>   Highest card difficulty (1 is easiest) [default: 3]
       --seed <N>       Use the same number to repeat the shuffle
   -h, --help           Print help
 
 Examples:
-  professor-devin train account --rounds 3
+  professor-devin train account
   professor-devin train models --tier 1"""
 
-PLAY_HELP = """Practice with pop quizzes (flashcards), exams, and labs.
+PLAY_HELP = """Practice with pop quizzes (3), exams (1), and labs (1).
 
 Only labs run real commands on this machine.
 
@@ -3648,21 +3573,21 @@ Usage: professor-devin menu [OPTIONS]
 Options:
   -h, --help  Print help"""
 
-STATS_HELP = """Show your level, XP, accuracy, and cards due
+STATS_HELP = """Show your level, XP, accuracy, and card status
 
 Usage: professor-devin stats [OPTIONS]
 
 Options:
   -h, --help  Print help"""
 
-CATEGORIES_HELP = """Show cards seen, mastered, and due by course
+CATEGORIES_HELP = """Show cards seen, mastered, and missed by course
 
 Usage: professor-devin categories [OPTIONS]
 
 Options:
   -h, --help  Print help"""
 
-LIST_HELP = """List every card and its review box
+LIST_HELP = """List every card and its status
 
 Usage: professor-devin list [OPTIONS]
 
@@ -3731,7 +3656,7 @@ def build_parser():
 
     train_parser = subparsers.add_parser("train")
     train_parser.add_argument("categories", nargs="*")
-    train_parser.add_argument("--rounds", type=int, default=10)
+    train_parser.add_argument("--rounds", type=int)
     train_parser.add_argument("--tier", type=int, choices=(1, 2, 3), default=3)
     train_parser.add_argument("--seed", type=int)
     train_parser.format_help = _static_help(TRAIN_HELP)
@@ -3796,7 +3721,7 @@ def validate_training_arguments(args, parser):
             if suggestion:
                 message += "; did you mean %r?" % suggestion
         parser.error("%s\nvalid courses: %s" % (message, ", ".join(CATEGORIES)))
-    if args.rounds < 1:
+    if args.rounds is not None and args.rounds < 1:
         parser.error("--rounds must be at least 1")
 
 

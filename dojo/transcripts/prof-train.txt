@@ -1,8 +1,8 @@
-Professor Devin · train · 3 command rounds · 2 pop quizzes · 1 exam
+Professor Devin · train · 3 command rounds · 1 pop quiz
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 
-round 1/6 · sessions · recall                               pebble pup · 4% · 0 xp · x1.00
+round 1/4 · sessions · recall                               pebble pup · 4% · 0 xp · x1.00
 
 ✱ Reopen the last session in this folder.
 
@@ -15,7 +15,7 @@ round 1/6 · sessions · recall                               pebble pup · 4% �
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-round 2/6 · sessions · fill in                             pebble pup · 4% · 15 xp · x1.25
+round 2/4 · sessions · fill in                             pebble pup · 4% · 15 xp · x1.25
 
 ✱ Reopen a session when you know its ID.
 command  devin ___ <session>
@@ -31,33 +31,33 @@ enter an answer, or type skip to move on
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-round 3/6 · sessions · recognize                           pebble pup · 4% · 27 xp · x1.50
+round 3/4 · sessions · recognize                           pebble pup · 4% · 27 xp · x1.50
 
 ✱ What would you expect this command to do?
-command  devin list
+command  /handoff
 
-  1 Start a new session in Devin Cloud instead of on this computer.
-  2 Reopen a session when you know its ID.
-  3 List recent sessions in this folder.
-  4 Reopen the last session in this folder.
+  1 Move your work from this computer to Devin Cloud, or back again.
+  2 Copy Devin's last answer so you can paste it elsewhere.
+  3 From inside Devin, choose a saved session or reopen one by ID.
 
 1-4 to choose · ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
 ❭ ?
-hint  Look for the command that shows a list without a session ID.
+hint  Look for the command that passes your work to another session.
 ❭ 2
 ──────────────────────────────────────────────────────────────────────────────────────────
 
 ✕ not quite
 
-answer   List recent sessions in this folder.
-command  devin list
+answer   Move your work from this computer to Devin Cloud, or back again.
+command  /handoff
 
--> Use it when you want to see recent sessions in this folder and pick one to reopen.
+-> Use it when you want to change where Devin works without starting over. You can replace
+   <task> with a new task.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-round 4/6 · pop quiz · sessions                            pebble pup · 4% · 27 xp · x1.00
+round 4/4 · pop quiz · sessions                            pebble pup · 4% · 27 xp · x1.00
 
 ✱ How do you reopen the last session in this folder?
 
@@ -68,85 +68,11 @@ round 4/6 · pop quiz · sessions                            pebble pup · 4% ·
 
 ● well recalled +10 xp
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-round 5/6 · pop quiz · sessions                            pebble pup · 5% · 37 xp · x1.25
-
-✱ How do you find a saved session and reopen it?
-
-? hint · skip · quit
-──────────────────────────────────────────────────────────────────────────────────────────
-❭ devin -r
-──────────────────────────────────────────────────────────────────────────────────────────
-
-● well recalled +12 xp · 2 in a row
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-round 6/6 · exam · sessions                                pebble pup · 7% · 49 xp · x1.50
-
-✱ exam · Reopen yesterday's review
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-You're back in the capstone project folder. Yesterday Devin reviewed your checkout
-changes. Today you started a session about release notes. Find and reopen yesterday's
-session.
-
-you have 6 investigation turns. type solve when you're ready.
-
-type a shell command · problem shows the brief again · hint (-10 xp)
-solve starts the questions · quit
-──────────────────────────────────────────────────────────────────────────────────────────
-❭ dev@laptop ~/capstone$ devin list --format csv
-id,short_id,working_directory,last_activity_at,last_activity_ago,title
-6f5c4397-f028-431a-948f-f67bf4a95325,6f5c4397,/home/dev/capstone,2026-12-08T09:00:00Z,2h ago,Release notes
-09c29269-2be4-45ab-9155-712ceddfc3b1,09c29269,/home/dev/capstone,2026-12-07T15:00:00Z,20h ago,Checkout review [sim]
-evidence ●○ · combo x1 · turns 1/6
-❭ dev@laptop ~/capstone$ devin --help
--c, --continue             Continue the most recent conversation
--r, --resume [<SESSION_ID>] Resume a conversation; omit the ID to select interactively. [sim]
-evidence ●● · combo x2 · turns 2/6
-❭ dev@laptop ~/capstone$ solve
-──────────────────────────────────────────────────────────────────────────────────────────
-
-✱ What does the evidence tell you?
-Which session should you reopen?
-
-  1 The release notes session, because it's the newest.
-  2 The checkout review session. Use its ID to pick it.
-  3 A new session, because you can't reopen saved sessions.
-  4 Either session, because Devin joins sessions in the same folder.
-
-1-4 to choose or type the answer
-──────────────────────────────────────────────────────────────────────────────────────────
-❭ 2
-──────────────────────────────────────────────────────────────────────────────────────────
-
-✱ What would you do next?
-What command reopens that session by ID?
-
-type the command
-──────────────────────────────────────────────────────────────────────────────────────────
-❭ devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1
-──────────────────────────────────────────────────────────────────────────────────────────
-
-● evidence understood
-● next step accepted +25 xp
-
-what the evidence shows  The checkout review session. Use its ID to pick it.
-recommended next step    devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1
-optimal chain            devin list --format csv -> devin --help
-
-Use devin -c to reopen the last session. Use devin -r with a session ID to reopen a
-specific session.
-
-evidence ●●
-● new best 230
-
 
 lesson notes
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-xp gained  394
-accuracy   5/6  83.3%
+xp gained  37
+accuracy   3/4  75.0%
 
 course performance
 course             correct  seen acc  accuracy
@@ -157,12 +83,12 @@ weakest courses  sessions
 
 missed items
 
-○ List recent sessions in this folder.
+○ Move your work from this computer to Devin Cloud, or back again.
 
-answer  devin list
+answer  /handoff
 
-items due tomorrow  3
-best combo          x2
+missed to review  1
+best combo        x1
 
 next up: 1 new tier-1 cards in sessions
 

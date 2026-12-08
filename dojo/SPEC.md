@@ -25,14 +25,14 @@ in `content/commands.json`; flashcards in `content/cards*.json`; exams in
 ## Lessons
 
 In a terminal, `professor-devin` opens the menu. Piped input starts today's
-class. Today's class has ten command rounds and one exam. A course lesson runs
-that course's command rounds, up to two due or unseen pop quizzes, and its exam
-if it has one. It never substitutes another course's exam.
+class. Today's class has four command rounds across courses. A course lesson
+runs three command rounds and one pop quiz for that course.
 
 `professor-devin train [COURSE ...] --rounds N --tier 1|2|3 --seed N` starts
-command practice. `play` offers pop quizzes, labs, and exams. `stats`,
-`categories`, `list`, `reset`, `setup`, and `help` show progress or manage the
-game. A seed makes practice order repeatable. A tier limit includes lower tiers.
+command practice. `play` offers pop quizzes (3 questions), labs (1 lab), exams
+(1 scenario), or mixed mode (3 pop quizzes and 1 exam). `stats`, `categories`,
+`list`, `reset`, `setup`, and `help` show progress or manage the game. A seed
+makes practice order repeatable. A tier limit includes lower tiers.
 
 Lessons stay in scrollback. A heavy rule marks the start of each new round
 after the first. Questions, numbered choices, hints, and answer reveals use
@@ -41,9 +41,12 @@ and correct and incorrect outcomes. `NO_COLOR` and redirected output show
 plain text; `FORCE_COLOR` can enable styling on redirected output unless
 `NO_COLOR` is set.
 
-New cards start at the lowest tier and rotate through courses. A session
-introduces at most five new cards. Due reviews are preferred. Each item uses
-five Leitner boxes, with review intervals of 0, 1, 3, 7, and 21 days.
+Each item saves only `seen`, `correct`, and `missed` — no dates or schedules.
+A session pulls up to two missed cards first, then unseen cards (lowest tier
+first, rotating across courses), and falls back to remaining missed or
+lowest-accuracy cards. Beginners progress by pass count: 0 passes uses
+`recognize`, 1 pass uses `fill in`, and 2 or more passes uses `recall`. A card
+is mastered after 2 or more passes without a current miss.
 
 ## Command rounds
 
