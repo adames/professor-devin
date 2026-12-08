@@ -45,4 +45,16 @@ content/help/devin.txt: Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMA
 content/help/devin.txt: -p, --print [<PROMPT>]
 -p, --print [<PROMPT>]
 Use it when you need a single response rather than an interactive session.
-❭ does your answer mean the same thing? y/n
+
+round 4/4 · exam · sessions                                    l1 freshman · 27 xp · x1.00
+
+✱ exam · Pick up yesterday’s review
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+You’re back in the capstone repo. Yesterday Devin reviewed your checkout changes, but you
+ran a newer session about release notes this morning. Find the review conversation and
+reopen it without starting over.
+
+you have 6 investigation turns. type solve when you're ready.
+type a shell command · problem shows the brief again · hint (-10 xp)
+solve starts the questions · quit
+❭ dev@laptop ~/capstone$

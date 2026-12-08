@@ -1518,6 +1518,25 @@ def grade_answer(item, response, displayed_choices=None):
     ) and ("keyword_pattern" not in item or re.search(item["keyword_pattern"], candidate_normalized) is not None)
 
 
+def flash_needs_self_grade(item, displayed_choices):
+    if displayed_choices:
+        return False
+    first = item["answers"][0]
+    return first[:1].isalpha() and not first.startswith("devin") and len(first.split()) >= 4
+
+
+def flash_command_matches(item, response):
+    for answer in item["answers"]:
+        if answer.startswith("/") or answer.startswith("devin "):
+            category = "slash" if answer.startswith("/") else "launch"
+            if command_answer_matches(
+                response.strip(),
+                {"category": category, "answers": [answer]},
+            ):
+                return True
+    return False
+
+
 def parse_choice(value, choices, displayed_choices=None):
     candidate = value.strip()
     if len(candidate) == 1 and candidate.lower() in "abcd":
@@ -1976,18 +1995,16 @@ class Dojo:
 
     def record_missed_command_card(self, card, form, response, hint_used):
         self.show_command_reveal(card, response, form)
-        count_it = read_answer("Does your answer mean the same thing? y/n", transient=True)
-        correct = count_it.strip().lower() == "y"
-        self.record_command_result(card, form, correct, hint_used, self_graded=correct)
-        return correct
+        self.record_command_result(card, form, False, hint_used)
+        return False
 
-    def record_command_result(self, card, form, correct, hint_used, self_graded=False):
+    def record_command_result(self, card, form, correct, hint_used):
         self.record_command_round(card, correct)
         if correct:
-            earned = self.award_command_xp(form, hint_used, self_graded)
+            earned = self.award_command_xp(form, hint_used)
         self.resolve_streak(correct)
         if correct:
-            print_outcome("Self-assessed" if self_graded else "Well reasoned", earned)
+            print_outcome("Well reasoned", earned)
 
     def ask_command_card(self, card, cards, form):
         choices = self.show_command_prompt(card, cards, form)
@@ -2020,9 +2037,9 @@ class Dojo:
         self.record_command_result(card, form, True, hint_used)
         return True
 
-    def award_command_xp(self, form, hint_used, self_graded):
+    def award_command_xp(self, form, hint_used):
         base = {"recognize": 5, "fill in": 10, "recall": 15, "fix": 15}[form]
-        if hint_used or self_graded:
+        if hint_used:
             base //= 2
         return self.award(levelled_xp(base, self.global_multiplier()))
 
@@ -2320,10 +2337,14 @@ class Dojo:
         if stripped.lower() == "skip":
             self.reveal_flash_answer(item)
             return False, hint_used, False
-        correct = grade_answer(item, response, displayed_choices)
+        correct = grade_answer(item, response, displayed_choices) or (
+            not displayed_choices and flash_command_matches(item, response)
+        )
         if correct:
             return True, hint_used, False
         self.reveal_flash_answer(item)
+        if not flash_needs_self_grade(item, displayed_choices):
+            return False, hint_used, False
         count_it = read_answer("Does your answer mean the same thing? y/n", transient=True)
         self_graded = count_it.strip().lower() == "y"
         return self_graded, hint_used, self_graded

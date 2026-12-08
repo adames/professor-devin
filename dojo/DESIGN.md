@@ -105,8 +105,9 @@ inside the box (for example, after an empty answer or a hint) print no new rules
 The combo shell is exempt: its prompt is `❭ ` + the scenario's own prompt string (content, keep case), with
 the turn budget, a reminder that you can type `solve` when ready, and a footer printed after the ticket text.
 Drills use the same bare prompt and list how to submit (`↵ check work` or `type your answer`),
-run a command in the arena, give up, or quit. The self-grade prompt is
-`❭ does your answer mean the same thing? y/n` (muted, no rules).
+run a command in the arena, give up, or quit. Only long free-text flashcards
+show the muted self-grade prompt `❭ does your answer mean the same thing? y/n`.
+Command cards and other flashcards are judged automatically.
 Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
 
@@ -139,7 +140,7 @@ the footer the first two times a form is seen.
 
 Outcomes:
 - Correct: strong `● well reasoned` (commands) or `● well recalled` (flashcards) + muted `+N xp`.
-- Self-graded: strong `● self-assessed` + muted `+N xp`.
+- Long-prose flashcard self-grade: strong `● self-assessed` + muted `+N xp`.
 - Wrong/skip: danger label `not quite`, then `answer  <answer>` and the explanation in ink.
 - Drill pass: strong `● drill passed: full marks`; fail/give up: danger `drill not passed`.
 - combo: after each command, command output (content) then muted status line `evidence ●●○ · combo x2 · turns 2/8`

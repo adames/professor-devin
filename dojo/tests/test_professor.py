@@ -422,6 +422,17 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertNotIn("command must start with devin", output.getvalue())
         self.assertNotIn("Does your answer mean the same thing?", output.getvalue())
 
+    def test_missed_recall_command_card_is_wrong_without_self_grade(self):
+        card = next(card for card in self.content["commands"] if card["kind"] == "write")
+        output = io.StringIO()
+        with patch("builtins.input", return_value="not a command") as read, redirect_stdout(output):
+            self.assertFalse(self.game.ask_command_card(card, [card], "recall"))
+        self.assertEqual(read.call_count, 1)
+        self.assertIn(card["answers"][0], output.getvalue())
+        self.assertNotIn("Does your answer mean the same thing?", output.getvalue())
+        self.assertEqual(self.game.round_attempts, 1)
+        self.assertEqual(self.game.round_correct, 0)
+
     def test_blank_command_reprompts_without_grading(self):
         card = next(card for card in self.content["commands"] if card["kind"] == "write")
         output = io.StringIO()

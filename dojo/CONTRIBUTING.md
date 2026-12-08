@@ -130,13 +130,14 @@ match, and positional arguments must stay in order. Placeholders match one
 token. For example, `-p --respect-workspace-trust false "x"` is not the same
 as `--respect-workspace-trust=false -p <prompt>`.
 
-When an answer is wrong, the game points out unknown subcommands or flags,
-suggests close matches, and reports missing options, extra options, or the
-wrong number of positional arguments. It then shows the canonical answer and
-the matching help line from its source file, the explanation, and the
-self-grade prompt. Slash commands are checked against the command word in
-`slash.txt`, with arguments compared as tokens. Shell answers use normalized
-exact matching.
+When a command-card answer is wrong, the game points out unknown subcommands
+or flags, suggests close matches, and reports missing options, extra options,
+or the wrong number of positional arguments. It then shows the canonical
+answer, matching help line, and explanation; the miss remains wrong. Only
+flashcards with long free-text answers offer the self-grade prompt, which can
+count an equivalent answer as correct and halves XP. Slash commands are
+checked against the command word in `slash.txt`, with arguments compared as
+tokens. Shell answers use normalized exact matching.
 
 ## Training flow
 
@@ -168,8 +169,8 @@ prefer the same category, and never use fix cards, help subcommands, duplicates,
 or the correct task.
 
 The game gives 5 XP for recognition, 10 for fill-in, and 15 for recall or fix.
-Using a hint or self-grading halves that round's command XP. XP also uses the
-same global streak multiplier as the mixed game. The training summary includes
+Using a hint halves that round's command XP. XP also uses the same global
+streak multiplier as the mixed game. The training summary includes
 category accuracy and the number of new cards coming up next.
 
 ## Pop quizzes and exams

@@ -65,8 +65,9 @@ real Devin CLI commands on this machine.
   submission in a command round or flashcard doesn't count as an attempt.
 - `● well reasoned +15 xp` is a correct command answer. A miss shows `not quite`, then
   `answer`/`command`, the `devin --help` lines the answer came from, the
-  explanation. If your answer was valid, type `y` at
-  `❭ does your answer mean the same thing? y/n`.
+  explanation. Command-card answers are always judged and a miss stays wrong.
+- Only flashcards with long free-text answers ask whether to count a miss as
+  correct. Type `y` if your answer means the same thing; that halves the XP.
 - `?` shows the hint once (it halves that round's XP), `skip` reveals the
   answer and moves on, `quit` stops and saves. Ctrl-C saves too.
 
@@ -121,9 +122,9 @@ box 1 recognize, box 2 fill in, box 3+ recall.
 
 ## XP
 
-- Command rounds: recognize 5, fill in 10, recall or fix 15. A hint or a
-  self-grade halves the round.
-- Pop quizzes: 10, or 5 with a hint or self-grade.
+- Command rounds: recognize 5, fill in 10, recall or fix 15. A hint halves
+  the round.
+- Pop quizzes: 10, or 5 with a hint or a self-grade on a long free-text answer.
 - Live drills: 25 plus a speed bonus of up to 15.
 - Exams: 50 + 10 per evidence command + 5 per unused turn, times the best
   combo; a wrong evidence answer costs 20, a correct next step adds 25.

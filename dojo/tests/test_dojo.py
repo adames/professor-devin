@@ -121,6 +121,16 @@ class GradingTests(unittest.TestCase):
         self.assertTrue(dojo.grade_answer(item, "3", choices))
         self.assertFalse(dojo.grade_answer(item, "1", choices))
 
+    def test_only_the_long_prose_flashcards_offer_self_grading(self):
+        expected = {"card-17", "card-18", "card-22", "card-68", "card-69", "card-78"}
+        with tempfile.TemporaryDirectory() as directory:
+            content = dojo.load_content(Path(directory))
+        prompting = {
+            item["id"] for item in content["flash"]
+            if dojo.flash_needs_self_grade(item, item.get("choices"))
+        }
+        self.assertEqual(prompting, expected)
+
 
 class LeitnerTests(unittest.TestCase):
     def test_transitions_and_due_dates_with_injected_clock(self):
@@ -219,7 +229,7 @@ class FlashSessionTests(unittest.TestCase):
 
     def test_wrong_flash_item_requeues_once_after_other_items(self):
         served = []
-        responses = iter(["wrong", "n"] * 13)
+        responses = iter(["wrong"] * 13)
         with patch("builtins.input", side_effect=responses), redirect_stdout(io.StringIO()):
             for _ in range(13):
                 item = self.game.choose_item("flash", self.items)
@@ -230,6 +240,35 @@ class FlashSessionTests(unittest.TestCase):
         counts = {item_id: served.count(item_id) for item_id in set(served)}
         self.assertLessEqual(max(counts.values()), 2)
         self.assertTrue(all(first != second for first, second in zip(served, served[1:])))
+
+    def test_missed_multiple_choice_flashcard_does_not_self_grade(self):
+        content = dojo.load_content(self.home)
+        item = next(item for item in content["flash"] if item["id"] == "mc-skill-path")
+        output = io.StringIO()
+        with patch("builtins.input", return_value="wrong") as read, redirect_stdout(output):
+            self.assertFalse(self.game.play_flash(item))
+        self.assertEqual(read.call_count, 1)
+        self.assertNotIn("Does your answer mean the same thing?", output.getvalue())
+
+    def test_missed_prose_flashcard_can_be_self_graded(self):
+        content = dojo.load_content(self.home)
+        item = next(item for item in content["flash"] if item["id"] == "card-18")
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=["wrong", "y"]) as read, redirect_stdout(output):
+            self.assertTrue(self.game.play_flash(item))
+        self.assertEqual(read.call_count, 2)
+        self.assertIn(
+            "does your answer mean the same thing? y/n",
+            read.call_args_list[1].args[0],
+        )
+        self.assertEqual(self.game.round_attempts, 1)
+        self.assertEqual(self.game.round_correct, 1)
+
+    def test_command_flashcard_accepts_long_option_alias(self):
+        content = dojo.load_content(self.home)
+        item = next(item for item in content["flash"] if item["id"] == "card-04")
+        with patch("builtins.input", return_value="devin --continue"), redirect_stdout(io.StringIO()):
+            self.assertTrue(self.game.play_flash(item))
 
     def test_skip_reveals_answer_without_self_grade_prompt(self):
         item = {
@@ -766,7 +805,7 @@ class PresentationTests(unittest.TestCase):
         output = TerminalCapture(tty=True)
         with tempfile.TemporaryDirectory() as directory:
             game = self.make_game(directory, item)
-            responses = iter(["wrong", "n"])
+            responses = iter(["wrong"])
             with patch.dict(os.environ, {"DOJO_ACCENT": "208"}):
                 with patch.object(dojo, "use_color", return_value=True):
                     with redirect_stdout(output):
@@ -965,13 +1004,13 @@ class PresentationTests(unittest.TestCase):
                 expected = "\x1b[?1049h\x1b[2J\x1b[Hmenu\n\x1b[?1049l" if effects else "menu\n"
                 self.assertEqual(output.getvalue(), expected)
 
-    def test_flash_keeps_questions_answers_and_feedback_but_erases_the_count_it_prompt(self):
+    def test_flash_keeps_questions_answers_and_feedback_without_self_grade(self):
         item = {
             "id": "path-card", "topic": "debug", "q": "Where is the PATH?",
             "answers": ["the answer"], "keywords": ["answer"], "hint": "hint", "explain": "The explanation.",
         }
         output = TerminalCapture(tty=True)
-        responses = iter(["wrong input", "n", "the answer"])
+        responses = iter(["wrong input", "the answer"])
 
         def answer(prompt=""):
             response = next(responses)
@@ -991,7 +1030,8 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("The explanation.", text)
         self.assertIn("the answer\n", text)
         self.assertNotIn("\x1b[2J", text)
-        self.assertEqual(text.count("\x1b[1A\r\x1b[2K"), 1)
+        self.assertNotIn("does your answer mean the same thing? y/n", text)
+        self.assertEqual(text.count("\x1b[1A\r\x1b[2K"), 0)
 
     def test_say_wraps_to_width_with_hanging_indent(self):
         output = TerminalCapture()

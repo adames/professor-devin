@@ -106,8 +106,8 @@ On supported terminals, menu views open a fresh alternate-screen page when
 there is enough room to show the whole page. The normal terminal buffer is
 restored when leaving a menu view. Lessons use that buffer from their intro
 through their summary, retaining answers, feedback, hints and evidence for
-scrollback. Continue, confirmation, and self-assessment prompts disappear on
-submission; the result stays. Piped output, `NO_COLOR`, `TERM=dumb`, narrow
+scrollback. Continue, confirmation, and long-prose flashcard self-grade prompts
+disappear on submission; the result stays. Piped output, `NO_COLOR`, `TERM=dumb`, narrow
 terminals, and legacy Windows consoles stay append-only. Standalone stats
 and help stay in the normal buffer for reading or piping.
 
@@ -179,14 +179,14 @@ The streak counts correct rounds in a row. The multiplier is
 `min(1 + 0.25 * streak, 3.0)`. A wrong round resets it to zero.
 
 - Flashcards give 10 XP for an exact or automatic correct answer, 5 XP when a
-  hint was used or the player self-grades.
+  hint was used or the player self-grades a long prose answer.
 - Live drills give 25 XP plus a speed bonus:
   `max(0, 15 - elapsed_seconds // 20)`.
 - Exams start at 50 XP, add 10 for each evidence command and 5 for each
   unused turn, then use the best combo multiplier. A wrong evidence answer
   costs 20 XP, down to zero; a correct next step adds 25 XP.
 - Command cards give 5 XP for recognize, 10 for fill-in, and 15 for recall or
-  fix. A hint or self-grade halves that command round's XP.
+  fix. A hint halves that command round's XP.
 
 The global streak multiplier applies to round XP. Level is
 `floor(sqrt(xp / 50)) + 1`. Titles are freshman (1–2), sophomore (3–4),
@@ -251,11 +251,13 @@ number, letter, or full text. If the exact answer is also a choice number,
 the exact answer wins.
 
 Empty command and flashcard answers prompt again without grading. Type `?`
-once to see a hint. A wrong answer reveals the answer and explanation
-and asks whether to count it as correct. `skip` reveals the same information
-without asking for self-grading. If the explanation is identical to the
-answer, it appears only once. Confidence is shown when the item has it.
-Command-card and ticket reveals also show confidence when the item has it.
+once to see a hint. A wrong answer reveals the answer and explanation.
+Command-card answers, multiple-choice flashcards, and short command flashcards
+are judged automatically and remain wrong. Only long free-text flashcards ask
+whether to count a wrong answer as correct; accepting halves the XP. `skip`
+reveals the same information without asking for self-grading. If the explanation
+is identical to the answer, it appears only once. Confidence is shown when the
+item has it. Command-card and ticket reveals also show confidence when the item has it.
 
 Keep the original TSV facts. Use approved sources for new cards, including
 questions about which settings win and how modes are ordered.
