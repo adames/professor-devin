@@ -3167,10 +3167,6 @@ PROF_DEVIN_UNICODE = (
     " ██ ██ ██▀▀  ██ ██ ██ ██ ███",
     " ████▀ █████  ▀█▀  ██ ██  ██",
 )
-OTTER_ONLY_UNICODE = tuple(
-    ((" " * 30 + line[30:]) if index <= 10 else line)[25:].rstrip()
-    for index, line in enumerate(OTTER_LARGE_UNICODE)
-)
 
 MENU_OPTIONS = (
     ("Orientation", "how it works; toggle tips on or off"),
@@ -3191,17 +3187,6 @@ ORIENTATION = (
     "Nothing runs, except in labs.",
     "Missed cards come back first.",
 )
-BOOKS_UNICODE = (
-    "▄█▀▀▀▀▄",
-    "██▄▄▄▄█",
-    "██    █  ▄█▀▀▀▀▀▀▀▀█▀",
-    "██    █  ██  ▄▄▄▄▄ █",
-    "██▄▄▄ █  ██        █",
-    "██    █  ████████████▄",
-    "██    █ ██          █",
-    "██▀▀▀▀█ ██  ▀▀▀▀▀▀▀ █",
-    "▀█▄▄▄▄▀ ██▄▄▄▄▄▄▄▄▄▄█▄",
-)
 
 
 def say_help(lines):
@@ -3212,10 +3197,7 @@ def say_help(lines):
         say(with_glyphs(line), hang=len(match.group(1)) if match else None)
 
 
-def print_orientation(state, *, books=False):
-    if books:
-        print("\n".join(BOOKS_UNICODE))
-        print()
+def print_orientation(state):
     print_screen_heading("Orientation")
     print(rule(is_strong=True))
     say_help(ORIENTATION)
@@ -3401,10 +3383,7 @@ def grade_badge(grade):
     return strong(padded)
 
 
-def print_report_card(content, state, *, otter=False):
-    if otter:
-        print("\n".join(OTTER_ONLY_UNICODE))
-        print()
+def print_report_card(content, state):
     print_screen_heading("Report card")
     print(rule(is_strong=True))
     print_level_line(state, content)
@@ -3523,9 +3502,8 @@ def print_banner(lead, *, splash=False, caption=None):
 
 
 def orientation(home, state):
-    variants = (partial(print_orientation, books=True),) if utf8_output() else ()
     try:
-        with menu_screen(print_orientation, state, variants=variants):
+        with menu_screen(print_orientation, state):
             while True:
                 choice = read_answer(transient=True).strip().lower()
                 if choice in ("", "q", "quit"):
@@ -3571,10 +3549,7 @@ def menu_lesson(content, state, *, splash=False):
     if choice == "0":
         return "orientation", []
     if choice == "4":
-        variants = ()
-        if utf8_output() and terminal_width() >= max(map(visible_length, OTTER_ONLY_UNICODE)):
-            variants = (partial(print_report_card, otter=True),)
-        with menu_screen(print_report_card, content, state, variants=variants):
+        with menu_screen(print_report_card, content, state):
             choice = menu_return(allow_quit=True)
         return (choice if choice in ("q", "quit") else None), []
     return ("train" if choice == "1" else choice), []
@@ -3585,10 +3560,8 @@ def home_menu(home, content):
     if state.get("profile") is None:
         state["profile"] = "with tips"
         save_state(home, state)
-    splash = True
     while True:
-        choice, categories = menu_lesson(content, load_state(home), splash=splash)
-        splash = False
+        choice, categories = menu_lesson(content, load_state(home), splash=True)
         if choice is None:
             continue
         if choice == "orientation":

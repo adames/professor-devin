@@ -1084,10 +1084,10 @@ class PresentationTests(unittest.TestCase):
                 )])
                 detect.assert_called_once_with()
 
-    def test_first_menu_shows_splash_and_setup_shows_books(self):
-        for command, answers, art in (
-            ("menu", ["q"], dojo.OTTER_LARGE_UNICODE),
-            ("setup", ["2"], dojo.BOOKS_UNICODE),
+    def test_first_menu_shows_splash_and_setup_stays_plain(self):
+        for command, answers in (
+            ("menu", ["q"]),
+            ("setup", ["2"]),
         ):
             with self.subTest(command=command), tempfile.TemporaryDirectory() as directory:
                 output = TerminalCapture(tty=True)
@@ -1100,11 +1100,10 @@ class PresentationTests(unittest.TestCase):
                             self.assertEqual(dojo.main([command]), 0)
                 text = output.getvalue()
                 if command == "menu":
-                    self.assertEqual(text.count("\n".join(art)), 1)
+                    self.assertEqual(text.count("\n".join(dojo.OTTER_LARGE_UNICODE)), 1)
                     self.assertEqual(text.count(dojo.OTTER_LARGE_UNICODE[0]), 1)
                 else:
-                    self.assertEqual(text.count(dojo.BOOKS_UNICODE[0]), 1)
-                    self.assertEqual(text.count(dojo.BOOKS_UNICODE[2]), 1)
+                    self.assertIn("orientation", text)
                     self.assertNotIn(dojo.OTTER_LARGE_UNICODE[0], text)
 
     def test_menu_pages_restore_the_study_buffer_on_navigation_and_quit(self):
@@ -1122,7 +1121,7 @@ class PresentationTests(unittest.TestCase):
                                 dojo.home_menu(home, dojo.load_content(home))
         enter, leave = "\x1b[?1049h\x1b[2J\x1b[H", "\x1b[?1049l"
         text = output.getvalue()
-        self.assertEqual(text.count("\n".join(dojo.OTTER_LARGE_UNICODE)), 1)
+        self.assertEqual(text.count("\n".join(dojo.OTTER_LARGE_UNICODE)), 5)
         for label in ("Professor Devin: What shall we practice today?",
                       "courses", "report card", "orientation", "study hall"):
             self.assertTrue(any(label in page.split(leave)[0] for page in text.split(enter)[1:]), label)
