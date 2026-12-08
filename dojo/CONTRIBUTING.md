@@ -43,7 +43,7 @@ Follow `DESIGN.md` for every screen.
 - Exams load from the sorted `content/scenarios*.json` files.
 - Live drills load from `content/drills.json`.
 
-Support-derived content lives in `content/commands.json`, `content/cards.support.json`,
+Support-derived content lives in `content/commands.json`, `content/cards.json`,
 and `content/scenarios.json`. The loader reads all matching flashcard and
 exam files. The optional `tags`, `source`, and `confidence` fields
 are accepted on every card type.

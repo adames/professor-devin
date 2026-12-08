@@ -249,7 +249,6 @@ report: /bug inside the CLI, or support@cognition.ai
 ## Simulated exams
 
 Use **Study hall → Exam** to practice a Devin workflow without
-running commands on your machine. Try resuming a specific review, sharing
-a rule or skill with teammates, connecting an MCP server, or figuring out
-which setting explains an error or approval prompt. Inspect the clues,
+running commands on your machine. Try resuming a specific review or sharing
+a rule or skill with teammates. Inspect the clues,
 then choose what the evidence tells you and what to do next.
