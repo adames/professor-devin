@@ -1,6 +1,14 @@
-▄▀▀▄ ▄▄▄▄▄▄
-█▀▀█ █▄▄▄▄█  orientation                                                   Professor Devin
-▀▄▄▀ █▄▄▄▄█
+▄█▀▀▀▀▄
+██▄▄▄▄█
+██    █  ▄█▀▀▀▀▀▀▀▀█▀
+██    █  ██  ▄▄▄▄▄ █
+██▄▄▄ █  ██        █
+██    █  ████████████▄
+██    █ ██          █
+██▀▀▀▀█ ██  ▀▀▀▀▀▀▀ █
+▀█▄▄▄▄▀ ██▄▄▄▄▄▄▄▄▄▄█▄
+
+orientation                                                                Professor Devin
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Each round gives you a task.
 Type the command and press ↵.
@@ -8,9 +16,9 @@ Type the command and press ↵.
 Nothing runs, except in labs.
 Missed cards come back first.
 
-✱ Professor Devin: How familiar are you with the Devin CLI?
-❭ 1 new to it         choices and tips
-  2 already using it  full commands, no tips
+✱ Professor Devin: How would you like to practice?
+❭ 1 open-book    choices, fill-ins, and tips
+  2 closed-book  type full commands, no tips
 
 1-2 to choose · ↵ back · q quit
 ❭
