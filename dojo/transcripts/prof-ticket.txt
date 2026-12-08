@@ -18,7 +18,7 @@ evidence ●○○○ · combo x1 · turns 1/8
 evidence ●●○○ · combo x2 · turns 2/8
 ❭ dev@laptop ~/app$ solve
 
-✱ root cause  Why does Devin not find node?
+✱ Professor Devin: root cause  Why does Devin not find node?
   1 Node is only an alias; aliases and functions are not exported as environment
     variables, and Devin snapshots the login-shell environment at startup.
   2 The Devin sandbox blocks node by default.
@@ -30,7 +30,7 @@ evidence ●●○○ · combo x2 · turns 2/8
 ❭ choice: 1
 ──────────────────────────────────────────────────────────────────────────────────────────
 
-✱ fix  What should you change?
+✱ Professor Devin: fix  What should you change?
   1 Export the nvm bin directory in the shell profile and restart Devin, which snapshots
     the environment once at startup.
   2 Run /clear.

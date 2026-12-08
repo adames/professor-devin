@@ -3,7 +3,7 @@ Professor Devin · train · 3 command rounds · 1 mystery ticket
 
 round 1/4 · launch · recall                                    l1 otter pup · 0 xp · x1.00
 
-✱ You need to reopen the latest conversation from this directory.
+✱ Professor Devin: You need to reopen the latest conversation from this directory.
 
 ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
@@ -13,7 +13,7 @@ round 1/4 · launch · recall                                    l1 otter pup ·
 
 round 2/4 · launch · fill in                                  l1 otter pup · 15 xp · x1.25
 
-✱ You want the opus model for your next Devin session.
+✱ Professor Devin: You want the opus model for your next Devin session.
   devin ___ opus
 
 type the missing part or the whole command · ? hint · skip · quit
@@ -26,7 +26,7 @@ enter an answer, or type skip to move on
 
 round 3/4 · launch · recognize                                l1 otter pup · 27 xp · x1.50
 
-✱ What would this command do?
+✱ Professor Devin: What would you expect this command to do?
   devin -p <prompt>
 
   1 You need tool processes isolated by the platform sandbox.
@@ -45,4 +45,4 @@ content/help/devin.txt: Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMA
 content/help/devin.txt: -p, --print [<PROMPT>]
 -p, --print [<PROMPT>]
 Use it when you need a single response rather than an interactive session.
-❭ count it as correct? y/n
+❭ Professor Devin: Does your answer mean the same thing? y/n

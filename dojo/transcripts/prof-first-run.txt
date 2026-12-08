@@ -20,11 +20,11 @@
 ██    █ ██          █      ▄█▀     ▀█                     ██          █▀
 ██▀▀▀▀█ ██  ▀▀▀▀▀▀▀ █     ▄█        ▀█▄▄                 ██          ██
 ▀█▄▄▄▄▀ ██▄▄▄▄▄▄▄▄▄▄█▄   ▀██████████████████████████████████████████▀▀
-Professor Devin
-learn the Devin CLI
-first run · practice for Devin CLI 3000.16.16 · installed 3000.16.16
 
-✱ Have you used the Devin CLI before?
+                         teaches Devin using CLI
+            lessons from 3000.16.16 · your version 3000.16.16
+
+✱ Professor Devin: How familiar are you with the Devin CLI?
 
 ❭ 1 new to it         start with choices and short tips
   2 already using it  write full commands with no tips

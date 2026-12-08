@@ -248,7 +248,7 @@ class FlashSessionTests(unittest.TestCase):
         self.assertEqual(mocked_input.call_count, 1)
         self.assertIn("answer  the answer", output.getvalue())
         self.assertIn("The explanation.", output.getvalue())
-        self.assertNotIn("Count it?", output.getvalue())
+        self.assertNotIn("Does your answer mean the same thing?", output.getvalue())
 
     def test_blank_flash_answer_keeps_the_same_card(self):
         item = self.items[0]
@@ -772,13 +772,31 @@ class PresentationTests(unittest.TestCase):
                 text.encode(encoding)
                 title = "Professor Devin"
                 if splash:
-                    title = "\n".join(dojo.OTTER_LARGE_UNICODE) + "\n" + title
+                    title = "\n".join(dojo.OTTER_LARGE_UNICODE) + "\n\n" + " " * 25 + "teaches Devin using CLI"
+                    self.assertNotIn("\nProfessor Devin\n", text)
                 self.assertTrue(text.startswith((enter if alternate else "") + title), text)
                 self.assertEqual(text.count(enter), int(alternate))
                 self.assertEqual(text.count(leave), int(alternate))
                 if alternate:
                     self.assertTrue(text.endswith(leave))
                 self.assertIn("lesson:", text)
+
+    def test_splash_centers_both_caption_lines_and_reports_version(self):
+        for installed, status in (("3000.17.2", "your version 3000.17.2"), (None, "Devin CLI not found")):
+            with self.subTest(installed=installed):
+                output = TerminalCapture()
+                with redirect_stdout(output), patch.object(dojo, "terminal_width", return_value=80), patch.object(
+                    dojo, "installed_cli_version", return_value=installed
+                ) as detect, patch.object(dojo, "use_color", return_value=False):
+                    dojo.print_banner(None, splash=True)
+                lines = output.getvalue().splitlines()
+                self.assertEqual(lines[:22], list(dojo.OTTER_LARGE_UNICODE))
+                self.assertEqual(lines[22], "")
+                version = "lessons from %s · %s" % (dojo.content_cli_version(), status)
+                self.assertEqual(lines[23:], [" " * ((74 - len(line)) // 2) + line for line in (
+                    "teaches Devin using CLI", version
+                )])
+                detect.assert_called_once_with()
 
     def test_svg_matches_the_launch_otter(self):
         repo = ROOT.parent
@@ -819,7 +837,8 @@ class PresentationTests(unittest.TestCase):
         enter, leave = "\x1b[?1049h\x1b[2J\x1b[H", "\x1b[?1049l"
         text = output.getvalue()
         self.assertEqual(text.count("\n".join(dojo.OTTER_LARGE_UNICODE)), 1)
-        for label in ("What do you want to practice?", "Which topic do you want to practice?", "stats", "how to play"):
+        for label in ("Professor Devin: What shall we practice today?",
+                      "Professor Devin: Which topic shall we work through?", "stats", "how to play"):
             self.assertTrue(any(label in page.split(leave)[0] for page in text.split(enter)[1:]), label)
         self.assertEqual(text.count(enter), text.count(leave))
         self.assertIn(leave + "study log", text)
