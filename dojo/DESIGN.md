@@ -62,16 +62,16 @@ Put a heavy rule, with a blank line on either side, before each round after
 the first. Use two blank lines before the first round and lesson-notes
 heading. Use one blank line between non-empty blocks in a round and none
 inside a block. Keep round blocks in this order: header, prompt, choices,
-answer box, outcome, answer facts, help, explanation and confidence, extras.
+answer box, outcome, answer facts, explanation and confidence, extras.
 
 The answer box is one block: tip, footer, hairline, `❭` input, re-prompts and
 hints, closing hairline. The next line is blank.
 
 Correct outcomes show `● well reasoned` or `● well recalled`, then XP. At a
 streak of two or more append `· N in a row`. A wrong answer shows `✕ not
-quite`, aligned answer facts, explanation, and confidence. Command reveals
-label the help excerpt and explanation separately. Hide exact duplicate help
-lines and their file prefixes.
+quite`, aligned answer facts, then an explanation and confidence if set.
+For commands, use a short `->` explanation that reads without color. In
+plain words, say what the command does and what to put in any placeholder.
 
 Exam output keeps command results, evidence, and the final reveal in scrollback.
 The reveal orders outcomes, aligned facts, explanation and confidence, then

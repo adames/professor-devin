@@ -90,6 +90,11 @@ class DevinCommandParserTests(unittest.TestCase):
             prompt_card,
         ))
 
+    def test_print_card_accepts_a_quoted_multiword_prompt(self):
+        card = self.card("cmd-launch-print")
+        self.assertTrue(dojo.command_answer_matches('devin -p "fix the bug"', card))
+        self.assertFalse(dojo.command_answer_matches("devin -p fix the bug", card))
+
     def test_cloud_without_subcommand_parses(self):
         parsed = dojo.parse_devin_command("devin cloud")
         self.assertEqual(parsed["path"], ("cloud",))
@@ -161,7 +166,7 @@ class ProfessorContentTests(unittest.TestCase):
         for card in self.cards:
             with self.subTest(card=card["id"]):
                 self.assertIsNone(framed.search(card["task"]))
-                self.assertIsNone(framed.search(card["explain"].splitlines()[1]))
+                self.assertIsNone(framed.search(card["explain"]))
                 self.assertIsNone(third_person.search(card["task"]))
 
     def test_course_coverage_tiers_and_slash_manifest(self):
@@ -267,13 +272,6 @@ class ProfessorContentTests(unittest.TestCase):
         hint_counts = Counter(card["hint"] for card in self.cards)
         self.assertLessEqual(max(hint_counts.values()), 3)
 
-        source_files = list((ROOT / "content" / "help").glob("*.txt"))
-        source_files += list((ROOT.parent / "docs").glob("*.md"))
-        source_lines = {
-            " ".join(line.split())
-            for source_file in source_files
-            for line in source_file.read_text(encoding="utf-8").splitlines()
-        }
         all_flags = {
             alias
             for options in self.index["options"].values()
@@ -301,11 +299,11 @@ class ProfessorContentTests(unittest.TestCase):
             self.assertNotEqual(card["explain"], task, card["id"])
             self.assertNotIn(card["explain"], card["answers"], card["id"])
             self.assertNotIn("…", card["hint"], card["id"])
-            self.assertEqual(len(explanation_lines), 2, card["id"])
-            self.assertIn(" ".join(explanation_lines[0].split()), source_lines, card["id"])
-            self.assertTrue(explanation_lines[1].startswith("Use it when "), card["id"])
-
+            self.assertEqual(len(explanation_lines), 1, card["id"])
+            self.assertTrue(explanation_lines[0].strip(), card["id"])
             for answer in card["answers"]:
+                for placeholder in re.findall(r"<[^>]+>", answer):
+                    self.assertIn(placeholder, card["explain"], card["id"])
                 self.assertNotIn(answer.casefold(), card["hint"].casefold(), card["id"])
                 for token in answer.split():
                     if token.startswith(("-", "/")):
@@ -404,7 +402,7 @@ class ProfessorEngineTests(unittest.TestCase):
             self.assertFalse(self.game.ask_command_card(card, [card], "recall"))
         self.assertIn(card["answers"][0], output.getvalue())
         self.assertIn(
-            "Use it when you want to pick up where you last left off in this folder.",
+            "-> Use it when you want to pick up where you last left off in this folder.",
             output.getvalue(),
         )
         self.assertNotIn("command must start with devin", output.getvalue())
@@ -711,9 +709,9 @@ class ProfessorEngineTests(unittest.TestCase):
         text = output.getvalue()
         self.assertIn("\x1b[36m%s\x1b[0m" % card["answers"][0], text)
         self.assertIn("  \x1b[1m1\x1b[0m ", text)
-        self.assertIn("\x1b[1mhelp excerpt\x1b[0m\n\x1b[2mUsage:", text)
-        self.assertIn("\n\x1b[1mexplanation\x1b[0m\n", text)
         plain = dojo.SGR_PATTERN.sub("", text)
+        self.assertIn("\n\n-> Use it when you want one answer and no follow-up prompts.", plain)
+        self.assertNotIn("Usage:", plain)
         self.assertLess(plain.index("hint  "), plain.index("not quite"))
         self.assertRegex(plain, r"\n\n[━=]+\n\nround 2/2")
 
@@ -851,47 +849,34 @@ class ProfessorEngineTests(unittest.TestCase):
         for row in box_rows:
             self.assertLessEqual(dojo.visible_length(row), 40)
 
-    def test_help_excerpt_omits_source_prefix_and_duplicates(self):
-        card = next(
-            card for card in self.content["commands"]
-            if card["id"] == "cmd-launch-print"
-        )
-
-        def reveal(width, target):
-            output = io.StringIO()
-            with patch(
-                "dojo.shutil.get_terminal_size",
-                return_value=os.terminal_size((width, 24)),
-            ):
-                with redirect_stdout(output):
-                    self.game.show_command_reveal(target, "skip", "recall")
-            return [
-                dojo.SGR_PATTERN.sub("", line)
-                for line in output.getvalue().splitlines()
-            ]
-
-        lines = reveal(60, card)
-        self.assertFalse(any("content/help/" in line for line in lines))
-        usage = next(
-            index for index, line in enumerate(lines) if "Usage:" in line
-        )
-        continuation = lines[usage + 1]
-        self.assertFalse(continuation[:1].isspace(), continuation)
-        self.assertEqual(lines.count("-p, --print [<PROMPT>]"), 1)
-
-        lines = reveal(40, card)
-        self.assertFalse(any("content/help/" in line for line in lines))
-        usage = next(
-            index for index, line in enumerate(lines) if "Usage:" in line
-        )
-        continuation = lines[usage + 1]
-        self.assertFalse(continuation[:1].isspace())
-
-        slash = next(
-            card for card in self.content["commands"]
-            if dojo.is_slash_card(card) and dojo.command_help_lines(card)
-        )
-        self.assertFalse(any("\t" in line for line in reveal(100, slash)))
+    def test_command_reveal_explains_the_answer_without_raw_help_or_color(self):
+        cards = {card["id"]: card for card in self.content["commands"]}
+        for card_id, command, explanation in (
+            ("cmd-launch-resume", "devin -r <session>",
+             "Use it when you want to reopen a saved session. "
+             "Replace <session> with its session ID, or leave it out to choose from a list."),
+            ("cmd-sessions-list", "devin list",
+             "Use it when you want to see recent sessions in this folder and pick one to reopen."),
+            ("cmd-slash-plan", "/plan", "Use it when you want to check the plan before Devin edits files."),
+            ("cmd-launch-model", "devin --model opus",
+             "Use it when you want to choose the model before a session starts."),
+        ):
+            for width in (40, 72):
+                with self.subTest(card=card_id, width=width):
+                    output = io.StringIO()
+                    with patch.dict(os.environ, {"NO_COLOR": "1"}), patch(
+                        "dojo.shutil.get_terminal_size",
+                        return_value=os.terminal_size((width, 24)),
+                    ), redirect_stdout(output):
+                        self.game.show_command_reveal(cards[card_id], "skip", "recognize")
+                    rendered = output.getvalue()
+                    lines = rendered.splitlines()
+                    self.assertIn("command  " + command, lines)
+                    self.assertEqual(rendered.count("-> "), 1)
+                    self.assertIn("-> " + explanation, " ".join(rendered.split()))
+                    for raw_help in ("Usage:", "content/help/", "[<SESSION_ID>]", "\t", "\033"):
+                        self.assertNotIn(raw_help, rendered)
+                    self.assertTrue(all(dojo.visible_length(line) <= width for line in lines))
 
     def test_new_cards_follow_tier_order_and_category_round_robin(self):
         cards = [

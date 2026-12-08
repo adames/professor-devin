@@ -53,12 +53,7 @@ hint  Look for the command that shows a list without a session ID.
 answer   List recent sessions in this folder.
 command  devin list
 
-help excerpt
-Usage: devin list [OPTIONS]
-
-explanation
-list       List sessions in the current directory [aliases: ls]
-Use it when you want to see recent sessions in this folder and pick one to reopen.
+-> Use it when you want to see recent sessions in this folder and pick one to reopen.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

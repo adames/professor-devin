@@ -58,8 +58,9 @@ except a final free-text slash placeholder. Typed commands are parsed, never
 executed.
 
 An answer is judged against the card's accepted commands. A miss stays wrong
-and reveals the answer, useful help lines, explanation, and confidence. Hints
-halve command-round XP. Repeated empty answers do not count as attempts.
+and reveals the answer, a short explanation of what the command does, and
+confidence if set. Hints halve command-round XP. Repeated empty answers do
+not count as attempts.
 
 ## Pop quizzes
 
