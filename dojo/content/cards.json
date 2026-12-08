@@ -27,19 +27,6 @@
     "explain": "devin -- your prompt"
   },
   {
-    "id": "card-03",
-    "topic": "launch",
-    "q": "Load the initial prompt from a file",
-    "answers": [
-      "devin --prompt-file task.md"
-    ],
-    "keywords": [
-      "--prompt-file"
-    ],
-    "hint": "devin --prompt-file task.md",
-    "explain": "devin --prompt-file task.md"
-  },
-  {
     "id": "card-04",
     "topic": "sessions",
     "q": "Continue the most recent session in the current dir",
@@ -67,72 +54,6 @@
     "explain": "devin ls, devin -r, and /resume open the session monitor ordered by last activity; provide an ID to resume a specific session."
   },
   {
-    "id": "card-06",
-    "topic": "sessions",
-    "q": "List sessions as JSON",
-    "answers": [
-      "devin list --format json"
-    ],
-    "keywords": [
-      "--format json"
-    ],
-    "hint": "devin list --format json",
-    "explain": "devin list --format json"
-  },
-  {
-    "id": "card-07",
-    "topic": "sessions",
-    "q": "Delete a session without confirmation",
-    "answers": [
-      "devin rm <id> --force"
-    ],
-    "keywords": [
-      "devin rm",
-      "--force"
-    ],
-    "hint": "devin rm <id> --force",
-    "explain": "devin rm <id> --force"
-  },
-  {
-    "id": "card-08",
-    "topic": "auth",
-    "q": "Log in over SSH where the localhost redirect fails",
-    "answers": [
-      "devin auth login --force-manual-token-flow"
-    ],
-    "keywords": [
-      "--force-manual-token-flow"
-    ],
-    "hint": "devin auth login --force-manual-token-flow",
-    "explain": "devin auth login --force-manual-token-flow"
-  },
-  {
-    "id": "card-09",
-    "topic": "auth",
-    "q": "Where are CLI credentials stored (Linux)?",
-    "answers": [
-      "~/.local/share/devin/credentials.toml (shown by devin auth status)"
-    ],
-    "keywords": [
-      "credentials.toml"
-    ],
-    "hint": "~/.local/share/devin/credentials.toml (shown by devin auth status)",
-    "explain": "~/.local/share/devin/credentials.toml (shown by devin auth status)"
-  },
-  {
-    "id": "card-10",
-    "topic": "debug",
-    "q": "Machine-readable health check",
-    "answers": [
-      "devin doctor --json"
-    ],
-    "keywords": [
-      "devin doctor --json"
-    ],
-    "hint": "devin doctor --json",
-    "explain": "devin doctor --json"
-  },
-  {
     "id": "card-11",
     "topic": "debug",
     "q": "List models available to the account",
@@ -144,74 +65,6 @@
     ],
     "hint": "devin models list",
     "explain": "devin models list"
-  },
-  {
-    "id": "card-12",
-    "topic": "config",
-    "q": "User config file path (Linux/macOS)",
-    "answers": [
-      "~/.config/devin/config.json"
-    ],
-    "keywords": [
-      "~/.config/devin/config.json"
-    ],
-    "hint": "~/.config/devin/config.json",
-    "explain": "~/.config/devin/config.json"
-  },
-  {
-    "id": "card-13",
-    "topic": "config",
-    "q": "Override the user config file for one run",
-    "answers": [
-      "devin --config <path>"
-    ],
-    "keywords": [
-      "devin --config"
-    ],
-    "hint": "devin --config <path>",
-    "explain": "devin --config <path>"
-  },
-  {
-    "id": "card-14",
-    "topic": "config",
-    "q": "Project config vs personal project config",
-    "answers": [
-      ".devin/config.json (shared) vs .devin/config.local.json (gitignored)"
-    ],
-    "keywords": [
-      ".devin/config.json",
-      ".devin/config.local.json"
-    ],
-    "hint": ".devin/config.json (shared) vs .devin/config.local.json (gitignored)",
-    "explain": ".devin/config.json (shared) vs .devin/config.local.json (gitignored)"
-  },
-  {
-    "id": "card-15",
-    "topic": "config",
-    "q": "Config precedence, highest to lowest",
-    "answers": [
-      "Org/team > session approvals > .devin/config.local.json > .devin/config.json > ~/.config/devin/config.json"
-    ],
-    "keywords": [
-      "Org/team",
-      "session approvals",
-      "config.local.json"
-    ],
-    "hint": "Org/team > session approvals > .devin/config.local.json > .devin/config.json > ~/.config/d",
-    "explain": "Org/team > session approvals > .devin/config.local.json > .devin/config.json > ~/.config/devin/config.json"
-  },
-  {
-    "id": "card-16",
-    "topic": "permissions",
-    "q": "Can dangerous/bypass mode override org deny rules?",
-    "answers": [
-      "No. Org deny/ask rules always apply"
-    ],
-    "keywords": [
-      "Org deny/ask rules always apply"
-    ],
-    "hint": "No. Org deny/ask rules always apply",
-    "explain": "No. Org deny/ask rules always apply"
   },
   {
     "id": "card-17",
@@ -247,20 +100,6 @@
     "explain": "Auto-approves workspace edits; a fast model judges other actions; prompts if unsafe or unsure"
   },
   {
-    "id": "card-19",
-    "topic": "modes",
-    "q": "Which mode requires --sandbox?",
-    "answers": [
-      "autonomous (/autonomous)"
-    ],
-    "keywords": [
-      "autonomous",
-      "--sandbox"
-    ],
-    "hint": "autonomous (/autonomous)",
-    "explain": "autonomous (/autonomous)"
-  },
-  {
     "id": "card-20",
     "topic": "slash",
     "q": "Read-only planning mode / one-shot read-only question",
@@ -274,21 +113,6 @@
     ],
     "hint": "/plan",
     "explain": "/plan  /  /ask <question>"
-  },
-  {
-    "id": "card-21",
-    "topic": "slash",
-    "q": "List conversation steps, fork from one, revert from one",
-    "answers": [
-      "/steps, /fork [step], /revert <step>"
-    ],
-    "keywords": [
-      "/steps",
-      "/fork",
-      "/revert"
-    ],
-    "hint": "/steps, /fork [step], /revert <step>",
-    "explain": "/steps, /fork [step], /revert <step>"
   },
   {
     "id": "card-22",
@@ -344,45 +168,6 @@
     "explain": "/usage"
   },
   {
-    "id": "card-27",
-    "topic": "hooks",
-    "q": "List loaded hooks with source paths",
-    "answers": [
-      "/hooks"
-    ],
-    "keywords": [
-      "/hooks"
-    ],
-    "hint": "/hooks",
-    "explain": "/hooks"
-  },
-  {
-    "id": "card-28",
-    "topic": "mcp",
-    "q": "MCP server status inside the REPL",
-    "answers": [
-      "/mcp"
-    ],
-    "keywords": [
-      "/mcp"
-    ],
-    "hint": "/mcp",
-    "explain": "/mcp"
-  },
-  {
-    "id": "card-29",
-    "topic": "slash",
-    "q": "Report a bug to the CLI devs from inside the REPL",
-    "answers": [
-      "/bug [description]"
-    ],
-    "keywords": [
-      "/bug"
-    ],
-    "hint": "/bug [description]",
-    "explain": "/bug [description]"
-  },
-  {
     "id": "card-30",
     "topic": "cloud",
     "q": "Continue a local task in Devin Cloud",
@@ -394,119 +179,6 @@
     ],
     "hint": "/handoff [task]",
     "explain": "/handoff [task]"
-  },
-  {
-    "id": "card-31",
-    "topic": "cloud",
-    "q": "Bring a cloud session's PR branch back locally",
-    "answers": [
-      "/pickup",
-      "/handoff"
-    ],
-    "keywords": [
-      "/pickup"
-    ],
-    "hint": "/pickup",
-    "explain": "/pickup  (or /handoff inside a cloud session)"
-  },
-  {
-    "id": "card-32",
-    "topic": "cloud",
-    "q": "Drive cloud sessions from the terminal",
-    "answers": [
-      "devin --cloud"
-    ],
-    "keywords": [
-      "devin --cloud"
-    ],
-    "hint": "devin --cloud",
-    "explain": "devin --cloud"
-  },
-  {
-    "id": "card-33",
-    "topic": "cloud",
-    "q": "SSH into a cloud session VM",
-    "answers": [
-      "devin ssh [session-id-or-url] [ssh args]"
-    ],
-    "keywords": [
-      "devin ssh"
-    ],
-    "hint": "devin ssh [session-id-or-url] [ssh args]",
-    "explain": "devin ssh [session-id-or-url] [ssh args]"
-  },
-  {
-    "id": "card-34",
-    "topic": "cloud",
-    "q": "Forward cloud VM port 3000 to local 8080",
-    "answers": [
-      "devin forward <session> 8080:3000"
-    ],
-    "keywords": [
-      "devin forward"
-    ],
-    "hint": "devin forward <session> 8080:3000",
-    "explain": "devin forward <session> 8080:3000"
-  },
-  {
-    "id": "card-35",
-    "topic": "hooks",
-    "q": "Standalone project hooks file (and its shape)",
-    "answers": [
-      ".devin/hooks.v1.json"
-    ],
-    "keywords": [
-      ".devin/hooks.v1.json",
-      "no hooks wrapper"
-    ],
-    "hint": ".devin/hooks.v1.json. The entire file is the hooks object (no \"hooks\" wrapper)",
-    "explain": ".devin/hooks.v1.json. The entire file is the hooks object (no \"hooks\" wrapper)"
-  },
-  {
-    "id": "card-36",
-    "topic": "hooks",
-    "q": "What are the eight documented hook lifecycle events?",
-    "answers": [
-      "PreToolUse, PostToolUse, PermissionRequest, UserPromptSubmit, Stop, PostCompaction, SessionStart, SessionEnd"
-    ],
-    "keywords": [
-      "PreToolUse",
-      "PostToolUse",
-      "PermissionRequest",
-      "UserPromptSubmit",
-      "Stop",
-      "PostCompaction",
-      "SessionStart",
-      "SessionEnd"
-    ],
-    "hint": "PreToolUse, PostToolUse, PermissionRequest, UserPromptSubmit, Stop, PostCompaction, SessionStart, SessionEnd",
-    "explain": "PreToolUse, PostToolUse, PermissionRequest, UserPromptSubmit, Stop, PostCompaction, SessionStart, SessionEnd"
-  },
-  {
-    "id": "card-37",
-    "topic": "hooks",
-    "q": "Rewrite a tool's input from a hook",
-    "answers": [
-      "Return hookSpecificOutput.updatedInput in a PreToolUse hook"
-    ],
-    "keywords": [
-      "hookSpecificOutput.updatedInput"
-    ],
-    "hint": "Return hookSpecificOutput.updatedInput in a PreToolUse hook",
-    "explain": "Return hookSpecificOutput.updatedInput in a PreToolUse hook"
-  },
-  {
-    "id": "card-38",
-    "topic": "hooks",
-    "q": "Inject context from a hook",
-    "answers": [
-      "hookSpecificOutput.additionalContext (UserPromptSubmit, SessionStart, PostToolUse)"
-    ],
-    "keywords": [
-      "hookSpecificOutput.additionalContext"
-    ],
-    "hint": "hookSpecificOutput.additionalContext (UserPromptSubmit, SessionStart, PostToolUse)",
-    "explain": "hookSpecificOutput.additionalContext (UserPromptSubmit, SessionStart, PostToolUse)"
   },
   {
     "id": "card-39",
@@ -522,21 +194,6 @@
     "explain": "AGENTS.md at project root (global: ~/.config/devin/AGENTS.md)"
   },
   {
-    "id": "card-40",
-    "topic": "rules",
-    "q": "Show where rules / skills are loaded from",
-    "answers": [
-      "devin rules paths",
-      "devin skills paths"
-    ],
-    "keywords": [
-      "devin rules paths",
-      "devin skills paths"
-    ],
-    "hint": "devin rules paths",
-    "explain": "devin rules paths  /  devin skills paths"
-  },
-  {
     "id": "card-41",
     "topic": "skills",
     "q": "Project skill location",
@@ -549,184 +206,6 @@
     ],
     "hint": ".devin/skills/<name>/SKILL.md",
     "explain": ".devin/skills/<name>/SKILL.md  (also .agents/skills, .cognition/skills)"
-  },
-  {
-    "id": "card-42",
-    "topic": "mcp",
-    "q": "User MCP config file (v3000.3+)",
-    "answers": [
-      "~/.config/devin/mcp_config.json  (project: .devin/mcp_config.json / .local.json)"
-    ],
-    "keywords": [
-      "~/.config/devin/mcp_config.json"
-    ],
-    "hint": "~/.config/devin/mcp_config.json",
-    "explain": "~/.config/devin/mcp_config.json  (project: .devin/mcp_config.json / .local.json)"
-  },
-  {
-    "id": "card-43",
-    "topic": "mcp",
-    "q": "Auto-approve a specific MCP tool",
-    "answers": [
-      "permissions.allow: [\"mcp__<server>__<tool>\"]"
-    ],
-    "keywords": [
-      "permissions.allow",
-      "mcp__"
-    ],
-    "hint": "permissions.allow: [\"mcp__<server>__<tool>\"]",
-    "explain": "permissions.allow: [\"mcp__<server>__<tool>\"]"
-  },
-  {
-    "id": "card-44",
-    "topic": "logs",
-    "q": "Where are per-run logs (Linux/macOS)?",
-    "answers": [
-      "~/.local/share/devin/cli/logs/devin_<timestamp>_<pid>.log (.gz after 48h)"
-    ],
-    "keywords": [
-      "~/.local/share/devin/cli/logs"
-    ],
-    "hint": "~/.local/share/devin/cli/logs/devin_<timestamp>_<pid>.log (.gz after 48h)",
-    "explain": "~/.local/share/devin/cli/logs/devin_<timestamp>_<pid>.log (.gz after 48h)"
-  },
-  {
-    "id": "card-45",
-    "topic": "logs",
-    "q": "Search compressed + plain logs",
-    "answers": [
-      "rg -z \"error\" ~/.local/share/devin/cli/logs/"
-    ],
-    "keywords": [
-      "rg -z",
-      "error"
-    ],
-    "hint": "rg -z \"error\" ~/.local/share/devin/cli/logs/",
-    "explain": "rg -z \"error\" ~/.local/share/devin/cli/logs/"
-  },
-  {
-    "id": "card-46",
-    "topic": "logs",
-    "q": "Enable full HTTP/TLS trace logging",
-    "answers": [
-      "RUST_LOG=\"chisel=trace,windsurf_api_client=trace,connect_rpc=trace,reqwest=trace,hyper=trace,rustls=trace\" CHISEL_LOG_STDERR=1 devin ..."
-    ],
-    "keywords": [
-      "RUST_LOG",
-      "CHISEL_LOG_STDERR"
-    ],
-    "hint": "RUST_LOG=\"chisel=trace,windsurf_api_client=trace,connect_rpc=trace,reqwest=trace,hyper=tra",
-    "explain": "RUST_LOG=\"chisel=trace,windsurf_api_client=trace,connect_rpc=trace,reqwest=trace,hyper=trace,rustls=trace\" CHISEL_LOG_STDERR=1 devin ..."
-  },
-  {
-    "id": "card-47",
-    "topic": "debug",
-    "q": "Why can't the agent find a tool that works in my terminal?",
-    "answers": [
-      "Env is snapshotted from $SHELL as an interactive login shell at startup; alias/function-only or later changes are missed. Restart Devin"
-    ],
-    "keywords": [
-      "interactive login shell",
-      "Restart Devin"
-    ],
-    "hint": "Env is snapshotted from $SHELL as an interactive login shell at startup; alias/function-on",
-    "explain": "Env is snapshotted from $SHELL as an interactive login shell at startup; alias/function-only or later changes are missed. Restart Devin"
-  },
-  {
-    "id": "card-48",
-    "topic": "debug",
-    "q": "Where does the CLI get trusted CAs for TLS-inspecting proxies?",
-    "answers": [
-      "the OS certificate store"
-    ],
-    "keywords": [
-      "OS certificate store"
-    ],
-    "hint": "The OS certificate store",
-    "explain": "The OS certificate store"
-  },
-  {
-    "id": "card-49",
-    "topic": "launch",
-    "q": "Print mode fails in an untrusted directory. Fix?",
-    "answers": [
-      "--respect-workspace-trust false"
-    ],
-    "keywords": [
-      "--respect-workspace-trust false"
-    ],
-    "hint": "--respect-workspace-trust false",
-    "explain": "--respect-workspace-trust false"
-  },
-  {
-    "id": "card-54",
-    "topic": "config",
-    "q": "Disable importing Claude Code config",
-    "answers": [
-      "read_config_from.claude = false in user config"
-    ],
-    "keywords": [
-      "read_config_from.claude = false"
-    ],
-    "hint": "read_config_from.claude = false in user config",
-    "explain": "read_config_from.claude = false in user config"
-  },
-  {
-    "id": "mc-config-precedence",
-    "topic": "config",
-    "q": "Which configuration precedence is highest to lowest?",
-    "answers": [
-      "Org/team > session approvals > .devin/config.local.json > .devin/config.json > ~/.config/devin/config.json"
-    ],
-    "keywords": [
-      "Org/team > session approvals > .devin/config.local.json > .devin/config.json > ~/.config/devin/config.json"
-    ],
-    "choices": [
-      "Org/team > session approvals > .devin/config.local.json > .devin/config.json > ~/.config/devin/config.json",
-      ".devin/config.local.json > Org/team > session approvals > ~/.config/devin/config.json > .devin/config.json",
-      "Session approvals > Org/team > ~/.config/devin/config.json > .devin/config.json > .devin/config.local.json",
-      "~/.config/devin/config.json > .devin/config.json > .devin/config.local.json > session approvals > Org/team"
-    ],
-    "hint": "Org/team > session approvals > .devin/config.local",
-    "explain": "Org/team > session approvals > .devin/config.local.json > .devin/config.json > ~/.config/devin/config.json"
-  },
-  {
-    "id": "mc-dangerous-org",
-    "topic": "permissions",
-    "q": "Can dangerous or bypass mode override organization deny rules?",
-    "answers": [
-      "No. Org deny/ask rules always apply"
-    ],
-    "keywords": [
-      "No. Org deny/ask rules always apply"
-    ],
-    "choices": [
-      "No. Org deny/ask rules always apply",
-      "Yes, dangerous mode overrides all rules",
-      "Yes, if the project has config.local.json",
-      "Only when the CLI is running in print mode"
-    ],
-    "hint": "No. Org deny/ask rules always apply",
-    "explain": "No. Org deny/ask rules always apply"
-  },
-  {
-    "id": "mc-print-trust",
-    "topic": "launch",
-    "q": "Which flag lets print mode run in an untrusted directory?",
-    "answers": [
-      "--respect-workspace-trust false"
-    ],
-    "keywords": [
-      "--respect-workspace-trust false"
-    ],
-    "choices": [
-      "--respect-workspace-trust false",
-      "--sandbox",
-      "--permission-mode dangerous",
-      "--config empty.json"
-    ],
-    "hint": "--respect-workspace-trust false",
-    "explain": "--respect-workspace-trust false"
   },
   {
     "id": "mc-skill-path",
@@ -746,96 +225,6 @@
     ],
     "hint": ".devin/skills/<name>/SKILL.md",
     "explain": ".devin/skills/<name>/SKILL.md"
-  },
-  {
-    "id": "mc-hook-shape",
-    "topic": "hooks",
-    "q": "What is the shape of .devin/hooks.v1.json?",
-    "answers": [
-      "The entire file is the hooks object (no hooks wrapper)"
-    ],
-    "keywords": [
-      "The entire file is the hooks object (no hooks wrapper)"
-    ],
-    "choices": [
-      "The entire file is the hooks object (no hooks wrapper)",
-      "Hooks are nested under a top-level hooks key",
-      "A list of event names with no object",
-      "A hooks key is required only for PreToolUse"
-    ],
-    "hint": "The entire file is the hooks object (no hooks wrap",
-    "explain": "The entire file is the hooks object (no hooks wrapper)"
-  },
-  {
-    "id": "mc-env-snapshot",
-    "topic": "debug",
-    "q": "How does the CLI obtain the environment used by the agent?",
-    "answers": [
-      "It snapshots environment variables from $SHELL as an interactive login shell at startup"
-    ],
-    "keywords": [
-      "It snapshots environment variables from $SHELL as an interactive login shell at startup"
-    ],
-    "choices": [
-      "It snapshots environment variables from $SHELL as an interactive login shell at startup",
-      "It reads aliases from the current terminal after every prompt",
-      "It imports shell functions into the child process",
-      "It reads only PATH from the system profile"
-    ],
-    "hint": "It snapshots environment variables from $SHELL as ",
-    "explain": "It snapshots environment variables from $SHELL as an interactive login shell at startup"
-  },
-  {
-    "id": "mc-system-proxy",
-    "topic": "config",
-    "q": "Which proxy mode respects HTTP_PROXY, HTTPS_PROXY, and ALL_PROXY?",
-    "answers": [
-      "system"
-    ],
-    "keywords": [
-      "system"
-    ],
-    "choices": [
-      "system",
-      "manual",
-      "disabled",
-      "interactive"
-    ],
-    "hint": "system",
-    "explain": "system"
-  },
-  {
-    "id": "mc-mcp-path",
-    "topic": "mcp",
-    "q": "Where is user MCP configuration stored in v3000.3+?",
-    "answers": [
-      "~/.config/devin/mcp_config.json"
-    ],
-    "keywords": [
-      "~/.config/devin/mcp_config.json"
-    ],
-    "choices": [
-      "~/.config/devin/mcp_config.json",
-      "~/.local/share/devin/mcp_config.json",
-      ".devin/config.json",
-      "~/.config/devin/config.json"
-    ],
-    "hint": "~/.config/devin/mcp_config.json",
-    "explain": "~/.config/devin/mcp_config.json"
-  },
-  {
-    "id": "devin-shadow-function",
-    "topic": "debug",
-    "q": "In a Devin-created terminal, `devin --version` prints 'not supported in terminals created by Devin'. First command to diagnose, and the cause?",
-    "answers": [
-      "type -a devin"
-    ],
-    "keywords": [
-      "type",
-      "function"
-    ],
-    "hint": "type -a",
-    "explain": "type -a devin shows a shell function named devin shadowing ~/.local/bin/devin; call the binary by full path or `command devin`."
   },
   {
     "id": "card-67",
@@ -880,53 +269,6 @@
     "explain": "clears the draft vs cancels the running task"
   },
   {
-    "id": "card-70",
-    "topic": "sessions",
-    "q": "For shared NFS/SMB homes, what does DEVIN_SESSION_STORE=files do, and how does DEVIN_SESSIONS_DIR differ?",
-    "answers": [
-      "Experimental DEVIN_SESSION_STORE=files uses a folder of files instead of SQLite; DEVIN_SESSIONS_DIR=<dir> moves the database."
-    ],
-    "keywords": [
-      "devin_session_store=files",
-      "experimental",
-      "folder of files",
-      "sqlite",
-      "devin_sessions_dir"
-    ],
-    "hint": "One setting changes the storage format; the other changes its location.",
-    "explain": "Experimental `DEVIN_SESSION_STORE=files` uses a folder of files instead of SQLite for shared NFS/SMB homes; `DEVIN_SESSIONS_DIR=<dir>` moves the session store."
-  },
-  {
-    "id": "card-73",
-    "topic": "mcp",
-    "q": "Find which config file or plugin an MCP server came from",
-    "answers": [
-      "devin mcp list / devin mcp get <name> show a Source: line"
-    ],
-    "keywords": [
-      "devin mcp",
-      "source:"
-    ],
-    "hint": "devin mcp list / devin mcp get <name> show a Source: line",
-    "explain": "devin mcp list / devin mcp get <name> show a Source: line"
-  },
-  {
-    "id": "card-77",
-    "topic": "sessions",
-    "q": "What happens to a local session when its CLI or Desktop client closes?",
-    "answers": [
-      "It keeps running in a shared background daemon, other clients can join, and devin -r reopens it; the daemon exits about 10 minutes after its last session and client are gone."
-    ],
-    "keywords": [
-      "shared background daemon",
-      "other clients",
-      "devin -r",
-      "10 minutes"
-    ],
-    "hint": "The session is separate from the client process.",
-    "explain": "A local session keeps running in a shared background daemon after its client closes; other clients can join and `devin -r` reopens it. The daemon exits about 10 minutes after its last session and client are gone."
-  },
-  {
     "id": "card-78",
     "topic": "permissions",
     "q": "What choices does an interactive tool approval prompt offer?",
@@ -945,22 +287,5 @@
     ],
     "hint": "Remember both the decision and duration choices.",
     "explain": "Choose Allow, Bypass mode, or Deny. On Allow, left or right (or keys 1-4) selects Once, Session, Project, or Always; press `e` to edit the command before approving."
-  },
-  {
-    "id": "card-79",
-    "topic": "permissions",
-    "q": "With sandboxing enabled, what does an enterprise domain allowlist do?",
-    "answers": [
-      "It is a hard limit: domains outside the enterprise allowlist are blocked, not prompted."
-    ],
-    "keywords": [
-      "sandbox",
-      "enterprise",
-      "allowlist",
-      "blocked",
-      "not prompted"
-    ],
-    "hint": "This policy is stricter than an interactive approval prompt.",
-    "explain": "With the sandbox on, an enterprise domain allowlist is a hard limit: domains outside the list are blocked, not prompted."
   }
 ]

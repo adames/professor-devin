@@ -53,6 +53,10 @@ class DevinCommandParserTests(unittest.TestCase):
     def card(self, identifier):
         return next(card for card in self.cards if card["id"] == identifier)
 
+    @staticmethod
+    def answer_card(answer, category="launch"):
+        return {"category": category, "answers": [answer]}
+
     def test_aliases_equals_option_order_and_placeholders(self):
         list_card = self.card("cmd-sessions-list")
         self.assertTrue(dojo.command_answer_matches("devin ls", list_card))
@@ -61,22 +65,22 @@ class DevinCommandParserTests(unittest.TestCase):
         self.assertTrue(dojo.command_answer_matches("devin --permission-mode=normal", mode_card))
         self.assertFalse(dojo.command_answer_matches("devin --permission-mode=auto", mode_card))
 
-        prompt_file_card = self.card("cmd-flag-root-prompt-file")
+        prompt_file_card = self.answer_card("devin --prompt-file <file>")
         self.assertTrue(dojo.command_answer_matches("devin --prompt-file task.md", prompt_file_card))
 
-        fix_card = self.card("fix-print-option-order")
+        fix_card = self.answer_card("devin --respect-workspace-trust=false -p <prompt>")
         self.assertTrue(dojo.command_answer_matches(
             'devin -p "summarize x" --respect-workspace-trust=false',
             fix_card,
         ))
-        self.assertFalse(dojo.command_answer_matches(fix_card["broken"], fix_card))
+        self.assertFalse(dojo.command_answer_matches('devin -p --respect-workspace-trust false "x"', fix_card))
         self.assertTrue(dojo.command_answer_matches(
             "devin mcp add server-a https://example.test/mcp",
-            self.card("cmd-mcp-add"),
+            self.answer_card("devin mcp add <name> <url>"),
         ))
 
     def test_optional_value_order_trap_and_prompt_separator(self):
-        fix_card = self.card("fix-print-option-order")
+        fix_card = self.answer_card("devin --respect-workspace-trust=false -p <prompt>")
         broken = 'devin -p --respect-workspace-trust false "x"'
         self.assertFalse(dojo.command_answer_matches(broken, fix_card))
 
@@ -89,7 +93,7 @@ class DevinCommandParserTests(unittest.TestCase):
     def test_cloud_without_subcommand_parses(self):
         parsed = dojo.parse_devin_command("devin cloud")
         self.assertEqual(parsed["path"], ("cloud",))
-        card = self.card("cmd-cloud-session")
+        card = self.answer_card("devin cloud")
         self.assertTrue(dojo.command_answer_matches("devin cloud", card))
 
     def test_unknown_flag_suggestion(self):
@@ -101,7 +105,7 @@ class DevinCommandParserTests(unittest.TestCase):
         self.assertIn("--permission-mode", feedback)
         feedback = dojo.command_answer_feedback(
             "devin mcp addd server",
-            self.card("cmd-mcp-add"),
+            self.answer_card("devin mcp add <name> <url>"),
         )
         self.assertIn("did you mean add", feedback)
 
@@ -125,7 +129,7 @@ class DevinCommandParserTests(unittest.TestCase):
         self.assertFalse(dojo.command_answer_matches("/ask what changed", slash_card))
         self.assertFalse(dojo.command_answer_matches("/not-a-command x", slash_card))
 
-        shell_card = self.card("shell-latest-log")
+        shell_card = self.answer_card("ls -t ~/.local/share/devin/cli/logs | head -1", "shell")
         self.assertTrue(
             dojo.command_answer_matches("ls -t ~/.local/share/devin/cli/logs | head -1", shell_card)
         )
@@ -155,19 +159,6 @@ class ProfessorContentTests(unittest.TestCase):
                     dojo.parse_devin_command(answer, self.index)
             if card["kind"] == "fix":
                 self.assertFalse(dojo.command_answer_matches(card["broken"], card), card["id"])
-
-    def test_new_support_command_answers_parse_and_shell_placeholders_match(self):
-        identifiers = (
-            "sup-cmd-bypass-headless",
-            "sup-fix-invented-flags",
-        )
-        cards_by_id = {card["id"]: card for card in self.cards}
-        for identifier in identifiers:
-            card = cards_by_id[identifier]
-            with self.subTest(identifier=identifier):
-                self.assertTrue(dojo.command_answer_matches(card["answers"][0], card))
-                if card["category"] not in ("slash", "shell"):
-                    dojo.parse_devin_command(card["answers"][0], self.index)
 
     def test_command_prompts_address_the_user_not_a_support_role(self):
         framed = re.compile(r"\b(customer|support (engineer|case|investigation|script|tool|team))\b", re.IGNORECASE)
@@ -201,19 +192,13 @@ class ProfessorContentTests(unittest.TestCase):
             "devin -r <session>",
             "devin --model opus",
             "devin --permission-mode normal",
-            "devin --permission-mode dangerous -p <prompt>",
             "devin list",
             "devin auth status",
             "devin auth login",
-            "devin doctor",
             "devin --version",
             "devin update",
-            "devin mcp list",
-            "devin mcp add <name> <url>",
             "devin rules list",
             "devin skills list",
-            "devin ssh",
-            "devin forward <session> <ports>",
             "devin models list",
         })
         tier_one_slash = {
@@ -224,17 +209,10 @@ class ProfessorContentTests(unittest.TestCase):
         self.assertEqual(tier_one_slash, {"/shortcuts", "/handoff", "/ask <question>", "/plan", "/model"})
         core_answers = {
             "devin", "devin -- <prompt>", "devin -p <prompt>", "devin -c",
-            "devin -r <session>", "devin list", "devin rm <target>",
-            "devin auth login", "devin auth status", "devin auth logout",
-            "devin rules list", "devin skills list", "devin mcp add <name> <url>",
-            "devin mcp list", "devin mcp get <name>", "devin mcp remove <name>",
-            "devin mcp login <name>", "devin plugins install <source>",
-            "devin plugins list", "devin plugins remove <name>", "devin models list",
-            "devin doctor", "devin update", "devin --version",
-            "devin sandbox setup", "devin daemon status", "devin cloud", "devin --cloud",
-            "devin ssh", "devin forward <session> <ports>", "/mode <mode>", "/model",
-            "/resume <session>", "/handoff", "/context", "/compact", "/mcp",
-            "/hooks", "/help", "/goal <objective>",
+            "devin -r <session>", "devin list", "devin auth login", "devin auth status",
+            "devin rules list", "devin skills list", "devin models list",
+            "devin update", "devin --version", "devin --cloud", "/mode <mode>", "/model",
+            "/resume <session>", "/handoff", "/context", "/compact", "/help", "/goal <objective>",
         }
         answers = {answer for card in self.cards for answer in card["answers"]}
         self.assertTrue(core_answers <= answers)
@@ -253,8 +231,8 @@ class ProfessorContentTests(unittest.TestCase):
         for item in self.content["flash"]:
             for answer in item["answers"]:
                 self.assertNotIn("/loop", answer)
-        self.assertGreaterEqual(len(self.cards), 90)
-        self.assertLessEqual(len(self.cards), 130)
+        self.assertGreaterEqual(len(self.cards), 25)
+        self.assertLessEqual(len(self.cards), 45)
 
     def test_deck_tasks_hints_explanations_and_removed_help_subcommands(self):
         tasks = [card["task"] for card in self.cards]
@@ -343,12 +321,14 @@ class ProfessorContentTests(unittest.TestCase):
             if card["category"] == "slash"
             for answer in card["answers"]
         })
-        self.assertIn("session", cards_by_id["cmd-flag-list-format"]["task"].casefold())
         self.assertEqual(
             permission_mode_values,
             {"normal", "accept-edits", "smart", "dangerous", "autonomous"},
         )
-        mode_card = cards_by_id["sup-cmd-bypass-headless"]
+        mode_card = dict(
+            answers=["devin --permission-mode dangerous -p <prompt>"],
+            task="You want the CLI equivalent of Desktop's Bypass Permissions, run headless with a prompt.",
+        )
         mode_values = [
             value
             for flag, value in dojo.parse_devin_command(mode_card["answers"][0], self.index)["flags"]
@@ -385,16 +365,6 @@ class ProfessorContentTests(unittest.TestCase):
                 card["explain"].splitlines()[0].strip(),
                 card["id"],
             )
-
-        self.assertEqual(
-            cards_by_id["fix-print-option-order"]["error"],
-            "error: the argument '--print [<PROMPT>]' cannot be used with '[PATH]...'\n"
-            "\n"
-            "Usage: devin --print [<PROMPT>] --respect-workspace-trust "
-            "[<RESPECT_WORKSPACE_TRUST>] [PATH]... [-- <PROMPT>...]\n"
-            "\n"
-            "For more information, try '--help'.",
-        )
 
     def test_every_tsv_row_has_a_cards_json_card(self):
         tsv_rows = [
@@ -460,7 +430,7 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(self.game.round_attempts, 1)
         self.assertEqual(self.game.round_correct, 1)
         self.assertEqual(read.call_count, 2)
-        self.assertTrue(all("command:" in call.args[0] for call in read.call_args_list))
+        self.assertTrue(all(dojo.SGR_PATTERN.sub("", call.args[0]) in ("❭ ", "> ") for call in read.call_args_list))
         self.assertIn("enter an answer, or type skip", output.getvalue())
 
     def test_live_drill_reports_progress_only_in_a_terminal(self):
@@ -480,7 +450,7 @@ class ProfessorEngineTests(unittest.TestCase):
 
     def test_command_reveal_displays_confidence(self):
         card = next(
-            card for card in self.content["commands"] if card["id"] == "sup-cmd-bypass-headless"
+            card for card in self.content["commands"] if card["id"] == "cmd-models-list"
         )
         output = io.StringIO()
         with patch.object(dojo, "use_color", return_value=False):
@@ -502,7 +472,7 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(
             output.getvalue().splitlines()[:2],
             [
-                "%s Professor Devin: %s" % (marker, card["task"]),
+                "%s %s" % (marker, card["task"]),
                 "  " + card["answers"][0].replace(dojo.command_blank(card), "___", 1),
             ],
         )
@@ -624,7 +594,7 @@ class ProfessorEngineTests(unittest.TestCase):
         self.game.rng.seed(1)
         for label, render in (
             ("home menu", lambda: dojo.print_home_menu(dojo.default_state())),
-            ("orientation", dojo.print_orientation),
+            ("orientation", lambda: dojo.print_orientation(dojo.default_state())),
             ("courses", lambda: dojo.print_courses(self.content, self.game.state)),
             ("study hall", dojo.print_study_hall),
             ("report card", lambda: dojo.print_report_card(self.content, self.game.state)),
@@ -642,45 +612,19 @@ class ProfessorEngineTests(unittest.TestCase):
             for line in output.getvalue().splitlines():
                 self.assertLessEqual(dojo.visible_length(line), 50, "%s: %r" % (label, line))
 
-    def test_help_screen_rows_wrap_under_description_column(self):
+    def test_orientation_is_short_and_asks_for_a_level(self):
         output = io.StringIO()
-        with patch(
-            "dojo.shutil.get_terminal_size",
-            return_value=os.terminal_size((40, 24)),
-        ):
+        with patch("dojo.shutil.get_terminal_size", return_value=os.terminal_size((60, 24))):
             with redirect_stdout(output):
-                dojo.print_orientation()
+                dojo.print_orientation(dict(dojo.default_state(), profile="veteran"), books=True)
         lines = output.getvalue().splitlines()
-        for line in lines:
-            self.assertLessEqual(dojo.visible_length(line), 40, line)
-        recognize = next(
-            index for index, line in enumerate(lines) if line.startswith("  recognize")
-        )
-        continuation = lines[recognize + 1]
-        self.assertTrue(continuation.startswith(" " * 14), continuation)
-        self.assertFalse(continuation[14:15].isspace())
-        for command in (
-            "professor-devin train [topic]",
-            "professor-devin play --mode flash",
-            "professor-devin play --mode combo",
-            "professor-devin stats",
-        ):
-            self.assertTrue(
-                any(line == "  " + command for line in lines),
-                command,
-            )
-
-        output = io.StringIO()
-        with patch(
-            "dojo.shutil.get_terminal_size",
-            return_value=os.terminal_size((100, 24)),
-        ):
-            with redirect_stdout(output):
-                dojo.print_orientation()
-        self.assertIn(
-            "Command rounds and problem sets do not run your commands.",
-            " ".join(output.getvalue().split()),
-        )
+        self.assertEqual(lines[:len(dojo.BOOKS_UNICODE)], list(dojo.BOOKS_UNICODE))
+        self.assertLessEqual(max(map(len, dojo.ORIENTATION)), 32)
+        familiar = "Professor Devin: How familiar are you with the Devin CLI?"
+        self.assertTrue(any(line.endswith(familiar) for line in lines))
+        self.assertTrue(any(line.startswith("  skip") for line in lines))
+        self.assertTrue(any(line[:1] in "❭>" and line.endswith(" 2 already using it  full commands, no tips")
+                            for line in lines))
 
     def test_recognize_choices_wrap_inside_rules(self):
         card = max(
@@ -1113,16 +1057,16 @@ class MenuAndCliTests(unittest.TestCase):
 
     def test_menu_pick_a_topic_trains_that_category(self):
         with patch.object(dojo.Dojo, "train") as train:
-            result, _ = self.run_main(["2", "mcp", "", "q"])
+            result, _ = self.run_main(["2", "skills", "", "q"])
         self.assertEqual(result, 0)
-        train.assert_called_once_with(["mcp"], 10, 3, None)
+        train.assert_called_once_with(["skills"], 10, 3, None)
 
     def test_menu_retries_in_place_and_suggests_topic(self):
         with patch.object(dojo.Dojo, "train") as train:
             result, text = self.run_main(["invalid", "2", "sessons", "sessions", "q"])
         self.assertEqual(result, 0)
         self.assertEqual(text.count("What shall we practice today?"), 1)
-        self.assertEqual(text.count("Which course shall we work through?"), 1)
+        self.assertEqual(text.count("number or course name to choose"), 1)
         self.assertIn("choose a lesson from 0 to 4", text)
         self.assertIn("did you mean sessions?", text)
         train.assert_called_once_with(["sessions"], 10, 3, None)
@@ -1132,7 +1076,7 @@ class MenuAndCliTests(unittest.TestCase):
             with self.subTest(choice=choice), patch.object(dojo.Dojo, "play") as play:
                 result, text = self.run_main(["3", choice, "q"])
                 self.assertEqual(result, 0)
-                self.assertIn("How would you like to practice?", text)
+                self.assertIn("study hall", text)
                 play.assert_called_once_with(mode=mode)
 
     def test_courses_and_report_card_use_command_progress(self):

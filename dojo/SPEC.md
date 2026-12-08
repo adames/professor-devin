@@ -3,12 +3,11 @@
 Professor Devin is a terminal game for learning the Devin CLI. Command
 rounds, pop quizzes (flashcards), labs (live drills), and problem sets share points and progress.
 
-Command practice uses Devin CLI 3000.16.16. It has 101
-command cards in 12 categories: launch, sessions, auth, config-rules, skills, mcp,
-plugins, models, cloud, maintenance, slash, and shell. The flashcard pool has
-71 cards, including support cards; there are 11 problem sets and 13 live
-drills. The cards cover the main commands, not every flag. Tickets can show
-problems from older releases.
+Command practice uses Devin CLI 3000.16.16. It has 33
+command cards in 9 categories: launch, sessions, auth, config-rules, skills,
+models, cloud, maintenance, and slash. The flashcard pool has 20 cards; there
+are 3 problem sets and 4 live drills. The deck covers what a regular user runs
+day to day. Admin work, integrations, one-time setup, and debugging stay out.
 
 The engine is one standard-library Python 3.8+ file: `dojo.py`. It runs on
 macOS and Linux; Windows support is best-effort. For styling and the
@@ -91,7 +90,7 @@ it from the command line (`next time: professor-devin train`). `train` can
 limit the categories, number of rounds, highest tier, and random seed. `play`
 keeps the mixed flashcard, drill, and ticket game. Unknown categories produce
 an error listing valid categories and a likely correction when one exists.
-The first home or setup screen of a launch can show a 74×22 splash of
+The first home screen of a launch can show a 74×22 splash of
 Cognition's Devin otter with its laptop and books. It appears only on UTF-8
 terminals with screen effects and enough room for the whole page and prompt.
 The splash replaces the plain title and has a centered tagline and version
@@ -117,9 +116,10 @@ and help stay in the normal buffer for reading or piping.
 `state.json` carries `profile` (`beginner`, `veteran`, or absent) and
 `tips_seen` (how often each tip has appeared). The first home menu saves
 `beginner` and opens straight to the splash; there is no setup step.
-Run `professor-devin setup` to switch: *new to it* saves `beginner` and
-*already using it* saves `veteran`. Setup saves and shows the next command;
-beginners also see a short guide.
+Orientation (menu 0) explains a round in a few short lines and asks how
+familiar you are with the Devin CLI: *new to it* saves `beginner` and
+*already using it* saves `veteran`; Enter goes back without changing it.
+`professor-devin setup` shows the same page, saves, and shows the next command.
 
 On the veteran profile every write card asks for the full command (`recall`)
 regardless of its Leitner box; fix cards still ask for the fix. On the
@@ -281,9 +281,8 @@ missing, required auth reports `Not logged in`, it may use credits and
 including after Ctrl-C. Truth and check commands must not require `jq`; use
 Python for JSON checks.
 
-The current drill set covers CLI version, newest log, doctor checks, auth
-status, project skills, rules, hooks, local deny rules, MCP setup, session
-counts, log searches, invalid JSON, and print mode. Each drill must be checked
+The current drill set covers CLI version, auth status, project skills, and
+project rules. Each drill must be checked
 against the installed CLI. If its
 described behavior isn't true, fix or remove it and record why.
 

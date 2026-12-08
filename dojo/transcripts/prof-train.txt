@@ -3,40 +3,40 @@ Professor Devin · train · 3 command rounds · 1 problem set
 
 round 1/4 · launch · recall                                     l1 freshman · 0 xp · x1.00
 
-✱ Professor Devin: You need to reopen the latest conversation from this directory.
+✱ You need to reopen the latest conversation from this directory.
 
 ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ command: devin -c
+❭ devin -c
 ──────────────────────────────────────────────────────────────────────────────────────────
 ● well reasoned +15 xp
 
 round 2/4 · launch · fill in                                   l1 freshman · 15 xp · x1.25
 
-✱ Professor Devin: You want the opus model for your next Devin session.
+✱ You want the opus model for your next Devin session.
   devin ___ opus
 
 type the missing part or the whole command · ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ command:
+❭
 enter an answer, or type skip to move on
-❭ command: --model
+❭ --model
 ──────────────────────────────────────────────────────────────────────────────────────────
 ● well reasoned +12 xp
 
 round 3/4 · launch · recognize                                 l1 freshman · 27 xp · x1.50
 
-✱ Professor Devin: What would you expect this command to do?
+✱ What would you expect this command to do?
   devin -p <prompt>
 
-  1 You need tool processes isolated by the platform sandbox.
-  2 Start a session in Normal permission mode, even if your config sets a different mode.
-  3 You need one prompt answered without starting an interactive session.
+  1 You need one prompt answered without starting an interactive session.
+  2 You want the opus model for your next Devin session.
+  3 You want your initial instructions treated as the session prompt.
   4 You need to begin a new interactive Devin session.
 
 1-4 to choose · ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ choice: 2
+❭ 2
 ──────────────────────────────────────────────────────────────────────────────────────────
 not quite
 answer  You need one prompt answered without starting an interactive session.
@@ -45,4 +45,4 @@ content/help/devin.txt: Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMA
 content/help/devin.txt: -p, --print [<PROMPT>]
 -p, --print [<PROMPT>]
 Use it when you need a single response rather than an interactive session.
-❭ Professor Devin: Does your answer mean the same thing? y/n
+❭ does your answer mean the same thing? y/n

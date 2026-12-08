@@ -55,8 +55,7 @@ A command card has these fields:
 
 - `id`: unique name for the card.
 - `category`: one of `launch`, `sessions`, `auth`, `config-rules`, `skills`,
-  `mcp`, `plugins`, `models`, `cloud`, `maintenance`, `slash`,
-  or `shell`.
+  `models`, `cloud`, `maintenance`, or `slash`.
 - `tier`: 1, 2, or 3.
 - `task`: a concrete goal in plain English. Don't put the answer flag,
   subcommand, or command path in the task. Tasks must be unique. If two cards
@@ -99,28 +98,20 @@ Here is a command-card example. Change its ID and task before adding a copy:
 
 ### Difficulty and which commands to teach
 
-The command deck is a curated core for Devin CLI 3000.16.16: 101 cards across
-12 categories. It is not meant to list every command or flag, and a new flag
-does not need a card just because it exists. Add one when it teaches a useful
-workflow, recurring decision, or likely mistake that fits the course.
+The command deck is a curated core for Devin CLI 3000.16.16: 33 cards across
+9 categories. It covers what a regular user runs most days. Leave out admin
+work, integrations (MCP, plugins), one-time setup, and debugging, and don't
+add a card just because a flag exists.
 
-Tier 1 covers starting and resuming sessions, printing a response, common
-authentication and diagnostics, MCP setup, rules and skills, cloud access,
-and a small set of slash commands. Tier 2 adds useful secondary workflows,
-including the shared daemon and common plugin or slash operations. Tier 3 is
-reserved for the few advanced cases that round out the curated core.
+Tier 1 covers starting and resuming sessions, printing a response, login,
+rules and skills, models, updates, and the slash commands people reach for
+first. Tier 2 adds the rest of the everyday slash commands and cloud.
 
 Tests check every answer against captured help, the selected core workflows,
 card-source citations, and curated category coverage. They do not require a
-card for every help-listed flag or path. Keep fix cards for useful traps such
-as print-mode option ordering, workspace trust, misspelled flags, and an MCP
-server with a missing name. Every corrected answer must parse, and its broken
+card for every help-listed flag or path. Keep fix cards for common mistakes such as
+a misspelled flag. Every corrected answer must parse, and its broken
 command must not match the answer.
-
-The `shell` category is for the focused diagnostic examples in `../GUIDE.md`:
-log lookup and search, doctor and config JSON, Devin process lookup, login-shell
-PATH checks, endpoint connectivity, and `type -a devin`. I keep each answer
-tied to its cited GUIDE line; I don't add a command that the guide doesn't show.
 
 ### How command answers are checked
 

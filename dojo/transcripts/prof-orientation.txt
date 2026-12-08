@@ -1,0 +1,29 @@
+▄█▀▀▀▀▄
+██▄▄▄▄█
+██    █  ▄█▀▀▀▀▀▀▀▀█▀
+██    █  ██  ▄▄▄▄▄ █
+██▄▄▄ █  ██        █
+██    █  ████████████▄
+██    █ ██          █
+██▀▀▀▀█ ██  ▀▀▀▀▀▀▀ █
+▀█▄▄▄▄▀ ██▄▄▄▄▄▄▄▄▄▄█▄
+
+orientation
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Each round gives you a task.
+Type the command and press ↵.
+Nothing runs, except in labs.
+
+  ?      hint, for half the xp
+  skip   show the answer
+  quit   stop and save
+
+Get it right and it waits days.
+Miss it and it comes back soon.
+
+✱ Professor Devin: How familiar are you with the Devin CLI?
+❭ 1 new to it         choices and tips
+  2 already using it  full commands, no tips
+
+1-2 to choose · ↵ back · q quit
+❭

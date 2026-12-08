@@ -95,18 +95,18 @@ Left part ink, right part muted, right-aligned to W (if it doesn't fit, put the 
 Numbers zero-padded to the width of total rounds. Train headers are the same (`round 03/10 · launch · recall`),
 except the hairline under the header is omitted — the answer box provides the rules.
 
-Questions and the answer box: a round question starts with `✱ Professor Devin:`
-(plain ink, question text stays in sentence case). Keep saved tasks and questions as written.
+Questions and the answer box: a round question starts with `✱`
+(plain ink, question text stays in sentence case). Only the home menu and
+orientation questions say `Professor Devin:`; mid-lesson the task speaks for itself. Keep saved tasks and questions as written.
 Then a blank line, a muted `·`-separated footer of key hints (`? hint · skip · quit`,
-`1-4 to choose · ? hint · skip · quit`, ...), a hairline, and the input line
-(`❭ command:`, `❭ choice:`, or `❭ answer:`). The label is muted, and only the
-marker is accented. A closing hairline precedes the outcome. Re-prompts
+`1-4 to choose · ? hint · skip · quit`, ...), a hairline, and a bare `❭ ` input line with no label; the question and
+footer already say what to type. Only the marker is accented. A closing hairline precedes the outcome. Re-prompts
 inside the box (for example, after an empty answer or a hint) print no new rules.
 The combo shell is exempt: its prompt is `❭ ` + the scenario's own prompt string (content, keep case), with
 the turn budget, a reminder that you can type `solve` when ready, and a footer printed after the ticket text.
-Drills label the prompt `❭ drill:` and list how to submit (`↵ check work` or `type your answer`),
+Drills use the same bare prompt and list how to submit (`↵ check work` or `type your answer`),
 run a command in the arena, give up, or quit. The self-grade prompt is
-`❭ Professor Devin: Does your answer mean the same thing? y/n` (muted speech, no rules).
+`❭ does your answer mean the same thing? y/n` (muted, no rules).
 Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
 
@@ -116,7 +116,8 @@ lines in muted text. The splash uses its own two muted caption lines.
 After the banner, show the dim progress line
 (`l1 freshman · 0 xp · 0 cards due today`), the question
 `✱ Professor Devin: What shall we practice today?`, numbered choices, the footer
-`0-4 to choose · ↵ today's class · q quit`, and the `❭ lesson:` prompt.
+`0-4 to choose · ↵ today's class · q quit`, and a bare `❭ ` prompt.
+Courses and study hall show only their heading, options, and footer.
 Orientation appears first at 0. Today's class at 1 carries the default marker.
 Courses marks the first unfinished topic next. Study hall lists three practice
 formats with no default. Report card shows each course's letter grade and
@@ -125,10 +126,11 @@ For a wrong entry, show what to type. Do not redraw the menu.
 If `devin --version` cannot report a version, the plain banner says
 `installed cli version unavailable`; the splash says `Devin CLI not found`.
 
-The first home menu opens on the splash. `professor-devin setup` uses the same
-banner; without the splash, the version line starts with `setup`. Professor Devin
-asks how familiar you are with the Devin CLI.
-Choose a profile at `❭ profile:`. The footer shows the default and how to cancel.
+The first home menu opens on the splash. Orientation (also `professor-devin setup`)
+opens with the books from the splash (UTF-8 terminals only), then a heading, ten
+short lines on how a round works, and `✱ Professor Devin: How familiar are you
+with the Devin CLI?` with the current profile marked. Keep its lines under 33
+columns: it reads top to bottom, not across. Footer: `1-2 to choose · ↵ back · q quit`.
 
 Coach tips: on the beginner profile, one muted chrome line `tip  <text>` is printed between the question and
 the footer the first two times a form is seen.

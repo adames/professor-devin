@@ -20,7 +20,7 @@ and run `./professor-devin` from the project folder.
 
 You start on the beginner profile: command cards start as multiple choice,
 and your first rounds show one-line `tip` hints. Run `professor-devin setup`
-to pick another:
+or open orientation (menu 0) to pick another:
 
 - **new to it** (default) — the beginner profile.
 - **already using it** — the veteran profile: every write card asks for the
@@ -37,7 +37,7 @@ use next time.
 
 | Key | Activity | Same thing from the CLI |
 | - | - | - |
-| 0 | Orientation: how practice works | — |
+| 0 | Orientation: how a round works, and your level | `professor-devin setup` |
 | 1 (or just ↵) | Today's class: 10 command rounds, then a problem set | `professor-devin train` |
 | 2 | Courses: practice one topic in a suggested order | `professor-devin train <topic>` |
 | 3 | Study hall: pick a pop quiz, problem set, or lab | `professor-devin play --mode flash\|combo\|drill` |
@@ -61,12 +61,12 @@ real Devin CLI commands on this machine.
   form; the right side shows your level, XP, and streak multiplier.
 - `✱` marks the task to do.
 - The dim line above the prompt lists keys such as `?`, `skip`, and `quit`.
-- The prompt is labeled `❭ command:`, `❭ choice:`, or `❭ answer:`. An empty
+- Type at the bare `❭ ` prompt. An empty
   submission in a command round or flashcard doesn't count as an attempt.
 - `● well reasoned +15 xp` is a correct command answer. A miss shows `not quite`, then
   `answer`/`command`, the `devin --help` lines the answer came from, the
   explanation. If your answer was valid, type `y` at
-  `❭ Professor Devin: Does your answer mean the same thing? y/n`.
+  `❭ does your answer mean the same thing? y/n`.
 - `?` shows the hint once (it halves that round's XP), `skip` reveals the
   answer and moves on, `quit` stops and saves. Ctrl-C saves too.
 
@@ -83,10 +83,8 @@ real Devin CLI commands on this machine.
 
 ![A problem set](../assets/ticket.png)
 
-Work through developer tasks such as resuming a review, sharing repo
-instructions, connecting an issue tracker, or understanding an approval
-prompt. There are 12 core problem sets and an extra on Node and shell
-environments. The simulated shell never runs your commands. Each set
+Work through everyday tasks: resuming a review, sharing repo instructions,
+and sharing a checklist as a skill. The simulated shell never runs your commands. Each set
 shows how many turns you have. Type commands
 at the `❭ dev@… $` prompt; an empty command doesn't spend a turn. New
 evidence commands fill the evidence dots (`●○○○`) and build the combo

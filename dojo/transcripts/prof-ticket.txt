@@ -23,7 +23,7 @@ evidence ●○ · combo x1 · turns 1/6
 evidence ●● · combo x2 · turns 2/6
 ❭ dev@laptop ~/capstone$ solve
 
-✱ Professor Devin: What does the evidence tell you?
+✱ What does the evidence tell you?
 Which conversation should you target?
   1 The newer release-notes session, because -c always picks yesterday’s work.
   2 The checkout-review session, identified by its ID rather than recency.
@@ -32,10 +32,10 @@ Which conversation should you target?
 
 1-4 to choose or type the answer
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ choice: 2
+❭ 2
 ──────────────────────────────────────────────────────────────────────────────────────────
 
-✱ Professor Devin: What would you do next?
+✱ What would you do next?
 What would you run to reopen that exact conversation without a picker?
   1 devin -c
   2 devin -r
@@ -44,7 +44,7 @@ What would you run to reopen that exact conversation without a picker?
 
 1-4 to choose or type the answer
 ──────────────────────────────────────────────────────────────────────────────────────────
-❭ choice: 3
+❭ 3
 ──────────────────────────────────────────────────────────────────────────────────────────
 ● evidence understood
 ● next step accepted +25 xp

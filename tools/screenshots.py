@@ -264,6 +264,13 @@ def shot_home():
     return shot_launch(home, lambda: dojo.main(["menu"]))
 
 
+def shot_orientation():
+    home, _ = fresh_home()
+    state = dict(dojo.default_state(), profile="beginner")
+    dojo.save_state(home, state)
+    return shot_launch(home, lambda: dojo.orientation(home, state))
+
+
 def seed_train_state(home, content):
     launch = [
         card for card in content["commands"]
@@ -366,6 +373,7 @@ def shot_stats():
 
 SHOTS = {
     "home": shot_home,
+    "orientation": shot_orientation,
     "train": shot_train,
     "ticket": shot_ticket,
     "stats": shot_stats,

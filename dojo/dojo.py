@@ -51,8 +51,8 @@ KNOWN_COMMANDS = {
     "pgrep", "nohup", "mvn", "sudo", "fs_usage", "tr",
 }
 CATEGORIES = (
-    "launch", "sessions", "auth", "config-rules", "skills", "mcp", "plugins",
-    "models", "cloud", "maintenance", "slash", "shell",
+    "launch", "sessions", "auth", "config-rules", "skills",
+    "models", "cloud", "maintenance", "slash",
 )
 COMMAND_HELP_DIR = BASE_DIR / "content" / "help"
 CONTENT_TOPICS = {
@@ -343,8 +343,9 @@ def professor_says(text):
     return "Professor Devin: " + text
 
 
-def question(text):
-    text = professor_says(text)
+def question(text, *, spoken=False):
+    if spoken:
+        text = professor_says(text)
     say("%s %s" % (glyph("question"), text), hang=2)
 
 
@@ -399,9 +400,9 @@ def read_answer(label=None, *, transient=False, spoken=False):
     return answer
 
 
-def read_round_answer(label):
+def read_round_answer():
     while True:
-        response = read_answer(label)
+        response = read_answer()
         if response.strip():
             return response
         say(muted(chrome("Enter an answer, or type skip to move on")))
@@ -1966,7 +1967,7 @@ class Dojo:
 
     def record_missed_command_card(self, card, form, response, hint_used):
         self.show_command_reveal(card, response, form)
-        count_it = read_answer("Does your answer mean the same thing? y/n", transient=True, spoken=True)
+        count_it = read_answer("Does your answer mean the same thing? y/n", transient=True)
         correct = count_it.strip().lower() == "y"
         self.record_command_result(card, form, correct, hint_used, self_graded=correct)
         return correct
@@ -1986,9 +1987,8 @@ class Dojo:
         footer(*self.COMMAND_FOOTERS[form])
         print(rule())
         hint_used = False
-        label = "Choice:" if choices else "Command:"
         while True:
-            response = read_round_answer(label)
+            response = read_round_answer()
             action, correct, hint_used = self.handle_command_special_input(
                 card,
                 form,
@@ -2225,7 +2225,7 @@ class Dojo:
             self.record_round(drill, False)
             return "done", False
         if drill["kind"] == "check" and value:
-            question("Press Enter when you're ready for me to check your work.")
+            question("Press Enter to check your work.")
             return "continue", False
         elapsed = time.monotonic() - started
         correct, expected = self.check_drill_answer(drill, answer, arena)
@@ -2248,7 +2248,7 @@ class Dojo:
             action = "%s check work" % glyph("enter") if drill["kind"] == "check" else "type your answer"
             footer(action, "!command runs in the arena", "give up", "quit")
             while True:
-                answer = read_answer("Drill:")
+                answer = read_answer()
                 action, correct = self.handle_drill_answer(
                     drill,
                     arena,
@@ -2293,9 +2293,8 @@ class Dojo:
         footer(*hints)
         print(rule())
         hint_used = False
-        label = "Choice:" if displayed_choices else "Answer:"
         while True:
-            response = read_round_answer(label)
+            response = read_round_answer()
             stripped = response.strip()
             if stripped == "?":
                 if not hint_used:
@@ -2316,7 +2315,7 @@ class Dojo:
         if correct:
             return True, hint_used, False
         self.reveal_flash_answer(item)
-        count_it = read_answer("Does your answer mean the same thing? y/n", transient=True, spoken=True)
+        count_it = read_answer("Does your answer mean the same thing? y/n", transient=True)
         self_graded = count_it.strip().lower() == "y"
         return self_graded, hint_used, self_graded
 
@@ -2401,7 +2400,7 @@ class Dojo:
         footer("1-4 to choose or type the answer")
         print(rule())
         while True:
-            response = read_answer("Choice:")
+            response = read_answer()
             selected = parse_choice(response, choices)
             if selected is not None:
                 break
@@ -2977,7 +2976,7 @@ OTTER_LARGE_UNICODE = (
 )
 
 MENU_OPTIONS = (
-    ("Orientation", "learn how practice works"),
+    ("Orientation", "how it works; pick your level"),
     ("Today's class", "10 command rounds, then a problem set"),
     ("Courses", "follow a study plan one topic at a time"),
     ("Study hall", "choose a pop quiz, problem set, or lab"),
@@ -2990,38 +2989,22 @@ STUDY_HALL_OPTIONS = (
 )
 COURSE_ORDER = (
     "launch", "auth", "sessions", "slash", "config-rules", "models",
-    "skills", "mcp", "plugins", "cloud", "maintenance", "shell",
+    "skills", "cloud", "maintenance",
 )
 
 ORIENTATION = (
-    "Start with today's class, or follow the suggested order in courses. "
-    "Use study hall for a pop quiz, a problem set, or a lab.",
+    "Each round gives you a task.",
+    "Type the command and press ↵.",
+    "Nothing runs, except in labs.",
     "",
-    "Each round shows a task. Type your answer and press ↵. Command rounds and "
-    "problem sets do not run your commands. Labs run real Devin CLI commands on this machine.",
+    "  ?      hint, for half the xp",
+    "  skip   show the answer",
+    "  quit   stop and save",
     "",
-    "  recognize   pick what the command does (1-4)",
-    "  fill in     type the missing part or the whole command",
-    "  recall      type the whole command",
-    "  fix         read the error and type the right command",
-    "",
-    "Get a card right and it comes back after 1, 3, 7, or 21 days. "
-    "Miss it and it is due again now.",
-    "",
-    "  ?      hint (halves the xp for that round)",
-    "  skip   show the answer and move on",
-    "  quit   stop and save (ctrl-c works too)",
-    "",
-    "XP raises your level from freshman to professor. Correct answers in a row can triple your XP.",
-    "",
-    "Start from the command line:",
-    "  professor-devin train [topic]",
-    "  professor-devin play --mode flash",
-    "  professor-devin play --mode combo",
-    "  professor-devin stats",
-    "Progress is saved in ~/.professor-devin",
-    "Switch profile any time: professor-devin setup",
+    "Get it right and it waits days.",
+    "Miss it and it comes back soon.",
 )
+BOOKS_UNICODE = tuple(line[:22].rstrip() for line in OTTER_LARGE_UNICODE[13:])
 
 
 def say_help(lines):
@@ -3032,10 +3015,18 @@ def say_help(lines):
         say(with_glyphs(line), hang=len(match.group(1)) if match else None)
 
 
-def print_orientation():
+def print_orientation(state, *, books=False):
+    if books:
+        print("\n".join(BOOKS_UNICODE))
+        print()
     print(strong(chrome("Orientation")))
     print(rule(is_strong=True))
     say_help(ORIENTATION)
+    print()
+    question("How familiar are you with the Devin CLI?", spoken=True)
+    print_menu_options(SETUP_OPTIONS, default=2 if state.get("profile") == "veteran" else 1)
+    print()
+    footer("1-2 to choose", "%s back" % glyph("enter"), "q quit")
 
 
 def menu_progress_line(state):
@@ -3082,7 +3073,7 @@ def print_home_menu(state, *, splash=False, caption=None):
     print_banner(None, splash=splash, caption=caption)
     print()
     say(muted(chrome(menu_progress_line(state))))
-    question("What shall we practice today?")
+    question("What shall we practice today?", spoken=True)
     print_menu_options(MENU_OPTIONS, start=0, default=1)
     print()
     footer("0-4 to choose", "%s today's class" % glyph("enter"), "q quit")
@@ -3105,7 +3096,6 @@ def next_course(courses):
 
 def print_courses(content, state):
     print(strong(chrome("Courses")))
-    question("Which course shall we work through?")
     courses = course_progress(content, state)
     upcoming = next_course(courses)
     for index, (topic, (total, mastered, _, attempts, _)) in enumerate(courses.items(), 1):
@@ -3131,7 +3121,7 @@ def choose_course(content, state):
     numbered = {str(index): topic for index, topic in enumerate(COURSE_ORDER, 1)}
     with menu_screen(print_courses, content, state):
         while True:
-            response = read_answer("Course:", transient=True).strip().lower()
+            response = read_answer(transient=True).strip().lower()
             if not response:
                 return None
             if response.lstrip("0") in numbered:
@@ -3148,7 +3138,6 @@ def choose_course(content, state):
 
 def print_study_hall():
     print(strong(chrome("Study hall")))
-    question("How would you like to practice?")
     print_menu_options([(ACTIVITY_NAMES[mode], description) for mode, description in STUDY_HALL_OPTIONS])
     print()
     footer("1-3 to choose", "%s back" % glyph("enter"))
@@ -3158,7 +3147,7 @@ def choose_study_activity():
     modes = {str(index): mode for index, (mode, _) in enumerate(STUDY_HALL_OPTIONS, 1)}
     with menu_screen(print_study_hall):
         while True:
-            choice = read_answer("Activity:", transient=True).strip()
+            choice = read_answer(transient=True).strip()
             if not choice or choice in modes:
                 return modes.get(choice)
             say(muted(chrome("Choose an activity from 1 to 3, or press Enter to go back")))
@@ -3190,17 +3179,8 @@ def print_report_card(content, state):
 
 
 SETUP_OPTIONS = (
-    ("New to it", "start with choices and short tips"),
-    ("Already using it", "write full commands with no tips"),
-)
-
-HOW_IT_WORKS = (
-    "Each round shows a task. Type your answer and press ↵. Command rounds and "
-    "problem sets do not run your commands. Cards you miss come back sooner.",
-    "",
-    "  ?      hint",
-    "  skip   show the answer and move on",
-    "  quit   stop and save (ctrl-c works too)",
+    ("New to it", "choices and tips"),
+    ("Already using it", "full commands, no tips"),
 )
 
 
@@ -3249,60 +3229,36 @@ def print_banner(lead, *, splash=False, caption=None):
         say(text)
 
 
-def print_profile_picker(*, splash=False, caption):
-    print_banner(None, splash=splash, caption=caption)
-    print()
-    question("How familiar are you with the Devin CLI?")
-    print()
-    print_menu_options(SETUP_OPTIONS, default=1)
-    print()
-    footer(
-        "1-2 to choose",
-        "%s new to it" % glyph("enter"),
-        "q cancel",
-    )
-
-
-def choose_profile():
+def orientation(home, state):
+    variants = (partial(print_orientation, books=True),) if utf8_output() else ()
     try:
-        with banner_menu(print_profile_picker, "Setup", splash=True):
+        with menu_screen(print_orientation, state, variants=variants):
             while True:
-                choice = read_answer("Profile:", transient=True).strip().lower()
-                if choice in ("q", "quit"):
-                    return
-                if choice in ("", "1", "2"):
-                    return "veteran" if choice == "2" else "beginner"
-                print(muted(chrome("Choose 1 for guided practice or 2 for full commands")))
+                choice = read_answer(transient=True).strip().lower()
+                if choice in ("", "q", "quit"):
+                    return choice
+                if choice in ("1", "2"):
+                    break
+                say(muted(chrome("Choose 1 or 2, or press Enter to go back")))
     except EOFError:
         print()
+        return "q"
+    state["profile"] = "veteran" if choice == "2" else "beginner"
+    save_state(home, state)
+    return choice
 
 
 def menu_return(allow_quit=False):
     hints = ["%s menu" % glyph("enter")]
     if allow_quit:
         hints.append("q quit")
-    separator = " %s " % glyph("separator")
-    prompt = separator.join(("Shall we return to the menu?", *hints))
-    return read_answer(prompt, transient=True, spoken=True).strip().lower()
+    prompt = (" %s " % glyph("separator")).join(hints)
+    return read_answer(prompt, transient=True).strip().lower()
 
 
 def setup_wizard(home, state):
-    profile = choose_profile()
-    if profile is None:
-        return
-    state["profile"] = profile
-    save_state(home, state)
-    if profile == "veteran":
-        print("%s %s" % (
-            strong("%s %s" % (glyph("found"), chrome("Veteran profile saved"))),
-            muted(chrome("full commands from the start; no tips")),
-        ))
-    else:
-        print()
-        print(strong(chrome("How practice works")))
-        print(rule(is_strong=True))
-        say_help(HOW_IT_WORKS)
-        print()
+    if orientation(home, state) in ("1", "2"):
+        print("%s %s" % (glyph("found"), chrome("%s profile saved" % state["profile"])))
     say(muted(chrome("Start a lesson with professor-devin train.")))
 
 
@@ -3310,7 +3266,7 @@ def menu_lesson(content, state, *, splash=False):
     lesson_numbers = {str(index) for index in range(len(MENU_OPTIONS))}
     with banner_menu(print_home_menu, None, state, splash=splash):
         while True:
-            choice = read_answer("Lesson:", transient=True).strip().lower() or "1"
+            choice = read_answer(transient=True).strip().lower() or "1"
             if choice in lesson_numbers or choice in ("q", "quit"):
                 break
             say(muted(chrome("Choose a lesson from 0 to 4, or press q to leave")))
@@ -3319,9 +3275,10 @@ def menu_lesson(content, state, *, splash=False):
         return ("train", [topic]) if topic else (None, [])
     if choice == "3":
         return choose_study_activity(), []
-    if choice in ("0", "4"):
-        page = partial(print_report_card, content, state) if choice == "4" else print_orientation
-        with menu_screen(page):
+    if choice == "0":
+        return "orientation", []
+    if choice == "4":
+        with menu_screen(print_report_card, content, state):
             choice = menu_return(allow_quit=True)
         return (choice if choice in ("q", "quit") else None), []
     return ("train" if choice == "1" else choice), []
@@ -3338,8 +3295,12 @@ def home_menu(home, content):
         splash = False
         if choice is None:
             continue
+        if choice == "orientation":
+            choice = orientation(home, load_state(home))
         if choice in ("q", "quit"):
             return
+        if choice in ("", "1", "2"):
+            continue
         game = Dojo(home, content)
         if choice == "train":
             game.session_hint = " ".join(["professor-devin train"] + categories)
