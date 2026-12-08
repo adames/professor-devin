@@ -577,6 +577,13 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(summary.count(card["task"]), 1)
         self.assertNotIn(card["explain"], summary)
 
+    def test_summary_shows_zero_xp_and_due_count(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.game.print_summary()
+        self.assertRegex(output.getvalue(), r"xp gained\s+0")
+        self.assertRegex(output.getvalue(), r"items due tomorrow\s+0")
+
     def test_terminal_width_tracks_terminal_within_bounds(self):
         for columns, expected in (
             (39, 39),

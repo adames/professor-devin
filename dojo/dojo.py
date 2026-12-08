@@ -312,7 +312,7 @@ def gap(lines=1):
 
 def print_facts(rows, muted_keys=False):
     """Aligned key/value rows; keys are chrome, values keep case and hang under the value column."""
-    rows = [(key, value) for key, value in rows if value]
+    rows = [(key, value) for key, value in rows if value is not None and value != ""]
     if not rows:
         return
     key_width = max(visible_length(chrome(key)) for key, _ in rows) + 2
