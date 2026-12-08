@@ -103,7 +103,7 @@ Round header:
 ```
 (blank line)
 (blank line)
-round 04/13 · pop quiz · models & context l3 sophomore · 420 xp · x1.75
+round 04/13 · pop quiz · models & context pebble pup · 12% · 420 xp · x1.75
 ```
 Left part ink, right part muted, right-aligned to W (if it doesn't fit, put the right part on its own line).
 Numbers zero-padded to the width of total rounds. The topic uses the course's
@@ -133,7 +133,8 @@ The plain banner shows the Professor's name in strong text and the two caption
 lines in muted text. The splash uses its own two muted caption lines.
 
 After the banner, show the dim progress line
-(`l1 freshman · 0 xp · 0 cards due today`), the question
+(`pebble pup · 0% · 0 cards due today`, with the overall grade between
+progress and due count when any course is started), the question
 `✱ Professor Devin: What shall we practice today?`, numbered choices, the footer
 `0-4 to choose · ↵ today's class · q quit`, and a bare `❭ ` prompt.
 Courses and study hall show only their heading, options, and footer. The courses
@@ -144,8 +145,9 @@ no blank line between courses, and wrapped text hangs under the blurb. Typed
 course titles and IDs select the same course.
 Orientation appears first at 0. Today's class at 1 carries the default marker.
 Courses marks the first unfinished course next. Study hall lists three practice
-formats with no default. Report card shows each course's letter grade and
-number correct, or not started.
+formats with no default. Report card begins with the equally weighted overall
+grade and shows each course's plus/minus grade and correct/attempt count, or
+not started.
 For a wrong entry, show what to type. Do not redraw the menu.
 If `devin --version` cannot report a version, the plain banner says
 `installed cli version unavailable`; the splash says `Devin CLI not found`.
@@ -174,7 +176,7 @@ Outcomes:
   simulated/recorded commands (add `[rec]`; today only `[sim]` shows).
 - Evidence answer wrong: danger `evidence doesn't support that answer` + muted `-20 xp`; right: strong `● evidence understood`.
 - Exam score: before awarding XP, a new personal best is strong `● new best <N>` with optional muted `· was <M>`; a lower or tied score is muted `best <N> · fewer turns or more evidence beats it`.
-- Level up: strong `● level up: promoted to l4 sophomore`, after the outcome (after the reveal for exams).
+- Level up: strong `● level up: river developer` plus muted ` · 41%`, only when a round crosses into a new band, after the outcome (after the reveal for exams).
 
 Exam reveal order is outcomes (`● evidence understood`, `● next step accepted`,
 or `✕ not quite`), aligned facts (`what the evidence shows`, `recommended next
@@ -200,7 +202,7 @@ Summary and stats (app data surfaces):
   right-aligned numbers and a 10-cell ScoreBar for acc. In course order, using display titles.
 - weakest courses, missed items (`○ <question>` then aligned answer facts), due tomorrow, best combo, leitner boxes
   (stats: `box 1  box 2 ...` as a DataTable header with counts).
-- level progress in stats: `l3 sophomore` + ScoreBar of progress to next level + muted `420/450 xp`, followed by a muted `next: l4 sophomore in 30 xp` line.
+- level progress in stats: strong `shallows intern` + ScoreBar of progress within the current band + muted `41% · next: boulder engineer at 60%`; at the top band, show only the percent. Add an `overall grade` row, with `not graded` when no course is started; keep XP as its own row.
 
 ## Mascot
 

@@ -764,7 +764,7 @@ class EndToEndTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertIn("round 1/3", result.stdout)
-            self.assertNotIn("[L1 Freshman", result.stdout)
+            self.assertIn("pebble pup", result.stdout)
             state_path = Path(env["DOJO_HOME"]) / "state.json"
             self.assertTrue(state_path.exists())
             state = json.loads(state_path.read_text())
@@ -805,6 +805,18 @@ class PresentationTests(unittest.TestCase):
             )
             flash = next(item for item in content["flash"] if item["id"] == "card-01")
             exam = next(item for item in content["combo"] if item["id"] == "pset-resume-review")
+            curriculum_ids = {
+                item["id"]
+                for kind in ("commands", "flash", "combo")
+                for item in content[kind]
+            }
+            planned_ids = {recall["id"], recognize["id"], flash["id"], exam["id"]}
+            threshold_count = (len(curriculum_ids) * 20 + 99) // 100
+            seeded_ids = sorted(curriculum_ids - planned_ids)[:max(0, threshold_count - 2)]
+            game.state["items"] = {
+                item_id: {"box": 2, "correct": 1, "seen": 1}
+                for item_id in seeded_ids
+            }
             answers = [
                 recall["answers"][0],
                 "not a listed choice",

@@ -7,7 +7,6 @@ import difflib
 from functools import lru_cache, partial
 import io
 import json
-import math
 import os
 import random
 import re
@@ -30,18 +29,29 @@ DRILL_TIME_BONUS_CAP = 15
 DRILL_TIME_BONUS_SECONDS = 20
 DRILL_BASE_XP = 25
 VALID_TIERS = (1, 2, 3)
-TITLES = {
-    1: "Freshman",
-    2: "Freshman",
-    3: "Sophomore",
-    4: "Sophomore",
-    5: "Junior",
-    6: "Junior",
-    7: "Senior",
-    8: "Senior",
-    9: "Graduate",
-}
-TOP_TITLE = "Professor"
+GRADE_FLOORS = (
+    (97, "A+"),
+    (93, "A"),
+    (90, "A-"),
+    (87, "B+"),
+    (83, "B"),
+    (80, "B-"),
+    (77, "C+"),
+    (73, "C"),
+    (70, "C-"),
+    (67, "D+"),
+    (63, "D"),
+    (60, "D-"),
+    (0, "F"),
+)
+LEVELS = (
+    (0, "Pebble pup"),
+    (20, "Shallows intern"),
+    (40, "River developer"),
+    (60, "Boulder engineer"),
+    (80, "Bedrock architect"),
+    (95, "Deep-sea CTO"),
+)
 ACTIVITY_NAMES = {"flash": "Pop quiz", "drill": "Lab", "combo": "Exam"}
 KNOWN_COMMANDS = {
     "devin", "cat", "ls", "jq", "rg", "grep", "env", "echo", "type", "which",
@@ -216,7 +226,7 @@ def configure_output():
         sys.stdout.reconfigure(errors="replace")
 
 
-CHROME_NAMES = {"professor devin": "Professor Devin", "devin cli": "Devin CLI"}
+CHROME_NAMES = {"professor devin": "Professor Devin", "devin cli": "Devin CLI", "cto": "CTO"}
 CHROME_NAME_RE = re.compile(r"\b(?:%s)\b" % "|".join(map(re.escape, CHROME_NAMES)))
 
 
@@ -747,12 +757,40 @@ def validate_content(content):
     return True
 
 
-def level_for_xp(xp):
-    return int(math.sqrt(max(0, xp) / 50)) + 1
+def level_band_index(progress):
+    return max(
+        index
+        for index, (floor, _) in enumerate(LEVELS)
+        if progress >= floor
+    )
 
 
-def title_for_level(level):
-    return TITLES.get(level, TOP_TITLE)
+def title_for_progress(progress):
+    return LEVELS[level_band_index(progress)][1]
+
+
+def curriculum_progress(state, content):
+    curriculum = {
+        item["id"]
+        for kind in ("commands", "flash", "combo")
+        for item in content.get(kind, [])
+    } if content else set()
+    if not curriculum:
+        return 0
+    items = state.get("items", {})
+    correct = sum(items.get(item_id, {}).get("correct", 0) >= 1 for item_id in curriculum)
+    return 100 * correct / len(curriculum)
+
+
+def progress_within_level(progress):
+    band = level_band_index(progress)
+    floor = LEVELS[band][0]
+    ceiling = LEVELS[band + 1][0] if band + 1 < len(LEVELS) else 100
+    return (progress - floor) / (ceiling - floor)
+
+
+def grade_for_percent(percent):
+    return next(grade for floor, grade in GRADE_FLOORS if percent >= floor)
 
 
 def streak_multiplier(streak):
@@ -1716,7 +1754,7 @@ class Dojo:
         self.last_new_category = None
         self.last_new_tier = None
         self.session_hint = None
-        self.round_level = level_for_xp(self.state.get("xp", 0))
+        self.round_band = level_band_index(curriculum_progress(self.state, self.content))
 
     def award(self, points):
         old_xp = self.state.get("xp", 0)
@@ -1726,13 +1764,15 @@ class Dojo:
         return actual
 
     def print_level_up(self):
-        level = level_for_xp(self.state.get("xp", 0))
-        if level > self.round_level:
-            say(strong("%s %s" % (
-                glyph("found"),
-                chrome("Level up: promoted to L%d %s" % (level, title_for_level(level))),
-            )))
-        self.round_level = level
+        progress = curriculum_progress(self.state, self.content)
+        band = level_band_index(progress)
+        if band > self.round_band:
+            title = title_for_progress(progress)
+            say(
+                strong("%s %s" % (glyph("found"), chrome("Level up: %s" % title)))
+                + muted(" %s %d%%" % (glyph("separator"), round(progress)))
+            )
+        self.round_band = band
 
     def begin_session(self, seed=None):
         if seed is not None:
@@ -1755,7 +1795,7 @@ class Dojo:
             )
         self.state["last_session_date"] = today.isoformat()
         self.state["sessions"] = self.state.get("sessions", 0) + 1
-        self.round_level = level_for_xp(self.state.get("xp", 0))
+        self.round_band = level_band_index(curriculum_progress(self.state, self.content))
 
     def record_round(self, item, correct):
         self.round_attempts += 1
@@ -1783,8 +1823,8 @@ class Dojo:
         self.state["streak"] = self.state.get("streak", 0) + 1 if correct else 0
 
     def header(self, item, category, round_number, total_rounds):
-        level = level_for_xp(self.state.get("xp", 0))
-        self.round_level = level
+        progress = curriculum_progress(self.state, self.content)
+        self.round_band = level_band_index(progress)
         multiplier = self.global_multiplier()
         digits = len(str(total_rounds))
         round_label = "%0*d/%0*d" % (
@@ -1802,9 +1842,10 @@ class Dojo:
             separator,
             course_title(item["topic"]),
         ))
-        right = chrome("L%d %s %s %d xp %s x%.2f" % (
-            level,
-            title_for_level(level),
+        right = chrome("%s %s %d%% %s %d xp %s x%.2f" % (
+            title_for_progress(progress),
+            separator,
+            round(progress),
             separator,
             self.state.get("xp", 0),
             separator,
@@ -1827,8 +1868,8 @@ class Dojo:
             say(muted(chrome("Next time: %s" % self.session_hint)))
 
     def training_header(self, item, form, round_number, total_rounds):
-        level = level_for_xp(self.state.get("xp", 0))
-        self.round_level = level
+        progress = curriculum_progress(self.state, self.content)
+        self.round_band = level_band_index(progress)
         digits = len(str(total_rounds))
         round_label = "%0*d/%0*d" % (digits, round_number, digits, total_rounds)
         left = chrome("Round %s %s %s %s %s" % (
@@ -1838,9 +1879,10 @@ class Dojo:
             glyph("separator"),
             form,
         ))
-        right = chrome("L%d %s %s %d xp %s x%.2f" % (
-            level,
-            title_for_level(level),
+        right = chrome("%s %s %d%% %s %d xp %s x%.2f" % (
+            title_for_progress(progress),
+            glyph("separator"),
+            round(progress),
             glyph("separator"),
             self.state.get("xp", 0),
             glyph("separator"),
@@ -3098,22 +3140,30 @@ def stats_topic_totals(items, content=None):
 
 def show_stats(state, content=None):
     xp = state.get("xp", 0)
-    level = level_for_xp(xp)
-    level_floor = 50 * (level - 1) ** 2
-    level_ceiling = 50 * level ** 2
-    progress = (xp - level_floor) / max(1, level_ceiling - level_floor)
+    progress = curriculum_progress(state, content)
+    band = level_band_index(progress)
+    title = title_for_progress(progress)
+    next_level = LEVELS[band + 1] if band + 1 < len(LEVELS) else None
+    progress_label = "%d%%" % round(progress)
+    if next_level:
+        progress_label += " %s next: %s at %d%%" % (
+            glyph("separator"),
+            next_level[1],
+            next_level[0],
+        )
+    title_label = strong(chrome(title))
+    bar = score_bar(progress_within_level(progress))
+    detail = muted(chrome(progress_label))
+    layout_hang = visible_length(title_label) + 2 + visible_length(bar) + 2
     print(strong(chrome("Stats")))
     print(rule(is_strong=True))
-    print("%s  %s  %s" % (
-        strong(chrome("L%d %s" % (level, title_for_level(level)))),
-        score_bar(progress),
-        muted("%d/%d xp" % (xp, level_ceiling)),
-    ))
-    print(muted(chrome("Next: L%d %s in %d xp" % (level + 1, title_for_level(level + 1), level_ceiling - xp))))
+    say("%s  %s  %s" % (title_label, bar, detail), hang=layout_hang)
     print(kv("XP", xp))
     print(kv("Streak", state.get("streak", 0)))
     print(kv("Daily streak", state.get("daily_streak", 0)))
     print(kv("Profile", state.get("profile") or "not set"))
+    grade = overall_grade(content, state)
+    print(kv("Overall grade", grade or "not graded"))
     items = state.get("items", {})
     correct, seen, percent = stats_accuracy(items)
     if not seen:
@@ -3313,26 +3363,22 @@ def print_orientation(state, *, books=False):
     footer("1-2 to choose", "%s back" % glyph("enter"), "q quit")
 
 
-def menu_progress_line(state):
-    xp = state.get("xp", 0)
-    level = level_for_xp(xp)
+def menu_progress_line(state, content=None):
+    curriculum_percent = curriculum_progress(state, content)
     now = dt.datetime.now().astimezone()
     due = 0
-    for progress in state.get("items", {}).values():
-        due_date = parse_time(progress.get("due"))
+    for item_progress in state.get("items", {}).values():
+        due_date = parse_time(item_progress.get("due"))
         if due_date and due_date <= now:
             due += 1
-    line = "L%d %s %s %d xp %s %d cards due today" % (
-        level,
-        title_for_level(level),
-        glyph("separator"),
-        xp,
-        glyph("separator"),
-        due,
-    )
+    parts = [chrome(title_for_progress(curriculum_percent)), "%d%%" % round(curriculum_percent)]
+    grade = overall_grade(content, state) if content else None
+    if grade:
+        parts.append(grade)
+    parts.append("%d cards due today" % due)
     if state.get("profile"):
-        line += " %s %s" % (glyph("separator"), state["profile"])
-    return line
+        parts.append(chrome(state["profile"]))
+    return (" %s " % glyph("separator")).join(parts)
 
 
 def print_menu_options(options, *, start=1, default=None):
@@ -3353,10 +3399,10 @@ def print_menu_options(options, *, start=1, default=None):
         ), hang=4 + title_width + 2)
 
 
-def print_home_menu(state, *, splash=False, caption=None):
+def print_home_menu(state, content=None, *, splash=False, caption=None):
     print_banner(None, splash=splash, caption=caption)
     print()
-    say(muted(chrome(menu_progress_line(state))))
+    say(muted(menu_progress_line(state, content)))
     question("What shall we practice today?", spoken=True)
     print_menu_options(MENU_OPTIONS, start=0, default=1)
     print()
@@ -3367,11 +3413,39 @@ def course_progress(content, state):
     items = state.get("items", {})
     courses = {}
     for topic in COURSE_ORDER:
-        cards = {card["id"]: items.get(card["id"], {}) for card in content["commands"] if card["category"] == topic}
+        cards = {
+            card["id"]: items.get(card["id"], {})
+            for card in content.get("commands", [])
+            if card["category"] == topic
+        }
         mastered = sum(progress.get("box", 1) >= 4 for progress in cards.values())
-        right, attempts, percent = stats_accuracy(cards)
+        course_items = {
+            item["id"]: items.get(item["id"], {})
+            for kind in ("commands", "flash", "drill", "combo")
+            for item in content.get(kind, [])
+            if item.get("topic", item.get("category")) == topic
+        }
+        right, attempts, percent = stats_accuracy(course_items)
         courses[topic] = (len(cards), mastered, right, attempts, percent)
     return courses
+
+
+def overall_grade_details(content, state):
+    if not content:
+        return None, 0, None
+    started = [
+        percent
+        for _, (_, _, _, attempts, percent) in course_progress(content, state).items()
+        if attempts > 0
+    ]
+    if not started:
+        return None, 0, None
+    average = sum(started) / len(started)
+    return grade_for_percent(average), len(started), average
+
+
+def overall_grade(content, state):
+    return overall_grade_details(content, state)[0]
 
 
 def next_course(courses):
@@ -3446,14 +3520,29 @@ def choose_study_activity():
 def course_grade(attempts, percent):
     if not attempts:
         return "not started"
-    return next(letter for floor, letter in ((90, "A"), (80, "B"), (70, "C"), (60, "D"), (0, "F"))
-                if percent >= floor)
+    return grade_for_percent(percent)
 
 
 def print_report_card(content, state):
     print(strong(chrome("Report card")))
     print(rule(is_strong=True))
-    say(muted(chrome(menu_progress_line(state))))
+    grade, started, _ = overall_grade_details(content, state)
+    if grade:
+        say(
+            strong(chrome("Overall"))
+            + " "
+            + strong(grade)
+            + muted(" %s average of %d started course%s" % (
+                glyph("separator"),
+                started,
+                "" if started == 1 else "s",
+            ))
+        )
+    else:
+        say(
+            strong(chrome("Overall"))
+            + muted(" %s not graded; no started courses" % glyph("separator"))
+        )
     courses = course_progress(content, state)
     upcoming = next_course(courses)
     if upcoming is None:
@@ -3461,7 +3550,6 @@ def print_report_card(content, state):
     else:
         say("Next to study: %s (see courses)." % course_title(upcoming))
     print()
-    say(muted(chrome("Course grades are based on correct command answers.")))
     for topic, (_, _, right, attempts, percent) in courses.items():
         grade = course_grade(attempts, percent)
         result = "%s  %d/%d correct" % (grade, right, attempts) if attempts else grade
@@ -3554,7 +3642,7 @@ def setup_wizard(home, state):
 
 def menu_lesson(content, state, *, splash=False):
     lesson_numbers = {str(index) for index in range(len(MENU_OPTIONS))}
-    with banner_menu(print_home_menu, None, state, splash=splash):
+    with banner_menu(print_home_menu, None, state, content, splash=splash):
         while True:
             choice = read_answer(transient=True).strip().lower() or "1"
             if choice in lesson_numbers or choice in ("q", "quit"):

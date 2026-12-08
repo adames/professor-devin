@@ -64,7 +64,8 @@ real Devin CLI commands on this machine.
 ![A training round](../assets/train.png)
 
 - `round 3/10 · sessions · recall` counts the rounds, names the course and the
-  form; the right side shows your level, XP, and streak multiplier.
+  form; the right side shows your level, curriculum progress, XP, and streak
+  multiplier.
 - `✱` marks the task to do.
 - The dim line above the prompt lists keys such as `?`, `skip`, and `quit`.
 - Type at the bare `❭ ` prompt. An empty
@@ -135,10 +136,16 @@ box 1 recognize, box 2 fill in, box 3+ recall.
 - Exams: 50 + 10 per evidence command + 5 per unused turn, times the best
   combo; a wrong evidence answer costs 20, a correct next step adds 25.
 
-The streak multiplier is `1 + 0.25 × streak`, capped at x3. Your level is
-`floor(sqrt(xp / 50)) + 1`: freshman (1–2), sophomore (3–4), junior (5–6),
-senior (7–8), graduate (9), and professor (10+). Crossing a level prints a
-notice after the round; `stats` shows XP needed for the next level.
+The streak multiplier is `1 + 0.25 × streak`, capped at x3. Your level tracks
+the share of command cards, flashcards, and exams answered correctly at least
+once; labs do not count. Its bands begin at 0% Pebble pup, 20% Shallows intern,
+40% River developer, 60% Boulder engineer, 80% Bedrock architect, and 95%
+Deep-sea CTO. XP does not set your level. Crossing a band prints a notice after
+the round, and `stats` shows progress toward the next band.
+
+Course accuracy includes command cards, pop quizzes, exams, and labs. The
+overall grade averages the accuracy of started courses equally, from A+ at 97%
+through D- at 60%; below 60% is F. No started courses means no overall grade.
 
 ## Command reference
 

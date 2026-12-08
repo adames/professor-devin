@@ -94,10 +94,11 @@ The menu offers 0 orientation, 1 today's class (the Enter default), 2 courses,
 3 study hall, and 4 report card. Study hall offers a pop quiz, exam, or
 lab. Courses shows the five titled courses in order. A course is done when all its
 command cards are in box 4 or 5; the first unfinished course is marked next.
-The report card shows the next course, cards due, and grades based on correct
-command answers divided by attempts (A at 90%, B at 80%, C at 70%, D at 60%,
-F below 60%, or not started before any attempts). Each practice mode shows how to start
-it from the command line (`next time: professor-devin train`). `train` can
+The report card shows the next course, cards due, an equally weighted overall
+grade for started courses, and each course's plus/minus grade. Course accuracy
+uses saved correct/seen counts across commands, flashcards, exams, and drills;
+rows show correct/attempt counts or not started. Each practice mode shows how
+to start it from the command line (`next time: professor-devin train`). `train` can
 limit the courses, number of command rounds, highest tier, and random seed.
 `play` keeps the mixed flashcard, drill, and ticket game. An unknown course
 prints the valid course IDs and a likely correction when one exists.
@@ -200,13 +201,21 @@ Success outcomes append muted `· N in a row` when the streak is at least two.
 - Command cards give 5 XP for recognize, 10 for fill-in, and 15 for recall or
   fix. A hint halves that command round's XP.
 
-The global streak multiplier applies to round XP. Level is
-`floor(sqrt(xp / 50)) + 1`. Titles are freshman (1–2), sophomore (3–4),
-junior (5–6), senior (7–8), graduate (9), and professor (10+). When a round
-raises the level, the game prints a notice after the outcome (after the
-reveal for exams). `stats` shows the next level and the XP still needed.
-A daily streak counts consecutive days with
-at least one session.
+The global streak multiplier applies to round XP. XP does not set the level.
+Curriculum progress is the share of command cards, flashcards, and exams
+answered correctly at least once; platform-dependent drills do not count.
+The level bands begin at 0% Pebble pup, 20% Shallows intern, 40% River
+developer, 60% Boulder engineer, 80% Bedrock architect, and 95% Deep-sea CTO.
+A level-up notice appears only when a round crosses into a new band, after its
+outcome (after the reveal for exams). Stats shows progress within the current
+band and the next threshold.
+
+Course accuracy is saved correct/seen across command cards, flashcards, exams,
+and drills. The overall grade averages the percentages of started courses with
+equal weight, then applies these floors: A+ 97%, A 93%, A- 90%, B+ 87%, B 83%,
+B- 80%, C+ 77%, C 73%, C- 70%, D+ 67%, D 63%, D- 60%, and F below 60%. With no
+started courses, there is no overall grade.
+A daily streak counts consecutive days with at least one session.
 
 The `lesson notes` summary shows XP earned, overall and course scores, the weakest courses,
 missed items, items due tomorrow, and the best combo. Training summaries also

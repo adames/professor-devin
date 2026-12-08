@@ -500,8 +500,8 @@ class ProfessorEngineTests(unittest.TestCase):
                 self.assertEqual(output.getvalue(), "3000.15.14\n")
                 self.assertEqual(status.getvalue(), "running in the drill arena...\n" if tty else "")
 
-    def test_drill_level_up_is_directly_after_pass_outcome(self):
-        self.game.state["xp"] = 45
+    def test_drills_do_not_advance_curriculum_level(self):
+        self.game.state["xp"] = 5000
         self.game.begin_session(seed=1)
         drill = {
             "id": "d-level-up",
@@ -519,12 +519,8 @@ class ProfessorEngineTests(unittest.TestCase):
                 with patch.object(dojo.time, "monotonic", side_effect=[0, 0]):
                     with redirect_stdout(output):
                         self.assertEqual(self.game.run_drill(drill), (True, False))
-        lines = output.getvalue().splitlines()
-        outcome_index = next(
-            index for index, line in enumerate(lines)
-            if "drill passed: full marks" in line
-        )
-        self.assertIn("level up: promoted to", lines[outcome_index + 1])
+        self.assertIn("drill passed: full marks", output.getvalue())
+        self.assertNotIn("level up:", output.getvalue())
 
     def test_command_reveal_displays_confidence(self):
         card = next(
@@ -656,7 +652,8 @@ class ProfessorEngineTests(unittest.TestCase):
             ):
                 with redirect_stdout(output):
                     self.game.training_header(card, "recall", 1, 10)
-                    right = "l1 freshman %s 0 xp %s x1.00" % (
+                    right = "pebble pup %s 0%% %s 0 xp %s x1.00" % (
+                        dojo.glyph("separator"),
                         dojo.glyph("separator"),
                         dojo.glyph("separator"),
                     )
@@ -678,7 +675,8 @@ class ProfessorEngineTests(unittest.TestCase):
         ):
             with redirect_stdout(output):
                 self.game.training_header(card, "recall", 1, 10)
-                right = "l1 freshman %s 0 xp %s x1.00" % (
+                right = "pebble pup %s 0%% %s 0 xp %s x1.00" % (
+                    dojo.glyph("separator"),
                     dojo.glyph("separator"),
                     dojo.glyph("separator"),
                 )
@@ -693,7 +691,7 @@ class ProfessorEngineTests(unittest.TestCase):
         longest_flash = max(self.content["flash"], key=lambda item: len(item["q"]))
         self.game.rng.seed(1)
         for label, render in (
-            ("home menu", lambda: dojo.print_home_menu(dojo.default_state())),
+            ("home menu", lambda: dojo.print_home_menu(dojo.default_state(), self.content)),
             ("orientation", lambda: dojo.print_orientation(dojo.default_state())),
             ("courses", lambda: dojo.print_courses(self.content, self.game.state)),
             ("study hall", dojo.print_study_hall),
@@ -1101,71 +1099,183 @@ class ProfessorEngineTests(unittest.TestCase):
             self.assertTrue(link.is_symlink())
             self.assertEqual(link.resolve(), ROOT / "dojo.py")
 
-    def test_titles_follow_class_years_without_changing_xp_levels(self):
-        self.assertEqual([dojo.title_for_level(n) for n in range(1, 11)], [
-            "Freshman", "Freshman", "Sophomore", "Sophomore", "Junior",
-            "Junior", "Senior", "Senior", "Graduate", "Professor",
-        ])
-        self.assertEqual(dojo.title_for_level(42), "Professor")
-        self.assertEqual(dojo.level_for_xp(4050), 10)
-        self.assertEqual(dojo.level_for_xp(4049), 9)
+    def test_plus_minus_grade_boundaries(self):
+        for percent, grade in (
+            (97, "A+"),
+            (96, "A"),
+            (93, "A"),
+            (90, "A-"),
+            (89, "B+"),
+            (60, "D-"),
+            (59, "F"),
+        ):
+            with self.subTest(percent=percent):
+                self.assertEqual(dojo.course_grade(1, percent), grade)
 
-    def test_level_up_notice_prints_once_after_crossing_round(self):
-        self.game.state["xp"] = 45
-        self.game.begin_session(seed=1)
-        self.game.award(10)
-        out = io.StringIO()
-        with redirect_stdout(out):
-            self.game.print_level_up()
-        self.assertIn("level up: promoted to", out.getvalue())
-        self.assertIn("l2 freshman", out.getvalue())
-        out = io.StringIO()
-        with redirect_stdout(out):
-            self.game.print_level_up()
-        self.assertEqual(out.getvalue(), "")
-        self.game.award(5)
-        out = io.StringIO()
-        with redirect_stdout(out):
-            self.game.print_level_up()
-        self.assertEqual(out.getvalue(), "")
-
-        self.game.state["xp"] = 45
-        self.game.begin_session(seed=1)
-        item = {
-            "id": "card-test-levelup",
-            "topic": "start",
-            "q": "q",
-            "answers": ["correct"],
-            "keywords": ["correct"],
-            "hint": "hint",
-            "explain": "explain",
+    def test_overall_grade_weights_started_courses_equally(self):
+        content = {
+            "commands": [
+                {"id": "one", "category": "start", "topic": "start"},
+                {"id": "two", "category": "sessions", "topic": "sessions"},
+            ],
+            "flash": [],
+            "drill": [],
+            "combo": [],
         }
-        options = {"flash": [item], "drill": [], "combo": []}
-        out = io.StringIO()
-        with patch("builtins.input", return_value="correct"), redirect_stdout(out):
-            self.assertTrue(self.game.play_requested_round(1, 1, "flash", options))
-        text = out.getvalue()
-        self.assertIn("well recalled +10 xp", text)
-        self.assertIn("l2 freshman", text)
-        self.assertLess(text.index("well recalled +10 xp"), text.index("level up"))
-        lines = text.splitlines()
-        outcome_index = next(
-            index for index, line in enumerate(lines)
-            if "well recalled +10 xp" in line
-        )
-        self.assertIn("level up: promoted to", lines[outcome_index + 1])
+        state = {"items": {
+            "one": {"correct": 1, "seen": 1},
+            "two": {"correct": 10, "seen": 20},
+        }}
+        self.assertEqual(dojo.overall_grade(content, state), "C")
+        self.assertEqual(dojo.overall_grade_details(content, state), ("C", 2, 75.0))
 
-    def test_stats_names_next_rank(self):
+    def test_course_accuracy_includes_commands_flashcards_drills_and_exams(self):
+        content = {
+            "commands": [{"id": "command", "category": "start", "topic": "start"}],
+            "flash": [{"id": "flash", "topic": "start"}],
+            "drill": [{"id": "drill", "topic": "start"}],
+            "combo": [{"id": "exam", "topic": "start"}],
+        }
+        state = {"items": {
+            "command": {"correct": 1, "seen": 1},
+            "flash": {"correct": 0, "seen": 2},
+            "drill": {"correct": 2, "seen": 3},
+            "exam": {"correct": 3, "seen": 4},
+        }}
+        _, _, correct, seen, percent = dojo.course_progress(content, state)["start"]
+        self.assertEqual((correct, seen, percent), (6, 10, 60))
+
+    def test_curriculum_level_bands_and_cto_casing(self):
+        for percent, title in (
+            (0, "Pebble pup"),
+            (19, "Pebble pup"),
+            (20, "Shallows intern"),
+            (94, "Bedrock architect"),
+            (95, "Deep-sea CTO"),
+        ):
+            with self.subTest(percent=percent):
+                self.assertEqual(dojo.title_for_progress(percent), title)
+        self.assertEqual(dojo.chrome(dojo.title_for_progress(95)), "deep-sea CTO")
+        content = {
+            "commands": [{"id": "command"}],
+            "flash": [{"id": "flash"}],
+            "combo": [{"id": "exam"}],
+            "drill": [{"id": "drill"}],
+        }
+        state = {"items": {
+            "command": {"correct": 1},
+            "flash": {"correct": 0},
+            "exam": {"correct": 1},
+            "drill": {"correct": 1},
+        }}
+        self.assertAlmostEqual(dojo.curriculum_progress(state, content), 200 / 3)
+
+    def test_old_save_with_xp_and_no_correct_items_is_pebble_pup(self):
+        state = {"xp": 5000, "items": {}}
+        self.assertEqual(dojo.curriculum_progress(state, self.content), 0)
+        self.assertEqual(dojo.title_for_progress(dojo.curriculum_progress(state, self.content)), "Pebble pup")
+        self.assertIsNone(dojo.overall_grade(self.content, state))
+        line = dojo.menu_progress_line(state, self.content)
+        self.assertIn("pebble pup", line)
+        self.assertNotIn("5000", line)
+        self.assertNotIn("B+", line)
+
+    def test_home_stats_and_report_card_show_progress_and_course_grades(self):
+        topics = ("start", "sessions", "modes")
+        content = {"commands": [], "flash": [], "drill": [], "combo": []}
+        items = {}
+        for topic in topics:
+            command_id = "command-%s" % topic
+            content["commands"].append({
+                "id": command_id,
+                "category": topic,
+                "topic": topic,
+            })
+            items[command_id] = {"correct": 7, "seen": 8}
+            for index in range(7):
+                content["flash"].append({
+                    "id": "flash-%s-%d" % (topic, index),
+                    "topic": topic,
+                })
+        state = {"xp": 420, "items": items}
+        output = io.StringIO()
+        with redirect_stdout(output):
+            separator = dojo.glyph("separator")
+            line = dojo.menu_progress_line(state, content)
+            dojo.print_home_menu(
+                state,
+                content,
+                caption=("Professor Devin", "Learn the Devin CLI"),
+            )
+            dojo.show_stats(state, content)
+            dojo.print_report_card(content, state)
+            profile_line = dojo.menu_progress_line(
+                dict(state, profile="veteran"),
+                content,
+            )
+        self.assertEqual(
+            line,
+            "pebble pup %s 12%% %s B+ %s 0 cards due today" % (
+                separator,
+                separator,
+                separator,
+            ),
+        )
+        self.assertTrue(profile_line.endswith("%s veteran" % separator))
+        text = output.getvalue()
+        self.assertIn(line, text)
+        self.assertRegex(text, r"overall grade\s+B\+")
+        self.assertIn("12%% %s next: shallows intern at 20%%" % separator, text)
+        self.assertIn(
+            "overall B+ %s average of 3 started courses" % separator,
+            text,
+        )
+        self.assertRegex(text, r"start\s+B\+\s+7/8 correct")
+        self.assertRegex(text, r"sessions\s+B\+\s+7/8 correct")
+
+    def test_level_up_prints_only_when_a_round_crosses_a_band(self):
+        target = next(item for item in self.content["flash"] if item["id"] == "card-01")
+        curriculum_ids = {
+            item["id"]
+            for kind in ("commands", "flash", "combo")
+            for item in self.content[kind]
+        }
+        threshold_count = (len(curriculum_ids) * 20 + 99) // 100
+        seeded_ids = sorted(curriculum_ids - {target["id"]})[:threshold_count - 1]
+        self.game.state["items"] = {
+            item_id: {"correct": 1, "seen": 1}
+            for item_id in seeded_ids
+        }
+        self.game.begin_session(seed=1)
         out = io.StringIO()
         with redirect_stdout(out):
-            dojo.show_stats({"xp": 420, "items": {}})
-        self.assertIn("l3 sophomore", out.getvalue())
-        self.assertIn("next: l4 sophomore in 30 xp", out.getvalue())
+            self.game.print_level_up()
+        self.assertEqual(out.getvalue(), "")
+        options = {"flash": [target], "drill": [], "combo": []}
+        with patch("builtins.input", return_value=target["answers"][0]), redirect_stdout(out):
+            self.assertTrue(self.game.play_requested_round(1, 1, "flash", options))
+        self.assertIn("level up: shallows intern", out.getvalue())
+        self.assertIn(
+            "%d%%" % round(dojo.curriculum_progress(self.game.state, self.content)),
+            out.getvalue(),
+        )
         out = io.StringIO()
         with redirect_stdout(out):
-            dojo.show_stats({"xp": 4100, "items": {}})
-        self.assertIn("l10 professor", out.getvalue())
-        self.assertIn("next: l11 professor in 900 xp", out.getvalue())
+            self.game.print_level_up()
+        self.assertEqual(out.getvalue(), "")
+
+    def test_stats_show_curriculum_level_and_overall_grade(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            dojo.show_stats({"xp": 5000, "items": {}}, self.content)
+        self.assertIn("pebble pup", out.getvalue())
+        self.assertIn("overall grade", out.getvalue())
+        self.assertIn("not graded", out.getvalue())
+        out = io.StringIO()
+        with redirect_stdout(out):
+            dojo.show_stats({"xp": 4100, "items": {}}, self.content)
+        self.assertIn("pebble pup", out.getvalue())
+        self.assertIn("4100", out.getvalue())
 
 
 class MenuAndCliTests(unittest.TestCase):
@@ -1235,7 +1345,7 @@ class MenuAndCliTests(unittest.TestCase):
                 self.assertIn("study hall", text)
                 play.assert_called_once_with(mode=mode)
 
-    def test_courses_and_report_card_use_command_progress(self):
+    def test_courses_and_report_card_use_saved_progress(self):
         content = {"commands": [
             {"id": "a", "category": "start"}, {"id": "b", "category": "account"},
             {"id": "c", "category": "sessions"},
@@ -1255,7 +1365,7 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertIn("open Devin, ask once, find help", text)
         self.assertIn("done", text)
         self.assertIn("in progress", text)
-        self.assertIn("B  4/5 correct", text)
+        self.assertIn("B-  4/5 correct", text)
         self.assertIn("sessions", text)
         self.assertIn("Next to study: sessions", text)
 

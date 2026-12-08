@@ -24,7 +24,7 @@
                          teaches Devin using CLI
             lessons from 3000.16.16 · your version 3000.16.16
 
-l1 freshman · 0 xp · 0 cards due today · beginner
+pebble pup · 0% · 0 cards due today · beginner
 ✱ Professor Devin: What shall we practice today?
   0 orientation    how it works; pick your level
 ❭ 1 today's class  10 command rounds, then an exam
