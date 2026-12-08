@@ -594,6 +594,21 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(set(choices), {target["task"]} | {item["task"] for item in same_category})
         self.assertIsNone(self.game.recognized_task("4", [target["task"]]))
 
+    def test_slash_recognition_choices_exclude_cli_resume_tasks(self):
+        target = next(
+            card for card in self.content["commands"] if card["id"] == "cmd-slash-resume"
+        )
+        forbidden = {
+            card["task"]
+            for card in self.content["commands"]
+            if card["id"] in ("cmd-launch-resume", "cmd-launch-continue")
+        }
+        for seed in range(100):
+            with self.subTest(seed=seed):
+                self.game.rng.seed(seed)
+                choices = self.game.recognition_choices(target, self.content["commands"])
+                self.assertTrue(forbidden.isdisjoint(choices), choices)
+
     def test_command_missed_summary_uses_task_and_answer_only(self):
         card = next(card for card in self.content["commands"] if card["kind"] == "write")
         self.game.session_missed = [card]

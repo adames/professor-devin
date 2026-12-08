@@ -1918,11 +1918,14 @@ class Dojo:
         return "recognize" if box <= 1 else "fill in" if box == 2 else "recall"
 
     def recognition_choices(self, card, cards):
-        tasks = []
+        same_course = []
+        other_courses = []
         seen = {card["task"]}
         candidates = []
         for candidate in cards:
             if candidate["id"] == card["id"] or candidate.get("kind") != "write":
+                continue
+            if is_slash_card(candidate) != is_slash_card(card):
                 continue
             if not is_slash_card(candidate) and candidate.get("category") != "shell":
                 try:
@@ -1933,14 +1936,15 @@ class Dojo:
                     continue
             candidates.append(candidate)
         for candidate in candidates:
-            if candidate["category"] == card["category"] and candidate["task"] not in seen:
-                tasks.append(candidate["task"])
-                seen.add(candidate["task"])
-        self.rng.shuffle(tasks)
-        for candidate in candidates:
-            if candidate["task"] not in seen:
-                tasks.append(candidate["task"])
-                seen.add(candidate["task"])
+            task = candidate["task"]
+            if task in seen:
+                continue
+            seen.add(task)
+            group = same_course if candidate["category"] == card["category"] else other_courses
+            group.append(task)
+        self.rng.shuffle(same_course)
+        self.rng.shuffle(other_courses)
+        tasks = same_course + other_courses
         choices = [card["task"]] + tasks[:3]
         self.rng.shuffle(choices)
         return choices
