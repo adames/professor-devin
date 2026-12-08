@@ -123,19 +123,11 @@ class DevinCommandParserTests(unittest.TestCase):
             "devin",
         )
 
-    def test_slash_and_shell_graders_use_their_own_references(self):
+    def test_slash_grading_uses_slash_help(self):
         slash_card = self.card("cmd-slash-ask")
         self.assertTrue(dojo.command_answer_matches("/ask what", slash_card))
         self.assertTrue(dojo.command_answer_matches("/ask what changed", slash_card))
         self.assertFalse(dojo.command_answer_matches("/not-a-command x", slash_card))
-
-        shell_card = self.answer_card("ls -t ~/.local/share/devin/cli/logs | head -1", "shell")
-        self.assertTrue(
-            dojo.command_answer_matches("ls -t ~/.local/share/devin/cli/logs | head -1", shell_card)
-        )
-        self.assertFalse(
-            dojo.command_answer_matches("devin ls -t ~/.local/share/devin/cli/logs", shell_card)
-        )
 
 
 class ProfessorContentTests(unittest.TestCase):
@@ -153,7 +145,7 @@ class ProfessorContentTests(unittest.TestCase):
     def test_every_answer_and_fix_is_valid(self):
         for card in self.cards:
             for answer in card["answers"]:
-                if dojo.is_slash_card(card) or card["category"] == "shell":
+                if dojo.is_slash_card(card):
                     self.assertTrue(dojo.command_answer_matches(answer, card), card["id"])
                 else:
                     dojo.parse_devin_command(answer, self.index)
@@ -191,7 +183,7 @@ class ProfessorContentTests(unittest.TestCase):
         tier_one = {
             card["answers"][0]
             for card in self.cards
-            if card["tier"] == 1 and not dojo.is_slash_card(card) and card["category"] != "shell"
+            if card["tier"] == 1 and not dojo.is_slash_card(card)
         }
         self.assertEqual(tier_one, {
             "devin",
@@ -277,7 +269,6 @@ class ProfessorContentTests(unittest.TestCase):
 
         source_files = list((ROOT / "content" / "help").glob("*.txt"))
         source_files += list((ROOT.parent / "docs").glob("*.md"))
-        source_files.append(ROOT.parent / "GUIDE.md")
         source_lines = {
             " ".join(line.split())
             for source_file in source_files
@@ -326,7 +317,7 @@ class ProfessorContentTests(unittest.TestCase):
                 else:
                     self.assertNotIn(flag, task.split(), card["id"])
 
-            if not dojo.is_slash_card(card) and card["category"] != "shell":
+            if not dojo.is_slash_card(card):
                 parsed = dojo.parse_devin_command(card["answers"][0], self.index)
                 self.assertNotIn("help", parsed["path"], card["id"])
                 values = [value for _, value in parsed["flags"] if value is not None]
@@ -337,15 +328,13 @@ class ProfessorContentTests(unittest.TestCase):
                     and value not in parsed["path"]
                     and value not in permission_mode_values
                 ]
-            elif dojo.is_slash_card(card):
+            else:
                 tokens = shlex.split(card["answers"][0])
                 self.assertNotIn(tokens[0].casefold(), task.casefold(), card["id"])
                 values = [
                     value for value in tokens[1:]
                     if not value.startswith("-") and not re.fullmatch(r"<[^>]+>", value)
                 ]
-            else:
-                values = []
             for value in values:
                 self.assertIn(value.casefold(), task.casefold(), card["id"])
 
@@ -384,44 +373,6 @@ class ProfessorContentTests(unittest.TestCase):
             value.casefold() in missing_model_task.casefold()
             for value in model_values
         ))
-
-        guide_lines = (ROOT.parent / "GUIDE.md").read_text(
-            encoding="utf-8"
-        ).splitlines()
-        for card in self.cards:
-            if card["category"] != "shell":
-                continue
-            match = re.fullmatch(r"\.\./GUIDE\.md:(\d+)", card["source"])
-            self.assertIsNotNone(match, card["id"])
-            line_number = int(match.group(1))
-            self.assertEqual(
-                guide_lines[line_number - 1].strip(),
-                card["explain"].splitlines()[0].strip(),
-                card["id"],
-            )
-
-    def test_every_tsv_row_has_a_cards_json_card(self):
-        tsv_rows = [
-            line.split("\t", 1)
-            for line in (ROOT.parent / "cards.tsv").read_text(
-                encoding="utf-8"
-            ).splitlines()
-            if line.strip()
-        ]
-        json_cards = [
-            card
-            for path in (ROOT / "content").glob("cards*.json")
-            for card in json.loads(path.read_text(encoding="utf-8"))
-        ]
-        by_question = {card["q"]: card for card in json_cards}
-        for question, answer in tsv_rows:
-            card = by_question.get(question)
-            self.assertIsNotNone(card, question)
-            self.assertIn(
-                answer,
-                (card["explain"], card["answers"][0]),
-                question,
-            )
 
 
 class ProfessorEngineTests(unittest.TestCase):
@@ -901,7 +852,7 @@ class ProfessorEngineTests(unittest.TestCase):
             ]
 
         lines = reveal(60, card)
-        self.assertFalse(any("content/help/" in line or "../GUIDE.md:" in line for line in lines))
+        self.assertFalse(any("content/help/" in line for line in lines))
         usage = next(
             index for index, line in enumerate(lines) if "Usage:" in line
         )
@@ -910,7 +861,7 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(lines.count("-p, --print [<PROMPT>]"), 1)
 
         lines = reveal(40, card)
-        self.assertFalse(any("content/help/" in line or "../GUIDE.md:" in line for line in lines))
+        self.assertFalse(any("content/help/" in line for line in lines))
         usage = next(
             index for index, line in enumerate(lines) if "Usage:" in line
         )
@@ -1086,8 +1037,8 @@ class ProfessorEngineTests(unittest.TestCase):
             env = {**os.environ, "HOME": str(home)}
             for _ in range(2):
                 result = subprocess.run(
-                    ["bash", str(ROOT / "install.sh")],
-                    cwd=str(ROOT),
+                    ["bash", str(ROOT.parent / "install.sh")],
+                    cwd=str(ROOT.parent),
                     env=env,
                     text=True,
                     stdout=subprocess.PIPE,

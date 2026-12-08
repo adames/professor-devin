@@ -486,15 +486,16 @@ def main():
             (args.text_dir / ("prof-%s.txt" % name)).write_text(lines + "\n", encoding="utf-8")
         svg_path = svg_dir / ("%s.svg" % name)
         svg_path.write_text(render_svg(text, title), encoding="utf-8")
-        png_path = assets / ("%s.png" % name)
-        if convert(svg_path, png_path):
-            wrote_png = True
-            print(png_path)
-        else:
-            print("no rsvg-convert/magick found; wrote SVG only: %s" % svg_path)
+        if name == "home":
+            png_path = assets / "home.png"
+            if convert(svg_path, png_path):
+                wrote_png = True
+                print(png_path)
+            else:
+                print("no rsvg-convert/magick found; wrote SVG only: %s" % svg_path)
     if args.svg_dir:
         print("SVGs kept in %s" % svg_dir)
-    return 0 if wrote_png or args.svg_dir else 1
+    return 0 if wrote_png or args.svg_dir or args.text_dir else 1
 
 
 if __name__ == "__main__":

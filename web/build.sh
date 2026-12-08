@@ -33,7 +33,7 @@ import sys, zipfile
 from pathlib import Path
 root, target = Path(sys.argv[1]), sys.argv[2]
 with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as bundle:
-    for path in [root / "GUIDE.md", root / "dojo/dojo.py", *sorted((root / "dojo/content").rglob("*"))]:
+    for path in [root / "dojo/dojo.py", *sorted((root / "dojo/content").rglob("*"))]:
         if path.is_file():
             bundle.write(path, path.relative_to(root).as_posix())
 PY

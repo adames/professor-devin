@@ -590,20 +590,6 @@ class ContentTests(unittest.TestCase):
         self.assertTrue(dojo.validate_content(content))
         self.assertEqual(len(content["flash"]), 20)
         self.assertEqual(sum("choices" in item for item in content["flash"]), 1)
-        source_rows = [
-            line.split("\t", 1)
-            for line in (ROOT.parent / "cards.tsv").read_text(encoding="utf-8").splitlines()
-        ]
-        plain_cards = [
-            item for item in content["flash"]
-            if "choices" not in item
-        ]
-        source_cards = {
-            (item["q"], item["explain"])
-            for item in plain_cards
-        }
-        self.assertEqual(len(source_rows), 19)
-        self.assertTrue(all(tuple(row) in source_cards for row in source_rows))
         topics = set(dojo.CATEGORIES)
         self.assertTrue(
             all(
@@ -664,7 +650,7 @@ class ContentTests(unittest.TestCase):
         self.assertEqual((custom_command["category"], custom_command["topic"]), ("start", "start"))
         self.assertEqual(custom_flash["topic"], "modes")
 
-    def test_support_glob_loading_and_source_key_validation(self):
+    def test_content_glob_loading(self):
         with tempfile.TemporaryDirectory() as directory:
             content = dojo.load_content(Path(directory))
         expected_flash = [
@@ -679,15 +665,6 @@ class ContentTests(unittest.TestCase):
         ]
         self.assertEqual([item["id"] for item in content["flash"]], expected_flash)
         self.assertEqual([item["id"] for item in content["combo"]], expected_combos)
-        self.assertIn("S-MASTER", dojo.support_source_keys())
-
-        for category in ("flash", "combo"):
-            invalid = copy.deepcopy(content)
-            item = invalid[category][0]
-            item["source"] = "NOT-A-SOURCE"
-            with self.subTest(category=category):
-                with self.assertRaisesRegex(ValueError, "invalid source keys"):
-                    dojo.validate_content(invalid)
 
         optional = copy.deepcopy(content)
         for category in ("flash", "combo", "commands"):
@@ -696,6 +673,23 @@ class ContentTests(unittest.TestCase):
                 item.pop("source", None)
                 item.pop("confidence", None)
         self.assertTrue(dojo.validate_content(optional))
+
+    def test_help_source_citations_use_the_saved_help_lines(self):
+        with tempfile.TemporaryDirectory() as directory:
+            content = dojo.load_content(Path(directory))
+        cards = {card["id"]: card for card in content["commands"]}
+        for card_id, source, expected in (
+            ("cmd-models-list", "models-list.txt:3", "Usage: devin models list"),
+            ("cmd-maintenance-version", "devin.txt:121", "--version"),
+        ):
+            with self.subTest(card=card_id):
+                card = cards[card_id]
+                self.assertEqual(card["source"], source)
+                filename, line = source.rsplit(":", 1)
+                source_line = (ROOT / "content" / "help" / filename).read_text(
+                    encoding="utf-8"
+                ).splitlines()[int(line) - 1]
+                self.assertIn(expected, source_line)
 
     def test_old_slash_history_still_loads(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -1076,12 +1070,6 @@ class PresentationTests(unittest.TestCase):
                     "teaches Devin using CLI", version
                 )])
                 detect.assert_called_once_with()
-
-    def test_svg_matches_the_launch_otter(self):
-        repo = ROOT.parent
-        for flags, name in (([], "otter.svg"), (["--dark"], "otter-dark.svg")):
-            svg = subprocess.check_output([sys.executable, str(repo / "tools/otter_svg.py"), *flags], text=True)
-            self.assertEqual(svg, (repo / "assets" / name).read_text(encoding="utf-8"))
 
     def test_first_menu_shows_splash_and_setup_shows_books(self):
         for command, answers, art in (

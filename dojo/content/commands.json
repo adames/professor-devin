@@ -168,10 +168,7 @@
     "kind": "write",
     "topic": "account",
     "source": "docs/cli_enterprise_devin-auth.md",
-    "confidence": "confirmed",
-    "tags": [
-      "support"
-    ]
+    "confidence": "confirmed"
   },
   {
     "id": "cmd-rules-list",
@@ -217,11 +214,8 @@
     "source_file": "models-list.txt",
     "kind": "write",
     "topic": "models",
-    "source": "S-RE",
-    "confidence": "confirmed",
-    "tags": [
-      "support"
-    ]
+    "source": "models-list.txt:3",
+    "confidence": "confirmed"
   },
   {
     "id": "cmd-flag-root-cloud",
@@ -267,11 +261,8 @@
     "source_file": "devin.txt",
     "kind": "write",
     "topic": "account",
-    "source": "S-REPROS",
-    "confidence": "confirmed",
-    "tags": [
-      "support"
-    ]
+    "source": "devin.txt:121",
+    "confidence": "confirmed"
   },
   {
     "id": "cmd-slash-ask",
