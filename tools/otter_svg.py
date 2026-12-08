@@ -19,7 +19,7 @@ def render_otter_svg(art):
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}"',
         f'     width="{2 * width}" height="{2 * height}" shape-rendering="crispEdges">',
-        "  <title>Professor Devin otter holding a laptop beside books</title>",
+        "  <title>PROF DEVIN above a stack of books, next to an otter with a laptop</title>",
         '  <g fill="#1b1b1f">',
     ]
     for row, line in enumerate(art):
