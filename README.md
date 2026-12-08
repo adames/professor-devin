@@ -1,8 +1,9 @@
 # Professor Devin
 
-I built Professor Devin to practice the Devin CLI without having to look up
-the same flags every time. It asks you to write real `devin` commands, checks
-them against the CLI's own `--help` output, and brings back the ones you miss.
+I built Professor Devin so you can get comfortable with the Devin CLI a few
+minutes at a time. Write the commands you'd use at work, investigate a mystery
+ticket, and come back to the cards you missed. You don't need the Devin CLI
+or a Devin account for command rounds, flashcards, or mystery tickets.
 
 ![Professor Devin home menu](assets/home.png)
 
@@ -25,13 +26,18 @@ Or from a clone:
 that folder to your PATH. Prefer not to install? `./professor-devin` runs it
 from the repo.
 
-On the first run, pick *new to it* for multiple choice first and short tips.
-Pick *already using it* to write full commands from the start, without tips.
-I kept the menu optional: either profile can run subcommands directly.
-Use `professor-devin setup` to change the profile.
-Press Enter at the home menu for Quick start. If you want to pick a topic,
-enter its number or name; the picker suggests close matches without
-selecting them for you.
+## Your first lesson
+
+1. Pick *new to it* for multiple choice and short tips, or *already using it*
+   to write full commands from the start.
+2. Press Enter at the home menu for **Quick start**: 10 command rounds and a
+   mystery ticket. For a shorter lesson, run `professor-devin train --rounds 3`.
+3. Stuck on a card? Type `?` for a hint or `skip` to see the answer. Type
+   `quit` to stop and save your progress.
+
+Want to practice a particular topic? Choose **Pick a topic**, then type its
+number or name. I kept the menu optional; either profile can use subcommands
+directly. Change profiles any time with `professor-devin setup`.
 
 ![First run](assets/first-run.png)
 
@@ -39,24 +45,24 @@ selecting them for you.
 
 | Mode | What happens | Start it |
 | - | - | - |
-| Command rounds | A task appears; you type the `devin` command that does it. Multiple choice first, then fill-in-the-blank, then full recall. | menu 1 or 2 · `professor-devin train [topic]` |
-| Mystery tickets | A broken setup is presented as a realistic report. You run shell commands in a simulated machine, find the evidence, name the root cause and the fix. | menu 4 · `professor-devin play --mode combo` |
+| Command rounds | Find the right `devin` command for a task. Start with multiple choice or go straight to typing commands. | menu 1 or 2 · `professor-devin train [topic]` |
+| Mystery tickets | Follow a realistic problem report. Try simulated shell commands to gather evidence, then choose the cause and fix. | menu 4 · `professor-devin play --mode combo` |
 | Flashcards | Short questions on config, hooks, skills, rules, and the shell. | menu 3 · `professor-devin play --mode flash` |
 | Live drills | Real `devin` commands on your machine (version, doctor, rules, MCP). Credit-using drills stay off unless you opt in. | menu 5 · `professor-devin play --mode drill` |
 
 ![A training round](assets/train.png)
 
-Command rounds and tickets only check your input; they don't run it. Live
-drills do run commands on your machine. Use `play --no-live` to exclude live
-drills. Install the Devin CLI separately if you want to run those drills.
-If a planned drill is unavailable, the game explains why and tries a
-flashcard instead. Tickets show the turn budget before your first command.
+Only **live drills** run real commands on your machine. Install the
+[Devin CLI](https://docs.devin.ai/cli/introducing-devin-cli) to try them,
+or use `professor-devin play --no-live` to skip them in mixed practice.
+If a live drill is unavailable, Professor Devin explains why and looks for
+a flashcard instead.
 
 ![A mystery ticket](assets/ticket.png)
 
 ## How it teaches
 
-- **Real answers.** Every `devin` command card is validated against the captured `devin <cmd> --help` text in `dojo/content/help/` (CLI 3000.15.14), so a wrong flag gets a precise correction, not just "wrong".
+- **Real answers.** I check command cards against the Devin CLI's own help, so a wrong flag gets a precise correction, not just "wrong".
 - **Spaced repetition.** Each card sits in one of five boxes. Get it right and it moves up and comes back later (1, 3, 7, 21 days); miss it and it returns to box 1.
 - **Harder as you learn.** Box 1 cards are multiple choice, box 2 fill-in, box 3+ full recall. Fix cards show a broken command and its error.
 - **XP and levels.** Streaks multiply XP up to 3x. Levels run Otter Pup, Rock Picker, Shell Cracker, Brisk Otter, Sidekick, Raft Captain, Dangerous Otter, Keystone Otter, Laptop Otter, then Devin Deity.
@@ -95,7 +101,10 @@ profile and its progress.
 ## Requirements and limits
 
 - macOS or Linux, Python 3.8+, no dependencies. Shell examples follow the platform assumptions in [GUIDE.md](GUIDE.md); some diagnostic tools differ between operating systems.
-- Content is pinned to Devin CLI 3000.15.14; the menu shows your installed version next to it. The command deck covers a curated core, not every command or flag.
+- Command practice follows Devin CLI 3000.16.16. The menu shows which version
+  the cards teach and which version is on your PATH. Some mystery tickets
+  reenact issues from earlier releases. Slash commands can vary by host and
+  account; check `/help` in your own session to see what's available.
 
 ## Contributing
 

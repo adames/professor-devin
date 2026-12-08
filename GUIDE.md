@@ -1,9 +1,9 @@
 # Devin CLI study guide
 
-Written against Devin CLI **v3000.15.14** (released 2026-11-25) and the docs
-snapshots in `docs/`. When the binary and the docs disagree, trust
-`devin <cmd> --help` for the installed version and write the difference down:
-those mismatches are exactly what users run into.
+The course uses the docs snapshots in `docs/`. Command practice is checked
+against Devin CLI **v3000.16.16**. When the binary and the docs disagree,
+trust `devin <cmd> --help` for your installed version. The troubleshooting
+examples may show an earlier release.
 
 This guide is the course behind [Professor Devin](README.md). The commands in
 section 4 are the answers to the game's `shell` cards, and the break-it drills
@@ -28,7 +28,7 @@ Rules that make the loops work:
 - **Keep a shell open.** Tie every idea to a file, a process, or a log line.
 
 ### A version mismatch to remember
-- The 3000.15.14 binary accepts `auto`, `accept-edits`, `smart`, and `dangerous` for `--permission-mode`; the default is `permission_mode` from the config file, then `auto`.
+- In 3000.16.16, `--permission-mode` lists `normal`, `accept-edits`, `smart`, `dangerous`, and `autonomous` (requires `--sandbox`). It defaults to `permission_mode` from your config, then `normal` (listed as `auto` in older CLI help).
 - The Commands & Flags page describes the interactive modes with names such as Normal, Accept Edits, Smart, Plan, and Bypass.
 - Slash commands use names such as `/normal`, `/accept-edits`, `/smart`, `/plan`, `/bypass`, and `/autonomous`; `/dangerous` and `/yolo` are aliases for `/bypass`.
 

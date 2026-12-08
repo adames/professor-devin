@@ -4,11 +4,11 @@ Professor Devin is one terminal game for anyone learning the Devin CLI and
 general CLI work. It combines command writing, flashcards, live drills, and
 mystery tickets under one progress and XP system.
 
-Content is pinned to Devin CLI 3000.15.14. The curated core has 101 command
-cards in 12 categories: launch, sessions, auth, config-rules, skills, mcp,
+Command practice is pinned to Devin CLI 3000.16.16. The curated core has 101
+command cards in 12 categories: launch, sessions, auth, config-rules, skills, mcp,
 plugins, models, cloud, maintenance, slash, and shell. The flashcard pool has
 71 cards, including support cards; there are 11 mystery tickets and 13 live
-drills. This is not exhaustive CLI coverage.
+drills. This is not exhaustive CLI coverage; tickets may reenact an earlier release.
 
 The engine is one standard-library Python 3.8+ file: `dojo.py`. It runs on
 macOS and Linux; Windows support is best-effort. For styling and the
@@ -79,7 +79,7 @@ A one-line installer, `get.sh` at the repo root, clones the repo to
 `curl | bash`.
 
 A bare run opens the home menu when stdin and stdout are both terminals; when
-piped it still starts 10 command-writing rounds and one ticket boss, so
+piped it still starts 10 command-writing rounds and one mystery ticket, so
 scripts keep working. The menu offers quick start, a topic picker over the
 command-card categories, flashcards, a mystery ticket, live drills, progress,
 and a how-to-play screen; every activity also prints the exact CLI command

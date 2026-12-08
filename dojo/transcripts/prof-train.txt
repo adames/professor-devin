@@ -1,4 +1,4 @@
-professor devin · train · 3 command rounds · 1 ticket boss
+professor devin · train · 3 command rounds · 1 mystery ticket
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 round 1/4 · launch · recall                                    l1 otter pup · 0 xp · x1.00
@@ -30,7 +30,7 @@ round 3/4 · launch · recognize                                l1 otter pup · 
   devin -p <prompt>
 
   1 You need tool processes isolated by the platform sandbox.
-  2 Your session must use auto permission mode.
+  2 Start a session in Normal permission mode, even if your config sets a different mode.
   3 You need one prompt answered without starting an interactive session.
   4 You need to begin a new interactive Devin session.
 

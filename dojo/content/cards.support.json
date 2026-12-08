@@ -64,7 +64,7 @@
   {
     "id": "sup-mcp-per-client",
     "topic": "mcp",
-    "q": "You authed an MCP server in Claude Code. Is the Devin CLI authed too?",
+    "q": "You signed in to an MCP server in Claude Code. Is Devin CLI signed in to that server too?",
     "choices": [
       "no, each client authenticates independently",
       "yes, OAuth tokens are shared per machine",

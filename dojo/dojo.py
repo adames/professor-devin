@@ -1833,7 +1833,7 @@ class Dojo:
         "fill in": "The missing piece will do; the full command also earns credit",
         "recall": "Write it as you would at a terminal. A hint is one ? away",
         "fix": "Make the smallest change that addresses the error",
-        "flash": "A few key words will do. This is a quiz, not a dissertation",
+        "flash": "A few key words will do. Focus on the main idea",
         "flash-choice": "Choose the best answer and enter its number",
     }
 
@@ -1963,12 +1963,12 @@ class Dojo:
             if card["category"] in categories and card["tier"] <= tier
         ]
         if not filtered:
-            raise ValueError("no command cards match the selected categories and tier")
+            raise ValueError("no command cards match those topics and tier; try a higher --tier or a different topic")
         self.begin_session(seed)
         self.category_totals.clear()
         self.last_new_category = None
         self.last_new_tier = None
-        self.print_session_header("Train %s %d command rounds %s 1 ticket boss" % (
+        self.print_session_header("Train %s %d command rounds %s 1 mystery ticket" % (
             glyph("separator"),
             rounds,
             glyph("separator"),
@@ -1977,7 +1977,7 @@ class Dojo:
             for round_number in range(rounds):
                 card = self.choose_command_item(filtered)
                 if card is None:
-                    print(muted(chrome("No command cards available for this lesson")))
+                    print(muted(chrome("No more command cards for now. Try another topic or come back for review.")))
                     break
                 form = self.command_form(card)
                 self.training_header(card, form, round_number + 1, rounds + 1)
@@ -2329,13 +2329,13 @@ class Dojo:
         say(scenario["ticket"])
         print()
         say(muted(chrome(
-            "You have %d investigation turns. You can solve the ticket early." % scenario["turns"]
+            "You have %d investigation turns. Type solve when you're ready." % scenario["turns"]
         )))
         footer(
             "type a shell command",
-            "ticket rereads the report",
+            "ticket shows the report again",
             "hint (-10 xp)",
-            "solve gives your diagnosis",
+            "solve starts the diagnosis",
             "quit",
         )
 
@@ -2463,7 +2463,7 @@ class Dojo:
         if solved is None:
             return None
         if not solved:
-            print(danger(chrome("No turns left; present your diagnosis")))
+            print(danger(chrome("Out of turns. What do you think went wrong?")))
         root_correct, fix_correct = self.ask_combo_questions(scenario)
         self.show_combo_reveal(scenario, state)
         self.record_combo_result(scenario, state, root_correct, fix_correct)
@@ -2495,7 +2495,8 @@ class Dojo:
         items = available if available else options["flash"]
         item = self.choose_item(category, items)
         if item is None:
-            say(muted(chrome("No more %s items available. Try a different topic or mode." % category)))
+            item_name = {"flash": "flashcards", "drill": "live drills", "combo": "mystery tickets"}[category]
+            say(muted(chrome("No %s available right now. Try a different topic or mode." % item_name)))
             return False
         self.new_seen.add(item["id"])
         self.header(item, category, round_number, total)
@@ -2871,12 +2872,12 @@ MENU_LOGO = (
 
 MENU_OPTIONS = (
     ("Quick start", "10 command rounds, then a mystery ticket"),
-    ("Pick a topic", "practice commands in one cli category"),
+    ("Pick a topic", "focus your command practice on one topic"),
     ("Flashcards", "short questions, no commands run"),
-    ("Mystery ticket", "follow the evidence, one shell command at a time"),
-    ("Live drills", "take the lab to your terminal; these commands are real"),
+    ("Mystery ticket", "solve a simulated problem, one shell command at a time"),
+    ("Live drills", "practice with real devin commands on this machine"),
     ("Progress", "your level, xp, topic scores, and cards due"),
-    ("How to play", "the syllabus, mercifully brief"),
+    ("How to play", "the quick syllabus: rounds, hints, and progress"),
 )
 
 HOW_TO_PLAY = (
@@ -3041,7 +3042,7 @@ HOW_IT_WORKS = (
 def print_banner(lead):
     installed = installed_cli_version()
     version_note = (
-        "you have %s" % installed if installed else "devin not installed"
+        "you have %s" % installed if installed else "installed cli version unavailable"
     )
     lead_line = "%s %s " % (lead, glyph("separator")) if lead else ""
     lines = (
@@ -3088,7 +3089,7 @@ def setup_wizard(home, state, first_run):
             return
         if choice in ("", "1", "2"):
             break
-        print(muted(chrome("For placement, enter 1 or 2")))
+        print(muted(chrome("Choose 1 for guided practice or 2 for full commands")))
     if choice == "2":
         state["profile"] = "veteran"
         save_state(home, state)
@@ -3169,13 +3170,13 @@ Usage: professor-devin [COMMAND] [OPTIONS]
 
 Commands:
   menu        Open the home menu (default in a terminal)
-  train       Command rounds: write real devin commands, then a mystery-ticket boss [default when piped]
-  play        Mixed session: flashcards, live drills, and a mystery ticket
+  train       Practice writing devin commands, then solve a mystery ticket (default when piped)
+  play        Try flashcards, live drills, or mystery tickets
   stats       Show your level, XP, accuracy, and cards due
   categories  Show every category with cards seen, mastered, and due
   list        List every card and its review box
-  reset       Erase saved progress
-  setup       Choose beginner or veteran profile (first-run wizard)
+  reset       Clear your saved progress and profile
+  setup       Choose guided practice or full commands from the start
   help        Print this message or the help of the given subcommand(s)
 
 Options:
@@ -3187,16 +3188,16 @@ Examples:
   professor-devin play --mode flash
   professor-devin help play"""
 
-TRAIN_HELP = """Command rounds: write real devin commands, then a mystery-ticket boss
+TRAIN_HELP = """Practice writing devin commands, then solve a simulated mystery ticket.
 
 Usage: professor-devin train [CATEGORY]... [OPTIONS]
 
 Arguments:
-  [CATEGORY]...   Limit rounds to these categories
+  [CATEGORY]...   Practice these topics (see professor-devin categories)
 
 Options:
       --rounds <N>     Number of command rounds [default: 10]
-      --tier <1|2|3>   Highest card tier [default: 3]
+      --tier <1|2|3>   Highest card difficulty to include [default: 3]
       --seed <N>       Shuffle seed for a repeatable session
   -h, --help           Print help
 
@@ -3204,14 +3205,16 @@ Examples:
   professor-devin train auth --rounds 3
   professor-devin train mcp --tier 1"""
 
-PLAY_HELP = """Mixed session: flashcards, live drills, and a mystery ticket
+PLAY_HELP = """Practice with flashcards, live drills, and mystery tickets.
+
+Only live drills run real commands on this machine.
 
 Usage: professor-devin play [OPTIONS]
 
 Options:
-      --mode <flash|drill|combo>   Session mode
+      --mode <flash|drill|combo>   Choose flashcards, live drills, or a mystery ticket [default: mixed]
       --topic <REGEX>              Limit items by topic
-      --rounds <N>                 Cap the session plan
+      --rounds <N>                 Stop after at most N rounds
       --seed <N>                   Shuffle seed for a repeatable session
       --no-live                    Skip live drills
       --allow-credits              Allow drills that may use credits
@@ -3251,7 +3254,7 @@ Options:
       --type <flash|drill|combo|command>   Only list one item type
   -h, --help                               Print help"""
 
-RESET_HELP = """Erase saved progress
+RESET_HELP = """Clear your saved progress and profile.
 
 Usage: professor-devin reset [OPTIONS]
 
@@ -3259,7 +3262,7 @@ Options:
       --yes     Do not ask for confirmation
   -h, --help    Print help"""
 
-SETUP_HELP = """Choose beginner or veteran profile (first-run wizard)
+SETUP_HELP = """Choose guided practice or full commands from the start.
 
 Usage: professor-devin setup [OPTIONS]
 

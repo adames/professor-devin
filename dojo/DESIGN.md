@@ -60,7 +60,7 @@ professor devin · play · 6 flash · 2 drill · 4 flash · 1 ticket   (strong c
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  (strong rule, W wide)
 next time: professor-devin play                                  (muted; only when launched from the menu)
 ```
-Train uses `professor devin · train · 10 command rounds · 1 ticket boss`. The muted third line is the exact
+Train uses `professor devin · train · 10 command rounds · 1 mystery ticket`. The muted third line is the exact
 CLI equivalent of the menu choice.
 
 Round header:
@@ -79,8 +79,8 @@ Then a blank line, a muted `·`-separated footer of key hints (`? hint · skip �
 marker is accented. A closing hairline precedes the outcome. Re-prompts
 inside the box (for example, after an empty answer or a hint) print no new rules.
 The combo shell is exempt: its prompt is `❭ ` + the scenario's own prompt string (content, keep case), with
-the turn budget and a footer printed after the ticket text. Drills label the
-prompt `❭ drill:` and list how to submit (`↵ check work` or `type your answer`),
+the turn budget, a reminder that you can type `solve` when ready, and a footer printed after the ticket text.
+Drills label the prompt `❭ drill:` and list how to submit (`↵ check work` or `type your answer`),
 run a command in the arena, give up, or quit. The count-it prompt is `❭ count it as correct? y/n ` (muted chrome label,
 no rules). Numbered options: `  1 choice` with the digit muted; the selected/default row shows an accent
 `❭ ` marker and a strong title (menu).
@@ -97,6 +97,7 @@ The banner is followed by the muted progress line
 `✱ Which lesson shall we tackle?`, numbered choices, the footer
 `1-7 to choose · ↵ quick start · q quit`, and the `❭ lesson:` prompt.
 Invalid input gets a short recovery line without redrawing the menu.
+If `devin --version` cannot report a version, the banner says `installed cli version unavailable`.
 
 The setup wizard (first run or `professor-devin setup`) reuses the same banner with the fourth line reading
 `first run · cards written for devin cli <content> · you have <ver>` (or

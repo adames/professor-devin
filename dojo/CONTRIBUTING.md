@@ -8,7 +8,7 @@ facts come from and how to add more practice.
 ## Where the facts come from
 
 I use the captured help files in `content/help/` for Devin commands and flags.
-They come from Devin CLI 3000.15.14. If I update the CLI version, I capture its
+They come from Devin CLI 3000.16.16. If I update the CLI version, I capture its
 help again and save the version output in `content/help/VERSION`.
 
 Slash-command facts come from the documentation snapshots under `../docs/`,
@@ -102,7 +102,7 @@ Here is a command-card example. Change its ID and task before adding a copy:
 
 ### Tiers and deck coverage
 
-The command deck is a curated core for Devin CLI 3000.15.14: 101 cards across
+The command deck is a curated core for Devin CLI 3000.16.16: 101 cards across
 12 categories. It is not meant to list every command or flag, and a new flag
 does not need a card just because it exists. Add one when it teaches a useful
 workflow, recurring decision, or likely mistake that fits the course.

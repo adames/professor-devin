@@ -218,18 +218,18 @@
     "topic": "modes",
     "q": "What permission modes does --permission-mode accept, and what is its default?",
     "answers": [
-      "auto, accept-edits, smart, dangerous; defaults to config permission_mode, then auto (env DEVIN_PERMISSION_MODE)"
+      "normal, accept-edits, smart, dangerous, autonomous; defaults to config permission_mode, then normal (env DEVIN_PERMISSION_MODE)"
     ],
     "keywords": [
-      "auto",
+      "normal",
       "accept-edits",
       "smart",
       "dangerous",
       "permission_mode",
-      "devin_permission_mode"
+      "autonomous"
     ],
-    "hint": "Modes: auto, accept-edits, smart, dangerous",
-    "explain": "Modes: auto, accept-edits, smart, dangerous. Defaults to `permission_mode` from the config file, then \"auto\". (env DEVIN_PERMISSION_MODE)"
+    "hint": "Think of the everyday preset and the mode that requires sandboxing, as well as the three approval presets in between.",
+    "explain": "Modes: normal, accept-edits, smart, dangerous, autonomous. Without an explicit mode, Devin uses permission_mode from your config, then normal. Autonomous requires --sandbox."
   },
   {
     "id": "card-18",
@@ -242,7 +242,7 @@
       "Auto-approves workspace edits",
       "fast model"
     ],
-    "hint": "Auto-approves workspace edits; a fast model judges other actions; prompts if unsafe or uns",
+    "hint": "Start with what Accept Edits approves, then think about how Smart handles other actions.",
     "explain": "Auto-approves workspace edits; a fast model judges other actions; prompts if unsafe or unsure"
   },
   {

@@ -71,11 +71,12 @@ mistype a topic, the picker may suggest a match; it won't choose for you.
 ![A mystery ticket](../assets/ticket.png)
 
 A broken setup, one shell command at a time — realistic, but simulated: nothing
-runs for real. The ticket shows how many turns you have. Type shell commands
+runs for real. Some tickets reenact issues from earlier CLI releases. The
+ticket shows how many turns you have. Type shell commands
 at the `❭ dev@… $` prompt; an empty command doesn't spend a turn. New
 evidence commands fill the evidence dots (`●○○○`) and build the combo
-multiplier (up to x3). `ticket` reprints the message, `hint` shows the next
-optimal command and costs 10 XP, `solve` moves to the diagnosis questions,
+multiplier (up to x3). `ticket` shows the report again, `hint` suggests a command
+and costs 10 XP, `solve` moves to the diagnosis questions,
 `quit` ends the session. When the turns run out you have to solve. Name the
 root cause and the fix from the numbered choices.
 

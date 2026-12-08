@@ -33,7 +33,7 @@ scheduling.
 - Shell cards in `dojo/content/commands.json` quote `GUIDE.md` lines verbatim
   and cite them by line number: keep those lines intact when editing the guide
   and run `python3 tools/relink_guide_sources.py` afterwards (a test checks it).
-- Content is pinned to Devin CLI 3000.15.14 (`dojo/content/help/VERSION`);
+- Command practice is pinned to Devin CLI 3000.16.16 (`dojo/content/help/VERSION`);
   the command deck is a curated core, not exhaustive CLI coverage.
 - Behaviour details: `dojo/SPEC.md` (mechanics) and `dojo/DESIGN.md` (styling)
   are the sources of truth — keep them in sync with `dojo.py`.
