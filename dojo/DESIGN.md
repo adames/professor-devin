@@ -103,10 +103,11 @@ Round header:
 ```
 (blank line)
 (blank line)
-round 04/13 · pop quiz · hooks            l3 sophomore · 420 xp · x1.75
+round 04/13 · pop quiz · models & context l3 sophomore · 420 xp · x1.75
 ```
 Left part ink, right part muted, right-aligned to W (if it doesn't fit, put the right part on its own line).
-Numbers zero-padded to the width of total rounds. Train headers are the same (`round 03/10 · launch · recall`),
+Numbers zero-padded to the width of total rounds. The topic uses the course's
+display title, not its ID. Train headers are the same (`round 03/10 · sessions · recall`),
 except the hairline under the header is omitted — the answer box provides the rules.
 
 Questions and the answer box: a round prompt starts with `✱`
@@ -135,9 +136,12 @@ After the banner, show the dim progress line
 (`l1 freshman · 0 xp · 0 cards due today`), the question
 `✱ Professor Devin: What shall we practice today?`, numbered choices, the footer
 `0-4 to choose · ↵ today's class · q quit`, and a bare `❭ ` prompt.
-Courses and study hall show only their heading, options, and footer.
+Courses and study hall show only their heading, options, and footer. The courses
+page puts each title in an 18-character name column, followed by its muted
+description in parentheses, status, and mastered-card count. Typed course
+titles and IDs select the same course.
 Orientation appears first at 0. Today's class at 1 carries the default marker.
-Courses marks the first unfinished topic next. Study hall lists three practice
+Courses marks the first unfinished course next. Study hall lists three practice
 formats with no default. Report card shows each course's letter grade and
 number correct, or not started.
 For a wrong entry, show what to type. Do not redraw the menu.
@@ -190,9 +194,9 @@ Summary and stats (app data surfaces):
 - section title strong chrome (`lesson notes`, `stats`), strong rule `━` under it.
 - Lesson facts align keys to the longest visible key plus two columns; values
   wrap under the value column. Summary keys are muted chrome and values stay ink.
-- DataTable for per-topic accuracy: thead `topic  right  seen  acc  ` (muted chrome), strong rule under thead, rows with
-  right-aligned numbers and a 10-cell ScoreBar for acc. Sorted by topic.
-- weakest topics, missed items (`○ <question>` then aligned answer facts), due tomorrow, best combo, leitner boxes
+- DataTable for per-course accuracy: thead `course  right  seen  acc  ` (muted chrome), strong rule under thead, rows with
+  right-aligned numbers and a 10-cell ScoreBar for acc. In course order, using display titles.
+- weakest courses, missed items (`○ <question>` then aligned answer facts), due tomorrow, best combo, leitner boxes
   (stats: `box 1  box 2 ...` as a DataTable header with counts).
 - level progress in stats: `l3 sophomore` + ScoreBar of progress to next level + muted `420/450 xp`, followed by a muted `next: l4 sophomore in 30 xp` line.
 

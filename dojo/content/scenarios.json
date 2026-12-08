@@ -51,7 +51,7 @@
   },
   {
     "id": "pset-repo-review-rule",
-    "topic": "config-rules",
+    "topic": "account",
     "title": "Share review instructions with the repo",
     "ticket": "Devin follows your team’s review convention on your laptop but not on a classmate’s. You want the instruction to apply to every review in this repo, without changing Devin’s behavior in other projects.",
     "prompt": "dev@laptop ~/capstone$ ",
@@ -111,7 +111,7 @@
   },
   {
     "id": "pset-release-skill",
-    "topic": "skills",
+    "topic": "account",
     "title": "Share a release checklist",
     "ticket": "Your group follows the five-step procedure in `docs/release-checklist.md`. You want Devin to run through it on request, not bring it into every conversation. Find a way to share it with the repo.",
     "prompt": "dev@laptop ~/capstone$ ",

@@ -9,6 +9,7 @@ round 1/1 · exam · sessions                                     l1 freshman ·
 You’re back in the capstone repo. Yesterday Devin reviewed your checkout changes, but you
 ran a newer session about release notes this morning. Find the review conversation and
 reopen it without starting over.
+
 you have 6 investigation turns. type solve when you're ready.
 
 type a shell command · problem shows the brief again · hint (-10 xp)
@@ -59,7 +60,5 @@ Continue picks the most recent conversation; resume with a specific ID lets you 
 older work.
 
 evidence ●●
-
 ● new best 230
-
 ● level up: promoted to l3 sophomore

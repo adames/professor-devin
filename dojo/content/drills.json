@@ -1,7 +1,7 @@
 [
   {
     "id": "d-version",
-    "topic": "launch",
+    "topic": "account",
     "prompt": "Installed Devin CLI version number?",
     "platforms": [
       "linux",
@@ -20,7 +20,7 @@
   },
   {
     "id": "d-auth",
-    "topic": "auth",
+    "topic": "account",
     "prompt": "Is the CLI logged in? yes/no",
     "platforms": [
       "linux",
@@ -39,7 +39,7 @@
   },
   {
     "id": "d-skill",
-    "topic": "skills",
+    "topic": "account",
     "prompt": "Create a PROJECT skill named `log-triage` in this arena so `devin skills list` shows it.",
     "platforms": [
       "linux",
@@ -59,7 +59,7 @@
   },
   {
     "id": "d-agents-rule",
-    "topic": "rules",
+    "topic": "account",
     "prompt": "Add an always-on project rule via the file the docs recommend.",
     "platforms": [
       "linux",

@@ -3,11 +3,21 @@
 Professor Devin is a terminal game for learning the Devin CLI. Command
 rounds, pop quizzes (flashcards), labs (live drills), and exams share points and progress.
 
-Command practice uses Devin CLI 3000.16.16. It has 33
-command cards in 9 categories: launch, sessions, auth, config-rules, skills,
-models, cloud, maintenance, and slash. The flashcard pool has 20 cards; there
-are 3 exams and 4 live drills. The deck covers what a regular user runs
-day to day. Admin work, integrations, one-time setup, and debugging stay out.
+Command practice uses Devin CLI 3000.16.16. It has 33 command cards in five
+ordered courses:
+
+| ID | Display title | Command cards | Focus |
+| --- | --- | ---: | --- |
+| `start` | start | 5 | open Devin, ask once, find help |
+| `sessions` | sessions | 7 | come back to earlier work |
+| `modes` | modes & plans | 8 | ask, plan, switch modes, undo |
+| `models` | models & context | 7 | pick models, watch usage and context |
+| `account` | repo & account | 6 | sign in, update, check rules and skills |
+
+The flashcard pool has 20 cards; there are 3 exams and 4 live drills. Command
+cards, flashcards, drills, and exams use one of those course IDs as their
+topic. The deck covers what a regular user runs day to day. Admin work,
+integrations, one-time setup, and debugging stay out.
 
 The engine is one standard-library Python 3.8+ file: `dojo.py`. It runs on
 macOS and Linux; Windows support is best-effort. For styling and the
@@ -41,8 +51,9 @@ Progress is stored in `$PROFESSOR_HOME`, then `$DOJO_HOME`, then
 `~/.professor-devin/`. The state is in `state.json`; live-drill work areas are
 under `arena/<drill-id>/`.
 
-State loading preserves item IDs that are no longer in the active deck, so
-history for a removed category such as `integration` remains readable.
+State loading preserves item IDs that are no longer in the active deck.
+When an existing item remains in the content, stats use its current course
+instead of an older saved topic such as `slash`.
 
 ### What the code does
 
@@ -60,7 +71,7 @@ history for a removed category such as `integration` remains readable.
 ```text
 professor-devin
 professor-devin menu
-professor-devin train [CATEGORY ...] [--rounds N] [--tier 1|2|3] [--seed N]
+professor-devin train [COURSE ...] [--rounds N] [--tier 1|2|3] [--seed N]
 professor-devin categories
 professor-devin play [--mode flash|drill|combo] [--topic REGEX] [--rounds N]
                      [--seed N] [--no-live] [--allow-credits]
@@ -81,15 +92,15 @@ Running without a command opens the menu when input and output are both
 terminals. Otherwise it starts 10 command rounds and one exam.
 The menu offers 0 orientation, 1 today's class (the Enter default), 2 courses,
 3 study hall, and 4 report card. Study hall offers a pop quiz, exam, or
-lab. Courses shows topics in a suggested order. A course is done when all its
+lab. Courses shows the five titled courses in order. A course is done when all its
 command cards are in box 4 or 5; the first unfinished course is marked next.
 The report card shows the next course, cards due, and grades based on correct
 command answers divided by attempts (A at 90%, B at 80%, C at 70%, D at 60%,
 F below 60%, or not started before any attempts). Each practice mode shows how to start
 it from the command line (`next time: professor-devin train`). `train` can
-limit the categories, number of rounds, highest tier, and random seed. `play`
-keeps the mixed flashcard, drill, and ticket game. Unknown categories produce
-an error listing valid categories and a likely correction when one exists.
+limit the courses, number of command rounds, highest tier, and random seed.
+`play` keeps the mixed flashcard, drill, and ticket game. An unknown course
+prints the valid course IDs and a likely correction when one exists.
 The first home screen of a launch can show a 74×22 splash of
 Cognition's Devin otter with its laptop and books. It appears only on UTF-8
 terminals with screen effects and enough room for the whole page and prompt.
@@ -97,9 +108,9 @@ The splash replaces the plain title and has a centered tagline and version
 line below it. Otherwise, and on all subsequent menus, use a text-only banner.
 If the text-only page doesn't fit or screen effects aren't supported, print
 the menu in the normal buffer.
-Courses accepts numbers and topic names; invalid input stays on the
-same screen and a suggestion is never selected automatically. An empty
-topic entry returns to the home menu. `--help` and `help [COMMAND]` print
+Courses accepts numbers, course IDs, and displayed titles; invalid input stays
+on the same screen and a suggestion is never selected automatically. An empty
+course entry returns to the home menu. `--help` and `help [COMMAND]` print
 clap-style help; `-V`/`--version` prints the game and content versions.
 
 On supported terminals, menu views open a fresh alternate-screen page when
@@ -134,7 +145,7 @@ gracefully and saves progress. Ctrl-C also saves and exits cleanly.
 
 Colors use ANSI only when stdout is a terminal and `NO_COLOR` is unset, or
 always when `FORCE_COLOR` is set to a value other than `0`. Each round opens
-with a counter header (`round 03/10 · launch · recall`), asks its question
+with a counter header (`round 03/10 · sessions · recall`), asks its question
 with a `✱` marker, and takes the answer on a `❭ ` line between hairlines.
 The layout follows the terminal width (20–120 columns, 72 when piped, one
 column less on the legacy Windows console) and prose wraps inside it. Styling: see `DESIGN.md`.
@@ -197,16 +208,24 @@ reveal for exams). `stats` shows the next level and the XP still needed.
 A daily streak counts consecutive days with
 at least one session.
 
-The `lesson notes` summary shows XP earned, overall and topic scores, the weakest topics,
+The `lesson notes` summary shows XP earned, overall and course scores, the weakest courses,
 missed items, items due tomorrow, and the best combo. Training summaries also
-show category performance and the next new cards, or note that only reviews
+show course performance and the next new cards, or note that only reviews
 remain. When nothing was graded, lesson notes say so instead of reporting an
 accuracy of zero. Fresh stats suggest a first lesson.
 
+Today's class (`train` without a course) remains 10 command rounds followed by
+one exam. A single-course lesson runs that course's command rounds, then up to
+two of its pop quizzes (due or unseen cards are preferred), then one of its
+exams if any are assigned. It never falls back to an exam from another course.
+The round total and session header include only the activity types that run;
+`--rounds` controls command rounds, capped by the course's card count.
+
 ## Command-card training
 
-Each card has an ID, topic, difficulty, task, answers, hint, explanation,
-and a `write` or `fix` type. The task gives a goal but not the answer.
+Each card has an ID, course-valued `category` and `topic`, difficulty, task,
+answers, hint, explanation, and a `write` or `fix` type. The task gives a goal
+but not the answer.
 The game checks Devin commands against its saved help. For shell commands it
 compares cleaned-up text. For slash commands it checks the name and arguments.
 
@@ -219,8 +238,8 @@ The card's review box sets the question type:
 - A fix card always shows a broken command and its error.
 
 Recognition distractors come from other write cards, preferably in the same
-category. They are unique and never include the correct task, a fix card, or a
-help subcommand. New cards are introduced by tier, then category round-robin,
+course. They are unique and never include the correct task, a fix card, or a
+help subcommand. New cards are introduced by tier, then course round-robin,
 with a limit of five per session.
 
 The Devin parser reads subcommands from captured `Commands:` help sections and
@@ -241,9 +260,8 @@ card's broken command must not match its corrected answer.
 
 A flashcard needs `id`, `topic`, `q`, `answers`, `keywords`, `hint`, and
 `explain`. It can include four `choices`; the first correct answer must be one
-of those choices. Topics are `launch`, `sessions`, `auth`, `config`,
-`permissions`, `modes`, `slash`, `cloud`, `hooks`, `rules`, `skills`, `mcp`,
-`logs`, `debug`, `acp`, and `general-cli`.
+of those choices. Topics are the course IDs `start`, `sessions`, `modes`,
+`models`, and `account`.
 
 The game lowercases answers, removes quotes and backticks, and collapses
 whitespace. An answer is correct if it matches a saved answer or contains all

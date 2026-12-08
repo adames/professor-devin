@@ -39,15 +39,21 @@ use next time.
 | - | - | - |
 | 0 | Orientation: how a round works, and your level | `professor-devin setup` |
 | 1 (or just ↵) | Today's class: 10 command rounds, then an exam | `professor-devin train` |
-| 2 | Courses: practice one topic in a suggested order | `professor-devin train <topic>` |
+| 2 | Courses: practice one course in a suggested order | `professor-devin train <course-id>` |
 | 3 | Study hall: pick a pop quiz, exam, or lab | `professor-devin play --mode flash\|combo\|drill` |
 | 4 | Report card: course grades, cards due, what to study next | `professor-devin stats` and `categories` show more detail |
 | q | Quit | — |
 
-Courses accepts a number or a topic name. Press Enter to go back. A course
-is done when all its command cards reach box 4 or 5. The first unfinished
-course is marked next. The report card uses the share of correct command
-answers in each course; it shows not started before any attempts.
+Courses accepts a number, course ID, or displayed title. Press Enter to go
+back. A course is done when all its command cards reach box 4 or 5. The first
+unfinished course is marked next. The report card uses the share of correct
+command answers in each course; it shows not started before any attempts.
+The ordered IDs and titles are `start`, `sessions`, `modes` (modes & plans),
+`models` (models & context), and `account` (repo & account).
+Today's class remains 10 command rounds and one exam. A single-course lesson,
+such as `professor-devin train sessions`, runs that course's command rounds,
+up to two of its due or unseen pop quizzes, then one of its exams if assigned.
+It never picks an exam from another course.
 
 In study hall, **pop quiz** asks short flashcard questions, **exam**
 asks you to inspect evidence and decide what to do in a simulated shell, and **lab** runs
@@ -57,7 +63,7 @@ real Devin CLI commands on this machine.
 
 ![A training round](../assets/train.png)
 
-- `round 3/11 · launch · recall` counts the rounds, names the topic and the
+- `round 3/10 · sessions · recall` counts the rounds, names the course and the
   form; the right side shows your level, XP, and streak multiplier.
 - `✱` marks the task to do.
 - The dim line above the prompt lists keys such as `?`, `skip`, and `quit`.
@@ -137,7 +143,7 @@ notice after the round; `stats` shows XP needed for the next level.
 ## Command reference
 
     professor-devin [menu]                          home menu
-    professor-devin train [CATEGORY ...] [--rounds N] [--tier 1|2|3] [--seed N]
+    professor-devin train [COURSE ...] [--rounds N] [--tier 1|2|3] [--seed N]
     professor-devin play [--mode flash|drill|combo] [--topic REGEX]
                          [--rounds N] [--seed N] [--no-live] [--allow-credits]
     professor-devin stats

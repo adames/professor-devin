@@ -1,7 +1,7 @@
 [
   {
     "id": "card-01",
-    "topic": "launch",
+    "topic": "start",
     "q": "Start a one-shot, non-interactive run that prints the answer and exits",
     "answers": [
       "devin -p",
@@ -15,7 +15,7 @@
   },
   {
     "id": "card-02",
-    "topic": "launch",
+    "topic": "start",
     "q": "Start the REPL with an initial prompt",
     "answers": [
       "devin -- your prompt"
@@ -57,7 +57,7 @@
   },
   {
     "id": "card-11",
-    "topic": "debug",
+    "topic": "models",
     "q": "List models available to the account",
     "answers": [
       "devin models list"
@@ -103,7 +103,7 @@
   },
   {
     "id": "card-20",
-    "topic": "slash",
+    "topic": "modes",
     "q": "Read-only planning mode / one-shot read-only question",
     "answers": [
       "/plan",
@@ -118,7 +118,7 @@
   },
   {
     "id": "card-22",
-    "topic": "slash",
+    "topic": "modes",
     "q": "What does /revert undo?",
     "answers": [
       "File changes from that step onward AND rewinds the conversation to before it"
@@ -131,7 +131,7 @@
   },
   {
     "id": "card-23",
-    "topic": "slash",
+    "topic": "modes",
     "q": "Ask a side question without derailing the task",
     "answers": [
       "/btw <prompt>"
@@ -144,7 +144,7 @@
   },
   {
     "id": "card-25",
-    "topic": "slash",
+    "topic": "models",
     "q": "Show context window usage / force compaction",
     "answers": [
       "/context  /  /compact"
@@ -158,7 +158,7 @@
   },
   {
     "id": "card-26",
-    "topic": "slash",
+    "topic": "models",
     "q": "Show session credit/ACU usage",
     "answers": [
       "/usage"
@@ -171,7 +171,7 @@
   },
   {
     "id": "card-30",
-    "topic": "cloud",
+    "topic": "sessions",
     "q": "Continue a local task in Devin Cloud",
     "answers": [
       "/handoff [task]"
@@ -184,7 +184,7 @@
   },
   {
     "id": "card-39",
-    "topic": "rules",
+    "topic": "account",
     "q": "Project rules file recommended by docs",
     "answers": [
       "AGENTS.md"
@@ -197,7 +197,7 @@
   },
   {
     "id": "card-41",
-    "topic": "skills",
+    "topic": "account",
     "q": "Project skill location",
     "answers": [
       ".devin/skills/<name>/SKILL.md  (also .agents/skills, .cognition/skills)"
@@ -211,7 +211,7 @@
   },
   {
     "id": "mc-skill-path",
-    "topic": "skills",
+    "topic": "account",
     "q": "Where does a project skill live?",
     "answers": [
       ".devin/skills/<name>/SKILL.md"
@@ -230,7 +230,7 @@
   },
   {
     "id": "card-67",
-    "topic": "slash",
+    "topic": "modes",
     "q": "Keep Devin working on an objective across turns until it reports done or blocked",
     "answers": [
       "/goal <objective>   (then /goal resume · /goal clear; pauses after 50 turns)"
@@ -272,7 +272,7 @@
   },
   {
     "id": "card-78",
-    "topic": "permissions",
+    "topic": "modes",
     "q": "What choices does an interactive tool approval prompt offer?",
     "answers": [
       "Allow, Bypass mode, or Deny; left or right on Allow (or keys 1-4) selects Once, Session, Project, or Always; press e to edit the command before approving."

@@ -28,7 +28,7 @@ l1 freshman · 0 xp · 0 cards due today · beginner
 ✱ Professor Devin: What shall we practice today?
   0 orientation    how it works; pick your level
 ❭ 1 today's class  10 command rounds, then an exam
-  2 courses        follow a study plan one topic at a time
+  2 courses        follow a study plan one course at a time
   3 study hall     choose a pop quiz, exam, or lab
   4 report card    see course grades, cards due, and what to study next
 

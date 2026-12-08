@@ -6,29 +6,17 @@ xp                      230
 streak                    4
 daily streak              3
 profile            beginner
-accuracy       85/121  70.2%
+accuracy       124/175  70.9%
 leitner boxes
    box 1     box 2     box 3     box 4     box 5
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-       1         5         7         7         3
-due today                 9
-accuracy by topic
-topic          right  seen     acc
+       2         6        10        10         5
+due today                13
+accuracy by course
+course             right seen acc
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-auth               9    12   75.0%  ━━━━━━━━──
-launch            29    42   69.0%  ━━━━━━━───
-sessions           5     6   83.3%  ━━━━━━━━──
-slash             42    61   68.9%  ━━━━━━━───
-categories
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-category        cards  seen mastered   due  mastery
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-launch              8    42        3     3  ━━━━──────
-sessions            1     6        1     0  ━━━━━━━━━━
-auth                2    12        1     1  ━━━━━─────
-config-rules        1     0        0     0  ──────────
-skills              1     0        0     0  ──────────
-models              1     0        0     0  ──────────
-cloud               1     0        0     0  ──────────
-maintenance         2     0        0     0  ──────────
-slash              16    61        5     5  ━━━───────
+start                 19   27 70.4% ━━━━━━━───
+sessions              25   36 69.4% ━━━━━━━───
+modes & plans         31   43 72.1% ━━━━━━━───
+models & context      27   38 71.1% ━━━━━━━───
+repo & account        22   31 71.0% ━━━━━━━───

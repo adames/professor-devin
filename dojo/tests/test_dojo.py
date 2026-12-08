@@ -212,7 +212,7 @@ class FlashSessionTests(unittest.TestCase):
         self.items = [
             {
                 "id": "flash-%d" % index,
-                "topic": "debug",
+                "topic": "start",
                 "q": "Question %d" % index,
                 "answers": ["correct"],
                 "keywords": ["correct"],
@@ -288,7 +288,7 @@ class FlashSessionTests(unittest.TestCase):
     def test_skip_reveals_answer_without_self_grade_prompt(self):
         item = {
             "id": "skip-card",
-            "topic": "debug",
+            "topic": "start",
             "q": "Question",
             "answers": ["the answer"],
             "keywords": ["answer"],
@@ -317,7 +317,7 @@ class FlashSessionTests(unittest.TestCase):
     def test_missed_reveal_suppresses_duplicate_explanation(self):
         item = {
             "id": "duplicate-reveal",
-            "topic": "debug",
+            "topic": "start",
             "q": "Question",
             "answers": ["same text"],
             "keywords": ["same"],
@@ -332,7 +332,7 @@ class FlashSessionTests(unittest.TestCase):
 
 
 class SummaryTests(unittest.TestCase):
-    def test_weakest_topics_only_lists_incomplete_topics(self):
+    def test_weakest_courses_only_lists_incomplete_courses(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             game = dojo.Dojo(home, dojo.load_content(home))
@@ -345,14 +345,14 @@ class SummaryTests(unittest.TestCase):
             with redirect_stdout(output):
                 game.print_summary()
             summary = output.getvalue()
-            self.assertIn("weakest topics  weak, partial", summary)
-            self.assertNotIn("perfect", summary.split("weakest topics", 1)[1])
+            self.assertIn("weakest courses  weak, partial", summary)
+            self.assertNotIn("perfect", summary.split("weakest courses", 1)[1])
 
             game.topic_totals = {"perfect": [1, 1]}
             output = io.StringIO()
             with redirect_stdout(output):
                 game.print_summary()
-            self.assertIn("weakest topics  none", output.getvalue())
+            self.assertIn("weakest courses  none", output.getvalue())
 
     def test_missed_summary_deduplicates_and_suppresses_duplicate_explanation(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -360,7 +360,7 @@ class SummaryTests(unittest.TestCase):
             game = dojo.Dojo(home, dojo.load_content(home))
             item = {
                 "id": "duplicate-summary",
-                "topic": "debug",
+                "topic": "start",
                 "q": "Question",
                 "answers": ["same text"],
                 "keywords": ["same"],
@@ -604,18 +604,17 @@ class ContentTests(unittest.TestCase):
         }
         self.assertEqual(len(source_rows), 19)
         self.assertTrue(all(tuple(row) in source_cards for row in source_rows))
-        topics = {
-            "launch", "sessions", "auth", "config", "permissions", "modes", "slash",
-            "cloud", "hooks", "rules", "skills", "mcp", "logs", "debug", "acp",
-            "general-cli", "config-rules", "plugins",
-        }
+        topics = set(dojo.CATEGORIES)
         self.assertTrue(
             all(
                 item["topic"] in topics
-                for key in ("flash", "drill", "combo")
+                for key in ("flash", "drill", "combo", "commands")
                 for item in content[key]
             )
         )
+        self.assertTrue(all(
+            item["category"] == item["topic"] for item in content["commands"]
+        ))
         for scenario in content["combo"]:
             patterns = []
             for entry in scenario["commands"]:
@@ -677,17 +676,17 @@ class ContentTests(unittest.TestCase):
                 item.pop("confidence", None)
         self.assertTrue(dojo.validate_content(optional))
 
-    def test_old_integration_history_still_loads(self):
+    def test_old_slash_history_still_loads(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             home.mkdir(exist_ok=True)
             (home / "state.json").write_text(
-                json.dumps({"items": {"integration-old-card": {"box": 3}}}),
+                json.dumps({"items": {"slash-old-card": {"box": 3}}}),
                 encoding="utf-8",
             )
             state = dojo.load_state(home)
-        self.assertNotIn("integration", dojo.CATEGORIES)
-        self.assertEqual(state["items"]["integration-old-card"]["box"], 3)
+        self.assertNotIn("slash", dojo.CATEGORIES)
+        self.assertEqual(state["items"]["slash-old-card"]["box"], 3)
 
     def test_removed_flash_hypothesis_confidence_is_shown_on_synthetic_card(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -695,7 +694,7 @@ class ContentTests(unittest.TestCase):
             content = dojo.load_content(home)
             item = {
                 "id": "synthetic-hypothesis",
-                "topic": "debug",
+                "topic": "start",
                 "q": "What confidence label should this support answer show?",
                 "answers": ["hypothesis"],
                 "keywords": ["hypothesis"],
@@ -908,7 +907,7 @@ class PresentationTests(unittest.TestCase):
     def test_color_wrong_flash_uses_inverse_danger_and_accent_marker_only(self):
         item = {
             "id": "path-card",
-            "topic": "debug",
+            "topic": "start",
             "q": "Where is the PATH?",
             "answers": ["the answer"],
             "keywords": ["answer"],
@@ -1119,7 +1118,7 @@ class PresentationTests(unittest.TestCase):
 
     def test_flash_keeps_questions_answers_and_feedback_without_self_grade(self):
         item = {
-            "id": "path-card", "topic": "debug", "q": "Where is the PATH?",
+            "id": "path-card", "topic": "start", "q": "Where is the PATH?",
             "answers": ["the answer"], "keywords": ["answer"], "hint": "hint", "explain": "The explanation.",
         }
         output = TerminalCapture(tty=True)
@@ -1208,7 +1207,7 @@ class PresentationTests(unittest.TestCase):
     def test_ascii_output_has_no_non_ascii(self):
         item = {
             "id": "ascii-card",
-            "topic": "debug",
+            "topic": "start",
             "q": "Question",
             "answers": ["the answer"],
             "keywords": ["answer"],

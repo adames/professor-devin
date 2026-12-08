@@ -50,16 +50,29 @@ KNOWN_COMMANDS = {
     "tasklist", "findstr", "select-string", "get-childitem", "get-command", "dir",
     "pgrep", "nohup", "mvn", "sudo", "fs_usage", "tr",
 }
-CATEGORIES = (
-    "launch", "sessions", "auth", "config-rules", "skills",
-    "models", "cloud", "maintenance", "slash",
-)
-COMMAND_HELP_DIR = BASE_DIR / "content" / "help"
-CONTENT_TOPICS = {
-    "launch", "sessions", "auth", "config", "permissions", "modes", "slash",
-    "cloud", "hooks", "rules", "skills", "mcp", "logs", "debug", "acp", "general-cli",
-    "config-rules", "plugins",
+CATEGORIES = COURSE_ORDER = ("start", "sessions", "modes", "models", "account")
+COURSE_TITLES = {
+    "start": "start",
+    "sessions": "sessions",
+    "modes": "modes & plans",
+    "models": "models & context",
+    "account": "repo & account",
 }
+COURSE_BLURBS = {
+    "start": "open Devin, ask once, find help",
+    "sessions": "come back to earlier work",
+    "modes": "ask, plan, switch modes, undo",
+    "models": "pick models, watch usage and context",
+    "account": "sign in, update, check rules and skills",
+}
+
+
+def course_title(course):
+    return COURSE_TITLES.get(course, course)
+
+
+COMMAND_HELP_DIR = BASE_DIR / "content" / "help"
+CONTENT_TOPICS = set(CATEGORIES)
 FLASH_REQUIRED_FIELDS = {"id", "topic", "q", "answers", "keywords", "hint", "explain"}
 DRILL_REQUIRED_FIELDS = {
     "id", "topic", "prompt", "platforms", "requires", "costs_credits",
@@ -70,7 +83,7 @@ SCENARIO_REQUIRED_FIELDS = {
     "unknown_output", "root_cause", "fix", "optimal", "explain",
 }
 COMMAND_REQUIRED_FIELDS = {
-    "id", "category", "tier", "task", "answers", "hint", "explain", "kind",
+    "id", "category", "topic", "tier", "task", "answers", "hint", "explain", "kind",
 }
 VERSION = "1.1.0"
 GLYPHS = {
@@ -630,6 +643,8 @@ def _validate_command_identity(card, ids):
     ids.add(card["id"])
     if card["category"] not in CATEGORIES:
         raise ValueError("invalid category %r in %s" % (card["category"], card["id"]))
+    if card["topic"] not in CONTENT_TOPICS or card["topic"] != card["category"]:
+        raise ValueError("invalid course topic in %s" % card["id"])
     if type(card["tier"]) is not int or card["tier"] not in (1, 2, 3):
         raise ValueError("invalid tier in %s" % card["id"])
     if card["kind"] not in ("write", "fix"):
@@ -646,6 +661,10 @@ def _validate_command_identity(card, ids):
         raise ValueError("fix card is missing broken or error: %s" % card["id"])
 
 
+def is_slash_card(card):
+    return card["answers"][0].startswith("/")
+
+
 def _validate_command_answer(card, answer):
     if card["category"] == "shell":
         try:
@@ -653,7 +672,7 @@ def _validate_command_answer(card, answer):
         except ValueError as error:
             raise ValueError("invalid shell answer in %s: %s" % (card["id"], error))
         return
-    if card["category"] == "slash":
+    if is_slash_card(card):
         if not slash_answer_matches(answer, answer):
             raise ValueError("invalid slash answer in %s: %s" % (card["id"], answer))
         return
@@ -1421,7 +1440,7 @@ def slash_answer_matches(command, answer):
 def command_answer_matches(command, card, index=None):
     if card["category"] == "shell":
         return any(shell_command_matches(command, answer) for answer in card["answers"])
-    if card["category"] == "slash":
+    if is_slash_card(card):
         return any(slash_answer_matches(command, answer) for answer in card["answers"])
     index = index or help_index()
     try:
@@ -1448,7 +1467,7 @@ def command_blank(card):
     flag = next((token for token in tokens if token.startswith("-")), None)
     if flag:
         return flag
-    if card["category"] not in ("slash", "shell"):
+    if not is_slash_card(card) and card["category"] != "shell":
         try:
             path = parse_devin_command(card["answers"][0])["path"]
         except CommandParseError:
@@ -1462,7 +1481,7 @@ def command_answer_feedback(command, card, index=None):
     index = index or help_index()
     if card["category"] == "shell":
         return chrome("The command must match the documented shell form")
-    if card["category"] == "slash":
+    if is_slash_card(card):
         try:
             tokens = shlex.split(command)
         except ValueError as error:
@@ -1489,7 +1508,7 @@ def command_answer_feedback(command, card, index=None):
 
 def command_help_lines(card):
     source_file = card.get("source_file")
-    if card["category"] == "slash":
+    if is_slash_card(card):
         try:
             command = shlex.split(card["answers"][0])[0]
         except (IndexError, ValueError):
@@ -1563,10 +1582,9 @@ def flash_needs_self_grade(item, displayed_choices):
 def flash_command_matches(item, response):
     for answer in item["answers"]:
         if answer.startswith("/") or answer.startswith("devin "):
-            category = "slash" if answer.startswith("/") else "launch"
             if command_answer_matches(
                 response.strip(),
-                {"category": category, "answers": [answer]},
+                {"category": "start", "answers": [answer]},
             ):
                 return True
     return False
@@ -1750,7 +1768,7 @@ class Dojo:
             separator,
             category_label,
             separator,
-            item["topic"],
+            course_title(item["topic"]),
         ))
         right = chrome("L%d %s %s %d xp %s x%.2f" % (
             level,
@@ -1784,7 +1802,7 @@ class Dojo:
         left = chrome("Round %s %s %s %s %s" % (
             round_label,
             glyph("separator"),
-            item["category"],
+            course_title(item["category"]),
             glyph("separator"),
             form,
         ))
@@ -1874,7 +1892,7 @@ class Dojo:
         for candidate in cards:
             if candidate["id"] == card["id"] or candidate.get("kind") != "write":
                 continue
-            if candidate.get("category") not in ("slash", "shell"):
+            if not is_slash_card(candidate) and candidate.get("category") != "shell":
                 try:
                     path = parse_devin_command(candidate["answers"][0])["path"]
                 except (CommandParseError, IndexError):
@@ -1909,7 +1927,7 @@ class Dojo:
     def command_hint(self, card):
         if card.get("hint"):
             return card["hint"]
-        if card["category"] == "slash":
+        if is_slash_card(card):
             command = shlex.split(card["answers"][0])[0]
             return "Consult the slash-command reference for %s." % command
         if card["category"] == "shell":
@@ -2123,42 +2141,103 @@ class Dojo:
         return count, tier, category
 
     def train(self, categories=None, rounds=10, tier=3, seed=None):
-        categories = list(categories or CATEGORIES)
+        categories = list(dict.fromkeys(categories or CATEGORIES))
         filtered = [
             card for card in self.content["commands"]
             if card["category"] in categories and card["tier"] <= tier
         ]
         if not filtered:
-            raise ValueError("no command cards match those topics and tier; try a higher --tier or a different topic")
+            raise ValueError("no command cards match those courses and tier; try a higher --tier or a different course")
+        single_course = len(categories) == 1
+        if single_course:
+            course = categories[0]
+            course_flash = [
+                item for item in self.content["flash"] if item["topic"] == course
+            ]
+            course_exams = [
+                item for item in self.content["combo"] if item["topic"] == course
+            ]
+            command_rounds = min(rounds, len(filtered))
+            quiz_rounds = min(2, len(course_flash))
+            exam_rounds = int(bool(course_exams))
+            total_rounds = command_rounds + quiz_rounds + exam_rounds
+            parts = []
+            if command_rounds:
+                parts.append("%d command round%s" % (
+                    command_rounds,
+                    "" if command_rounds == 1 else "s",
+                ))
+            if quiz_rounds:
+                parts.append("%d pop quiz%s" % (
+                    quiz_rounds,
+                    "" if quiz_rounds == 1 else "zes",
+                ))
+            if exam_rounds:
+                parts.append("1 exam")
+            description = "Train %s %s" % (
+                glyph("separator"),
+                (" %s " % glyph("separator")).join(parts),
+            )
+        else:
+            course_flash = []
+            course_exams = []
+            command_rounds = rounds
+            quiz_rounds = 0
+            total_rounds = rounds + 1
+            description = "Train %s %d command rounds %s 1 exam" % (
+                glyph("separator"),
+                rounds,
+                glyph("separator"),
+            )
         self.begin_session(seed)
         self.category_totals.clear()
         self.last_new_category = None
         self.last_new_tier = None
-        self.print_session_header("Train %s %d command rounds %s 1 exam" % (
-            glyph("separator"),
-            rounds,
-            glyph("separator"),
-        ))
+        self.print_session_header(description)
         try:
-            for round_number in range(rounds):
+            for round_number in range(command_rounds):
                 card = self.choose_command_item(filtered)
                 if card is None:
                     print(muted(chrome("No more command cards for now. Try another topic or come back for review.")))
                     break
                 form = self.command_form(card)
-                self.training_header(card, form, round_number + 1, rounds + 1)
+                self.training_header(card, form, round_number + 1, total_rounds)
                 result = self.ask_command_card(card, filtered, form)
                 self.print_level_up()
                 if result is None or self.stop_requested:
                     break
             if not self.stop_requested:
-                scenarios = self.content["combo"]
-                matching = [scenario for scenario in scenarios if scenario.get("topic") in categories]
-                ticket = self.rng.choice(matching or scenarios) if scenarios else None
-                if ticket:
-                    self.header(ticket, "combo", rounds + 1, rounds + 1)
-                    self.play_combo(ticket)
-                    self.print_level_up()
+                if single_course:
+                    options = {"flash": course_flash, "drill": [], "combo": []}
+                    for round_number in range(command_rounds, command_rounds + quiz_rounds):
+                        if not self.play_requested_round(
+                            round_number + 1,
+                            total_rounds,
+                            "flash",
+                            options,
+                            new_seen=set(),
+                        ):
+                            break
+                        if self.stop_requested:
+                            break
+                    if not self.stop_requested and course_exams:
+                        ticket = self.rng.choice(course_exams)
+                        self.header(
+                            ticket,
+                            "combo",
+                            command_rounds + quiz_rounds + 1,
+                            total_rounds,
+                        )
+                        self.play_combo(ticket)
+                        self.print_level_up()
+                else:
+                    scenarios = self.content["combo"]
+                    matching = [scenario for scenario in scenarios if scenario.get("topic") in categories]
+                    ticket = self.rng.choice(matching or scenarios) if scenarios else None
+                    if ticket:
+                        self.header(ticket, "combo", rounds + 1, total_rounds)
+                        self.play_combo(ticket)
+                        self.print_level_up()
         except EOFError:
             print_session_end("Input ended", leading_blank=True)
         except KeyboardInterrupt:
@@ -2208,7 +2287,7 @@ class Dojo:
         except (OSError, subprocess.TimeoutExpired):
             return "Not logged in."
 
-    def choose_item(self, category, items):
+    def choose_item(self, category, items, new_seen=None):
         ready = []
         if category == "flash":
             self.flash_rounds += 1
@@ -2225,7 +2304,7 @@ class Dojo:
         item = select_item(
             items,
             self.state,
-            self.new_seen,
+            self.new_seen if new_seen is None else new_seen,
             self.rng,
             played=self.played,
         )
@@ -2719,16 +2798,16 @@ class Dojo:
             plan = plan[:rounds]
         return plan
 
-    def play_requested_round(self, round_number, total, requested, options):
+    def play_requested_round(self, round_number, total, requested, options, new_seen=None):
         if self.stop_requested:
             return False
         available = options[requested]
         category = requested if available else "flash"
         items = available if available else options["flash"]
-        item = self.choose_item(category, items)
+        item = self.choose_item(category, items, new_seen=new_seen)
         if item is None:
             item_name = {"flash": "pop quizzes", "drill": "labs", "combo": "exams"}[category]
-            say(muted(chrome("No %s available right now. Try a different topic or mode." % item_name)))
+            say(muted(chrome("No %s available right now. Try a different course or mode." % item_name)))
             return False
         self.new_seen.add(item["id"])
         self.header(item, category, round_number, total)
@@ -2761,7 +2840,7 @@ class Dojo:
         try:
             topic_filter = re.compile(topic, re.IGNORECASE) if topic else None
         except re.error as error:
-            raise ValueError("invalid --topic regex (%s); try a plain topic such as auth" % error) from error
+            raise ValueError("invalid --topic regex (%s); try a course ID such as account" % error) from error
         self.begin_session(seed)
         flash = [
             item for item in self.content["flash"]
@@ -2781,7 +2860,7 @@ class Dojo:
             if no_live:
                 reason = "Labs are off (--no-live)."
             elif topic_filter:
-                reason = "No labs match the current topic and requirements. Try omitting --topic."
+                reason = "No labs match the current course and requirements. Try omitting --topic."
             elif not shutil.which("devin"):
                 reason = "No labs are available. Install the Devin CLI to use the built-in labs."
             else:
@@ -2792,7 +2871,7 @@ class Dojo:
         if "combo" in plan and not combos:
             say(muted(chrome(
                 "No exams match this lesson. Using a pop quiz instead." if flash
-                else "No exams match this lesson. Try a different topic."
+                else "No exams match this lesson. Try a different course."
             )))
         options = {"flash": flash, "drill": drills, "combo": combos}
         self.run_play_rounds(plan, options)
@@ -2814,10 +2893,10 @@ class Dojo:
     def print_summary_tables(self, training):
         if training and self.category_totals:
             gap()
-            print_category_table("Category performance", self.category_totals)
+            print_category_table("Course performance", self.category_totals)
         elif self.topic_totals and not training:
             gap()
-            print_topic_table("Per-topic accuracy", self.topic_totals)
+            print_topic_table("Per-course accuracy", self.topic_totals)
 
     def print_weakest_topics(self):
         gap()
@@ -2831,12 +2910,12 @@ class Dojo:
                 key=lambda pair: (pair[1][0] / pair[1][1], pair[0]),
             )[:3]
             if weakest:
-                weak_topics = ", ".join(topic for topic, _ in weakest)
+                weak_topics = ", ".join(course_title(topic) for topic, _ in weakest)
             else:
                 weak_topics = chrome("None")
-            print_facts([("Weakest topics", weak_topics)], muted_keys=True)
+            print_facts([("Weakest courses", weak_topics)], muted_keys=True)
         else:
-            print_facts([("Weakest topics", chrome("None"))], muted_keys=True)
+            print_facts([("Weakest courses", chrome("None"))], muted_keys=True)
 
     def print_missed_items(self):
         if not self.session_missed:
@@ -2886,7 +2965,9 @@ class Dojo:
             count, tier, category = next_up
             gap()
             if count:
-                say(muted(chrome("Next up: %d new tier-%d cards in %s" % (count, tier, category))))
+                say(muted(chrome(
+                    "Next up: %d new tier-%d cards in %s" % (count, tier, course_title(category))
+                )))
             else:
                 say(muted(chrome("No unseen cards in this selection. Due cards can still come back for review.")))
 
@@ -2902,24 +2983,30 @@ def print_topic_table(title, topics):
     print(muted(chrome(title)))
     cells = bar_cells(36)
     bar_title = ""
-    headings = "%-14s %5s %5s %7s" % ("Topic", "Right", "Seen", "Acc")
+    headings = "%-18s %5s %4s %3s" % ("Course", "Right", "Seen", "Acc")
     if cells:
-        headings += "  " + bar_title if cells >= len(bar_title) else "  "
+        headings += " " + bar_title if cells >= len(bar_title) else " "
     print(muted(chrome(headings)))
     print(rule(is_strong=True))
-    for topic in sorted(topics):
+    for topic in sorted(
+        topics,
+        key=lambda item: (
+            COURSE_ORDER.index(item) if item in COURSE_ORDER else len(COURSE_ORDER),
+            item,
+        ),
+    ):
         count, total = topics[topic]
         percent = 100 * count / total if total else 0
-        row = "%-14s %5d %5d %6.1f%%" % (topic, count, total, percent)
-        print(row + ("  %s" % score_bar(percent / 100, cells) if cells else ""))
+        row = "%-18s %5d %4d %4.1f%%" % (course_title(topic), count, total, percent)
+        print(row + (" %s" % score_bar(percent / 100, cells) if cells else ""))
 
 
 def print_category_table(title, categories):
     print(muted(chrome(title)))
     cells = bar_cells(41)
     bar_title = "Accuracy"
-    headings = "%-15s %7s %7s %7s" % (
-        "Category",
+    headings = "%-18s %7s %5s %3s" % (
+        "Course",
         "Correct",
         "Seen",
         "Acc",
@@ -2933,7 +3020,7 @@ def print_category_table(title, categories):
             continue
         correct, total = categories[category]
         percent = 100 * correct / total if total else 0
-        row = "%-15s %7d %7d %6.1f%%" % (category, correct, total, percent)
+        row = "%-18s %7d %5d %5.1f%%" % (course_title(category), correct, total, percent)
         print(row + ("  %s" % score_bar(percent / 100, cells) if cells else ""))
 
 
@@ -2956,17 +3043,24 @@ def stats_leitner_boxes(items, now):
     return boxes, due_today
 
 
-def stats_topic_totals(items):
+def stats_topic_totals(items, content=None):
     topics = {}
-    for progress in items.values():
-        topic = progress.get("topic", "unknown")
+    topics_by_id = {}
+    if content:
+        for kind in ("flash", "drill", "combo", "commands"):
+            for item in content.get(kind, []):
+                topic = item.get("topic", item.get("category"))
+                if topic:
+                    topics_by_id[item["id"]] = topic
+    for item_id, progress in items.items():
+        topic = topics_by_id.get(item_id, progress.get("topic", "unknown"))
         totals = topics.setdefault(topic, [0, 0])
         totals[0] += progress.get("correct", 0)
         totals[1] += progress.get("seen", 0)
     return topics
 
 
-def show_stats(state):
+def show_stats(state, content=None):
     xp = state.get("xp", 0)
     level = level_for_xp(xp)
     level_floor = 50 * (level - 1) ** 2
@@ -2999,18 +3093,18 @@ def show_stats(state):
     print(rule(is_strong=True))
     print("  ".join(str(boxes[box]).rjust(cell) for box in range(1, 6)))
     print(kv("Due today", due_today))
-    topics = stats_topic_totals(items)
+    topics = stats_topic_totals(items, content)
     if topics:
-        print_topic_table("Accuracy by topic", topics)
+        print_topic_table("Accuracy by course", topics)
 
 
 def show_categories(content, state):
-    print(strong(chrome("Categories")))
+    print(strong(chrome("Courses")))
     print(rule(is_strong=True))
-    cells = bar_cells(44)
+    cells = bar_cells(47)
     bar_title = "Mastery"
-    headings = "%-15s %5s %5s %8s %5s" % (
-        "Category",
+    headings = "%-18s %5s %5s %8s %5s" % (
+        "Course",
         "Cards",
         "Seen",
         "Mastered",
@@ -3038,7 +3132,7 @@ def show_categories(content, state):
                 due += 1
         total = len(cards)
         fraction = mastered / total if total else 0
-        row = "%-15s %5d %5d %8d %5d" % (category, total, seen, mastered, due)
+        row = "%-18s %5d %5d %8d %5d" % (course_title(category), total, seen, mastered, due)
         print(row + ("  %s" % score_bar(fraction, cells) if cells else ""))
 
 
@@ -3140,7 +3234,7 @@ OTTER_LARGE_UNICODE = (
 MENU_OPTIONS = (
     ("Orientation", "how it works; pick your level"),
     ("Today's class", "10 command rounds, then an exam"),
-    ("Courses", "follow a study plan one topic at a time"),
+    ("Courses", "follow a study plan one course at a time"),
     ("Study hall", "choose a pop quiz, exam, or lab"),
     ("Report card", "see course grades, cards due, and what to study next"),
 )
@@ -3149,11 +3243,6 @@ STUDY_HALL_OPTIONS = (
     ("combo", "find the clues, type the fix, beat your best"),
     ("drill", "practice with real Devin CLI commands on this machine"),
 )
-COURSE_ORDER = (
-    "launch", "auth", "sessions", "slash", "config-rules", "models",
-    "skills", "cloud", "maintenance",
-)
-
 ORIENTATION = (
     "Each round gives you a task.",
     "Type the command and press ↵.",
@@ -3263,12 +3352,13 @@ def print_courses(content, state):
             status = "%s %s %s" % (strong("next"), muted(glyph("separator")), muted(status))
         else:
             status = muted(status)
-        say("  %s %-14s %s %s" % (
+        say("  %s %s %s %s %s" % (
             muted("%2d" % index),
-            topic,
+            chrome(course_title(topic).ljust(18)),
+            muted("(%s)" % COURSE_BLURBS[topic]),
             status,
             muted("%s %d/%d mastered" % (glyph("separator"), mastered, total)),
-        ), hang=20)
+        ), hang=24)
     print()
     footer(
         "number or course name to choose",
@@ -3278,6 +3368,7 @@ def print_courses(content, state):
 
 def choose_course(content, state):
     numbered = {str(index): topic for index, topic in enumerate(COURSE_ORDER, 1)}
+    title_to_course = {title.casefold(): course for course, title in COURSE_TITLES.items()}
     with menu_screen(print_courses, content, state):
         while True:
             response = read_answer(transient=True).strip().lower()
@@ -3287,11 +3378,14 @@ def choose_course(content, state):
                 return numbered[response.lstrip("0")]
             if response in CATEGORIES:
                 return response
-            suggestion = _suggestion(response, CATEGORIES, cutoff=0.7)
+            if response in title_to_course:
+                return title_to_course[response]
+            suggestion = _suggestion(response, list(CATEGORIES) + list(title_to_course), cutoff=0.7)
             if not suggestion:
                 suggestion = "enter a number from 1 to %d or a course name" % len(COURSE_ORDER)
             else:
-                suggestion = "did you mean %s? type it to select that topic" % suggestion
+                course = title_to_course.get(suggestion, suggestion)
+                suggestion = "did you mean %s? type it to select that course" % course_title(course)
             say(muted(chrome(suggestion)))
 
 
@@ -3328,13 +3422,13 @@ def print_report_card(content, state):
     if upcoming is None:
         say("All courses are done. Review any cards due.")
     else:
-        say("Next to study: %s (see courses)." % upcoming)
+        say("Next to study: %s (see courses)." % course_title(upcoming))
     print()
     say(muted(chrome("Course grades are based on correct command answers.")))
     for topic, (_, _, right, attempts, percent) in courses.items():
         grade = course_grade(attempts, percent)
         result = "%s  %d/%d correct" % (grade, right, attempts) if attempts else grade
-        say("  %-14s %s" % (topic, result), hang=17)
+        say("  %-18s %s" % (course_title(topic), result), hang=21)
 
 
 SETUP_OPTIONS = (
@@ -3483,7 +3577,7 @@ Commands:
   train       Practice commands, then work through an exam (default when piped)
   play        Try a pop quiz, exam, or lab
   stats       Show your level, XP, accuracy, and cards due
-  categories  Show cards seen, mastered, and due by topic
+  categories  Show cards seen, mastered, and due by course
   list        List every card and its review box
   reset       Clear your saved progress and profile
   setup       Choose your practice level
@@ -3500,10 +3594,10 @@ Examples:
 
 TRAIN_HELP = """Practice writing devin commands, then work through a simulated exam.
 
-Usage: professor-devin train [CATEGORY]... [OPTIONS]
+Usage: professor-devin train [COURSE]... [OPTIONS]
 
 Arguments:
-  [CATEGORY]...   Practice these topics (see professor-devin categories)
+  [COURSE]...     Practice these courses (see professor-devin categories)
 
 Options:
       --rounds <N>     Number of command rounds [default: 10]
@@ -3512,8 +3606,8 @@ Options:
   -h, --help           Print help
 
 Examples:
-  professor-devin train auth --rounds 3
-  professor-devin train mcp --tier 1"""
+  professor-devin train account --rounds 3
+  professor-devin train models --tier 1"""
 
 PLAY_HELP = """Practice with pop quizzes (flashcards), exams, and labs.
 
@@ -3523,7 +3617,7 @@ Usage: professor-devin play [OPTIONS]
 
 Options:
       --mode <flash|drill|combo>   Choose a pop quiz, lab, or exam [default: mixed]
-      --topic <REGEX>              Match topics with a regular expression
+      --topic <REGEX>              Match course topics with a regular expression
       --rounds <N>                 Play up to N rounds
       --seed <N>                   Use the same number to repeat the shuffle
       --no-live                    Skip labs
@@ -3532,7 +3626,7 @@ Options:
 
 Examples:
   professor-devin play --mode combo
-  professor-devin play --mode flash --topic auth
+  professor-devin play --mode flash --topic account
   professor-devin play --no-live"""
 
 MENU_HELP = """Open the home menu (default in a terminal)
@@ -3549,7 +3643,7 @@ Usage: professor-devin stats [OPTIONS]
 Options:
   -h, --help  Print help"""
 
-CATEGORIES_HELP = """Show cards seen, mastered, and due by topic
+CATEGORIES_HELP = """Show cards seen, mastered, and due by course
 
 Usage: professor-devin categories [OPTIONS]
 
@@ -3684,12 +3778,12 @@ def validate_training_arguments(args, parser):
         category for category in args.categories if category not in CATEGORIES
     ))
     if unknown:
-        message = "unknown category: %s" % ", ".join(unknown)
+        message = "unknown course: %s" % ", ".join(unknown)
         if len(unknown) == 1:
             suggestion = _suggestion(unknown[0].lower(), CATEGORIES, cutoff=0.7)
             if suggestion:
                 message += "; did you mean %r?" % suggestion
-        parser.error("%s\nvalid categories: %s" % (message, ", ".join(CATEGORIES)))
+        parser.error("%s\nvalid courses: %s" % (message, ", ".join(CATEGORIES)))
     if args.rounds < 1:
         parser.error("--rounds must be at least 1")
 
@@ -3710,7 +3804,7 @@ def run_cli_command(args, parser, home, content, state):
         show_categories(content, state)
         return
     if args.command == "stats":
-        show_stats(state)
+        show_stats(state, content)
         return
     if args.command == "list":
         list_items(content, state, getattr(args, "type", None))

@@ -272,14 +272,14 @@ def shot_orientation():
 
 
 def seed_train_state(home, content):
-    launch = [
+    sessions = [
         card for card in content["commands"]
-        if card["category"] == "launch" and card["tier"] == 1 and card["kind"] == "write"
+        if card["category"] == "sessions" and card["tier"] == 1 and card["kind"] == "write"
     ]
     now = dt.datetime.now().astimezone()
     state = dojo.default_state()
-    recall_card = launch[0]
-    fill_card = launch[1]
+    recall_card = sessions[0]
+    fill_card = sessions[1]
     for card, days_ago in ((recall_card, 3), (fill_card, 2)):
         progress = dojo.review_item(state, card["id"], True, now)
         progress["due"] = (now - dt.timedelta(days=days_ago)).isoformat()
@@ -289,24 +289,68 @@ def seed_train_state(home, content):
     return recall_card, fill_card
 
 
+def scripted_course_train_answers(home, content, recall_card, fill_card):
+    game = dojo.Dojo(home, content)
+    game.begin_session(seed=1)
+    game.category_totals.clear()
+    game.last_new_category = None
+    game.last_new_tier = None
+    commands = [
+        card for card in content["commands"]
+        if card["category"] == "sessions" and card["tier"] <= 3
+    ]
+    answers = [recall_card["answers"][0], "", dojo.command_blank(fill_card)]
+    with redirect_stdout(io.StringIO()):
+        for index in range(3):
+            card = game.choose_command_item(commands)
+            form = game.command_form(card)
+            choices = game.show_command_prompt(card, commands, form)
+            if index == 0:
+                response = answers[0]
+            elif index == 1:
+                response = answers[2]
+            elif form == "recognize":
+                response = "2"
+            elif form == "fill in":
+                response = dojo.command_blank(card)
+            else:
+                response = card["answers"][0]
+            if index == 2:
+                answers.append(response)
+            correct = game.command_response_is_correct(card, form, response, choices)
+            game.record_command_result(card, form, correct, False)
+            game.print_level_up()
+        flash = [item for item in content["flash"] if item["topic"] == "sessions"]
+        for _ in range(2):
+            item = game.choose_item("flash", flash, new_seen=set())
+            answers.append(item["answers"][0])
+            with patch("builtins.input", return_value=item["answers"][0]):
+                game.play_flash(item)
+            game.print_level_up()
+    exams = [item for item in content["combo"] if item["topic"] == "sessions"]
+    scenario = game.rng.choice(exams)
+    answers.extend(scenario["optimal"])
+    answers.extend([
+        "solve",
+        str(scenario["root_cause"]["answer"] + 1),
+        scenario["fix"]["answers"][0],
+    ])
+    return answers
+
+
 def shot_train():
     home, content = fresh_home()
     recall_card, fill_card = seed_train_state(home, content)
-    answers = [
-        recall_card["answers"][0],
-        "",
-        dojo.command_blank(fill_card),
-        "2",
-    ]
+    answers = scripted_course_train_answers(home, content, recall_card, fill_card)
     env = dict(os.environ)
     env["FORCE_COLOR"] = "1"
     env["PROFESSOR_HOME"] = str(home)
     with patch.dict(os.environ, env, clear=True):
         game = dojo.Dojo(home, content)
         text, marks = capture_session(
-            lambda: game.train(["launch"], 3, 3, 1), answers
+            lambda: game.train(["sessions"], 3, 3, 1), answers
         )
-    return slice_at(text, marks["eof"]) + CURSOR, "professor-devin train launch"
+    return slice_at(text, marks["eof"]) + CURSOR, "professor-devin train sessions"
 
 
 def shot_ticket():
@@ -339,9 +383,7 @@ def shot_stats():
     state["daily_streak"] = 3
     state["profile"] = "beginner"
     pool = []
-    for category, count in (
-        ("launch", 8), ("sessions", 5), ("auth", 3), ("mcp", 12), ("slash", 12)
-    ):
+    for category, count in zip(dojo.COURSE_ORDER, (5, 7, 8, 7, 6)):
         pool.extend(
             [
                 card for card in content["commands"]
@@ -369,10 +411,18 @@ def shot_stats():
         }
     with patch.dict(os.environ, {"FORCE_COLOR": "1"}, clear=False):
         text, _ = capture_session(lambda: (
-            dojo.show_stats(state),
-            dojo.show_categories(content, state),
+            dojo.show_stats(state, content),
         ), [])
     return text, "professor-devin stats"
+
+
+def shot_categories():
+    home, content = fresh_home()
+    text, _ = capture_session(
+        lambda: dojo.show_categories(content, dojo.default_state()),
+        [],
+    )
+    return text, "professor-devin categories"
 
 
 SHOTS = {
@@ -381,6 +431,7 @@ SHOTS = {
     "train": shot_train,
     "ticket": shot_ticket,
     "stats": shot_stats,
+    "categories": shot_categories,
 }
 
 

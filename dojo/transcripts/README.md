@@ -1,7 +1,8 @@
 # Saved terminal output
 
-The current 90-column examples are `prof-home.txt`, `prof-orientation.txt`, `prof-train.txt`,
-`prof-ticket.txt`, and `prof-stats.txt`. Refresh them and the README images from the repo root with:
+The current 90-column examples are `prof-home.txt`, `prof-orientation.txt`,
+`prof-train.txt`, `prof-ticket.txt`, `prof-stats.txt`, and
+`prof-categories.txt`. Refresh them and the README images from the repo root with:
 
     python3 tools/screenshots.py --text-dir dojo/transcripts
 
@@ -17,7 +18,7 @@ wording or layout.
   Windows `bash.exe` case (R-WIN-BASH in `../content/support/SOURCES.md`).
 - `prof-*.txt` / `prof-*.ansi` — Professor mode review captures:
   `prof-train.txt` (seeded training excerpt), `prof-forms.txt` (recognize /
-  fill-in / recall / fix forms), `prof-categories.txt` (category table),
+  fill-in / recall / fix forms), `prof-categories.txt` (course table),
   `prof-deck.txt` (command cards in review format), `prof-color.ansi` (raw
   color capture).
 - `render/prof-light.html`, `render/prof-dark.html` — HTML renders of

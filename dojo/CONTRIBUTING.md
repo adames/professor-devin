@@ -15,7 +15,7 @@ the docs don't list the command yet. `content/help/slash.txt` lists the
 allowed slash commands and their source lines. I don't add a slash command
 that isn't in that file.
 
-For the `shell` category, I use `../GUIDE.md`. I keep the line number in each
+For shell-answer cards, I use `../GUIDE.md`. I keep the line number in each
 card's source so the test can check the quoted line.
 
 `content/support/SOURCES.md` lists support facts from real repro sessions.
@@ -54,8 +54,8 @@ The captured CLI version is in `content/help/VERSION`.
 A command card has these fields:
 
 - `id`: unique name for the card.
-- `category`: one of `launch`, `sessions`, `auth`, `config-rules`, `skills`,
-  `models`, `cloud`, `maintenance`, or `slash`.
+- `category` and `topic`: the same course ID: `start`, `sessions`, `modes`,
+  `models`, or `account`. Use the approved card-to-course mapping.
 - `tier`: 1, 2, or 3.
 - `task`: a concrete goal in plain English. Don't put the answer flag,
   subcommand, or command path in the task. Tasks must be unique. If two cards
@@ -83,7 +83,8 @@ Here is a command-card example. Change its ID and task before adding a copy:
 ```json
 {
   "id": "example-version-card",
-  "category": "maintenance",
+  "category": "account",
+  "topic": "account",
   "tier": 1,
   "task": "You need to confirm which Devin release is installed.",
   "answers": ["devin --version"],
@@ -99,7 +100,10 @@ Here is a command-card example. Change its ID and task before adding a copy:
 ### Difficulty and which commands to teach
 
 The command deck is a curated core for Devin CLI 3000.16.16: 33 cards across
-9 categories. It covers what a regular user runs most days. Leave out admin
+five courses: `start` (5), `sessions` (7), `modes` (8), `models` (7), and
+`account` (6). Their display titles are `start`, `sessions`, `modes & plans`,
+`models & context`, and `repo & account`, in that order. It covers what a
+regular user runs most days. Leave out admin
 work, integrations (MCP, plugins), one-time setup, and debugging, and don't
 add a card just because a flag exists.
 
@@ -108,7 +112,7 @@ rules and skills, models, updates, and the slash commands people reach for
 first. Tier 2 adds the rest of the everyday slash commands and cloud.
 
 Tests check every answer against captured help, the selected core workflows,
-card-source citations, and curated category coverage. They do not require a
+card-source citations, and curated course coverage. They do not require a
 card for every help-listed flag or path. Keep fix cards for common mistakes such as
 a misspelled flag. Every corrected answer must parse, and its broken
 command must not match the answer.
@@ -143,16 +147,16 @@ tokens. Shell answers use normalized exact matching.
 
 In a terminal, a bare `professor-devin` opens the home menu. Today's class
 is 10 command rounds and one exam (piped runs skip the menu and
-start that session directly). I can also run `professor-devin train [CATEGORY ...] --rounds N --tier 1|2|3
+start that session directly). I can also run `professor-devin train [COURSE ...] --rounds N --tier 1|2|3
 --seed N`. A tier limit includes every lower tier. A fixed seed makes a run
-repeatable. An unknown category prints the valid category names.
+repeatable. An unknown course prints the valid course IDs.
 
-`professor-devin categories` shows each category's card count, seen count,
+`professor-devin categories` shows each course's card count, seen count,
 mastered count, due count, and mastery bar. `professor-devin stats` shows my
 overall progress, `professor-devin list` shows cards and Leitner boxes, and
 `professor-devin reset --yes` clears saved progress.
 
-New cards are introduced from the lowest tier first, then by category in
+New cards are introduced from the lowest tier first, then by course in
 round-robin order. A session introduces at most five new cards. The existing
 overflow rule stays in place.
 
@@ -165,13 +169,13 @@ box, a numbered level for how well I know an item:
 - Fix cards always show the broken command and error.
 
 Choices are shuffled. Recognition choices come from other write-card tasks,
-prefer the same category, and never use fix cards, help subcommands, duplicates,
+prefer the same course, and never use fix cards, help subcommands, duplicates,
 or the correct task.
 
 The game gives 5 XP for recognition, 10 for fill-in, and 15 for recall or fix.
 Using a hint halves that round's command XP. XP also uses the same global
 streak multiplier as the mixed game. The training summary includes
-category accuracy and the number of new cards coming up next.
+course accuracy and the number of new cards coming up next.
 
 ## Pop quizzes and exams
 
@@ -181,7 +185,7 @@ Here is a flashcard example. Support flashcards can include a source key from
 ```json
 {
   "id": "example-flash-card",
-  "topic": "launch",
+  "topic": "start",
   "q": "Which command prints the installed CLI version?",
   "answers": ["devin --version"],
   "keywords": ["--version"],
@@ -202,7 +206,7 @@ Here is an exam example. Replace the sample ID before saving it:
 ```json
 {
   "id": "example-ticket",
-  "topic": "debug",
+  "topic": "account",
   "title": "A version check",
   "ticket": "You need to check which CLI release is installed.",
   "prompt": "dev@laptop ~/app$ ",
@@ -277,7 +281,7 @@ I keep review captures in `transcripts/`:
 - `prof-train.txt`: a seeded run with right, wrong, skipped, and hinted
   answers, plus a misspelled flag and option-order trap.
 - `prof-forms.txt`: recognize, fill-in, recall, and fix forms.
-- `prof-categories.txt`: the category table.
+- `prof-categories.txt`: the course table.
 - `prof-color.ansi`: a four-round terminal color capture.
 - `prof-deck.txt`: the command cards in a format that's easy to review.
 - `render/prof-light.html` and `render/prof-dark.html`: HTML renders of
