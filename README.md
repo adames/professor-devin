@@ -31,6 +31,6 @@ Choose your experience level, then press Enter for **Today’s class**. Pick **C
 ## Learn more
 
 - [Player guide](dojo/README.md) — install options, all activities, and commands
-- [Study guide](GUIDE.md) — a four-week plan and hands-on practice
+- [Field guide](GUIDE.md) — the everyday commands on one page
 - [Devin CLI reference](docs/README.md) — saved docs used by the lessons
 - [Contributing](dojo/CONTRIBUTING.md) · [Game rules](dojo/SPEC.md) · [Terminal design](dojo/DESIGN.md)

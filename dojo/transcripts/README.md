@@ -12,9 +12,8 @@ wording or layout.
 
 - `drill-d-<name>-right.txt` / `drill-d-<name>-wrong.txt` — live drill
   captures: the same drill passing and failing.
-- `combo-s<N>-*.txt` — mystery-ticket runs. Each maps to one of the break-it
-  drills in `../../GUIDE.md` section 6 (the `s<N>` is the scenario id, not the
-  GUIDE number). `combo-sup-win-bash.txt` is the support-pack ticket for the
+- `combo-s<N>-*.txt` — archived mystery-ticket runs, described under
+  "Archived scenario notes" in `../SPEC.md`. `combo-sup-win-bash.txt` is the support-pack ticket for the
   Windows `bash.exe` case (R-WIN-BASH in `../content/support/SOURCES.md`).
 - `prof-*.txt` / `prof-*.ansi` — Professor mode review captures:
   `prof-train.txt` (seeded training excerpt), `prof-forms.txt` (recognize /
