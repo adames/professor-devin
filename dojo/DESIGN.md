@@ -48,8 +48,8 @@ banner lines, summary items) is word-wrapped to W by `say()` with a hanging inde
 under their description column via `say_help`); styles are closed and reopened
 across the break; words are never split. Rules and KVList rows are never wrapped; DataTable rows never wrap
 but their ScoreBar shrinks from 10 cells to 4 as the width tightens and disappears when fewer than 4 fit
-(tables fit from 42 columns up; full bars from 54); footers break only between hints; help excerpts hang under their `path: `
-prefix when ≥ 30 columns remain; simulated/recorded shell output, fix-card error blocks and CLI help stay
+(tables fit from 42 columns up; full bars from 54); footers break only between hints; help excerpts are
+muted without their source prefixes and exact duplicates; simulated/recorded shell output, fix-card error blocks and CLI help stay
 verbatim.
 
 ### Screen model
@@ -86,8 +86,22 @@ next time: professor-devin play                                  (muted; only wh
 Train uses `Professor Devin · train · 10 command rounds · 1 exam`. The muted third line is the exact
 CLI equivalent of the menu choice.
 
+### Vertical rhythm
+
+Use two blank lines before every round header and before the lesson-notes heading.
+Use one blank line between blocks inside a round; never use zero or two or more.
+Do not add blank lines inside a block. Skip empty blocks without leaving doubled
+gaps. Keep round blocks in this order: header, prompt (`✱` and its content),
+choices, answer box, outcome, reveal facts, help source, explanation and
+confidence, extras.
+
+The answer box is one block: tip, footer, opening hairline, `❭` input,
+in-box re-prompts and hints, and closing hairline. Do not put blank lines
+between any of them. The line after its closing hairline is blank.
+
 Round header:
 ```
+(blank line)
 (blank line)
 round 04/13 · pop quiz · hooks            l3 sophomore · 420 xp · x1.75
 ```
@@ -95,14 +109,17 @@ Left part ink, right part muted, right-aligned to W (if it doesn't fit, put the 
 Numbers zero-padded to the width of total rounds. Train headers are the same (`round 03/10 · launch · recall`),
 except the hairline under the header is omitted — the answer box provides the rules.
 
-Questions and the answer box: a round question starts with `✱`
+Questions and the answer box: a round prompt starts with `✱`
 (plain ink, question text stays in sentence case). Only the home menu and
 orientation questions say `Professor Devin:`; mid-lesson the task speaks for itself. Keep saved tasks and questions as written.
-Then a blank line, a muted `·`-separated footer of key hints (`? hint · skip · quit`,
-`1-4 to choose · ? hint · skip · quit`, ...), a hairline, and a bare `❭ ` input line with no label; the question and
-footer already say what to type. Only the marker is accented. A closing hairline precedes the outcome. Re-prompts
-inside the box (for example, after an empty answer or a hint) print no new rules.
-The combo shell is exempt: its prompt is `❭ ` + the scenario's own prompt string (content, keep case), with
+Put one blank line between the prompt, choices, answer box, outcome, reveal
+facts, help source, explanation/confidence, and extras when those blocks exist.
+The answer box has a muted `·`-separated footer of key hints (`? hint · skip · quit`,
+`1-4 to choose · ? hint · skip · quit`, ...), a hairline, and a bare `❭ ` input
+line with no label; the question and footer already say what to type. Only the
+marker is accented. Re-prompts inside the box (for example, after an empty
+answer or a hint) print no new rules.
+The exam shell prompt is `❭ ` + the scenario's own prompt string (content, keep case), with
 the turn budget, a reminder that you can type `solve` when ready, and a footer printed after the ticket text.
 Drills use the same bare prompt and list how to submit (`↵ check work` or `type your answer`),
 run a command in the arena, give up, or quit. Only long free-text flashcards
@@ -139,9 +156,12 @@ Coach tips: on the beginner profile, one muted chrome line `tip  <text>` is prin
 the footer the first two times a form is seen.
 
 Outcomes:
-- Correct: strong `● well reasoned` (commands) or `● well recalled` (flashcards) + muted `+N xp`.
+- Correct: after a blank line, strong `● well reasoned` (commands) or `● well recalled` (flashcards) + muted `+N xp`.
+  When the streak is at least two, append muted `· N in a row`.
 - Long-prose flashcard self-grade: strong `● self-assessed` + muted `+N xp`.
-- Wrong/skip: danger label `not quite`, then `answer  <answer>` and the explanation in ink.
+- Wrong/skip: danger chrome `✕ not quite`, then aligned answer facts. Keep matching
+  help-source lines in their own muted block, with path/line prefixes removed
+  and exact duplicates omitted; follow with explanation and confidence.
 - Drill pass: strong `● drill passed: full marks`; fail/give up: danger `drill not passed`.
 - combo: after each command, command output (content) then muted status line `evidence ●●○ · combo x2 · turns 2/8`
   (SignalDots: ● per key evidence found, ○ per remaining). `[sim]`/`[rec]` provenance tag muted, appended to output from
@@ -150,6 +170,11 @@ Outcomes:
 - Exam score: before awarding XP, a new personal best is strong `● new best <N>` with optional muted `· was <M>`; a lower or tied score is muted `best <N> · fewer turns or more evidence beats it`.
 - Level up: strong `● level up: promoted to l4 sophomore`, after the outcome (after the reveal for exams).
 
+Exam reveal order is outcomes (`● evidence understood`, `● next step accepted`,
+or `✕ not quite`), aligned facts (`what the evidence shows`, `recommended next
+step`, `optimal chain`), explanation and confidence, then extras (evidence dots,
+best score, and level up).
+
 Exam intro: `✱ ` + strong chrome label `exam` + ` · <title>` (title is content), strong
 rule, then the brief, the turn limit, and a muted footer explaining
 `problem`, `hint (-10 xp)`, `solve`, and `quit`. Professor Devin asks
@@ -157,15 +182,17 @@ rule, then the brief, the turn limit, and a muted footer explaining
 `1-4 to choose or type the answer` footer. “What would you do next?” asks
 the specific typed command, with a `type the command` footer and a bare
 `❭ ` answer box. An empty reply prints `type a command` and prompts again.
-A wrong command prints muted `not quite` before the reveal.
+A wrong command prints danger chrome `✕ not quite` before the reveal. The reveal
+shows aligned answer facts, then matching muted help-source lines without their
+source prefixes or exact duplicates, then explanation and confidence.
 
 Summary and stats (app data surfaces):
 - section title strong chrome (`lesson notes`, `stats`), strong rule `━` under it.
-- KVList: keys muted chrome left-aligned to a fixed width (14), values ink; numbers right-aligned in a fixed width
-  (tabular): e.g. `xp gained        390`, `accuracy       7/13  53.8%`.
+- Lesson facts align keys to the longest visible key plus two columns; values
+  wrap under the value column. Summary keys are muted chrome and values stay ink.
 - DataTable for per-topic accuracy: thead `topic  right  seen  acc  ` (muted chrome), strong rule under thead, rows with
   right-aligned numbers and a 10-cell ScoreBar for acc. Sorted by topic.
-- weakest topics, missed items (`○ <question>` then indented `<answer>`), due tomorrow, best combo, leitner boxes
+- weakest topics, missed items (`○ <question>` then aligned answer facts), due tomorrow, best combo, leitner boxes
   (stats: `box 1  box 2 ...` as a DataTable header with counts).
 - level progress in stats: `l3 sophomore` + ScoreBar of progress to next level + muted `420/450 xp`, followed by a muted `next: l4 sophomore in 30 xp` line.
 

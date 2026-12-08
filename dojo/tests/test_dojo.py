@@ -1,5 +1,6 @@
 import copy
 import datetime as dt
+import importlib.util
 import io
 import json
 import os
@@ -513,7 +514,10 @@ class ScenarioTests(unittest.TestCase):
         self.assertTrue(root_correct)
         self.assertFalse(fix_correct)
         self.assertIn("not quite", output.getvalue())
-        self.assertIn("recommended next step  devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1", output.getvalue())
+        self.assertIn(
+            "recommended next step    devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1",
+            output.getvalue(),
+        )
 
     def test_typed_exam_fix_reprompts_on_blank_without_grading(self):
         scenario = next(item for item in self.content["combo"] if item["id"] == "pset-resume-review")
@@ -761,6 +765,88 @@ class PresentationTests(unittest.TestCase):
             "combo": [],
         })
 
+    def test_scripted_train_session_has_reproducible_vertical_rhythm(self):
+        screenshot_path = ROOT.parent / "tools" / "screenshots.py"
+        spec = importlib.util.spec_from_file_location("professor_screenshots", screenshot_path)
+        screenshots = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(screenshots)
+
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            content = dojo.load_content(home)
+            game = dojo.Dojo(home, content)
+            game.state["profile"] = "beginner"
+            recall = next(card for card in content["commands"] if card["id"] == "cmd-launch-print")
+            recognize = next(
+                card for card in content["commands"]
+                if card["kind"] == "write" and card["id"] != recall["id"]
+            )
+            flash = next(item for item in content["flash"] if item["id"] == "card-01")
+            exam = next(item for item in content["combo"] if item["id"] == "pset-resume-review")
+            answers = [
+                recall["answers"][0],
+                "not a listed choice",
+                "not the answer",
+                *exam["optimal"],
+                "solve",
+                str(exam["root_cause"]["answer"] + 1),
+                exam["fix"]["answers"][0],
+            ]
+
+            def scripted_train():
+                game.begin_session(seed=1)
+                game.print_session_header("Train %s scripted lesson" % dojo.glyph("separator"))
+                game.training_header(recall, "recall", 1, 4)
+                game.ask_command_card(recall, content["commands"], "recall")
+                game.print_level_up()
+                game.training_header(recognize, "recognize", 2, 4)
+                game.ask_command_card(recognize, content["commands"], "recognize")
+                game.print_level_up()
+                game.header(flash, "flash", 3, 4)
+                game.play_flash(flash)
+                game.print_level_up()
+                game.header(exam, "combo", 4, 4)
+                game.play_combo(exam)
+                game.print_level_up()
+                game.print_summary(training=True)
+
+            text, marks = screenshots.capture_session(scripted_train, answers, tty=True)
+
+        self.assertIsNone(marks["eof"])
+        plain = dojo.SGR_PATTERN.sub("", text)
+        lines = plain.splitlines()
+        blank_run = 0
+        for line in lines:
+            blank_run = blank_run + 1 if not line else 0
+            self.assertLess(blank_run, 3)
+
+        headers = [
+            index for index, line in enumerate(lines)
+            if re.match(r"^round \d+/\d+", line)
+        ]
+        self.assertEqual(len(headers), 4)
+        for index in headers:
+            preceding = 0
+            cursor = index - 1
+            while cursor >= 0 and not lines[cursor]:
+                preceding += 1
+                cursor -= 1
+            self.assertEqual(preceding, 2)
+
+        hairline = re.compile(r"^(?:─|-){20,}$")
+        closing_rules = [
+            index + 1 for index, line in enumerate(lines[:-1])
+            if line.startswith("❭ ") and hairline.match(lines[index + 1])
+        ]
+        self.assertTrue(closing_rules)
+        for index in closing_rules:
+            self.assertEqual(lines[index + 1], "")
+
+        self.assertFalse(any(
+            first and first == second
+            for first, second in zip(lines, lines[1:])
+        ))
+
     @staticmethod
     def answer_with_prompt(responses):
         def answer(prompt=""):
@@ -798,7 +884,7 @@ class PresentationTests(unittest.TestCase):
             )
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("\x1b", result.stdout)
-        self.assertIn("[not quite]", result.stdout)
+        self.assertIn("[✕ not quite]", result.stdout)
         self.assertIn("Professor Devin %s play" % dojo.glyph("separator"), result.stdout)
         self.assertRegex(result.stdout, r"round \d+/\d+")
         self.assertEqual(result.stdout.count("labs are off (--no-live)"), 1)
@@ -827,7 +913,7 @@ class PresentationTests(unittest.TestCase):
                         ):
                             game.play_flash(item)
         text = output.getvalue()
-        self.assertIn("\x1b[1;7mnot quite\x1b[0m", text)
+        self.assertIn("\x1b[1;7m✕ not quite\x1b[0m", text)
         self.assertIn("Where is the PATH?", text)
         self.assertNotIn("\x1b[31m", text)
         self.assertNotIn("\x1b[32m", text)

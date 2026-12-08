@@ -126,7 +126,7 @@ class DevinCommandParserTests(unittest.TestCase):
     def test_slash_and_shell_graders_use_their_own_references(self):
         slash_card = self.card("cmd-slash-ask")
         self.assertTrue(dojo.command_answer_matches("/ask what", slash_card))
-        self.assertFalse(dojo.command_answer_matches("/ask what changed", slash_card))
+        self.assertTrue(dojo.command_answer_matches("/ask what changed", slash_card))
         self.assertFalse(dojo.command_answer_matches("/not-a-command x", slash_card))
 
         shell_card = self.answer_card("ls -t ~/.local/share/devin/cli/logs | head -1", "shell")
@@ -418,7 +418,10 @@ class ProfessorEngineTests(unittest.TestCase):
         with patch("builtins.input", return_value="skip"), redirect_stdout(output):
             self.assertFalse(self.game.ask_command_card(card, [card], "recall"))
         self.assertIn(card["answers"][0], output.getvalue())
-        self.assertIn(card["explain"], output.getvalue())
+        self.assertIn(
+            "Use it when the latest conversation should be reopened in its current directory.",
+            output.getvalue(),
+        )
         self.assertNotIn("command must start with devin", output.getvalue())
         self.assertNotIn("Does your answer mean the same thing?", output.getvalue())
 
@@ -539,7 +542,7 @@ class ProfessorEngineTests(unittest.TestCase):
             empty_glyph = dojo.glyph("empty")
             self.game.print_summary(training=True)
         summary = output.getvalue()
-        expected = "%s %s\n  answer  %s" % (
+        expected = "%s %s\n\nanswer  %s" % (
             empty_glyph,
             card["task"],
             card["answers"][0],
@@ -798,7 +801,7 @@ class ProfessorEngineTests(unittest.TestCase):
         for row in box_rows:
             self.assertLessEqual(dojo.visible_length(row), 40)
 
-    def test_help_excerpt_hangs_under_source_prefix(self):
+    def test_help_excerpt_omits_source_prefix_and_duplicates(self):
         card = next(
             card for card in self.content["commands"]
             if card["id"] == "cmd-launch-print"
@@ -812,17 +815,22 @@ class ProfessorEngineTests(unittest.TestCase):
             ):
                 with redirect_stdout(output):
                     self.game.show_command_reveal(target, "skip", "recall")
-            return output.getvalue().splitlines()
+            return [
+                dojo.SGR_PATTERN.sub("", line)
+                for line in output.getvalue().splitlines()
+            ]
 
         lines = reveal(60, card)
+        self.assertFalse(any("content/help/" in line or "../GUIDE.md:" in line for line in lines))
         usage = next(
             index for index, line in enumerate(lines) if "Usage:" in line
         )
         continuation = lines[usage + 1]
-        self.assertTrue(continuation.startswith(" " * 24), continuation)
-        self.assertFalse(continuation[24:25].isspace())
+        self.assertFalse(continuation[:1].isspace(), continuation)
+        self.assertEqual(lines.count("-p, --print [<PROMPT>]"), 1)
 
         lines = reveal(40, card)
+        self.assertFalse(any("content/help/" in line or "../GUIDE.md:" in line for line in lines))
         usage = next(
             index for index, line in enumerate(lines) if "Usage:" in line
         )

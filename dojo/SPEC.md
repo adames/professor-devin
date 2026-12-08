@@ -177,6 +177,7 @@ often you saw and got each item right, and when you last saw it.
 
 The streak counts correct rounds in a row. The multiplier is
 `min(1 + 0.25 * streak, 3.0)`. A wrong round resets it to zero.
+Success outcomes append muted `· N in a row` when the streak is at least two.
 
 - Flashcards give 10 XP for an exact or automatic correct answer, 5 XP when a
   hint was used or the player self-grades a long prose answer.
@@ -232,8 +233,9 @@ and positionals stay in order. Placeholders match one token.
 
 For a wrong answer, the game reports unknown subcommands or flags, suggestions,
 missing or extra flags, and positional-count errors before showing the answer.
-It then shows the matching help lines and asks whether to count the answer as
-correct. A fix card's broken command must not match its corrected answer.
+Matching help-source lines appear muted without their file/line prefixes; exact
+duplicate lines are shown once. Wrong command-card answers remain wrong. A fix
+card's broken command must not match its corrected answer.
 
 ## Flashcards
 
@@ -321,11 +323,12 @@ command doesn't cost a turn. `problem` reprints the brief. `hint` reveals the ne
 optimal command and costs 10 XP. `solve` ends shell work; `quit` ends the
 session. Running out of turns forces the player to solve.
 
-After solving, the game shows what the evidence means, the recommended next
-step, the best commands, the explanation, and evidence found. A blank next-step
-answer prompts again; an incorrect command prints `not quite` before the
-reveal. A correct evidence answer marks the set correct for spaced repetition.
-A correct next step adds its XP bonus.
+After solving, the game shows outcome lines, then facts for what the evidence
+means, the recommended next step, and the optimal command chain. Explanation
+and confidence follow, then evidence dots and the exam's best score. A blank
+next-step answer prompts again; an incorrect command prints danger chrome
+`✕ not quite` before the reveal. A correct evidence answer marks the set
+correct for spaced repetition. A correct next step adds its XP bonus.
 
 `exam_best` in saved state stores the highest `combo_score` for each exam ID,
 before the global streak multiplier. A new record prints `● new best <N>` and,
