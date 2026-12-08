@@ -1,25 +1,12 @@
-▄█▀▀▀▀▄
-██▄▄▄▄█
-██    █  ▄█▀▀▀▀▀▀▀▀█▀
-██    █  ██  ▄▄▄▄▄ █
-██▄▄▄ █  ██        █
-██    █  ████████████▄
-██    █ ██          █
-██▀▀▀▀█ ██  ▀▀▀▀▀▀▀ █
-▀█▄▄▄▄▀ ██▄▄▄▄▄▄▄▄▄▄█▄
-
-orientation
+▄▀▀▄ ▄▄▄▄▄▄
+█▀▀█ █▄▄▄▄█  orientation
+▀▄▄▀ █▄▄▄▄█
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Each round gives you a task.
 Type the command and press ↵.
+
 Nothing runs, except in labs.
-
-  ?      hint, for half the xp
-  skip   show the answer
-  quit   stop and save
-
-Get it right and it waits days.
-Miss it and it comes back soon.
+Missed cards come back sooner.
 
 ✱ Professor Devin: How familiar are you with the Devin CLI?
 ❭ 1 new to it         choices and tips

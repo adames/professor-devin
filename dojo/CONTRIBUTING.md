@@ -40,12 +40,12 @@ Follow `DESIGN.md` for every screen.
 - Devin command cards are in `content/commands.json`.
 - Flashcards load from the sorted `content/cards*.json` files and
   `../cards.tsv`.
-- Problem sets load from the sorted `content/scenarios*.json` files.
+- Exams load from the sorted `content/scenarios*.json` files.
 - Live drills load from `content/drills.json`.
 
 Support-derived content lives in `content/commands.json`, `content/cards.support.json`,
 and `content/scenarios.json`. The loader reads all matching flashcard and
-problem-set files. The optional `tags`, `source`, and `confidence` fields
+exam files. The optional `tags`, `source`, and `confidence` fields
 are accepted on every card type.
 The captured CLI version is in `content/help/VERSION`.
 
@@ -141,7 +141,7 @@ exact matching.
 ## Training flow
 
 In a terminal, a bare `professor-devin` opens the home menu. Today's class
-is 10 command rounds and one problem set (piped runs skip the menu and
+is 10 command rounds and one exam (piped runs skip the menu and
 start that session directly). I can also run `professor-devin train [CATEGORY ...] --rounds N --tier 1|2|3
 --seed N`. A tier limit includes every lower tier. A fixed seed makes a run
 repeatable. An unknown category prints the valid category names.
@@ -172,7 +172,7 @@ Using a hint or self-grading halves that round's command XP. XP also uses the
 same global streak multiplier as the mixed game. The training summary includes
 category accuracy and the number of new cards coming up next.
 
-## Pop quizzes and problem sets
+## Pop quizzes and exams
 
 Here is a flashcard example. Support flashcards can include a source key from
 `content/support/SOURCES.md`:
@@ -196,7 +196,7 @@ Flashcards need `id`, `topic`, `q`, `answers`, `keywords`, `hint`, and
 of them. I keep facts from the TSV cards as they are and add new cards only
 from approved sources.
 
-Here is a problem-set example. Replace the sample ID before saving it:
+Here is an exam example. Replace the sample ID before saving it:
 
 ```json
 {
@@ -240,7 +240,7 @@ evidence flag, and `recorded` or `simulated` label. The item's `source` names
 one or more support-source keys, separated by comma and space. Every key must
 exist in `SOURCES.md`.
 
-The problem set uses a small shell simulator. It matches commands without
+The exam uses a small shell simulator. It matches commands without
 case sensitivity, tags recorded or simulated output, and tracks new evidence.
 An unmatched known command gets the scenario's unknown output. An unknown
 command gets a shell-style error; a `PS ` prompt uses PowerShell's error form.
@@ -255,7 +255,7 @@ requeued once later in that session.
 ## Mixed game, state, and checks
 
 `professor-devin play` starts with six pop-quiz rounds, two labs, four more
-pop-quiz rounds, then one problem set. If no item is eligible for a planned
+pop-quiz rounds, then one exam. If no item is eligible for a planned
 round, the game falls back to a pop quiz.
 
 `play --mode flash`, `play --mode drill`, and `play --mode combo` choose one

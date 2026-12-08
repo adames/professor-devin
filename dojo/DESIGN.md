@@ -65,7 +65,7 @@ standalone command output on the normal screen so it stays after exit.
 | Lesson intro | Return to the normal buffer and start a new section with a lesson heading and rule. | Give every lesson a clear start without deleting prior shell output. |
 | Cards and rounds | Append the question, learner input, and round outcome; never clear between rounds. | Learners can scroll back while studying. |
 | Feedback, hints, and retries | Keep feedback, correct answers, hints and submissions; use brief retry messages rather than redraw the whole question. | Preserve what the learner tried and what helped. |
-| Problem-set evidence and lab output | Append evidence and real output; clear the temporary running status when the lab command finishes. | Preserve what happened rather than the waiting message. |
+| Exam evidence and lab output | Append evidence and real output; clear the temporary running status when the lab command finishes. | Preserve what happened rather than the waiting message. |
 | End-of-lesson summary | Keep it in the normal buffer, including after returning to the menu or exiting. | Make results and review notes available after the lesson. |
 | Temporary prompts | Clear the prompt and reply after Enter for confirmations, marking your own answer, and moving on. Keep the result. | These replies aren't study answers. |
 | Errors, quit, Ctrl-C, and exit | Show errors where they happen. Restore the normal screen on menu exit. Keep lesson output and progress. | Don't hide the learner's work. |
@@ -79,11 +79,11 @@ height; it may not provide scrollback.
 
 Session header (once, at start of `train` and `play`):
 ```
-Professor Devin · play · 6 pop quizzes · 2 labs · 4 pop quizzes · 1 problem set
+Professor Devin · play · 6 pop quizzes · 2 labs · 4 pop quizzes · 1 exam
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  (strong rule, W wide)
 next time: professor-devin play                                  (muted; only when launched from the menu)
 ```
-Train uses `Professor Devin · train · 10 command rounds · 1 problem set`. The muted third line is the exact
+Train uses `Professor Devin · train · 10 command rounds · 1 exam`. The muted third line is the exact
 CLI equivalent of the menu choice.
 
 Round header:
@@ -127,10 +127,12 @@ If `devin --version` cannot report a version, the plain banner says
 `installed cli version unavailable`; the splash says `Devin CLI not found`.
 
 The first home menu opens on the splash. Orientation (also `professor-devin setup`)
-opens with the books from the splash (UTF-8 terminals only), then a heading, ten
-short lines on how a round works, and `✱ Professor Devin: How familiar are you
-with the Devin CLI?` with the current profile marked. Keep its lines under 33
-columns: it reads top to bottom, not across. Footer: `1-2 to choose · ↵ back · q quit`.
+is one screen: a three-row books icon (UTF-8 terminals only) sits left of the
+`orientation` heading on the icon's middle row. A strong rule follows, then
+five short lines (two pairs with a blank line between), then
+`✱ Professor Devin: How familiar are you with the Devin CLI?` with the current
+profile marked. The key list is omitted because every round footer already
+shows it. Keep its lines under 33 columns. Footer: `1-2 to choose · ↵ back · q quit`.
 
 Coach tips: on the beginner profile, one muted chrome line `tip  <text>` is printed between the question and
 the footer the first two times a form is seen.
@@ -144,9 +146,9 @@ Outcomes:
   (SignalDots: ● per key evidence found, ○ per remaining). `[sim]`/`[rec]` provenance tag muted, appended to output from
   simulated/recorded commands (add `[rec]`; today only `[sim]` shows).
 - Evidence answer wrong: danger `evidence doesn't support that answer` + muted `-20 xp`; right: strong `● evidence understood`.
-- Level up: strong `● level up: promoted to l4 sophomore`, after the outcome (after the reveal for problem sets).
+- Level up: strong `● level up: promoted to l4 sophomore`, after the outcome (after the reveal for exams).
 
-Problem set intro: `✱ ` + strong chrome label `problem set` + ` · <title>` (title is content), strong
+Exam intro: `✱ ` + strong chrome label `exam` + ` · <title>` (title is content), strong
 rule, then the brief, the turn limit, and a muted footer explaining
 `problem`, `hint (-10 xp)`, `solve`, and `quit`. Professor Devin asks
 “What does the evidence tell you?” and “What would you do next?” Each is

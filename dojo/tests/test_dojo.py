@@ -834,8 +834,13 @@ class PresentationTests(unittest.TestCase):
                         with patch("builtins.input", side_effect=self.answer_with_prompt(iter(answers))):
                             self.assertEqual(dojo.main([command]), 0)
                 text = output.getvalue()
-                self.assertEqual(text.count("\n".join(art)), 1)
-                self.assertEqual(text.count(dojo.OTTER_LARGE_UNICODE[0]), command == "menu")
+                if command == "menu":
+                    self.assertEqual(text.count("\n".join(art)), 1)
+                    self.assertEqual(text.count(dojo.OTTER_LARGE_UNICODE[0]), 1)
+                else:
+                    self.assertEqual(text.count(dojo.BOOKS_UNICODE[0]), 1)
+                    self.assertEqual(text.count(dojo.BOOKS_UNICODE[2]), 1)
+                    self.assertNotIn(dojo.OTTER_LARGE_UNICODE[0], text)
 
     def test_menu_pages_restore_the_study_buffer_on_navigation_and_quit(self):
         output = TerminalCapture(tty=True)

@@ -38,9 +38,9 @@ use next time.
 | Key | Activity | Same thing from the CLI |
 | - | - | - |
 | 0 | Orientation: how a round works, and your level | `professor-devin setup` |
-| 1 (or just ↵) | Today's class: 10 command rounds, then a problem set | `professor-devin train` |
+| 1 (or just ↵) | Today's class: 10 command rounds, then an exam | `professor-devin train` |
 | 2 | Courses: practice one topic in a suggested order | `professor-devin train <topic>` |
-| 3 | Study hall: pick a pop quiz, problem set, or lab | `professor-devin play --mode flash\|combo\|drill` |
+| 3 | Study hall: pick a pop quiz, exam, or lab | `professor-devin play --mode flash\|combo\|drill` |
 | 4 | Report card: course grades, cards due, what to study next | `professor-devin stats` and `categories` show more detail |
 | q | Quit | — |
 
@@ -49,7 +49,7 @@ is done when all its command cards reach box 4 or 5. The first unfinished
 course is marked next. The report card uses the share of correct command
 answers in each course; it shows not started before any attempts.
 
-In study hall, **pop quiz** asks short flashcard questions, **problem set**
+In study hall, **pop quiz** asks short flashcard questions, **exam**
 asks you to inspect evidence and decide what to do in a simulated shell, and **lab** runs
 real Devin CLI commands on this machine.
 
@@ -79,9 +79,9 @@ real Devin CLI commands on this machine.
 - **recall** — write the whole command from the task.
 - **fix** — a broken command and its real error; type the corrected command.
 
-## Problem sets
+## Exams
 
-![A problem set](../assets/ticket.png)
+![An exam](../assets/ticket.png)
 
 Work through everyday tasks: resuming a review, sharing repo instructions,
 and sharing a checklist as a skill. The simulated shell never runs your commands. Each set
@@ -124,7 +124,7 @@ box 1 recognize, box 2 fill in, box 3+ recall.
   self-grade halves the round.
 - Pop quizzes: 10, or 5 with a hint or self-grade.
 - Live drills: 25 plus a speed bonus of up to 15.
-- Problem sets: 50 + 10 per evidence command + 5 per unused turn, times the best
+- Exams: 50 + 10 per evidence command + 5 per unused turn, times the best
   combo; a wrong evidence answer costs 20, a correct next step adds 25.
 
 The streak multiplier is `1 + 0.25 × streak`, capped at x3. Your level is

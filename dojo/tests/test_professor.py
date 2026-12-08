@@ -618,11 +618,13 @@ class ProfessorEngineTests(unittest.TestCase):
             with redirect_stdout(output):
                 dojo.print_orientation(dict(dojo.default_state(), profile="veteran"), books=True)
         lines = output.getvalue().splitlines()
-        self.assertEqual(lines[:len(dojo.BOOKS_UNICODE)], list(dojo.BOOKS_UNICODE))
+        self.assertEqual(lines[0], dojo.BOOKS_UNICODE[0])
+        self.assertTrue(lines[1].startswith(dojo.BOOKS_UNICODE[1]))
+        self.assertTrue(lines[1].endswith("orientation"))
+        self.assertEqual(lines[2], dojo.BOOKS_UNICODE[2])
         self.assertLessEqual(max(map(len, dojo.ORIENTATION)), 32)
         familiar = "Professor Devin: How familiar are you with the Devin CLI?"
         self.assertTrue(any(line.endswith(familiar) for line in lines))
-        self.assertTrue(any(line.startswith("  skip") for line in lines))
         self.assertTrue(any(line[:1] in "❭>" and line.endswith(" 2 already using it  full commands, no tips")
                             for line in lines))
 
@@ -1156,7 +1158,7 @@ class MenuAndCliTests(unittest.TestCase):
         result = self.run_cli(["help", "train"])
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("--rounds", result.stdout)
-        self.assertIn("simulated problem set", result.stdout)
+        self.assertIn("simulated exam", result.stdout)
 
         for flag in ("-V", "--version"):
             result = self.run_cli([flag])

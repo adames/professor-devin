@@ -1,12 +1,12 @@
 # Professor Devin game spec
 
 Professor Devin is a terminal game for learning the Devin CLI. Command
-rounds, pop quizzes (flashcards), labs (live drills), and problem sets share points and progress.
+rounds, pop quizzes (flashcards), labs (live drills), and exams share points and progress.
 
 Command practice uses Devin CLI 3000.16.16. It has 33
 command cards in 9 categories: launch, sessions, auth, config-rules, skills,
 models, cloud, maintenance, and slash. The flashcard pool has 20 cards; there
-are 3 problem sets and 4 live drills. The deck covers what a regular user runs
+are 3 exams and 4 live drills. The deck covers what a regular user runs
 day to day. Admin work, integrations, one-time setup, and debugging stay out.
 
 The engine is one standard-library Python 3.8+ file: `dojo.py`. It runs on
@@ -78,9 +78,9 @@ A one-line installer, `get.sh` at the repo root, clones the repo to
 `curl | bash`.
 
 Running without a command opens the menu when input and output are both
-terminals. Otherwise it starts 10 command rounds and one problem set.
+terminals. Otherwise it starts 10 command rounds and one exam.
 The menu offers 0 orientation, 1 today's class (the Enter default), 2 courses,
-3 study hall, and 4 report card. Study hall offers a pop quiz, problem set, or
+3 study hall, and 4 report card. Study hall offers a pop quiz, exam, or
 lab. Courses shows topics in a suggested order. A course is done when all its
 command cards are in box 4 or 5; the first unfinished course is marked next.
 The report card shows the next course, cards due, and grades based on correct
@@ -182,7 +182,7 @@ The streak counts correct rounds in a row. The multiplier is
   hint was used or the player self-grades.
 - Live drills give 25 XP plus a speed bonus:
   `max(0, 15 - elapsed_seconds // 20)`.
-- Problem sets start at 50 XP, add 10 for each evidence command and 5 for each
+- Exams start at 50 XP, add 10 for each evidence command and 5 for each
   unused turn, then use the best combo multiplier. A wrong evidence answer
   costs 20 XP, down to zero; a correct next step adds 25 XP.
 - Command cards give 5 XP for recognize, 10 for fill-in, and 15 for recall or
@@ -192,7 +192,7 @@ The global streak multiplier applies to round XP. Level is
 `floor(sqrt(xp / 50)) + 1`. Titles are freshman (1–2), sophomore (3–4),
 junior (5–6), senior (7–8), graduate (9), and professor (10+). When a round
 raises the level, the game prints a notice after the outcome (after the
-reveal for problem sets). `stats` shows the next level and the XP still needed.
+reveal for exams). `stats` shows the next level and the XP still needed.
 A daily streak counts consecutive days with
 at least one session.
 
@@ -286,9 +286,9 @@ project rules. Each drill must be checked
 against the installed CLI. If its
 described behavior isn't true, fix or remove it and record why.
 
-## Problem sets
+## Exams
 
-A problem set has an ID, topic, title, situation, shell prompt, turn limit,
+An exam has an ID, topic, title, situation, shell prompt, turn limit,
 command patterns, unknown-command output, two questions, an optimal command
 chain, and an explanation. The evidence question still uses the
 `root_cause` key and the next-step question uses `fix`. Each question has

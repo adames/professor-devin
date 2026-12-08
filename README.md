@@ -5,7 +5,7 @@
   <img src="assets/otter.svg" alt="PROF DEVIN above a stack of books, next to an otter with a laptop" width="148">
 </picture>
 
-Learn the Devin CLI with command practice, pop quizzes (flashcards), and simulated problem sets. No Devin account is needed for these activities.
+Learn the Devin CLI with command practice, pop quizzes (flashcards), and simulated exams. No Devin account is needed for these activities.
 
 **[Play in your browser](https://adames.github.io/professor-devin/)**, phone included. Nothing to install. It's the same game, rebuilt from `main` on every merge. Labs need a real terminal, so they only work in the install below.
 

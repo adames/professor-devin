@@ -42,7 +42,7 @@ TITLES = {
     9: "Graduate",
 }
 TOP_TITLE = "Professor"
-ACTIVITY_NAMES = {"flash": "Pop quiz", "drill": "Lab", "combo": "Problem set"}
+ACTIVITY_NAMES = {"flash": "Pop quiz", "drill": "Lab", "combo": "Exam"}
 KNOWN_COMMANDS = {
     "devin", "cat", "ls", "jq", "rg", "grep", "env", "echo", "type", "which",
     "command", "bash", "curl", "ps", "lsof", "ss", "strace", "tail", "head",
@@ -1524,7 +1524,7 @@ def parse_choice(value, choices, displayed_choices=None):
 
 
 def plan_description(plan):
-    plurals = {"Pop quiz": "Pop quizzes", "Lab": "Labs", "Problem set": "Problem sets"}
+    plurals = {"Pop quiz": "Pop quizzes", "Lab": "Labs", "Exam": "Exams"}
     groups = []
     for category in plan:
         label = ACTIVITY_NAMES[category]
@@ -2050,7 +2050,7 @@ class Dojo:
         self.category_totals.clear()
         self.last_new_category = None
         self.last_new_tier = None
-        self.print_session_header("Train %s %d command rounds %s 1 problem set" % (
+        self.print_session_header("Train %s %d command rounds %s 1 exam" % (
             glyph("separator"),
             rounds,
             glyph("separator"),
@@ -2411,7 +2411,7 @@ class Dojo:
     def show_combo_intro(self, scenario):
         say("%s %s %s %s" % (
             glyph("question"),
-            strong(chrome("Problem set")),
+            strong(chrome("Exam")),
             glyph("separator"),
             scenario["title"],
         ), hang=2)
@@ -2581,7 +2581,7 @@ class Dojo:
         items = available if available else options["flash"]
         item = self.choose_item(category, items)
         if item is None:
-            item_name = {"flash": "pop quizzes", "drill": "labs", "combo": "problem sets"}[category]
+            item_name = {"flash": "pop quizzes", "drill": "labs", "combo": "exams"}[category]
             say(muted(chrome("No %s available right now. Try a different topic or mode." % item_name)))
             return False
         self.new_seen.add(item["id"])
@@ -2645,8 +2645,8 @@ class Dojo:
                 say(muted(chrome("Using pop quizzes in place of labs.")))
         if "combo" in plan and not combos:
             say(muted(chrome(
-                "No problem sets match this lesson. Using a pop quiz instead." if flash
-                else "No problem sets match this lesson. Try a different topic."
+                "No exams match this lesson. Using a pop quiz instead." if flash
+                else "No exams match this lesson. Try a different topic."
             )))
         options = {"flash": flash, "drill": drills, "combo": combos}
         self.run_play_rounds(plan, options)
@@ -2977,9 +2977,9 @@ OTTER_LARGE_UNICODE = (
 
 MENU_OPTIONS = (
     ("Orientation", "how it works; pick your level"),
-    ("Today's class", "10 command rounds, then a problem set"),
+    ("Today's class", "10 command rounds, then an exam"),
     ("Courses", "follow a study plan one topic at a time"),
-    ("Study hall", "choose a pop quiz, problem set, or lab"),
+    ("Study hall", "choose a pop quiz, exam, or lab"),
     ("Report card", "see course grades, cards due, and what to study next"),
 )
 STUDY_HALL_OPTIONS = (
@@ -2995,16 +2995,11 @@ COURSE_ORDER = (
 ORIENTATION = (
     "Each round gives you a task.",
     "Type the command and press ↵.",
+    "",
     "Nothing runs, except in labs.",
-    "",
-    "  ?      hint, for half the xp",
-    "  skip   show the answer",
-    "  quit   stop and save",
-    "",
-    "Get it right and it waits days.",
-    "Miss it and it comes back soon.",
+    "Missed cards come back sooner.",
 )
-BOOKS_UNICODE = tuple(line[:22].rstrip() for line in OTTER_LARGE_UNICODE[13:])
+BOOKS_UNICODE = ("▄▀▀▄ ▄▄▄▄▄▄", "█▀▀█ █▄▄▄▄█", "▀▄▄▀ █▄▄▄▄█")
 
 
 def say_help(lines):
@@ -3016,10 +3011,12 @@ def say_help(lines):
 
 
 def print_orientation(state, *, books=False):
+    heading = strong(chrome("Orientation"))
     if books:
-        print("\n".join(BOOKS_UNICODE))
-        print()
-    print(strong(chrome("Orientation")))
+        top, middle, bottom = BOOKS_UNICODE
+        print("\n".join((top, "%s  %s" % (middle, heading), bottom)))
+    else:
+        print(heading)
     print(rule(is_strong=True))
     say_help(ORIENTATION)
     print()
@@ -3321,8 +3318,8 @@ Usage: professor-devin [COMMAND] [OPTIONS]
 
 Commands:
   menu        Open the home menu (default in a terminal)
-  train       Practice commands, then work through a problem set (default when piped)
-  play        Try a pop quiz, problem set, or lab
+  train       Practice commands, then work through an exam (default when piped)
+  play        Try a pop quiz, exam, or lab
   stats       Show your level, XP, accuracy, and cards due
   categories  Show cards seen, mastered, and due by topic
   list        List every card and its review box
@@ -3339,7 +3336,7 @@ Examples:
   professor-devin play --mode flash
   professor-devin help play"""
 
-TRAIN_HELP = """Practice writing devin commands, then work through a simulated problem set.
+TRAIN_HELP = """Practice writing devin commands, then work through a simulated exam.
 
 Usage: professor-devin train [CATEGORY]... [OPTIONS]
 
@@ -3356,14 +3353,14 @@ Examples:
   professor-devin train auth --rounds 3
   professor-devin train mcp --tier 1"""
 
-PLAY_HELP = """Practice with pop quizzes (flashcards), problem sets, and labs.
+PLAY_HELP = """Practice with pop quizzes (flashcards), exams, and labs.
 
 Only labs run real commands on this machine.
 
 Usage: professor-devin play [OPTIONS]
 
 Options:
-      --mode <flash|drill|combo>   Choose a pop quiz, lab, or problem set [default: mixed]
+      --mode <flash|drill|combo>   Choose a pop quiz, lab, or exam [default: mixed]
       --topic <REGEX>              Match topics with a regular expression
       --rounds <N>                 Play up to N rounds
       --seed <N>                   Use the same number to repeat the shuffle

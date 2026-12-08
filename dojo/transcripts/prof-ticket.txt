@@ -1,9 +1,9 @@
-Professor Devin · play · 1 problem set
+Professor Devin · play · 1 exam
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-round 1/1 · problem set · sessions                              l1 freshman · 0 xp · x1.00
+round 1/1 · exam · sessions                                     l1 freshman · 0 xp · x1.00
 
-✱ problem set · Pick up yesterday’s review
+✱ exam · Pick up yesterday’s review
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 You’re back in the capstone repo. Yesterday Devin reviewed your checkout changes, but you
 ran a newer session about release notes this morning. Find the review conversation and
