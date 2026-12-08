@@ -877,14 +877,14 @@ def select_item(items, state, rng, played=None, missed_seen=0):
         elif item_is_missed(progress):
             missed.append(item)
         else:
-            review.append((item_accuracy(progress), progress.get("correct", 0), item))
+            review.append((item_is_mastered(progress), item_accuracy(progress), progress.get("correct", 0), item))
     if missed and (missed_seen < MISSED_PER_LESSON or not unseen):
         return missed[0]
     if unseen:
         return unseen[0]
     if review:
-        review.sort(key=lambda row: (row[0], row[1]))
-        return review[0][2]
+        review.sort(key=lambda row: (row[0], row[1], row[2]))
+        return review[0][3]
     return None
 
 
@@ -1818,7 +1818,7 @@ class Dojo:
             elif item_is_missed(progress):
                 missed.append(card)
             else:
-                review.append((item_accuracy(progress), progress.get("correct", 0), card))
+                review.append((item_is_mastered(progress), item_accuracy(progress), progress.get("correct", 0), card))
         if missed and (self.missed_seen < MISSED_PER_LESSON or not unseen):
             item = self.rng.choice(missed)
             self.missed_seen += 1
@@ -1826,8 +1826,8 @@ class Dojo:
             item = self.choose_new_command(unseen)
         elif review:
             self.rng.shuffle(review)
-            review.sort(key=lambda row: (row[0], row[1]))
-            item = review[0][2]
+            review.sort(key=lambda row: (row[0], row[1], row[2]))
+            item = review[0][3]
         else:
             return None
         self.played.add(item["id"])

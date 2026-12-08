@@ -981,6 +981,19 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertTrue(picks[0] in missed_ids and picks[1] in missed_ids)
         self.assertIn(picks[2], unseen_ids)
 
+    def test_review_prefers_unmastered_cards_over_mastered_cards_with_past_misses(self):
+        cards = [
+            card for card in self.content["commands"]
+            if card["category"] == "start"
+        ][:4]
+        for card in cards[:3]:
+            self.game.state["items"][card["id"]] = {"seen": 3, "correct": 2, "missed": False}
+        unmastered = cards[3]
+        self.game.state["items"][unmastered["id"]] = {"seen": 1, "correct": 1, "missed": False}
+        self.game.begin_session(seed=1)
+        picked = self.game.choose_command_item(cards)
+        self.assertEqual(picked["id"], unmastered["id"])
+
     def test_state_home_precedence_and_symlink_from_other_directory(self):
         with patch.dict(os.environ, {
             "PROFESSOR_HOME": "/tmp/professor-state",
