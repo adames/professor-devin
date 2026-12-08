@@ -277,6 +277,7 @@ def accent_code():
 
 LAYOUT_MIN_WIDTH = 20
 LAYOUT_MAX_WIDTH = 120
+MIN_SCREEN_MARK_WIDTH = 36
 LEGACY_CONSOLE_MARGIN = 1 if os.name == "nt" and not os.environ.get("WT_SESSION") else 0
 
 
@@ -517,20 +518,6 @@ def load_json_items(path):
     raise ValueError("%s must contain an item or a list of items" % path)
 
 
-def support_source_keys():
-    path = BASE_DIR / "content" / "support" / "SOURCES.md"
-    if not path.is_file():
-        return set()
-    keys = set()
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.startswith("|"):
-            continue
-        key = line.split("|", 2)[1].strip()
-        if re.fullmatch(r"[A-Z][A-Z0-9-]*", key):
-            keys.add(key)
-    return keys
-
-
 def load_content(home):
     content_dir = BASE_DIR / "content"
     content = {
@@ -569,7 +556,7 @@ def load_content(home):
     return content
 
 
-def _validate_shared_item(item, kind, required, ids, source_keys):
+def _validate_shared_item(item, kind, required, ids):
     missing = required - set(item)
     if missing:
         raise ValueError("%s %s is missing %s" % (kind, item.get("id"), sorted(missing)))
@@ -577,21 +564,11 @@ def _validate_shared_item(item, kind, required, ids, source_keys):
         raise ValueError("duplicate content id: %s" % item["id"])
     if item["topic"] not in CONTENT_TOPICS:
         raise ValueError("invalid topic %r in %s" % (item["topic"], item["id"]))
-    if kind in ("flash", "combo") and "source" in item:
-        source = item["source"]
-        if not isinstance(source, str):
-            raise ValueError("invalid source keys in %s %s" % (kind, item["id"]))
-        unknown_sources = [key for key in source.split(", ") if key not in source_keys]
-        if not source or unknown_sources:
-            raise ValueError(
-                "invalid source keys in %s %s: %s" %
-                (kind, item["id"], ", ".join(unknown_sources or [source]))
-            )
     ids.add(item["id"])
 
 
-def _validate_flash_item(item, ids, source_keys):
-    _validate_shared_item(item, "flash", FLASH_REQUIRED_FIELDS, ids, source_keys)
+def _validate_flash_item(item, ids):
+    _validate_shared_item(item, "flash", FLASH_REQUIRED_FIELDS, ids)
     if (
         not isinstance(item["answers"], list)
         or not item["answers"]
@@ -612,8 +589,8 @@ def _validate_flash_item(item, ids, source_keys):
         raise ValueError("invalid multiple-choice answers: %s" % item["id"])
 
 
-def _validate_drill_item(item, ids, source_keys):
-    _validate_shared_item(item, "drill", DRILL_REQUIRED_FIELDS, ids, source_keys)
+def _validate_drill_item(item, ids):
+    _validate_shared_item(item, "drill", DRILL_REQUIRED_FIELDS, ids)
     if item["kind"] not in ("answer", "check"):
         raise ValueError("invalid drill kind: %s" % item["id"])
     if item["kind"] == "answer" and "truth" not in item:
@@ -659,8 +636,8 @@ def _validate_scenario_commands(item):
             raise ValueError("unmatched optimal command %r in %s" % (optimal, item["id"]))
 
 
-def _validate_scenario_item(item, ids, source_keys):
-    _validate_shared_item(item, "combo", SCENARIO_REQUIRED_FIELDS, ids, source_keys)
+def _validate_scenario_item(item, ids):
+    _validate_shared_item(item, "combo", SCENARIO_REQUIRED_FIELDS, ids)
     if not isinstance(item["turns"], int) or item["turns"] < 1:
         raise ValueError("invalid turn count: %s" % item["id"])
     _validate_scenario_question(item, "root_cause")
@@ -708,12 +685,6 @@ def is_slash_card(card):
 
 
 def _validate_command_answer(card, answer):
-    if card["category"] == "shell":
-        try:
-            shlex.split(answer)
-        except ValueError as error:
-            raise ValueError("invalid shell answer in %s: %s" % (card["id"], error))
-        return
     if is_slash_card(card):
         if not slash_answer_matches(answer, answer):
             raise ValueError("invalid slash answer in %s: %s" % (card["id"], answer))
@@ -743,13 +714,12 @@ def _validate_command_categories(cards):
 
 def validate_content(content):
     ids = set()
-    source_keys = support_source_keys()
     for item in content["flash"]:
-        _validate_flash_item(item, ids, source_keys)
+        _validate_flash_item(item, ids)
     for item in content["drill"]:
-        _validate_drill_item(item, ids, source_keys)
+        _validate_drill_item(item, ids)
     for item in content["combo"]:
-        _validate_scenario_item(item, ids, source_keys)
+        _validate_scenario_item(item, ids)
     command_cards = content.get("commands", [])
     for card in command_cards:
         _validate_command_card(card, ids)
@@ -1450,33 +1420,6 @@ def command_feedback(command, card, index=None):
     return _command_mismatch_feedback(actual, expected)
 
 
-def normalize_shell_command(command):
-    try:
-        return " ".join(shlex.split(command))
-    except ValueError:
-        return " ".join(command.split())
-
-
-def shell_command_matches(command, answer):
-    try:
-        actual = shlex.split(command)
-        expected = shlex.split(answer)
-    except ValueError:
-        return False
-    if len(actual) != len(expected):
-        return False
-    for value, wanted in zip(actual, expected):
-        if value == wanted:
-            continue
-        pattern = "".join(
-            r".+" if re.fullmatch(r"<[^<>]+>", part) else re.escape(part)
-            for part in re.split(r"(<[^<>]+>)", wanted)
-        )
-        if not re.fullmatch(pattern, value):
-            return False
-    return True
-
-
 def slash_answer_matches(command, answer):
     try:
         actual = shlex.split(command)
@@ -1508,8 +1451,6 @@ def slash_answer_matches(command, answer):
 
 
 def command_answer_matches(command, card, index=None):
-    if card["category"] == "shell":
-        return any(shell_command_matches(command, answer) for answer in card["answers"])
     if is_slash_card(card):
         return any(slash_answer_matches(command, answer) for answer in card["answers"])
     index = index or help_index()
@@ -1537,7 +1478,7 @@ def command_blank(card):
     flag = next((token for token in tokens if token.startswith("-")), None)
     if flag:
         return flag
-    if not is_slash_card(card) and card["category"] != "shell":
+    if not is_slash_card(card):
         try:
             path = parse_devin_command(card["answers"][0])["path"]
         except CommandParseError:
@@ -1549,8 +1490,6 @@ def command_blank(card):
 
 def command_answer_feedback(command, card, index=None):
     index = index or help_index()
-    if card["category"] == "shell":
-        return chrome("The command must match the documented shell form")
     if is_slash_card(card):
         try:
             tokens = shlex.split(command)
@@ -1585,16 +1524,6 @@ def command_help_lines(card):
             return []
         source = slash_commands().get(command)
         return ["content/help/slash.txt: %s\t%s" % (command, source)] if source else []
-    if card["category"] == "shell":
-        source = card.get("source", "")
-        match = re.fullmatch(r"\.\./GUIDE\.md:(\d+)", source)
-        if match:
-            line_number = int(match.group(1))
-            guide_path = BASE_DIR.parent / "GUIDE.md"
-            lines = guide_path.read_text(encoding="utf-8").splitlines()
-            if 1 <= line_number <= len(lines):
-                return ["../GUIDE.md:%d: %s" % (line_number, lines[line_number - 1].strip())]
-        return [source] if source else []
     if not source_file:
         return []
     path = COMMAND_HELP_DIR / source_file
@@ -1969,7 +1898,7 @@ class Dojo:
                 continue
             if is_slash_card(candidate) != is_slash_card(card):
                 continue
-            if not is_slash_card(candidate) and candidate.get("category") != "shell":
+            if not is_slash_card(candidate):
                 try:
                     path = parse_devin_command(candidate["answers"][0])["path"]
                 except (CommandParseError, IndexError):
@@ -2008,8 +1937,6 @@ class Dojo:
         if is_slash_card(card):
             command = shlex.split(card["answers"][0])[0]
             return "Consult the slash-command reference for %s." % command
-        if card["category"] == "shell":
-            return "Consult the cited line in GUIDE.md for the shell command."
         try:
             parsed = parse_devin_command(card["answers"][0])
         except CommandParseError:
@@ -2047,7 +1974,7 @@ class Dojo:
         seen = set()
         for source_line in command_help_lines(card):
             line = re.sub(
-                r"^(?:content/help/[^:]+: |\.\./GUIDE\.md:\d+: )",
+                r"^content/help/[^:]+: ",
                 "",
                 source_line,
             ).expandtabs()
@@ -3055,6 +2982,8 @@ class Dojo:
         self.print_weakest_topics()
         self.print_missed_items()
         self.print_summary_progress(training, next_up)
+        gap()
+        say(muted(chrome("Professor Devin")))
 
 
 def print_topic_table(title, topics):
@@ -3100,6 +3029,17 @@ def print_category_table(title, categories):
         percent = 100 * correct / total if total else 0
         row = "%-18s %7d %5d %5.1f%%" % (course_title(category), correct, total, percent)
         print(row + ("  %s" % score_bar(percent / 100, cells) if cells else ""))
+
+
+def print_screen_heading(title, prefix=""):
+    heading = prefix + strong(chrome(title))
+    mark = muted(chrome("Professor Devin"))
+    width = terminal_width()
+    gap_width = width - visible_length(heading) - visible_length(mark)
+    if width < MIN_SCREEN_MARK_WIDTH or gap_width < 2:
+        print(heading)
+    else:
+        print(heading + " " * gap_width + mark)
 
 
 def stats_accuracy(items):
@@ -3155,7 +3095,7 @@ def show_stats(state, content=None):
     bar = score_bar(progress_within_level(progress))
     detail = muted(chrome(progress_label))
     layout_hang = visible_length(title_label) + 2 + visible_length(bar) + 2
-    print(strong(chrome("Stats")))
+    print_screen_heading("Stats")
     print(rule(is_strong=True))
     say("%s  %s  %s" % (title_label, bar, detail), hang=layout_hang)
     print(kv("XP", xp))
@@ -3185,7 +3125,7 @@ def show_stats(state, content=None):
 
 
 def show_categories(content, state):
-    print(strong(chrome("Courses")))
+    print_screen_heading("Courses")
     print(rule(is_strong=True))
     cells = bar_cells(47)
     bar_title = "Mastery"
@@ -3348,12 +3288,13 @@ def say_help(lines):
 
 
 def print_orientation(state, *, books=False):
-    heading = strong(chrome("Orientation"))
     if books:
         top, middle, bottom = BOOKS_UNICODE
-        print("\n".join((top, "%s  %s" % (middle, heading), bottom)))
+        print(top)
+        print_screen_heading("Orientation", prefix=middle + "  ")
+        print(bottom)
     else:
-        print(heading)
+        print_screen_heading("Orientation")
     print(rule(is_strong=True))
     say_help(ORIENTATION)
     print()
@@ -3453,7 +3394,7 @@ def next_course(courses):
 
 
 def print_courses(content, state):
-    print(strong(chrome("Courses")))
+    print_screen_heading("Courses")
     courses = course_progress(content, state)
     upcoming = next_course(courses)
     blurb_column = min(24, max(4, terminal_width() - 16))
@@ -3501,7 +3442,7 @@ def choose_course(content, state):
 
 
 def print_study_hall():
-    print(strong(chrome("Study hall")))
+    print_screen_heading("Study hall")
     print_menu_options([(ACTIVITY_NAMES[mode], description) for mode, description in STUDY_HALL_OPTIONS])
     print()
     footer("1-3 to choose", "%s back" % glyph("enter"))
@@ -3524,7 +3465,7 @@ def course_grade(attempts, percent):
 
 
 def print_report_card(content, state):
-    print(strong(chrome("Report card")))
+    print_screen_heading("Report card")
     print(rule(is_strong=True))
     grade, started, _ = overall_grade_details(content, state)
     if grade:
