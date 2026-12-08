@@ -404,7 +404,7 @@ class ProfessorEngineTests(unittest.TestCase):
             self.assertFalse(self.game.ask_command_card(card, [card], "recall"))
         self.assertIn(card["answers"][0], output.getvalue())
         self.assertIn(
-            "Use it when the latest conversation should be reopened in its current directory.",
+            "Use it when you want to pick up where you last left off in this folder.",
             output.getvalue(),
         )
         self.assertNotIn("command must start with devin", output.getvalue())

@@ -2,7 +2,7 @@
   {
     "id": "card-01",
     "topic": "start",
-    "q": "Start a one-shot, non-interactive run that prints the answer and exits",
+    "q": "How do you send one prompt, print the answer, and stop?",
     "answers": [
       "devin -p",
       "devin --print"
@@ -11,12 +11,12 @@
       "devin -p"
     ],
     "hint": "devin -p \"prompt\"",
-    "explain": "devin -p \"prompt\"   (or devin -p -- words)"
+    "explain": "Put the prompt in quotes: devin -p \"prompt\". Or use devin -p -- words."
   },
   {
     "id": "card-02",
     "topic": "start",
-    "q": "Start the REPL with an initial prompt",
+    "q": "How do you open a new session with a prompt?",
     "answers": [
       "devin -- your prompt"
     ],
@@ -24,12 +24,12 @@
       "devin --"
     ],
     "hint": "devin -- your prompt",
-    "explain": "devin -- your prompt"
+    "explain": "Put your prompt after --."
   },
   {
     "id": "card-04",
     "topic": "sessions",
-    "q": "Continue the most recent session in the current dir",
+    "q": "How do you reopen the last session in this folder?",
     "answers": [
       "devin -c",
       "--continue"
@@ -38,12 +38,12 @@
       "devin -c"
     ],
     "hint": "devin -c",
-    "explain": "devin -c  (--continue)"
+    "explain": "The full flag is --continue. You don't need a session ID."
   },
   {
     "id": "card-05",
     "topic": "sessions",
-    "q": "Open the session monitor or resume a known session",
+    "q": "How do you find a saved session and reopen it?",
     "answers": [
       "devin -r",
       "devin ls",
@@ -53,12 +53,12 @@
       "devin -r"
     ],
     "hint": "devin -r",
-    "explain": "devin ls, devin -r, and /resume open the session monitor ordered by last activity; provide an ID to resume a specific session."
+    "explain": "Use devin ls to list sessions in this folder. Use devin -r or /resume to choose a session from a list or reopen it by ID."
   },
   {
     "id": "card-11",
     "topic": "models",
-    "q": "List models available to the account",
+    "q": "How do you list the models your account can use?",
     "answers": [
       "devin models list"
     ],
@@ -71,7 +71,7 @@
   {
     "id": "card-17",
     "topic": "modes",
-    "q": "What permission modes does --permission-mode accept, and what is its default?",
+    "q": "Which modes can you use with --permission-mode? What if you leave out the flag?",
     "answers": [
       "normal, accept-edits, smart, dangerous, autonomous; defaults to config permission_mode, then normal (env DEVIN_PERMISSION_MODE)"
     ],
@@ -84,8 +84,8 @@
       "autonomous"
     ],
     "keyword_pattern": "(?x) \\b (?: (?: falls?\\ back\\ to | defaults?(?:\\ (?:is|to|of))? | fall\\ ?back(?:\\ (?:is|to|of))? ) [\\s:=]+ normal | (?: then | otherwise | by\\ default | (?:if|when)\\ (?:(?:it|permission_mode)\\ (?:is\\ )?)?(?:unset|not\\ (?:set|configured)) | without\\ (?:setting\\ )?(?:an?\\ |the\\ )?(?:it|permission_mode(?:\\ (?:setting|value|override))?|(?:config\\ )?override) ) [\\s,:=]+ (?:(?:it|devin|the\\ cli|the\\ mode)\\ )? (?:(?:uses?|defaults?\\ to|falls?\\ back\\ to|runs?\\ in|is|will\\ (?:use|be))\\ )? normal | (?<!not\\ )(?<!rather\\ than\\ )(?<!instead\\ of\\ ) normal\\ (?: (?:mode\\ )?(?:by\\ default|(?:if|when)\\ (?:(?:it|permission_mode)\\ (?:is\\ )?)?(?:unset|not\\ set)) | (?:is\\ )?(?:the\\ )?(?:default|fall\\ ?back) ) ) \\b",
-    "hint": "List all five modes, then say which mode Devin uses if permission_mode is not set.",
-    "explain": "Modes: normal, accept-edits, smart, dangerous, autonomous. Without an explicit mode, Devin uses permission_mode from your config, then normal. Autonomous requires --sandbox."
+    "hint": "Name all five modes. Then say what happens if you don't set a mode.",
+    "explain": "The modes are normal, accept-edits, smart, dangerous, and autonomous. Without the flag, Devin uses permission_mode from your settings, or normal if there is no setting. Autonomous needs --sandbox."
   },
   {
     "id": "card-18",
@@ -98,13 +98,13 @@
       "Auto-approves workspace edits",
       "fast model"
     ],
-    "hint": "Start with what Accept Edits approves, then think about how Smart handles other actions.",
-    "explain": "Auto-approves workspace edits; a fast model judges other actions; prompts if unsafe or unsure"
+    "hint": "What happens when Devin wants to edit a file? What about other actions?",
+    "explain": "Devin edits files in the project without asking. A fast model checks whether other actions are safe. If it's not sure an action is safe, Devin asks first."
   },
   {
     "id": "card-20",
     "topic": "modes",
-    "q": "Read-only planning mode / one-shot read-only question",
+    "q": "Name a command to make a plan or ask one question without editing files.",
     "answers": [
       "/plan",
       "/ask"
@@ -114,7 +114,7 @@
       "/ask"
     ],
     "hint": "/plan",
-    "explain": "/plan  /  /ask <question>"
+    "explain": "Use /plan to make a plan. Use /ask <question> for one answer."
   },
   {
     "id": "card-22",
@@ -126,13 +126,13 @@
     "keywords": [
       "rewinds the conversation"
     ],
-    "hint": "File changes from that step onward AND rewinds the conversation to before it",
-    "explain": "File changes from that step onward AND rewinds the conversation to before it"
+    "hint": "Think about both your files and the session history.",
+    "explain": "It undoes file changes from that step on. It also takes the session back to before that step."
   },
   {
     "id": "card-23",
     "topic": "modes",
-    "q": "Ask a side question without derailing the task",
+    "q": "How do you ask a side question without adding it to the session history?",
     "answers": [
       "/btw <prompt>"
     ],
@@ -145,7 +145,7 @@
   {
     "id": "card-25",
     "topic": "models",
-    "q": "Show context window usage / force compaction",
+    "q": "Name two commands: one to check how much room Devin has left and one to make more room.",
     "answers": [
       "/context  /  /compact"
     ],
@@ -154,12 +154,12 @@
       "/compact"
     ],
     "hint": "/context",
-    "explain": "/context  /  /compact"
+    "explain": "Use /context to check how much room is left. Use /compact to make room by keeping a summary of the session."
   },
   {
     "id": "card-26",
     "topic": "models",
-    "q": "Show session credit/ACU usage",
+    "q": "How do you check how many credits or ACUs this session used?",
     "answers": [
       "/usage"
     ],
@@ -172,7 +172,7 @@
   {
     "id": "card-30",
     "topic": "sessions",
-    "q": "Continue a local task in Devin Cloud",
+    "q": "How do you move work from this computer to Devin Cloud?",
     "answers": [
       "/handoff [task]"
     ],
@@ -185,20 +185,20 @@
   {
     "id": "card-39",
     "topic": "account",
-    "q": "Project rules file recommended by docs",
+    "q": "Which file holds rules for everyone on a project?",
     "answers": [
       "AGENTS.md"
     ],
     "keywords": [
       "AGENTS.md"
     ],
-    "hint": "AGENTS.md at project root (global: ~/.config/devin/AGENTS.md)",
-    "explain": "AGENTS.md at project root (global: ~/.config/devin/AGENTS.md)"
+    "hint": "Look for a file in the project's main folder.",
+    "explain": "Put shared rules in AGENTS.md in the project's main folder. Put rules just for you in ~/.config/devin/AGENTS.md."
   },
   {
     "id": "card-41",
     "topic": "account",
-    "q": "Project skill location",
+    "q": "What file path do you use to add a skill to a project?",
     "answers": [
       ".devin/skills/<name>/SKILL.md  (also .agents/skills, .cognition/skills)"
     ],
@@ -207,12 +207,12 @@
       "SKILL.md"
     ],
     "hint": ".devin/skills/<name>/SKILL.md",
-    "explain": ".devin/skills/<name>/SKILL.md  (also .agents/skills, .cognition/skills)"
+    "explain": "Put SKILL.md in a folder with the skill's name under .devin/skills. Devin also checks .agents/skills and .cognition/skills."
   },
   {
     "id": "mc-skill-path",
     "topic": "account",
-    "q": "Where does a project skill live?",
+    "q": "Which file path holds a project skill?",
     "answers": [
       ".devin/skills/<name>/SKILL.md"
     ],
@@ -231,20 +231,20 @@
   {
     "id": "card-67",
     "topic": "modes",
-    "q": "Keep Devin working on an objective across turns until it reports done or blocked",
+    "q": "How do you give Devin a goal to work on until it finishes or gets stuck?",
     "answers": [
       "/goal <objective>   (then /goal resume · /goal clear; pauses after 50 turns)"
     ],
     "keywords": [
       "/goal"
     ],
-    "hint": "/goal <objective>   (then /goal resume · /goal clear; pauses after 50 turns)",
-    "explain": "/goal <objective>   (then /goal resume · /goal clear; pauses after 50 turns)"
+    "hint": "Put the goal after the command.",
+    "explain": "Type /goal followed by your goal. Devin pauses after 50 turns. Use /goal resume to keep going or /goal clear to remove the goal."
   },
   {
     "id": "card-68",
     "topic": "modes",
-    "q": "How do you interrupt a running turn without losing progress?",
+    "q": "How do you interrupt Devin while it works without losing progress?",
     "answers": [
       "A new message interrupts the turn immediately without losing progress on long-running commands."
     ],
@@ -253,13 +253,13 @@
       "interrupts",
       "without losing progress"
     ],
-    "hint": "A new message interrupts the turn without losing progress.",
-    "explain": "A new message interrupts the turn immediately without losing progress on long-running commands."
+    "hint": "You can type something new while Devin works.",
+    "explain": "Send a new message to interrupt Devin right away. You won't lose progress on commands that take a long time."
   },
   {
     "id": "card-69",
     "topic": "modes",
-    "q": "Ctrl+C with text in the input vs with an empty input",
+    "q": "What does Ctrl+C do when the input has text? What if it's empty?",
     "answers": [
       "clears the draft vs cancels the running task"
     ],
@@ -267,13 +267,13 @@
       "clears the draft",
       "cancels"
     ],
-    "hint": "clears the draft vs cancels the running task",
-    "explain": "clears the draft vs cancels the running task"
+    "hint": "Think about the prompt you haven't sent and the task Devin is working on.",
+    "explain": "If you have typed text, Ctrl+C clears it. If the input is empty, Ctrl+C cancels the task."
   },
   {
     "id": "card-78",
     "topic": "modes",
-    "q": "What choices does an interactive tool approval prompt offer?",
+    "q": "When Devin asks to run a command, list the choices. How long can Allow last, and how do you edit the command?",
     "answers": [
       "Allow, Bypass mode, or Deny; left or right on Allow (or keys 1-4) selects Once, Session, Project, or Always; press e to edit the command before approving."
     ],
@@ -285,9 +285,9 @@
       "session",
       "project",
       "always",
-      "edit the command"
+      "edit"
     ],
-    "hint": "Remember both the decision and duration choices.",
-    "explain": "Choose Allow, Bypass mode, or Deny. On Allow, left or right (or keys 1-4) selects Once, Session, Project, or Always; press `e` to edit the command before approving."
+    "hint": "Think about what you can allow, how long it lasts, and how to edit the command.",
+    "explain": "Choose Allow, Bypass mode, or Deny. On Allow, press left or right (or 1-4) to pick Once, Session, Project, or Always. Press e to edit the command before you allow it."
   }
 ]

@@ -3,13 +3,13 @@
     "id": "cmd-launch-continue",
     "category": "sessions",
     "tier": 1,
-    "task": "You need to reopen the latest conversation from this directory.",
+    "task": "Reopen the last session in this folder.",
     "answers": [
       "devin -c"
     ],
     "blank": "-c",
-    "hint": "Look for the short option that opens the most recent session without asking for its ID.",
-    "explain": "-c, --continue\nUse it when the latest conversation should be reopened in its current directory.",
+    "hint": "Look for the flag that opens the last session without an ID.",
+    "explain": "-c, --continue\nUse it when you want to pick up where you last left off in this folder.",
     "source_file": "devin.txt",
     "kind": "write",
     "topic": "sessions"
@@ -18,13 +18,13 @@
     "id": "cmd-launch-model",
     "category": "models",
     "tier": 1,
-    "task": "You want the opus model for your next Devin session.",
+    "task": "Start your next session with the opus model.",
     "answers": [
       "devin --model opus"
     ],
     "blank": "--model",
-    "hint": "The model flag takes a family name or a model UID from the interactive model picker.",
-    "explain": "--model <MODEL>\nUse it when you want a particular model for the next session.",
+    "hint": "Put the model name after the flag.",
+    "explain": "--model <MODEL>\nUse it when you want to choose the model before a session starts.",
     "source_file": "devin.txt",
     "kind": "write",
     "topic": "models"
@@ -33,13 +33,13 @@
     "id": "cmd-launch-permission-mode",
     "category": "modes",
     "tier": 1,
-    "task": "Start a session in Normal permission mode, even if your config sets a different mode.",
+    "task": "Start in Normal permission mode, even if your settings say to use another mode.",
     "answers": [
       "devin --permission-mode normal"
     ],
     "blank": "--permission-mode",
-    "hint": "Look for the startup option that selects a permission preset, even when your config names a different one.",
-    "explain": "--permission-mode <PERMISSION_MODE>\nUse it when you want the CLI to auto-approve read-only tools for this session.",
+    "hint": "Look for the flag that sets the permission mode for this session.",
+    "explain": "--permission-mode <PERMISSION_MODE>\nUse it when you want Devin to read files without asking, but ask before editing.",
     "source_file": "devin.txt",
     "kind": "write",
     "topic": "modes"
@@ -48,13 +48,13 @@
     "id": "cmd-launch-print",
     "category": "start",
     "tier": 1,
-    "task": "You need one prompt answered without starting an interactive session.",
+    "task": "Send one prompt and print the answer without opening a session.",
     "answers": [
       "devin -p <prompt>"
     ],
     "blank": "-p",
-    "hint": "Look for the option that exits after returning a response.",
-    "explain": "-p, --print [<PROMPT>]\nUse it when you need a single response rather than an interactive session.",
+    "hint": "Look for the flag that prints the answer and then stops.",
+    "explain": "-p, --print [<PROMPT>]\nUse it when you want one answer and no follow-up prompts.",
     "source_file": "devin.txt",
     "kind": "write",
     "topic": "start"
@@ -63,13 +63,13 @@
     "id": "cmd-launch-prompt",
     "category": "start",
     "tier": 1,
-    "task": "You want your initial instructions treated as the session prompt.",
+    "task": "Open a new session with a prompt ready to send.",
     "answers": [
       "devin -- <prompt>"
     ],
     "blank": "--",
-    "hint": "Use the separator that tells the CLI to read what follows as a prompt, not a path or option.",
-    "explain": "Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]\nUse it when you need to start an interactive Devin session.",
+    "hint": "Look for the mark that ends the flags and starts the prompt.",
+    "explain": "Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]\nUse it when you want to give Devin its first prompt as you open a session.",
     "source_file": "devin.txt",
     "kind": "write",
     "topic": "start"
@@ -78,13 +78,13 @@
     "id": "cmd-launch-resume",
     "category": "sessions",
     "tier": 1,
-    "task": "You know the session ID of the conversation you need to reopen.",
+    "task": "Reopen a session when you know its ID.",
     "answers": [
       "devin -r <session>"
     ],
     "blank": "-r",
-    "hint": "Look for the session option that takes an existing session ID.",
-    "explain": "-r, --resume [<SESSION_ID>]\nUse it when you want to browse the session monitor or resume a known session ID.",
+    "hint": "Put the session ID after the flag.",
+    "explain": "-r, --resume [<SESSION_ID>]\nUse it when you want to reopen a saved session. Give its ID, or leave it out to choose from a list.",
     "source_file": "devin.txt",
     "kind": "write",
     "topic": "sessions"
@@ -93,13 +93,13 @@
     "id": "cmd-launch-start",
     "category": "start",
     "tier": 1,
-    "task": "You need to begin a new interactive Devin session.",
+    "task": "Open a new Devin session with no prompt yet.",
     "answers": [
       "devin"
     ],
     "blank": "devin",
-    "hint": "No subcommand or prompt is needed to open the interactive session.",
-    "explain": "Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]\nUse it when you need to start an interactive Devin session.",
+    "hint": "Type only the program name. You don't need a flag.",
+    "explain": "Usage: devin [OPTIONS] [PATH]... [-- <PROMPT>...] [COMMAND]\nUse it when you want to open Devin and type your prompt there.",
     "source_file": "devin.txt",
     "kind": "write",
     "topic": "start"
@@ -108,15 +108,15 @@
     "id": "fix-misspelled-flag",
     "category": "modes",
     "tier": 2,
-    "task": "Fix the misspelled option so this session starts in Normal permission mode.",
+    "task": "Fix the spelling of the flag to start in Normal permission mode.",
     "answers": [
       "devin --permission-mode normal"
     ],
     "broken": "devin --permisson-mode normal",
     "error": "error: unexpected argument '--permisson-mode' found\n\n  tip: a similar argument exists: '--permission-mode'\n  tip: to pass '--permisson-mode' as a value, use '-- --permisson-mode'\n\nUsage: devin --permission-mode <PERMISSION_MODE> [PATH]... [-- <PROMPT>...]\n\nFor more information, try '--help'.",
     "blank": "--permission-mode",
-    "hint": "Compare the rejected spelling with the permission option suggested in the error.",
-    "explain": "--permission-mode <PERMISSION_MODE>\nUse it when the session must follow a specific permission behavior.",
+    "hint": "The error shows how to spell the flag.",
+    "explain": "--permission-mode <PERMISSION_MODE>\nUse it when you need to set the permission mode for a new session.",
     "source_file": "devin.txt",
     "source": "recorded installed-binary parse error in throwaway HOME",
     "kind": "fix",
@@ -126,14 +126,14 @@
     "id": "cmd-sessions-list",
     "category": "sessions",
     "tier": 1,
-    "task": "You need to review recent sessions in the current directory with the interactive session monitor.",
+    "task": "List recent sessions in this folder.",
     "answers": [
       "devin list",
       "devin ls"
     ],
     "blank": "list",
-    "hint": "Look for the top-level command that opens the session monitor by default.",
-    "explain": "list       List sessions in the current directory [aliases: ls]\nUse it when you want to browse recent sessions in the interactive monitor.",
+    "hint": "Look for the command that shows a list without a session ID.",
+    "explain": "list       List sessions in the current directory [aliases: ls]\nUse it when you want to see recent sessions in this folder and pick one to reopen.",
     "source_file": "list.txt",
     "kind": "write",
     "topic": "sessions"
@@ -142,13 +142,13 @@
     "id": "cmd-auth-login",
     "category": "account",
     "tier": 1,
-    "task": "You need to sign in to Devin on this machine.",
+    "task": "Sign in to Devin on this computer.",
     "answers": [
       "devin auth login"
     ],
     "blank": "login",
-    "hint": "Start in the authentication command group and choose the sign-in action.",
-    "explain": "login   Log in to Devin\nUse it when you need to sign in to Devin on this machine.",
+    "hint": "Look under the commands that manage sign-in.",
+    "explain": "login   Log in to Devin\nUse it when you want to connect the Devin CLI to your account.",
     "source_file": "auth-login.txt",
     "kind": "write",
     "topic": "account"
@@ -157,13 +157,13 @@
     "id": "cmd-auth-status",
     "category": "account",
     "tier": 1,
-    "task": "You need to confirm whether you are signed in.",
+    "task": "Check whether you are signed in to Devin.",
     "answers": [
       "devin auth status"
     ],
     "blank": "status",
-    "hint": "In the authentication group, look for the check that doesn't change your credentials.",
-    "explain": "status  Check authentication status\nUse it when checking a 'Not authorized' report, then verify the role includes the 'Use Devin CLI' permission.",
+    "hint": "Look for a command that checks sign-in without changing it.",
+    "explain": "status  Check authentication status\nUse it when Devin says 'Not authorized'. If you're signed in, check that your role has the 'Use Devin CLI' permission.",
     "source_file": "auth-status.txt",
     "kind": "write",
     "topic": "account",
@@ -174,13 +174,13 @@
     "id": "cmd-rules-list",
     "category": "account",
     "tier": 1,
-    "task": "You need to review your available agent rules.",
+    "task": "List the rules Devin can use.",
     "answers": [
       "devin rules list"
     ],
     "blank": "list",
-    "hint": "You don't need a rule name to see what's loaded.",
-    "explain": "list   List all available rules\nUse it when you need to review your available agent rules.",
+    "hint": "Look under the commands for rules. You don't need a rule name.",
+    "explain": "list   List all available rules\nUse it when you want to check which rules Devin found.",
     "source_file": "rules-list.txt",
     "kind": "write",
     "topic": "account"
@@ -189,13 +189,13 @@
     "id": "cmd-skills-list",
     "category": "account",
     "tier": 1,
-    "task": "You need to review your available skills.",
+    "task": "List the skills Devin can use.",
     "answers": [
       "devin skills list"
     ],
     "blank": "list",
-    "hint": "Choose the skills action that doesn't ask you to name a specific skill.",
-    "explain": "list   List all available skills\nUse it when you need to review your available skills.",
+    "hint": "Look under the commands for skills. You don't need a skill name.",
+    "explain": "list   List all available skills\nUse it when you want to check whether Devin found a skill.",
     "source_file": "skills-list.txt",
     "kind": "write",
     "topic": "account"
@@ -204,13 +204,13 @@
     "id": "cmd-models-list",
     "category": "models",
     "tier": 1,
-    "task": "You need to review the models available to your account.",
+    "task": "List the models your account can use.",
     "answers": [
       "devin models list"
     ],
     "blank": "list",
-    "hint": "Look for the action under the models group that requires no model name.",
-    "explain": "list  List available models, organized by model family\nUse it when you need the CLI model ID rather than its display name.",
+    "hint": "Look under the commands for models. You don't need a model name.",
+    "explain": "list  List available models, organized by model family\nUse it when you need the model ID to type in a command.",
     "source_file": "models-list.txt",
     "kind": "write",
     "topic": "models",
@@ -221,14 +221,14 @@
     "id": "cmd-flag-root-cloud",
     "category": "sessions",
     "tier": 2,
-    "task": "You need a new session to run through Devin Cloud rather than the local agent.",
+    "task": "Start a new session in Devin Cloud instead of on this computer.",
     "answers": [
       "devin --cloud"
     ],
     "blank": "--cloud",
     "kind": "write",
-    "hint": "Use a startup flag to choose where the session runs.",
-    "explain": "--cloud\nUse it when the request needs the cloud agent rather than the local agent.",
+    "hint": "Look for the flag that changes where the new session runs.",
+    "explain": "--cloud\nUse it when you want Devin to work in the cloud instead of on this computer.",
     "source_file": "devin.txt",
     "topic": "sessions"
   },
@@ -236,13 +236,13 @@
     "id": "cmd-maintenance-update",
     "category": "account",
     "tier": 1,
-    "task": "You need to check for and install a Devin CLI update.",
+    "task": "Check for a Devin CLI update and install it if there is one.",
     "answers": [
       "devin update"
     ],
     "blank": "update",
-    "hint": "Look for the top-level command that can install a newer release.",
-    "explain": "update     Check for updates and optionally install them\nUse it when you need to check for and install a Devin CLI update.",
+    "hint": "Look for the command that checks for a newer version.",
+    "explain": "update     Check for updates and optionally install them\nUse it when you want to check for a newer version before deciding whether to install it.",
     "source_file": "update.txt",
     "kind": "write",
     "topic": "account"
@@ -251,13 +251,13 @@
     "id": "cmd-maintenance-version",
     "category": "account",
     "tier": 1,
-    "task": "Before digging into a problem, record the exact CLI version in use.",
+    "task": "Print your Devin CLI version number before you report a problem.",
     "answers": [
       "devin --version"
     ],
     "blank": "--version",
-    "hint": "Look for the top-level flag that identifies the binary and exits.",
-    "explain": "-V, --version\nUse it when recording the CLI release before a repro, alongside the OS, shell, model ID and exact invocation.",
+    "hint": "Look for a flag that prints a number without opening a session.",
+    "explain": "-V, --version\nUse it when you want to include the version number in a report about a problem.",
     "source_file": "devin.txt",
     "kind": "write",
     "topic": "account",
@@ -268,13 +268,13 @@
     "id": "cmd-slash-ask",
     "category": "modes",
     "tier": 1,
-    "task": "You need a one-off answer without making code changes.",
+    "task": "Ask one question without letting Devin edit files.",
     "answers": [
       "/ask <question>"
     ],
     "blank": "/ask",
-    "hint": "Use the one-shot read-only action with your question on the same line.",
-    "explain": "| `/ask <question>` | Ask a question without making code changes (oneshot) |\nUse it when you want one answer without changing the session's mode.",
+    "hint": "Type your question after the command on the same line.",
+    "explain": "| `/ask <question>` | Ask a question without making code changes (oneshot) |\nUse it when you want to ask a question without leaving your current mode.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "modes",
@@ -284,14 +284,14 @@
     "id": "cmd-slash-handoff",
     "category": "sessions",
     "tier": 1,
-    "task": "Local work should continue in a cloud session, or a cloud session should return locally.",
+    "task": "Move your work from this computer to Devin Cloud, or back again.",
     "answers": [
       "/handoff",
       "/handoff <task>"
     ],
     "blank": "/handoff",
-    "hint": "Look for the slash command named for passing work to another session.",
-    "explain": "| `/handoff [task]` | Local session: continue the task in a cloud session. Cloud session: check out the session's pull request branch and continue locally. See [Hand off to cloud Devins](/cli/handoff). |\nUse it when you want to continue work in another environment without starting over.",
+    "hint": "Look for the command that passes your work to another session.",
+    "explain": "| `/handoff [task]` | Local session: continue the task in a cloud session. Cloud session: check out the session's pull request branch and continue locally. See [Hand off to cloud Devins](/cli/handoff). |\nUse it when you want to change where Devin works without starting over.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "sessions",
@@ -301,13 +301,13 @@
     "id": "cmd-slash-model",
     "category": "models",
     "tier": 1,
-    "task": "You want to inspect or change the model for this session.",
+    "task": "See or change the model for this session.",
     "answers": [
       "/model",
       "/models"
     ],
     "blank": "/model",
-    "hint": "The chooser shows model families as well as specific releases.",
+    "hint": "Look for the command that lists models you can switch to.",
     "explain": "| `/model [name]` | Show or change the current model |\nUse it when you want to try another model without opening a new session.",
     "source_file": "slash.txt",
     "kind": "write",
@@ -318,13 +318,13 @@
     "id": "cmd-slash-plan",
     "category": "modes",
     "tier": 1,
-    "task": "You want Devin to produce a read-only plan before changing files.",
+    "task": "Have Devin make a plan without editing files.",
     "answers": [
       "/plan"
     ],
     "blank": "/plan",
-    "hint": "Use the mode that proposes changes but doesn't make them.",
-    "explain": "| `/plan` | Switch to Plan mode (read-only planning) |\nUse it when you want to review proposed changes before Devin can edit files.",
+    "hint": "Look for the mode that lets Devin read files but not edit them.",
+    "explain": "| `/plan` | Switch to Plan mode (read-only planning) |\nUse it when you want to check the plan before Devin edits files.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "modes",
@@ -334,13 +334,13 @@
     "id": "cmd-slash-shortcuts",
     "category": "start",
     "tier": 1,
-    "task": "You want to browse keyboard bindings and find an action to rebind.",
+    "task": "See which keys run each action. Pick one to change its keyboard shortcut.",
     "answers": [
       "/shortcuts"
     ],
     "blank": "/shortcuts",
-    "hint": "Look for the command that opens the key bindings, not the general slash-command list.",
-    "explain": "| `/shortcuts` | Browse keyboard shortcuts in an interactive, searchable list grouped by category. Press `Enter` on a row to [rebind it](/cli/reference/keyboard-shortcuts#customizing-keybindings), and see each action's `context.action` identifier |\nUse it when a key binding conflicts with your terminal or you want to find a faster way to trigger an action.",
+    "hint": "Look for a list of keys, not a list of commands.",
+    "explain": "| `/shortcuts` | Browse keyboard shortcuts in an interactive, searchable list grouped by category. Press `Enter` on a row to [rebind it](/cli/reference/keyboard-shortcuts#customizing-keybindings), and see each action's `context.action` identifier |\nUse it when you want to find a keyboard shortcut or change one that your terminal already uses.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "start",
@@ -350,13 +350,13 @@
     "id": "cmd-slash-btw",
     "category": "modes",
     "tier": 2,
-    "task": "You need a side question answered without adding it to the main conversation.",
+    "task": "Ask a side question without adding it to the session history.",
     "answers": [
       "/btw <prompt>"
     ],
     "blank": "/btw",
-    "hint": "Think of a three-letter abbreviation for an aside.",
-    "explain": "| `/btw <prompt>` | Ask a quick side question. Runs a sidechain using the current conversation context and prints the answer in a box, without adding the question to the main conversation. |\nUse it when you want to clarify something without interrupting the main task.",
+    "hint": "Think of the first letters of 'by the way'.",
+    "explain": "| `/btw <prompt>` | Ask a quick side question. Runs a sidechain using the current conversation context and prints the answer in a box, without adding the question to the main conversation. |\nUse it when you want a quick answer without stopping the main task.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "modes",
@@ -366,13 +366,13 @@
     "id": "cmd-slash-clear",
     "category": "models",
     "tier": 2,
-    "task": "You want earlier conversation context removed before continuing.",
+    "task": "Start over without using the old session history.",
     "answers": [
       "/clear"
     ],
     "blank": "/clear",
-    "hint": "Look for the action that removes context instead of summarizing it.",
-    "explain": "| `/clear` | Clear conversation history and start a new session. Alias: `/new` |\nUse it when you're switching to an unrelated task and don't need the current conversation's context.",
+    "hint": "Look for the command that starts a new session, not one that makes a summary.",
+    "explain": "| `/clear` | Clear conversation history and start a new session. Alias: `/new` |\nUse it when your next task doesn't need anything from this session.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "models",
@@ -382,13 +382,13 @@
     "id": "cmd-slash-compact",
     "category": "models",
     "tier": 2,
-    "task": "A long conversation needs its context compacted before more work.",
+    "task": "Make room in a long session by keeping a summary of its history.",
     "answers": [
       "/compact"
     ],
     "blank": "/compact",
-    "hint": "Shorten the conversation context without wiping it.",
-    "explain": "| `/compact` | Force conversation compaction |\nUse it when the conversation is getting long but you still need its key context.",
+    "hint": "Look for the command that keeps the main points without starting over.",
+    "explain": "| `/compact` | Force conversation compaction |\nUse it when you want Devin to keep the main points and make room for more prompts.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "models",
@@ -398,13 +398,13 @@
     "id": "cmd-slash-context",
     "category": "models",
     "tier": 2,
-    "task": "You want to know how much of the context window remains in use.",
+    "task": "See how much room Devin has left for more prompts.",
     "answers": [
       "/context"
     ],
     "blank": "/context",
-    "hint": "Look for the input window breakdown, not the credit report.",
-    "explain": "| `/context` | Show context window usage |\nUse it when you want to see how much room is left for new context.",
+    "hint": "Look for how much Devin can keep in mind, not how many credits it used.",
+    "explain": "| `/context` | Show context window usage |\nUse it when you want to check how much of Devin's context is full. Context is the text Devin can use to answer you.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "models",
@@ -414,13 +414,13 @@
     "id": "cmd-slash-copy",
     "category": "sessions",
     "tier": 2,
-    "task": "You need the latest Devin response on the clipboard.",
+    "task": "Copy Devin's last answer so you can paste it elsewhere.",
     "answers": [
       "/copy"
     ],
     "blank": "/copy",
-    "hint": "Use the clipboard action, not the command that summarizes the conversation.",
-    "explain": "| `/copy` | Copy the last response to the clipboard |\nUse it when you want to paste the last response into notes or a review.",
+    "hint": "Look for the command that puts the answer on the clipboard.",
+    "explain": "| `/copy` | Copy the last response to the clipboard |\nUse it when you want to paste the last answer into your notes.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "sessions",
@@ -430,12 +430,12 @@
     "id": "cmd-slash-help",
     "category": "start",
     "tier": 2,
-    "task": "A new CLI user needs to find the available slash-command reference.",
+    "task": "See the commands you can type in a Devin session.",
     "answers": [
       "/help"
     ],
     "blank": "/help",
-    "hint": "Look for the same verb you'd use to ask the terminal CLI for a list of options.",
+    "hint": "These commands start with a slash. Look for the one that shows the list.",
     "explain": "| `/help` | Show available slash commands |\nUse it when you don't remember what commands are available in this session.",
     "source_file": "slash.txt",
     "kind": "write",
@@ -446,14 +446,14 @@
     "id": "cmd-slash-mode",
     "category": "modes",
     "tier": 2,
-    "task": "You want to inspect or change the current interaction mode.",
+    "task": "See or change the mode for this session.",
     "answers": [
       "/mode <mode>",
       "/mode"
     ],
     "blank": "/mode",
-    "hint": "Look for a general picker rather than a shortcut to one specific mode.",
-    "explain": "| `/mode [normal\\|accept-edits\\|smart\\|plan\\|bypass]` | Show or switch the current mode (`autonomous` is available in sandbox sessions) |\nUse it when you want to check which actions Devin can take before you send the next prompt.",
+    "hint": "Look for the command that lets you choose any mode, not just Plan mode.",
+    "explain": "| `/mode [normal\\|accept-edits\\|smart\\|plan\\|bypass]` | Show or switch the current mode (`autonomous` is available in sandbox sessions) |\nUse it when you want to check or change what Devin can do without asking.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "modes",
@@ -463,14 +463,14 @@
     "id": "cmd-slash-resume",
     "category": "sessions",
     "tier": 2,
-    "task": "You need to open the session picker or reopen a known session.",
+    "task": "From inside Devin, choose a saved session or reopen one by ID.",
     "answers": [
       "/resume <session>",
       "/resume"
     ],
     "blank": "/resume",
-    "hint": "The action can take a known session ID or show a picker without one.",
-    "explain": "| `/resume [session-id]` | Open the interactive session picker (all sessions, newest first; `Alt+G` narrows it to the current directory), or resume a specific session by ID |\nUse it when you want to browse recent sessions or resume a known session ID.",
+    "hint": "Leave out the session ID to choose from a list.",
+    "explain": "| `/resume [session-id]` | Open the interactive session picker (all sessions, newest first; `Alt+G` narrows it to the current directory), or resume a specific session by ID |\nUse it when you want to switch to a saved session without leaving Devin.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "sessions",
@@ -480,14 +480,14 @@
     "id": "cmd-slash-revert",
     "category": "modes",
     "tier": 2,
-    "task": "You need file changes rolled back to a chosen conversation step.",
+    "task": "Go back to an earlier step in the session and undo file changes.",
     "answers": [
       "/revert <step>",
       "/revert"
     ],
     "blank": "/revert",
-    "hint": "The undo action takes the conversation step you want to go back to.",
-    "explain": "| `/revert [step]` | Open the interactive step picker, or revert file changes from a specific step onwards and rewind the conversation to before that step (see `/steps`) |\nUse it when you need to restore file changes from a conversation step.",
+    "hint": "Choose the step where you want to start undoing changes.",
+    "explain": "| `/revert [step]` | Open the interactive step picker, or revert file changes from a specific step onwards and rewind the conversation to before that step (see `/steps`) |\nUse it when you want to put the files and session back as they were before that step.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "modes",
@@ -497,13 +497,13 @@
     "id": "cmd-slash-usage",
     "category": "models",
     "tier": 2,
-    "task": "You need estimated credit and ACU usage for the current and resumed session.",
+    "task": "See how many credits or ACUs this session has used so far.",
     "answers": [
       "/usage"
     ],
     "blank": "/usage",
-    "hint": "Look for the cost report, not the context window breakdown.",
-    "explain": "| `/usage` | Show estimated credit/ACU usage for the session, including usage from previous openings of a resumed session |\nUse it when you want the estimate for the whole conversation, not just this opening.",
+    "hint": "Look for credits used, not room for more prompts.",
+    "explain": "| `/usage` | Show estimated credit/ACU usage for the session, including usage from previous openings of a resumed session |\nUse it when you want an estimate for the whole session, even if you've reopened it.",
     "source_file": "slash.txt",
     "kind": "write",
     "topic": "models",
@@ -513,12 +513,12 @@
     "id": "slash-goal",
     "category": "modes",
     "tier": 2,
-    "task": "Keep Devin working on an objective across turns until it reports complete or blocked.",
+    "task": "Give Devin a goal to work on until it finishes or gets stuck.",
     "answers": [
       "/goal <objective>"
     ],
     "blank": "/goal",
-    "hint": "Give the persistent-objective command an objective, rather than sending just another prompt.",
+    "hint": "Look for the command that keeps Devin working after one answer.",
     "explain": "/goal [<objective>|resume|clear]  Set a goal the agent keeps working on until it is done\nUse it when you want Devin to keep going on a goal until it finishes or gets blocked.",
     "source_file": "slash.txt",
     "kind": "write",

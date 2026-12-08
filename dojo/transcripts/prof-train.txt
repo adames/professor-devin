@@ -4,7 +4,7 @@ Professor Devin · train · 3 command rounds · 2 pop quizzes · 1 exam
 
 round 1/6 · sessions · recall                               pebble pup · 4% · 0 xp · x1.00
 
-✱ You need to reopen the latest conversation from this directory.
+✱ Reopen the last session in this folder.
 
 ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
@@ -17,7 +17,7 @@ round 1/6 · sessions · recall                               pebble pup · 4% �
 
 round 2/6 · sessions · fill in                             pebble pup · 4% · 15 xp · x1.25
 
-✱ You know the session ID of the conversation you need to reopen.
+✱ Reopen a session when you know its ID.
 command  devin ___ <session>
 
 type the missing part or the whole command · ? hint · skip · quit
@@ -36,23 +36,21 @@ round 3/6 · sessions · recognize                           pebble pup · 4% ·
 ✱ What would you expect this command to do?
 command  devin list
 
-  1 You need a new session to run through Devin Cloud rather than the local agent.
-  2 You know the session ID of the conversation you need to reopen.
-  3 You need to review recent sessions in the current directory with the interactive
-    session monitor.
-  4 You need to reopen the latest conversation from this directory.
+  1 Start a new session in Devin Cloud instead of on this computer.
+  2 Reopen a session when you know its ID.
+  3 List recent sessions in this folder.
+  4 Reopen the last session in this folder.
 
 1-4 to choose · ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
 ❭ ?
-hint  Look for the top-level command that opens the session monitor by default.
+hint  Look for the command that shows a list without a session ID.
 ❭ 2
 ──────────────────────────────────────────────────────────────────────────────────────────
 
 ✕ not quite
 
-answer   You need to review recent sessions in the current directory with the interactive
-         session monitor.
+answer   List recent sessions in this folder.
 command  devin list
 
 help excerpt
@@ -60,13 +58,13 @@ Usage: devin list [OPTIONS]
 
 explanation
 list       List sessions in the current directory [aliases: ls]
-Use it when you want to browse recent sessions in the interactive monitor.
+Use it when you want to see recent sessions in this folder and pick one to reopen.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 round 4/6 · pop quiz · sessions                            pebble pup · 4% · 27 xp · x1.00
 
-✱ Continue the most recent session in the current dir
+✱ How do you reopen the last session in this folder?
 
 ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
@@ -79,7 +77,7 @@ round 4/6 · pop quiz · sessions                            pebble pup · 4% ·
 
 round 5/6 · pop quiz · sessions                            pebble pup · 5% · 37 xp · x1.25
 
-✱ Open the session monitor or resume a known session
+✱ How do you find a saved session and reopen it?
 
 ? hint · skip · quit
 ──────────────────────────────────────────────────────────────────────────────────────────
@@ -92,11 +90,11 @@ round 5/6 · pop quiz · sessions                            pebble pup · 5% ·
 
 round 6/6 · exam · sessions                                pebble pup · 7% · 49 xp · x1.50
 
-✱ exam · Pick up yesterday’s review
+✱ exam · Reopen yesterday's review
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-You’re back in the capstone repo. Yesterday Devin reviewed your checkout changes, but you
-ran a newer session about release notes this morning. Find the review conversation and
-reopen it without starting over.
+You're back in the capstone project folder. Yesterday Devin reviewed your checkout
+changes. Today you started a session about release notes. Find and reopen yesterday's
+session.
 
 you have 6 investigation turns. type solve when you're ready.
 
@@ -116,12 +114,12 @@ evidence ●● · combo x2 · turns 2/6
 ──────────────────────────────────────────────────────────────────────────────────────────
 
 ✱ What does the evidence tell you?
-Which conversation should you target?
+Which session should you reopen?
 
-  1 The newer release-notes session, because -c always picks yesterday’s work.
-  2 The checkout-review session, identified by its ID rather than recency.
-  3 A new conversation, because saved conversations cannot be reopened.
-  4 Either session; Devin merges conversations in the same repo.
+  1 The release notes session, because it's the newest.
+  2 The checkout review session. Use its ID to pick it.
+  3 A new session, because you can't reopen saved sessions.
+  4 Either session, because Devin joins sessions in the same folder.
 
 1-4 to choose or type the answer
 ──────────────────────────────────────────────────────────────────────────────────────────
@@ -129,7 +127,7 @@ Which conversation should you target?
 ──────────────────────────────────────────────────────────────────────────────────────────
 
 ✱ What would you do next?
-Reopen that exact conversation without a picker. What do you run?
+What command reopens that session by ID?
 
 type the command
 ──────────────────────────────────────────────────────────────────────────────────────────
@@ -139,13 +137,12 @@ type the command
 ● evidence understood
 ● next step accepted +25 xp
 
-what the evidence shows  The checkout-review session, identified by its ID rather than
-                         recency.
+what the evidence shows  The checkout review session. Use its ID to pick it.
 recommended next step    devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1
 optimal chain            devin list --format csv -> devin --help
 
-Continue picks the most recent conversation; resume with a specific ID lets you pick up
-older work.
+Use devin -c to reopen the last session. Use devin -r with a session ID to reopen a
+specific session.
 
 evidence ●●
 ● new best 230
@@ -165,8 +162,7 @@ weakest courses  sessions
 
 missed items
 
-○ You need to review recent sessions in the current directory with the interactive session
-  monitor.
+○ List recent sessions in this folder.
 
 answer  devin list
 

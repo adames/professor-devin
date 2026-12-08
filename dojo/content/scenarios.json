@@ -2,8 +2,8 @@
   {
     "id": "pset-resume-review",
     "topic": "sessions",
-    "title": "Pick up yesterday’s review",
-    "ticket": "You’re back in the capstone repo. Yesterday Devin reviewed your checkout changes, but you ran a newer session about release notes this morning. Find the review conversation and reopen it without starting over.",
+    "title": "Reopen yesterday's review",
+    "ticket": "You're back in the capstone project folder. Yesterday Devin reviewed your checkout changes. Today you started a session about release notes. Find and reopen yesterday's session.",
     "prompt": "dev@laptop ~/capstone$ ",
     "turns": 6,
     "commands": [
@@ -28,17 +28,17 @@
     ],
     "unknown_output": "(no useful output)",
     "root_cause": {
-      "q": "Which conversation should you target?",
+      "q": "Which session should you reopen?",
       "choices": [
-        "The newer release-notes session, because -c always picks yesterday’s work.",
-        "The checkout-review session, identified by its ID rather than recency.",
-        "A new conversation, because saved conversations cannot be reopened.",
-        "Either session; Devin merges conversations in the same repo."
+        "The release notes session, because it's the newest.",
+        "The checkout review session. Use its ID to pick it.",
+        "A new session, because you can't reopen saved sessions.",
+        "Either session, because Devin joins sessions in the same folder."
       ],
       "answer": 1
     },
     "fix": {
-      "q": "Reopen that exact conversation without a picker. What do you run?",
+      "q": "What command reopens that session by ID?",
       "answers": [
         "devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1"
       ]
@@ -47,13 +47,13 @@
       "devin list --format csv",
       "devin --help"
     ],
-    "explain": "Continue picks the most recent conversation; resume with a specific ID lets you pick up older work."
+    "explain": "Use devin -c to reopen the last session. Use devin -r with a session ID to reopen a specific session."
   },
   {
     "id": "pset-repo-review-rule",
     "topic": "account",
-    "title": "Share review instructions with the repo",
-    "ticket": "Devin follows your team’s review convention on your laptop but not on a classmate’s. You want the instruction to apply to every review in this repo, without changing Devin’s behavior in other projects.",
+    "title": "Share a rule for code reviews",
+    "ticket": "Devin follows a review rule on your computer but not on your classmate's. Make the rule work for everyone in this project, but not in other projects.",
     "prompt": "dev@laptop ~/capstone$ ",
     "turns": 6,
     "commands": [
@@ -87,17 +87,17 @@
     ],
     "unknown_output": "(no useful output)",
     "root_cause": {
-      "q": "Why does the convention work only on your machine?",
+      "q": "Why does the rule work only on your computer?",
       "choices": [
-        "Rules only apply to migrations when a skill is invoked.",
-        "Devin shares rules across accounts but not within a repo.",
-        "The instruction is in your personal rules; the repo doesn’t ship it.",
-        "Devin reads instructions exclusively from the latest conversation."
+        "The rule only works when you ask Devin to use a skill.",
+        "Devin shares rules between projects but not between people.",
+        "The rule is in your own settings, not in the project.",
+        "Devin only uses rules from the last session."
       ],
       "answer": 2
     },
     "fix": {
-      "q": "You commit the instruction to the repo's AGENTS.md. What do you run to check that Devin loads it?",
+      "q": "You add the rule to the project's AGENTS.md. What command checks that Devin can see it?",
       "answers": [
         "devin rules list"
       ]
@@ -107,13 +107,13 @@
       "cat ~/.config/devin/AGENTS.md",
       "ls -a"
     ],
-    "explain": "A checked-in AGENTS.md travels with the repository. Personal global rules are not shared, and a reusable procedure invoked only on demand is a better fit for a skill."
+    "explain": "Share AGENTS.md with the project so everyone gets the rule. A rule in your own settings is just for you. Use a skill for steps that Devin should follow only when asked."
   },
   {
     "id": "pset-release-skill",
     "topic": "account",
     "title": "Share a release checklist",
-    "ticket": "Your group follows the five-step procedure in `docs/release-checklist.md`. You want Devin to run through it on request, not bring it into every conversation. Find a way to share it with the repo.",
+    "ticket": "Your team uses the checklist in `docs/release-checklist.md`. Devin should follow it only when asked. Find a way to share it with the project.",
     "prompt": "dev@laptop ~/capstone$ ",
     "turns": 6,
     "commands": [
@@ -147,17 +147,17 @@
     ],
     "unknown_output": "(no useful output)",
     "root_cause": {
-      "q": "What kind of Devin instruction fits this procedure?",
+      "q": "How should you share these steps with Devin?",
       "choices": [
-        "A global rule that applies whenever Devin answers anything.",
-        "A repo skill for a named procedure teammates can invoke when they need it.",
-        "An MCP server because any task with five steps needs a separate process.",
-        "A PreToolUse hook because the checklist mentions tests."
+        "A rule that applies to every answer.",
+        "A project skill the team can ask Devin to use.",
+        "A new tool because the checklist has five steps.",
+        "A command that runs before each tool because the checklist mentions tests."
       ],
       "answer": 1
     },
     "fix": {
-      "q": "You commit `.devin/skills/release-check/SKILL.md`. What do you run to check that Devin loads it?",
+      "q": "You add `.devin/skills/release-check/SKILL.md` to the project. What command checks that Devin can see the skill?",
       "answers": [
         "devin skills show release-check",
         "devin skills list"
@@ -168,6 +168,6 @@
       "devin skills paths",
       "devin skills show --help"
     ],
-    "explain": "Use a checked-in project skill for a repeatable procedure; use a rule for standing guidance that should always apply."
+    "explain": "Use a project skill for steps Devin should follow only when asked. Use a rule for something Devin should always do."
   }
 ]
