@@ -1231,21 +1231,10 @@ class MenuAndCliTests(unittest.TestCase):
         self.assertIn("no rounds graded this lesson", result.stdout)
         self.assertNotIn("0/0", result.stdout)
 
-    def test_first_run_wizard_offers_profiles_and_saves(self):
-        with patch.object(dojo.Dojo, "train") as train:
-            result, text = self.run_main(["2", "q"], profile=None)
+    def test_first_run_opens_home_menu_as_beginner(self):
+        result, text = self.run_main(["q"], profile=None)
         self.assertEqual(result, 0)
-        self.assertIn("Professor Devin: How familiar are you with the Devin CLI?", text)
-        self.assertIn("What shall we practice today?", text)
-        train.assert_not_called()
-        state = json.loads((self.home / "state.json").read_text())
-        self.assertEqual(state["profile"], "veteran")
-
-    def test_first_run_beginner_gets_how_it_works(self):
-        result, text = self.run_main(["", "", "q"], profile=None)
-        self.assertEqual(result, 0)
-        self.assertIn("How familiar are you with the Devin CLI?", text)
-        self.assertIn("how practice works", text)
+        self.assertNotIn("How familiar are you with the Devin CLI?", text)
         self.assertIn("What shall we practice today?", text)
         state = json.loads((self.home / "state.json").read_text())
         self.assertEqual(state["profile"], "beginner")

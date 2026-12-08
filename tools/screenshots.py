@@ -282,11 +282,6 @@ def seed_train_state(home, content):
     return recall_card, fill_card
 
 
-def shot_first_run():
-    home, _ = fresh_home()
-    return shot_launch(home, lambda: dojo.setup_wizard(home, dojo.load_state(home), True))
-
-
 def shot_train():
     home, content = fresh_home()
     recall_card, fill_card = seed_train_state(home, content)
@@ -370,7 +365,6 @@ def shot_stats():
 
 
 SHOTS = {
-    "first-run": shot_first_run,
     "home": shot_home,
     "train": shot_train,
     "ticket": shot_ticket,

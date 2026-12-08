@@ -112,14 +112,14 @@ submission; the result stays. Piped output, `NO_COLOR`, `TERM=dumb`, narrow
 terminals, and legacy Windows consoles stay append-only. Standalone stats
 and help stay in the normal buffer for reading or piping.
 
-## Profiles and the first-run wizard
+## Profiles
 
 `state.json` carries `profile` (`beginner`, `veteran`, or absent) and
-`tips_seen` (how often each tip has appeared). On the first home menu,
-*new to it* saves `beginner` and *already using it* saves `veteran`.
-Run `professor-devin setup` to choose again. Commands that don't open the
-menu skip this step. Standalone setup saves and shows the next command.
-On first run, beginners see a short guide before the home menu.
+`tips_seen` (how often each tip has appeared). The first home menu saves
+`beginner` and opens straight to the splash; there is no setup step.
+Run `professor-devin setup` to switch: *new to it* saves `beginner` and
+*already using it* saves `veteran`. Setup saves and shows the next command;
+beginners also see a short guide.
 
 On the veteran profile every write card asks for the full command (`recall`)
 regardless of its Leitner box; fix cards still ask for the fix. On the

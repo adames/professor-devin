@@ -1,8 +1,7 @@
 # Saved terminal output
 
-The current 90-column examples are `prof-first-run.txt`, `prof-home.txt`,
-`prof-train.txt`, `prof-ticket.txt`, and `prof-stats.txt`. Refresh them and
-the README images from the repo root with:
+The current 90-column examples are `prof-home.txt`, `prof-train.txt`,
+`prof-ticket.txt`, and `prof-stats.txt`. Refresh them and the README images from the repo root with:
 
     python3 tools/screenshots.py --text-dir dojo/transcripts
 

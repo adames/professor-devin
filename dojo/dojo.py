@@ -3263,9 +3263,9 @@ def print_profile_picker(*, splash=False, caption):
     )
 
 
-def choose_profile(first_run):
+def choose_profile():
     try:
-        with banner_menu(print_profile_picker, "First run" if first_run else "Setup", splash=True):
+        with banner_menu(print_profile_picker, "Setup", splash=True):
             while True:
                 choice = read_answer("Profile:", transient=True).strip().lower()
                 if choice in ("q", "quit"):
@@ -3286,8 +3286,8 @@ def menu_return(allow_quit=False):
     return read_answer(prompt, transient=True, spoken=True).strip().lower()
 
 
-def setup_wizard(home, state, first_run):
-    profile = choose_profile(first_run)
+def setup_wizard(home, state):
+    profile = choose_profile()
     if profile is None:
         return
     state["profile"] = profile
@@ -3297,29 +3297,13 @@ def setup_wizard(home, state, first_run):
             strong("%s %s" % (glyph("found"), chrome("Veteran profile saved"))),
             muted(chrome("full commands from the start; no tips")),
         ))
-        if not first_run:
-            say(muted(chrome("Start a lesson with professor-devin train.")))
-        return
-
-    def show_orientation():
+    else:
         print()
         print(strong(chrome("How practice works")))
         print(rule(is_strong=True))
         say_help(HOW_IT_WORKS)
         print()
-        if first_run:
-            say(muted(chrome("Choose 1 for today's class, or 2 for courses.")))
-            say(muted(chrome("Change your profile with professor-devin setup.")))
-
-    if first_run:
-        with menu_screen(show_orientation):
-            try:
-                menu_return()
-            except EOFError:
-                print()
-    else:
-        show_orientation()
-        say(muted(chrome("Start a lesson with professor-devin train.")))
+    say(muted(chrome("Start a lesson with professor-devin train.")))
 
 
 def menu_lesson(content, state, *, splash=False):
@@ -3345,10 +3329,10 @@ def menu_lesson(content, state, *, splash=False):
 
 def home_menu(home, content):
     state = load_state(home)
-    splash = state.get("profile") is not None
-    if not splash:
-        setup_wizard(home, state, first_run=True)
-        print()
+    if state.get("profile") is None:
+        state["profile"] = "beginner"
+        save_state(home, state)
+    splash = True
     while True:
         choice, categories = menu_lesson(content, load_state(home), splash=splash)
         splash = False
@@ -3595,7 +3579,7 @@ def run_cli_command(args, parser, home, content, state):
         home_menu(home, content)
         return
     if args.command == "setup":
-        setup_wizard(home, state, first_run=False)
+        setup_wizard(home, state)
         return
     if args.command == "train":
         validate_training_arguments(args, parser)

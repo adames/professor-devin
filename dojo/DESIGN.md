@@ -125,8 +125,9 @@ For a wrong entry, show what to type. Do not redraw the menu.
 If `devin --version` cannot report a version, the plain banner says
 `installed cli version unavailable`; the splash says `Devin CLI not found`.
 
-Setup uses the same banner. Without the splash, the version line starts with
-`first run` or `setup`. Professor Devin asks how familiar you are with the Devin CLI.
+The first home menu opens on the splash. `professor-devin setup` uses the same
+banner; without the splash, the version line starts with `setup`. Professor Devin
+asks how familiar you are with the Devin CLI.
 Choose a profile at `❭ profile:`. The footer shows the default and how to cancel.
 
 Coach tips: on the beginner profile, one muted chrome line `tip  <text>` is printed between the question and

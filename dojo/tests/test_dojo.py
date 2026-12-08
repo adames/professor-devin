@@ -758,7 +758,7 @@ class PresentationTests(unittest.TestCase):
                     output = TerminalCapture(encoding=encoding)
                     with patch.object(dojo, "terminal_width", return_value=width):
                         with patch.object(dojo, "use_color", return_value=False), redirect_stdout(output):
-                            dojo.print_banner("First run")
+                            dojo.print_banner("Setup")
                     text = output.getvalue()
                     text.encode(encoding)
                     lines = text.splitlines()
@@ -831,8 +831,8 @@ class PresentationTests(unittest.TestCase):
             svg = subprocess.check_output([sys.executable, str(repo / "tools/otter_svg.py"), *flags], text=True)
             self.assertEqual(svg, (repo / "assets" / name).read_text(encoding="utf-8"))
 
-    def test_first_run_and_explicit_setup_show_splash_only_on_placement_screen(self):
-        for command, answers in (("menu", ["2", "q"]), ("setup", ["2"])):
+    def test_first_menu_and_explicit_setup_show_splash_once(self):
+        for command, answers, prompt in (("menu", ["q"], "lesson:"), ("setup", ["2"], "profile:")):
             with self.subTest(command=command), tempfile.TemporaryDirectory() as directory:
                 output = TerminalCapture(tty=True)
                 env = {"TERM": "xterm", "WT_SESSION": "test", "PROFESSOR_HOME": directory}
@@ -845,9 +845,7 @@ class PresentationTests(unittest.TestCase):
                 art = "\n".join(dojo.OTTER_LARGE_UNICODE)
                 text = output.getvalue()
                 self.assertEqual(text.count(art), 1)
-                self.assertLess(text.index(art), text.index("profile:"))
-                if command == "menu":
-                    self.assertIn("\x1b[?1049h\x1b[2J\x1b[H\x1b[1mProfessor Devin", text)
+                self.assertLess(text.index(art), text.index(prompt))
 
     def test_menu_pages_restore_the_study_buffer_on_navigation_and_quit(self):
         output = TerminalCapture(tty=True)

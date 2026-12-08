@@ -16,19 +16,18 @@ Run the [quick installer](../README.md#install-and-start), or install from a clo
 that folder to your PATH. Run `professor-devin` to start, or skip the install
 and run `./professor-devin` from the project folder.
 
-## First run and profiles
+## Profiles
 
-The first time the menu opens you are asked how well you know the Devin CLI:
+You start on the beginner profile: command cards start as multiple choice,
+and your first rounds show one-line `tip` hints. Run `professor-devin setup`
+to pick another:
 
-- **new to it** (default) — the beginner profile: command cards start as
-  multiple choice, and your first rounds show one-line `tip` hints.
+- **new to it** (default) — the beginner profile.
 - **already using it** — the veteran profile: every write card asks for the
   full command from the start, and no tips are shown.
 
 Profiles change the questions and tips, not points, levels, or review dates.
-Change your profile with `professor-devin setup`. Commands like `train`,
-`play`, and `stats` skip setup. If you already chose the beginner profile,
-you still get tips when you start a lesson with `professor-devin train`.
+Commands like `train`, `play`, and `stats` never ask about setup.
 
 ## The home menu
 
