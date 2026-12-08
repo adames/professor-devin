@@ -33,10 +33,32 @@ async function start({ control: controlBuffer, inbox: inboxBuffer, files }) {
     restore(files || {});
     postMessage({ type: "ready" });
 
-    py.runPython("import sys; sys.path.insert(0, '/app/dojo'); import dojo");
+    // The CLI saves at the end of a class or on Ctrl-C. Closing a tab is neither, so save before every prompt.
+    py.runPython(`
+import sys
+sys.path.insert(0, "/app/dojo")
+import dojo
+
+live = []
+start_class = dojo.Dojo.__init__
+
+def remember_class(self, *args, **kwargs):
+    start_class(self, *args, **kwargs)
+    live[:] = [self]
+
+dojo.Dojo.__init__ = remember_class
+ask = dojo.read_input
+
+def save_then_ask(prompt):
+    if live:
+        dojo.save_state(live[0].home, live[0].state)
+    return ask(prompt)
+
+dojo.read_input = save_then_ask
+`);
     for (;;) {
         try {
-            py.runPython("dojo.main(['menu'])");
+            py.runPython("live.clear(); dojo.main(['menu'])");
         } catch (error) {
             postMessage({ type: "out", bytes: new TextEncoder().encode("\n" + error.message + "\n") });
         }
