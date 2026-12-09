@@ -97,7 +97,7 @@ function footerChips(text) {
     };
     const lines = text.split("\n").map((line) => line.trim()).filter(Boolean).slice(-8);
     for (const line of lines) {
-        for (const part of line.split(" · ").map((piece) => piece.trim())) {
+        for (const part of line.replace(/^[❭>]\s*/, "").split(" · ").map((piece) => piece.trim())) {
             const range = part.match(/^(\d+)-(\d+) to choose/);
             if (range) {
                 for (let n = +range[1]; n <= Math.min(+range[2], +range[1] + 11); n++) add(String(n));
@@ -180,7 +180,7 @@ document.getElementById("reset").addEventListener("click", () => {
     }
 });
 document.body.classList.toggle("touch", touch);
-fetch("version.json").then((response) => response.json()).then(({ commit }) => {
+fetch("version.json", { cache: "no-cache" }).then((response) => response.json()).then(({ commit }) => {
     const link = document.getElementById("version");
     link.textContent = commit.slice(0, 7);
     link.href = "https://github.com/adames/professor-devin/commit/" + commit;
