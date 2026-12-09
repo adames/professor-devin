@@ -78,15 +78,15 @@ answers are judged automatically.
 ## Exams
 
 An exam simulates commands against its saved patterns and output. Each command
-uses one turn; new evidence builds a combo, while other commands reset it.
-Unknown commands return the saved unknown-command response. `problem` repeats
-the brief, `hint` costs 10 XP, `solve` starts the questions, and `quit` ends
-the exam.
+uses one turn; consecutive evidence-finding commands build an evidence streak
+(capped at 3), while other commands reset it. Unknown commands return the saved
+unknown-command response. `problem` repeats the brief, `hint` shows the next
+optimal command, `solve` starts the questions, and `quit` ends the exam.
 
 The evidence question uses four choices. The next-step question requires a
-typed Devin command. A correct evidence answer marks the exam correct; a
-correct next step adds 25 XP. Each exam keeps its best combo score before the
-global streak multiplier. Replays show whether the score is a new best.
+typed Devin command. A correct evidence answer marks the exam correct. Each
+exam keeps its best score (based on evidence found, unused turns, evidence
+streak, and question accuracy). Replays show whether the score is a new best.
 
 ## Live labs
 
@@ -100,14 +100,7 @@ A lab is skipped when its platform or required program is unavailable, auth
 is required but missing, `--no-live` is set, or it may spend credits without
 `--allow-credits`.
 
-## XP, grades, and levels
-
-Command rounds award 5 XP for recognition, 10 for fill-in, and 15 for recall
-or fix. Pop quizzes award 10 XP, or 5 with a hint or self-grade. Labs award
-25 XP plus a speed bonus up to 15. Exams award 50 XP, 10 per evidence command,
-and 5 per unused turn, multiplied by the best combo. A wrong evidence answer
-costs 20 XP; a hint costs 10 XP. The streak multiplier is `1 + 0.25 × streak`,
-capped at x3.
+## Grades and levels
 
 Course accuracy is saved correct/seen across commands, flashcards, labs, and
 exams. A course is started after any attempt. The overall grade is the equal
@@ -118,5 +111,5 @@ C 73%, C- 70%, D+ 67%, D 63%, D- 60%, and F below 60%.
 Curriculum progress is the share of command cards, flashcards, and exams with
 at least one saved correct answer. Labs do not count. Levels start at 0%
 Pebble pup, 20% Shallows intern, 40% River developer, 60% Boulder engineer,
-80% Bedrock architect, and 95% Deep-sea CTO. XP does not set the level. A
-level-up appears only when a round crosses a band.
+80% Bedrock architect, and 95% Deep-sea CTO. A level-up appears only when a
+round crosses a band.

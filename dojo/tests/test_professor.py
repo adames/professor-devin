@@ -571,12 +571,14 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(summary.count(card["task"]), 1)
         self.assertNotIn(card["explain"], summary)
 
-    def test_summary_shows_zero_xp_and_missed_count(self):
+    def test_summary_omits_xp_and_shows_missed_count(self):
         output = io.StringIO()
         with redirect_stdout(output):
             self.game.print_summary()
-        self.assertRegex(output.getvalue(), r"xp gained\s+0")
-        self.assertRegex(output.getvalue(), r"missed to review\s+0")
+        text = output.getvalue()
+        self.assertNotIn("xp gained", text)
+        self.assertNotIn("best combo", text)
+        self.assertRegex(text, r"missed to review\s+0")
 
     def test_terminal_width_tracks_terminal_within_bounds(self):
         for columns, expected in (
@@ -591,49 +593,30 @@ class ProfessorEngineTests(unittest.TestCase):
             ):
                 self.assertEqual(dojo.terminal_width(), expected)
 
-    def test_round_header_right_aligns_to_layout_width(self):
+    def test_round_header_omits_status_strip(self):
         card = next(card for card in self.content["commands"] if card["kind"] == "write")
-        for columns in (100, 60):
-            output = io.StringIO()
-            with patch(
-                "dojo.shutil.get_terminal_size",
-                return_value=os.terminal_size((columns, 24)),
+        flash = self.content["flash"][0]
+        for columns in (100, 60, 36):
+            for render in (
+                lambda: self.game.training_header(card, "recall", 1, 10),
+                lambda: self.game.header(flash, "flash", 1, 3),
             ):
-                with redirect_stdout(output):
-                    self.game.training_header(card, "recall", 1, 10)
-                    right = "pebble pup %s 0%% %s 0 xp %s x1.00" % (
-                        dojo.glyph("separator"),
-                        dojo.glyph("separator"),
-                        dojo.glyph("separator"),
-                    )
-            lines = [line for line in output.getvalue().splitlines() if line]
-            self.assertTrue(lines)
-            for line in lines:
-                self.assertLessEqual(dojo.visible_length(line), columns)
-            self.assertEqual(dojo.visible_length(lines[-1]), columns)
-            self.assertTrue(
-                dojo.SGR_PATTERN.sub("", lines[-1]).endswith(right), lines[-1]
-            )
-
-    def test_round_header_falls_back_to_two_lines_when_narrow(self):
-        card = next(card for card in self.content["commands"] if card["kind"] == "write")
-        output = io.StringIO()
-        with patch(
-            "dojo.shutil.get_terminal_size",
-            return_value=os.terminal_size((36, 24)),
-        ):
-            with redirect_stdout(output):
-                self.game.training_header(card, "recall", 1, 10)
-                right = "pebble pup %s 0%% %s 0 xp %s x1.00" % (
-                    dojo.glyph("separator"),
-                    dojo.glyph("separator"),
-                    dojo.glyph("separator"),
-                )
-        lines = [line for line in output.getvalue().splitlines() if line]
-        self.assertEqual(len(lines), 2)
-        self.assertLess(dojo.visible_length(lines[0]), 36)
-        self.assertEqual(dojo.visible_length(lines[1]), 36)
-        self.assertEqual(dojo.SGR_PATTERN.sub("", lines[1]).strip(), right)
+                output = io.StringIO()
+                with patch(
+                    "dojo.shutil.get_terminal_size",
+                    return_value=os.terminal_size((columns, 24)),
+                ):
+                    with redirect_stdout(output):
+                        render()
+                text = dojo.SGR_PATTERN.sub("", output.getvalue())
+                lines = [line for line in text.splitlines() if line]
+                self.assertTrue(lines)
+                for line in lines:
+                    self.assertLessEqual(dojo.visible_length(line), columns)
+                self.assertIn("round ", text)
+                self.assertNotIn("pebble pup", text)
+                self.assertNotIn("xp", text)
+                self.assertNotIn("x1.00", text)
 
     def test_screens_fit_narrow_terminal(self):
         longest_scenario = max(self.content["combo"], key=lambda item: len(item["ticket"]))
@@ -1255,7 +1238,8 @@ class ProfessorEngineTests(unittest.TestCase):
         with redirect_stdout(out):
             dojo.show_stats({"xp": 4100, "items": {}}, self.content)
         self.assertIn("pebble pup", out.getvalue())
-        self.assertIn("4100", out.getvalue())
+        self.assertNotIn("4100", out.getvalue())
+        self.assertNotIn("xp", out.getvalue().lower())
 
     def test_menu_heading_mark_aligns_and_hides_on_narrow_screens(self):
         def heading(width):
