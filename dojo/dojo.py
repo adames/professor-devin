@@ -26,9 +26,6 @@ DRILL_MODE_ROUNDS = 1
 MIXED_FLASH_ROUNDS = 3
 MISSED_PER_LESSON = 2
 PASSES_TO_MASTER = 2
-DRILL_TIME_BONUS_CAP = 15
-DRILL_TIME_BONUS_SECONDS = 20
-DRILL_BASE_XP = 25
 VALID_TIERS = (1, 2, 3)
 GRADE_FLOORS = (
     (97, "A+"),
@@ -431,12 +428,12 @@ def footer(*hints):
         say(muted(line))
 
 
-def print_outcome(label, earned, streak=0):
+def print_outcome(label, streak=0):
     gap()
-    streak_line = muted(" · %d in a row" % streak) if streak >= 2 else ""
-    print("%s %s" % (
+    streak_line = muted(" %s %d in a row" % (glyph("separator"), streak)) if streak >= 2 else ""
+    print("%s%s" % (
         success("%s %s" % (glyph("found"), chrome(label))),
-        "%s%s" % (muted("+%d xp" % earned), streak_line),
+        streak_line,
     ))
 
 
@@ -759,14 +756,6 @@ def progress_within_level(progress):
 
 def grade_for_percent(percent):
     return next(grade for floor, grade in GRADE_FLOORS if percent >= floor)
-
-
-def streak_multiplier(streak):
-    return min(1 + 0.25 * streak, 3.0)
-
-
-def levelled_xp(base, global_multiplier):
-    return int(round(base * global_multiplier))
 
 
 def combo_score(evidence_found, unused_turns, best_combo, root_correct, fix_correct):
@@ -1669,8 +1658,7 @@ class Dojo:
         self.missed_seen = 0
         self.session_missed = []
         self.topic_totals = {}
-        self.session_xp = 0
-        self.best_combo = 1
+        self.best_streak = 0
         self.played = set()
         self.auth_status = None
         self.stop_requested = False
@@ -1681,13 +1669,6 @@ class Dojo:
         self.last_new_tier = None
         self.session_hint = None
         self.round_band = level_band_index(curriculum_progress(self.state, self.content))
-
-    def award(self, points):
-        old_xp = self.state.get("xp", 0)
-        self.state["xp"] = max(0, old_xp + points)
-        actual = self.state["xp"] - old_xp
-        self.session_xp += actual
-        return actual
 
     def print_level_up(self):
         progress = curriculum_progress(self.state, self.content)
@@ -1704,6 +1685,7 @@ class Dojo:
         if seed is not None:
             self.rng.seed(seed)
         self.missed_seen = 0
+        self.best_streak = 0
         self.played.clear()
         self.stop_requested = False
         self.state["sessions"] = self.state.get("sessions", 0) + 1
@@ -1728,11 +1710,9 @@ class Dojo:
         total[0] += int(bool(correct))
         total[1] += 1
 
-    def global_multiplier(self):
-        return streak_multiplier(self.state.get("streak", 0))
-
     def resolve_streak(self, correct):
         self.state["streak"] = self.state.get("streak", 0) + 1 if correct else 0
+        self.best_streak = max(self.best_streak, self.state["streak"])
 
     def print_round_header(self, left, round_number):
         if round_number > 1:
@@ -2014,11 +1994,9 @@ class Dojo:
 
     def record_command_result(self, card, form, correct, hint_used):
         self.record_command_round(card, correct)
-        if correct:
-            earned = self.award_command_xp(form, hint_used)
         self.resolve_streak(correct)
         if correct:
-            print_outcome("Well reasoned", earned, self.state.get("streak", 0))
+            print_outcome("Well reasoned", self.state.get("streak", 0))
 
     def ask_command_card(self, card, cards, form):
         choices = self.show_command_prompt(card, cards, form)
@@ -2051,12 +2029,6 @@ class Dojo:
             return self.record_missed_command_card(card, form, response, hint_used)
         self.record_command_result(card, form, True, hint_used)
         return True
-
-    def award_command_xp(self, form, hint_used):
-        base = {"recognize": 5, "fill in": 10, "recall": 15, "fix": 15}[form]
-        if hint_used:
-            base //= 2
-        return self.award(levelled_xp(base, self.global_multiplier()))
 
     def next_new_up(self, cards):
         remaining = [card for card in cards if card["id"] not in self.state.get("items", {})]
@@ -2247,10 +2219,8 @@ class Dojo:
     def show_drill_result(self, drill, correct, expected, elapsed):
         if correct:
             self.record_round(drill, True)
-            bonus = max(0, DRILL_TIME_BONUS_CAP - int(elapsed // DRILL_TIME_BONUS_SECONDS))
-            earned = self.award(levelled_xp(DRILL_BASE_XP + bonus, self.global_multiplier()))
             self.resolve_streak(True)
-            print_outcome("Drill passed: full marks", earned, self.state.get("streak", 0))
+            print_outcome("Drill passed: full marks", self.state.get("streak", 0))
             return
         self.record_round(drill, False)
         self.resolve_streak(False)
@@ -2400,17 +2370,11 @@ class Dojo:
         return self_graded, hint_used, self_graded
 
     def record_flash_answer(self, item, correct, hint_used, self_graded):
-        if correct:
-            label = "Self-assessed" if self_graded else "Well recalled"
-            base = 5 if hint_used or self_graded else 10
-        else:
-            label = None
-            base = 0
+        label = ("Self-assessed" if self_graded else "Well recalled") if correct else None
         self.record_round(item, correct)
-        earned = self.award(levelled_xp(base, self.global_multiplier()))
         self.resolve_streak(correct)
         if label is not None:
-            print_outcome(label, earned, self.state.get("streak", 0))
+            print_outcome(label, self.state.get("streak", 0))
         return correct
 
     def play_flash(self, item):
@@ -2503,7 +2467,7 @@ class Dojo:
         footer(
             "type a shell command",
             "problem shows the brief again",
-            "hint (-10 xp)",
+            "hint",
             "solve starts the questions",
             "quit",
         )
@@ -2527,17 +2491,11 @@ class Dojo:
             suffix = " " + muted(chrome(tag)) if tag else ""
             print(output + suffix)
         evidence_total = sum(bool(item.get("evidence")) for item in scenario["commands"])
-        status = "%s %s %s %s x%d %s %s %d/%d" % (
-            "Evidence",
-            dots(len(state["evidence_ids"]), evidence_total),
-            glyph("separator"),
-            "Combo",
-            state["evidence_streak"],
-            glyph("separator"),
-            "Turns",
-            state["turns_used"],
-            scenario["turns"],
-        )
+        parts = ["Evidence %s" % dots(len(state["evidence_ids"]), evidence_total)]
+        if state["evidence_streak"] >= 2:
+            parts.append("%d evidence in a row" % state["evidence_streak"])
+        parts.append("Turns %d/%d" % (state["turns_used"], scenario["turns"]))
+        status = (" %s " % glyph("separator")).join(parts)
         say(muted(chrome(status)))
 
     def run_combo_turns(self, scenario, state):
@@ -2552,7 +2510,6 @@ class Dojo:
                 continue
             if lowered == "hint":
                 print_hint(self.next_hint(scenario, state), label="Next optimal command")
-                self.award(-10)
                 continue
             if lowered == "solve":
                 print(rule())
@@ -2575,10 +2532,7 @@ class Dojo:
         root_correct = root_index == scenario["root_cause"]["answer"]
         if not root_correct:
             gap()
-            print("%s %s" % (
-                danger(chrome("Evidence doesn't support that answer")),
-                muted("-20 xp"),
-            ))
+            print(danger(chrome("Evidence doesn't support that answer")))
             gap()
         else:
             gap()
@@ -2603,10 +2557,7 @@ class Dojo:
         if root_correct:
             print(success("%s %s" % (glyph("found"), chrome("Evidence understood"))))
         if fix_correct:
-            print("%s %s" % (
-                success("%s %s" % (glyph("found"), chrome("Next step accepted"))),
-                muted("+25 xp"),
-            ))
+            print(success("%s %s" % (glyph("found"), chrome("Next step accepted"))))
         return root_correct, fix_correct
 
     def show_combo_reveal(self, scenario, state):
@@ -2627,7 +2578,6 @@ class Dojo:
         print(muted(chrome("Evidence %s" % dots(len(state["evidence_ids"]), evidence_total))))
 
     def record_combo_result(self, scenario, state, root_correct, fix_correct):
-        self.best_combo = max(self.best_combo, state["best_combo"])
         self.record_round(scenario, root_correct)
         round_points = combo_score(
             len(state["evidence_ids"]),
@@ -2648,7 +2598,6 @@ class Dojo:
             print(muted(chrome(
                 "Best %d · fewer turns or more evidence beats it" % previous
             )))
-        self.award(levelled_xp(round_points, self.global_multiplier()))
         self.resolve_streak(root_correct)
 
     def play_combo(self, scenario):
@@ -2758,14 +2707,13 @@ class Dojo:
         gap(2)
         print(strong(chrome("Lesson notes")))
         print(rule(is_strong=True))
-        facts = [("XP gained", self.session_xp)]
         if self.round_attempts:
             accuracy = 100 * self.round_correct / self.round_attempts
-            facts.append(
-                ("Accuracy", "%d/%d  %.1f%%" % (self.round_correct, self.round_attempts, accuracy))
+            print_facts(
+                [("Accuracy", "%d/%d  %.1f%%" % (self.round_correct, self.round_attempts, accuracy))],
+                muted_keys=True,
             )
-        print_facts(facts, muted_keys=True)
-        if not self.round_attempts:
+        else:
             say(muted(chrome("No rounds graded this lesson.")))
 
     def print_summary_tables(self, training):
@@ -2832,10 +2780,10 @@ class Dojo:
             if item_is_missed(progress)
         )
         gap()
-        print_facts([
-            ("Missed to review", missed_total),
-            ("Best combo", "x%d" % self.best_combo),
-        ], muted_keys=True)
+        facts = [("Missed to review", missed_total)]
+        if self.best_streak >= 2:
+            facts.append(("Best streak", "%d in a row" % self.best_streak))
+        print_facts(facts, muted_keys=True)
         if training and next_up:
             count, tier, category = next_up
             gap()
@@ -2974,11 +2922,9 @@ def print_level_line(state, content=None):
 
 
 def show_stats(state, content=None):
-    xp = state.get("xp", 0)
     print_screen_heading("Stats")
     print(rule(is_strong=True))
     print_level_line(state, content)
-    print(kv("XP", xp))
     print(kv("Streak", state.get("streak", 0)))
     print(kv("Mode", normalize_profile(state.get("profile")) or "not set"))
     grade = overall_grade(content, state)
@@ -3567,7 +3513,7 @@ Commands:
   menu        Open the home menu (default in a terminal)
   train       Practice commands in short lessons (default when piped)
   play        Try a pop quiz (3), exam (1), or lab (1)
-  stats       Show your level, XP, accuracy, and card status
+  stats       Show your level, grade, accuracy, and card status
   categories  Show cards seen, mastered, and missed by course
   list        List every card and its status
   reset       Clear your saved progress and profile
@@ -3627,7 +3573,7 @@ Usage: professor-devin menu [OPTIONS]
 Options:
   -h, --help  Print help"""
 
-STATS_HELP = """Show your level, XP, accuracy, and card status
+STATS_HELP = """Show your level, grade, accuracy, and card status
 
 Usage: professor-devin stats [OPTIONS]
 

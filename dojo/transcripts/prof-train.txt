@@ -11,7 +11,7 @@ round 1/4 · sessions · recall
 ❭ devin -c
 ──────────────────────────────────────────────────────────────────────────────────────────
 
-● well reasoned +15 xp
+● well reasoned
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -27,7 +27,7 @@ enter an answer, or type skip to move on
 ❭ -r
 ──────────────────────────────────────────────────────────────────────────────────────────
 
-● well reasoned +12 xp · 2 in a row
+● well reasoned · 2 in a row
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -66,13 +66,12 @@ round 4/4 · pop quiz · sessions
 ❭ devin -c
 ──────────────────────────────────────────────────────────────────────────────────────────
 
-● well recalled +10 xp
+● well recalled
 
 
 lesson notes
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-xp gained  37
-accuracy   3/4  75.0%
+accuracy  3/4  75.0%
 
 course performance
 course             correct  seen acc  accuracy
@@ -88,7 +87,7 @@ missed items
 answer  /handoff
 
 missed to review  1
-best combo        x1
+best streak       2 in a row
 
 next up: 1 new tier-1 cards in sessions
 

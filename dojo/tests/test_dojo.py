@@ -601,7 +601,6 @@ class ScenarioTests(unittest.TestCase):
     def test_combo_scoring_math(self):
         self.assertEqual(dojo.combo_score(3, 5, 3, True, True), 390)
         self.assertEqual(dojo.combo_score(0, 0, 1, False, True), 55)
-        self.assertEqual(dojo.levelled_xp(40, 1.5), 60)
 
 
 class ContentTests(unittest.TestCase):
@@ -897,7 +896,7 @@ class PresentationTests(unittest.TestCase):
 
         evidence_index = next(
             index for index, line in enumerate(lines)
-            if line.startswith("evidence ") and " · combo " not in line
+            if line.startswith("evidence ") and " · turns " not in line
         )
         self.assertEqual(lines[evidence_index + 1], "● new best 230")
         self.assertTrue(lines[evidence_index + 2].startswith("● level up:"))

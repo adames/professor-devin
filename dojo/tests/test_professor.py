@@ -571,12 +571,14 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(summary.count(card["task"]), 1)
         self.assertNotIn(card["explain"], summary)
 
-    def test_summary_shows_zero_xp_and_missed_count(self):
+    def test_summary_omits_xp_and_shows_missed_count(self):
         output = io.StringIO()
         with redirect_stdout(output):
             self.game.print_summary()
-        self.assertRegex(output.getvalue(), r"xp gained\s+0")
-        self.assertRegex(output.getvalue(), r"missed to review\s+0")
+        text = output.getvalue()
+        self.assertNotIn("xp gained", text)
+        self.assertNotIn("best combo", text)
+        self.assertRegex(text, r"missed to review\s+0")
 
     def test_terminal_width_tracks_terminal_within_bounds(self):
         for columns, expected in (
@@ -1236,7 +1238,8 @@ class ProfessorEngineTests(unittest.TestCase):
         with redirect_stdout(out):
             dojo.show_stats({"xp": 4100, "items": {}}, self.content)
         self.assertIn("pebble pup", out.getvalue())
-        self.assertIn("4100", out.getvalue())
+        self.assertNotIn("4100", out.getvalue())
+        self.assertNotIn("xp", out.getvalue().lower())
 
     def test_menu_heading_mark_aligns_and_hides_on_narrow_screens(self):
         def heading(width):
