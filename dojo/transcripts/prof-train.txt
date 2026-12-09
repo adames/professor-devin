@@ -2,7 +2,7 @@ Professor Devin · train · 3 command rounds · 1 pop quiz
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 
-round 1/4 · sessions · recall                               pebble pup · 4% · 0 xp · x1.00
+round 1/4 · sessions · recall
 
 ✱ Reopen the last session in this folder.
 
@@ -15,7 +15,7 @@ round 1/4 · sessions · recall                               pebble pup · 4% �
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-round 2/4 · sessions · fill in                             pebble pup · 4% · 15 xp · x1.25
+round 2/4 · sessions · fill in
 
 ✱ Reopen a session when you know its ID.
 command  devin ___ <session>
@@ -31,7 +31,7 @@ enter an answer, or type skip to move on
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-round 3/4 · sessions · recognize                           pebble pup · 4% · 27 xp · x1.50
+round 3/4 · sessions · recognize
 
 ✱ What would you expect this command to do?
 command  /handoff
@@ -57,7 +57,7 @@ command  /handoff
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-round 4/4 · pop quiz · sessions                            pebble pup · 4% · 27 xp · x1.00
+round 4/4 · pop quiz · sessions
 
 ✱ How do you reopen the last session in this folder?
 

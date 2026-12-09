@@ -1734,26 +1734,19 @@ class Dojo:
     def resolve_streak(self, correct):
         self.state["streak"] = self.state.get("streak", 0) + 1 if correct else 0
 
-    def print_round_header(self, left, right, round_number):
-        width = terminal_width()
+    def print_round_header(self, left, round_number):
         if round_number > 1:
             gap()
             print(rule(is_strong=True))
             gap()
         else:
             gap(2)
-        if visible_length(left) + visible_length(right) + 1 <= width:
-            padding = width - visible_length(left) - visible_length(right)
-            print(strong(left) + " " * padding + muted(right))
-        else:
-            say(strong(left))
-            say(muted(right.rjust(width)))
+        say(strong(left))
         gap()
 
     def header(self, item, category, round_number, total_rounds):
         progress = curriculum_progress(self.state, self.content)
         self.round_band = level_band_index(progress)
-        multiplier = self.global_multiplier()
         digits = len(str(total_rounds))
         round_label = "%0*d/%0*d" % (
             digits,
@@ -1770,16 +1763,7 @@ class Dojo:
             separator,
             course_title(item["topic"]),
         ))
-        right = chrome("%s %s %d%% %s %d xp %s x%.2f" % (
-            title_for_progress(progress),
-            separator,
-            round(progress),
-            separator,
-            self.state.get("xp", 0),
-            separator,
-            multiplier,
-        ))
-        self.print_round_header(left, right, round_number)
+        self.print_round_header(left, round_number)
 
     def print_session_header(self, description):
         say(strong(chrome("Professor Devin %s %s" % (glyph("separator"), description))))
@@ -1799,16 +1783,7 @@ class Dojo:
             glyph("separator"),
             form,
         ))
-        right = chrome("%s %s %d%% %s %d xp %s x%.2f" % (
-            title_for_progress(progress),
-            glyph("separator"),
-            round(progress),
-            glyph("separator"),
-            self.state.get("xp", 0),
-            glyph("separator"),
-            self.global_multiplier(),
-        ))
-        self.print_round_header(left, right, round_number)
+        self.print_round_header(left, round_number)
 
     def choose_new_command(self, items):
         lowest_tier = min(item["tier"] for item in items)
