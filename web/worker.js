@@ -28,7 +28,7 @@ async function start({ control: controlBuffer, inbox: inboxBuffer, files }) {
     py.setStderr(write("out"));
     py.setStdin({ stdin: readLine, isatty: true });
 
-    const app = await fetch(new URL("./app.zip", import.meta.url));
+    const app = await fetch(new URL("./app.zip", import.meta.url), { cache: "no-cache" });
     py.unpackArchive(await app.arrayBuffer(), "zip", { extractDir: "/app" });
     restore(files || {});
     postMessage({ type: "ready" });
