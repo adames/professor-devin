@@ -1060,12 +1060,18 @@ class PresentationTests(unittest.TestCase):
                 self.assertIn("0-4 to choose", text)
 
     def test_splash_centers_both_caption_lines_and_reports_version(self):
-        for installed, status in (("3000.17.2", "your version 3000.17.2"), (None, "Devin CLI not found")):
-            with self.subTest(installed=installed):
+        for installed, browser, status in (
+            ("3000.17.2", False, "your version 3000.17.2"),
+            (None, False, "no local Devin CLI"),
+            (None, True, "in your browser"),
+        ):
+            with self.subTest(installed=installed, browser=browser):
                 output = TerminalCapture()
                 with redirect_stdout(output), patch.object(dojo, "terminal_width", return_value=80), patch.object(
                     dojo, "installed_cli_version", return_value=installed
-                ) as detect, patch.object(dojo, "use_color", return_value=False):
+                ) as detect, patch.object(dojo, "in_browser", return_value=browser), patch.object(
+                    dojo, "use_color", return_value=False
+                ):
                     dojo.print_banner(None, splash=True)
                 lines = output.getvalue().splitlines()
                 self.assertEqual(lines[:9], list(dojo.PROF_DEVIN_UNICODE))
@@ -1075,6 +1081,16 @@ class PresentationTests(unittest.TestCase):
                     "teaches Devin using CLI", version
                 )])
                 detect.assert_called_once_with()
+
+    def test_browser_banner_skips_cli_probe_and_reports_browser_mode(self):
+        with patch.object(dojo.sys, "platform", "emscripten"), patch.object(
+            dojo.subprocess, "run"
+        ) as run:
+            self.assertTrue(dojo.in_browser())
+            self.assertIsNone(_cli_version_patch.temp_original())
+            run.assert_not_called()
+            self.assertIn("in your browser", dojo.banner_caption(None, None)[2])
+            self.assertIn("in your browser", dojo.splash_caption(None)[1])
 
     def test_first_menu_shows_splash_and_setup_stays_plain(self):
         for command, answers in (
