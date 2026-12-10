@@ -3363,16 +3363,13 @@ def banner_menu(render, lead, *args, splash=False):
 
 
 def banner_caption(lead, installed):
-    if installed:
-        version_note = "installed %s" % installed
-    elif in_browser():
-        version_note = "in your browser"
-    else:
-        version_note = "no local Devin CLI"
     separator = " %s " % glyph("separator")
     lead_line = lead + separator if lead else ""
-    version_prefix = "%spractice for Devin CLI %s" % (lead_line, content_cli_version())
-    version_line = version_prefix + separator + version_note
+    version_line = "%spractice for Devin CLI %s" % (lead_line, content_cli_version())
+    if installed:
+        version_line += separator + "installed %s" % installed
+    elif not in_browser():
+        version_line += separator + "no local Devin CLI"
     return (
         strong("PROFESSOR DEVIN"),
         muted(chrome("Learn the Devin CLI")),
@@ -3381,13 +3378,11 @@ def banner_caption(lead, installed):
 
 
 def splash_caption(installed):
+    version_line = "Lessons from %s" % content_cli_version()
     if installed:
-        status = "your version %s" % installed
-    elif in_browser():
-        status = "in your browser"
-    else:
-        status = "no local Devin CLI"
-    version_line = "Lessons from %s %s %s" % (content_cli_version(), glyph("separator"), status)
+        version_line += " %s your version %s" % (glyph("separator"), installed)
+    elif not in_browser():
+        version_line += " %s no local Devin CLI" % glyph("separator")
     return "teaches Devin using CLI", chrome(version_line)
 
 

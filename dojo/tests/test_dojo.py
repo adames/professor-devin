@@ -1060,10 +1060,10 @@ class PresentationTests(unittest.TestCase):
                 self.assertIn("0-4 to choose", text)
 
     def test_splash_centers_both_caption_lines_and_reports_version(self):
-        for installed, browser, status in (
-            ("3000.17.2", False, "your version 3000.17.2"),
-            (None, False, "no local Devin CLI"),
-            (None, True, "in your browser"),
+        for installed, browser, suffix in (
+            ("3000.17.2", False, " · your version 3000.17.2"),
+            (None, False, " · no local Devin CLI"),
+            (None, True, ""),
         ):
             with self.subTest(installed=installed, browser=browser):
                 output = TerminalCapture()
@@ -1076,21 +1076,27 @@ class PresentationTests(unittest.TestCase):
                 lines = output.getvalue().splitlines()
                 self.assertEqual(lines[:9], list(dojo.PROF_DEVIN_UNICODE))
                 self.assertEqual(lines[9], "")
-                version = "lessons from %s · %s" % (dojo.content_cli_version(), status)
+                version = "lessons from %s%s" % (dojo.content_cli_version(), suffix)
                 self.assertEqual(lines[10:], [" " * max(0, (28 - len(line)) // 2) + line for line in (
                     "teaches Devin using CLI", version
                 )])
                 detect.assert_called_once_with()
 
-    def test_browser_banner_skips_cli_probe_and_reports_browser_mode(self):
+    def test_browser_banner_skips_cli_probe_and_omits_cli_status(self):
         with patch.object(dojo.sys, "platform", "emscripten"), patch.object(
             dojo.subprocess, "run"
-        ) as run:
+        ) as run, patch.object(dojo, "use_color", return_value=False):
             self.assertTrue(dojo.in_browser())
             self.assertIsNone(_cli_version_patch.temp_original())
             run.assert_not_called()
-            self.assertIn("in your browser", dojo.banner_caption(None, None)[2])
-            self.assertIn("in your browser", dojo.splash_caption(None)[1])
+            self.assertEqual(
+                dojo.banner_caption(None, None)[2],
+                "practice for Devin CLI %s" % dojo.content_cli_version(),
+            )
+            self.assertEqual(
+                dojo.splash_caption(None)[1],
+                "lessons from %s" % dojo.content_cli_version(),
+            )
 
     def test_first_menu_shows_splash_and_setup_stays_plain(self):
         for command, answers in (
