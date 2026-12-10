@@ -36,11 +36,10 @@ Otherwise, append the page to the normal buffer. Lessons stay in the normal
 buffer so answers and results remain in scrollback. Restore the normal screen
 on exit.
 
-The home page always picks the splash for the current terminal size: the full
-terminal otter splash when UTF-8 output, screen effects, width, and height
-allow it, falling back to the narrow `PROF DEVIN` art when only that fits, and
-otherwise to bold `PROFESSOR DEVIN`. Other menus use the text banner. The root
-README shows only `assets/home.png`.
+The home page always picks the splash for the current terminal size: the
+`PROF DEVIN` art when UTF-8 output, screen effects, width, and height allow it,
+falling back to bold `PROFESSOR DEVIN`. Other menus use the text banner. The
+root README shows only `assets/home.png`.
 
 ## Home and menus
 

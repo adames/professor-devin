@@ -3052,31 +3052,6 @@ def version_string():
     )
 
 
-OTTER_LARGE_UNICODE = (
-    "                                                 ▄▄▄▄███▄▄▄▄▄",
-    "                                              ▄█▀▀▀        ▀▀▀█▄",
-    " ▄▄▄▄  ▄▄▄▄   ▄▄▄  ▄▄▄▄▄                   ▄▄█▀                ▀█▄",
-    " ██▀██ ██▀██ ██▀██ ██▀▀▀              ▄██▀▀                     ▀█▄",
-    " ████▀ ████  ██ ██ ████               █▀                         ██",
-    " ██    ██ ██ ▀███▀ ██                 ▀█       ▄███▄        ▄███▄ █▄",
-    "                                       ██      ▀███▀        ▀███▀ ██",
-    " ▄▄▄▄  ▄▄▄▄▄ ▄▄ ▄▄ ▄▄ ▄▄  ▄▄          ▄█               ▄██▄       ██",
-    " ██▀██ ██▀▀▀ ██ ██ ██ ███ ██          █▀      █       ▀████▀      █▀",
-    " ██ ██ ██▀▀  ██ ██ ██ ██ ███         ██       ▀█▄      ▄▄▄▄▄▄▄▄▄▄█▀",
-    " ████▀ █████  ▀█▀  ██ ██  ██        ▄█          ▀▀█████▀▀▀▀▀▀▀▀▀▀▄",
-    "                                    █▀   █▄           ▄██████████████████▀",
-    "                                   ▄█     ▀▀▀▀▀▀██▄   █▀               ██",
-    "▄█▀▀▀▀▄                            █▀             ▀█▄▄█               ▄█",
-    "██▄▄▄▄█                            █                ██                █▀",
-    "██    █  ▄█▀▀▀▀▀▀▀▀█▀             ██         ▄▄▄▄▄▄▄█▀               ▄█",
-    "██    █  ██  ▄▄▄▄▄ █              ██         █▄▄▄▄▄▄▄▄▄▄▄████▄▄▄▄▄▄██▀█▄",
-    "██▄▄▄ █  ██        █            ▄▄██         ▀▀▀▀▀▀▀▀▀▀▀   ██▀▀▀▀▀▀    █▀",
-    "██    █  ████████████▄       ▄█▀▀ ▀█                       ██         ▄█",
-    "██    █ ██          █      ▄█▀     ▀█                     ██          █▀",
-    "██▀▀▀▀█ ██  ▀▀▀▀▀▀▀ █     ▄█        ▀█▄▄                 ██          ██",
-    "▀█▄▄▄▄▀ ██▄▄▄▄▄▄▄▄▄▄█▄   ▀██████████████████████████████████████████▀▀",
-)
-
 PROF_DEVIN_UNICODE = (
     " ▄▄▄▄  ▄▄▄▄   ▄▄▄  ▄▄▄▄▄",
     " ██▀██ ██▀██ ██▀██ ██▀▀▀",
@@ -3376,12 +3351,8 @@ def banner_menu(render, lead, *args, splash=False):
     installed = installed_cli_version()
     plain = partial(render, caption=banner_caption(lead, installed))
     variants = []
-    if splash and utf8_output():
-        width = terminal_width()
-        if width >= max(map(visible_length, OTTER_LARGE_UNICODE)):
-            variants.append(partial(render, splash=True, caption=splash_caption(installed)))
-        if width >= max(map(visible_length, PROF_DEVIN_UNICODE)):
-            variants.append(partial(render, splash="narrow", caption=splash_caption(installed)))
+    if splash and utf8_output() and terminal_width() >= max(map(visible_length, PROF_DEVIN_UNICODE)):
+        variants.append(partial(render, splash=True, caption=splash_caption(installed)))
     return menu_screen(plain, *args, variants=tuple(variants))
 
 
@@ -3411,10 +3382,9 @@ def print_banner(lead, *, splash=False, caption=None):
         installed = installed_cli_version()
         caption = splash_caption(installed) if splash else banner_caption(lead, installed)
     if splash:
-        art = PROF_DEVIN_UNICODE if splash == "narrow" else OTTER_LARGE_UNICODE
-        print("\n".join(art))
+        print("\n".join(PROF_DEVIN_UNICODE))
         print()
-        width = max(map(visible_length, art))
+        width = max(map(visible_length, PROF_DEVIN_UNICODE))
         for text in caption:
             say(muted(" " * max(0, (width - visible_length(text)) // 2) + text))
         return
