@@ -4,7 +4,7 @@ Learn the Devin CLI by playing. No Devin account needed.
 
 **[Play in your browser](https://adames.github.io/professor-devin/)**
 
-![Professor Devin's home screen: the otter splash and the class menu](assets/home.png)
+![Professor Devin's home screen: the PROF DEVIN splash and the class menu](assets/home.png)
 
 ## Install
 

@@ -1019,21 +1019,17 @@ class PresentationTests(unittest.TestCase):
                     self.assertEqual(lines[0], "PROFESSOR DEVIN")
 
     def test_launch_splash_falls_back_to_plain_title(self):
-        self.assertEqual(len(dojo.OTTER_LARGE_UNICODE), 22)
-        self.assertEqual(max(map(dojo.visible_length, dojo.OTTER_LARGE_UNICODE)), 74)
+        self.assertFalse(hasattr(dojo, "OTTER_LARGE_UNICODE"))
+        self.assertEqual(len(dojo.PROF_DEVIN_UNICODE), 9)
         self.assertEqual(max(map(dojo.visible_length, dojo.PROF_DEVIN_UNICODE)), 28)
         for size, encoding, tty, env_override, splash, alternate in (
-            ((80, 40), "utf-8", True, {}, "full", True),
-            ((80, 24), "utf-8", True, {}, "narrow", True),
-            ((48, 33), "utf-8", True, {}, "narrow", True),
-            ((48, 60), "utf-8", True, {}, "narrow", True),
+            ((80, 40), "utf-8", True, {}, True, True),
+            ((80, 24), "utf-8", True, {}, True, True),
+            ((48, 33), "utf-8", True, {}, True, True),
+            ((48, 60), "utf-8", True, {}, True, True),
             ((27, 60), "utf-8", True, {}, False, False),
             ((80, 17), "utf-8", True, {}, False, True),
-            ((52, 38), "utf-8", True, {}, "narrow", True),
-            ((51, 50), "utf-8", True, {}, "narrow", True),
-            ((73, 50), "utf-8", True, {}, "narrow", True),
-            ((74, 36), "utf-8", True, {}, "narrow", True),
-            ((74, 37), "utf-8", True, {}, "full", True),
+            ((52, 38), "utf-8", True, {}, True, True),
             ((80, 40), "ascii", True, {}, False, True),
             ((80, 40), "utf-8", False, {}, False, False),
             ((80, 40), "utf-8", True, {"TERM": "dumb"}, False, False),
@@ -1053,10 +1049,7 @@ class PresentationTests(unittest.TestCase):
                 text = output.getvalue()
                 text.encode(encoding)
                 title = "PROFESSOR DEVIN"
-                if splash == "full":
-                    title = "\n".join(dojo.OTTER_LARGE_UNICODE) + "\n\n" + " " * 25 + "teaches Devin using CLI"
-                    self.assertNotIn("\nPROFESSOR DEVIN\n", text)
-                elif splash == "narrow":
+                if splash:
                     title = "\n".join(dojo.PROF_DEVIN_UNICODE) + "\n\n" + " " * 2 + "teaches Devin using CLI"
                     self.assertNotIn("\nPROFESSOR DEVIN\n", text)
                 self.assertTrue(text.startswith((enter if alternate else "") + title), text)
@@ -1075,10 +1068,10 @@ class PresentationTests(unittest.TestCase):
                 ) as detect, patch.object(dojo, "use_color", return_value=False):
                     dojo.print_banner(None, splash=True)
                 lines = output.getvalue().splitlines()
-                self.assertEqual(lines[:22], list(dojo.OTTER_LARGE_UNICODE))
-                self.assertEqual(lines[22], "")
+                self.assertEqual(lines[:9], list(dojo.PROF_DEVIN_UNICODE))
+                self.assertEqual(lines[9], "")
                 version = "lessons from %s · %s" % (dojo.content_cli_version(), status)
-                self.assertEqual(lines[23:], [" " * ((74 - len(line)) // 2) + line for line in (
+                self.assertEqual(lines[10:], [" " * max(0, (28 - len(line)) // 2) + line for line in (
                     "teaches Devin using CLI", version
                 )])
                 detect.assert_called_once_with()
@@ -1099,11 +1092,11 @@ class PresentationTests(unittest.TestCase):
                             self.assertEqual(dojo.main([command]), 0)
                 text = output.getvalue()
                 if command == "menu":
-                    self.assertEqual(text.count("\n".join(dojo.OTTER_LARGE_UNICODE)), 1)
-                    self.assertEqual(text.count(dojo.OTTER_LARGE_UNICODE[0]), 1)
+                    self.assertEqual(text.count("\n".join(dojo.PROF_DEVIN_UNICODE)), 1)
+                    self.assertEqual(text.count(dojo.PROF_DEVIN_UNICODE[0]), 1)
                 else:
                     self.assertIn("orientation", text)
-                    self.assertNotIn(dojo.OTTER_LARGE_UNICODE[0], text)
+                    self.assertNotIn(dojo.PROF_DEVIN_UNICODE[0], text)
 
     def test_menu_pages_restore_the_study_buffer_on_navigation_and_quit(self):
         output = TerminalCapture(tty=True)
@@ -1120,7 +1113,7 @@ class PresentationTests(unittest.TestCase):
                                 dojo.home_menu(home, dojo.load_content(home))
         enter, leave = "\x1b[?1049h\x1b[2J\x1b[H", "\x1b[?1049l"
         text = output.getvalue()
-        self.assertEqual(text.count("\n".join(dojo.OTTER_LARGE_UNICODE)), 5)
+        self.assertEqual(text.count("\n".join(dojo.PROF_DEVIN_UNICODE)), 5)
         for label in ("Professor Devin: What shall we practice today?",
                       "courses", "report card", "orientation", "study hall"):
             self.assertTrue(any(label in page.split(leave)[0] for page in text.split(enter)[1:]), label)
