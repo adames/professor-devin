@@ -3030,7 +3030,13 @@ def content_cli_version():
     return match.group(0) if match else text
 
 
+def in_browser():
+    return sys.platform == "emscripten" or "pyodide" in sys.modules
+
+
 def installed_cli_version():
+    if in_browser():
+        return None
     try:
         result = subprocess.run(
             ["devin", "--version"],
@@ -3357,13 +3363,13 @@ def banner_menu(render, lead, *args, splash=False):
 
 
 def banner_caption(lead, installed):
-    version_note = (
-        "installed %s" % installed if installed else "installed cli version unavailable"
-    )
     separator = " %s " % glyph("separator")
     lead_line = lead + separator if lead else ""
-    version_prefix = "%spractice for Devin CLI %s" % (lead_line, content_cli_version())
-    version_line = version_prefix + separator + version_note
+    version_line = "%spractice for Devin CLI %s" % (lead_line, content_cli_version())
+    if installed:
+        version_line += separator + "installed %s" % installed
+    elif not in_browser():
+        version_line += separator + "no local Devin CLI"
     return (
         strong("PROFESSOR DEVIN"),
         muted(chrome("Learn the Devin CLI")),
@@ -3372,8 +3378,11 @@ def banner_caption(lead, installed):
 
 
 def splash_caption(installed):
-    status = "your version %s" % installed if installed else "Devin CLI not found"
-    version_line = "Lessons from %s %s %s" % (content_cli_version(), glyph("separator"), status)
+    version_line = "Lessons from %s" % content_cli_version()
+    if installed:
+        version_line += " %s your version %s" % (glyph("separator"), installed)
+    elif not in_browser():
+        version_line += " %s no local Devin CLI" % glyph("separator")
     return "teaches Devin using CLI", chrome(version_line)
 
 
