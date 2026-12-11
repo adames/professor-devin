@@ -24,8 +24,7 @@ and labs. `dojo/dojo.py` is Python 3.8+ and standard-library only.
   game depends on it.
 - Command rounds and exams never execute typed input; labs run commands only
   in their isolated arena.
-- `chrome()` lowercases game labels. Preserve `Professor Devin`, `Devin CLI`,
-  and all learner content and command output.
+- Use proper capitalization for all game labels, headings, and learner content.
 - Use basic ANSI colors only: yellow for the `❭` prompt and hint labels, cyan
   for commands, green for success, and red for failure. Keep labels, glyphs,
   and separators readable with color disabled.

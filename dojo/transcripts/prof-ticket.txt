@@ -1,29 +1,29 @@
-Professor Devin · play · 1 exam
+Professor Devin · Play · 1 Exam
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 
-round 1/1 · exam · sessions
+Round 1/1 · Exam · Sessions
 
-✱ exam · Reopen yesterday's review
+✱ Exam · Reopen yesterday's review
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 You're back in the capstone project folder. Yesterday Devin reviewed your checkout
 changes. Today you started a session about release notes. Find and reopen yesterday's
 session.
 
-you have 6 investigation turns. type solve when you're ready.
+You have 6 investigation turns. Type solve when you're ready.
 
-type a shell command · problem shows the brief again · hint · solve starts the questions
-quit
+Type a shell command · problem shows the brief again · Hint · solve starts the questions
+Quit
 ──────────────────────────────────────────────────────────────────────────────────────────
 ❭ dev@laptop ~/capstone$ devin list --format csv
 id,short_id,working_directory,last_activity_at,last_activity_ago,title
 6f5c4397-f028-431a-948f-f67bf4a95325,6f5c4397,/home/dev/capstone,2026-12-08T09:00:00Z,2h ago,Release notes
-09c29269-2be4-45ab-9155-712ceddfc3b1,09c29269,/home/dev/capstone,2026-12-07T15:00:00Z,20h ago,Checkout review [sim]
-evidence ●○ · turns 1/6
+09c29269-2be4-45ab-9155-712ceddfc3b1,09c29269,/home/dev/capstone,2026-12-07T15:00:00Z,20h ago,Checkout review [Sim]
+Evidence ●○ · Turns 1/6
 ❭ dev@laptop ~/capstone$ devin --help
 -c, --continue             Continue the most recent conversation
--r, --resume [<SESSION_ID>] Resume a conversation; omit the ID to select interactively. [sim]
-evidence ●● · 2 evidence in a row · turns 2/6
+-r, --resume [<SESSION_ID>] Resume a conversation; omit the ID to select interactively. [Sim]
+Evidence ●● · 2 evidence in a row · Turns 2/6
 ❭ dev@laptop ~/capstone$ solve
 ──────────────────────────────────────────────────────────────────────────────────────────
 
@@ -43,20 +43,20 @@ Which session should you reopen?
 ✱ What would you do next?
 What command reopens that session by ID?
 
-type the command
+Type the command
 ──────────────────────────────────────────────────────────────────────────────────────────
 ❭ devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1
 ──────────────────────────────────────────────────────────────────────────────────────────
 
-● evidence understood
-● next step accepted
+● Evidence understood
+● Next step accepted
 
-what the evidence shows  The checkout review session. Use its ID to pick it.
-recommended next step    devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1
-optimal chain            devin list --format csv -> devin --help
+What the evidence shows  The checkout review session. Use its ID to pick it.
+Recommended next step    devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1
+Optimal chain            devin list --format csv -> devin --help
 
 Use devin -c to reopen the last session. Use devin -r with a session ID to reopen a
 specific session.
 
-evidence ●●
-● new best 230
+Evidence ●●
+● New best 230

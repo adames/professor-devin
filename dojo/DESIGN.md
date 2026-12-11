@@ -17,9 +17,8 @@ show why and the next step. One small otter joke per screen is enough.
 
 Use only the terminal's basic ANSI palette. Exact shades depend on the theme.
 Labels, glyphs, indentation, and rules carry the same meaning without styling.
-`chrome()` lowercases game labels but preserves `Professor Devin`, `Devin CLI`,
-and `CTO`. Keep the case of questions, answers, explanations, commands, and
-command output.
+Use proper capitalization for all game labels, headings, questions, answers,
+explanations, commands, and command output.
 
 Use `❭`, `✱`, `●`, `○`, `·`, `✕`, `━`, and `─`. On non-UTF-8 output use
 `>`, `*`, `*`, `o`, `-`, `x`, `=`, and `-`.
@@ -45,10 +44,10 @@ root README shows only `assets/home.png`.
 
 The home progress line shows a visual curriculum progress bar and percentage.
 
-The courses page has two lines per course and no blank row between courses.
-Line one has the number, title, and muted blurb. Line two hangs under the
-blurb and shows status and mastery; only `next` is strong. Wrap both lines
-under the blurb column.
+The courses page puts a heavy rule under the heading, a blank line between
+courses, and two lines per course: line one has the `❭` marker (on the next
+course), number, title, and mastery progress bar (plus green `● Done` when
+complete); line two indents the muted blurb underneath.
 
 Orientation, courses, study hall, and report card share the home page style.
 Orientation asks whether to toggle tips on (`with tips` or `no tips`).

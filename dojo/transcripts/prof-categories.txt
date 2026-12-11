@@ -1,9 +1,9 @@
-courses                                                                    Professor Devin
+Courses                                                                    Professor Devin
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-course             cards  seen mastered missed  mastery
+Course             Cards  Seen Mastered Missed  Mastery
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-start                  5     0        0      0  ──────────
-sessions               7     0        0      0  ──────────
-modes & plans          8     0        0      0  ──────────
-models & context       7     0        0      0  ──────────
-repo & account         6     0        0      0  ──────────
+Start                  5     0        0      0  ──────────
+Sessions               7     0        0      0  ──────────
+Modes & Plans          8     0        0      0  ──────────
+Models & Context       7     0        0      0  ──────────
+Repo & Account         6     0        0      0  ──────────

@@ -8,16 +8,16 @@
  ██ ██ ██▀▀  ██ ██ ██ ██ ███
  ████▀ █████  ▀█▀  ██ ██  ██
 
-  teaches Devin using CLI
-lessons from 3000.16.16 · your version 3000.16.16
+  Teaches Devin using CLI
+Lessons from 3000.16.16 · Your version 3000.16.16
 
 ────────────────────  0%
 ✱ Professor Devin: What shall we practice today?
-  0 orientation    how it works; toggle tips on or off
-❭ 1 today's class  4 commands across courses
-  2 courses        3 commands and a quiz, one course at a time
-  3 study hall     pop quiz (3), exam (1), or lab (1)
-  4 report card    level, course grades, missed cards, and what's next
+  0 Orientation    How it works; toggle tips on or off
+❭ 1 Today's Class  4 commands across courses
+  2 Courses        3 commands and a quiz, one course at a time
+  3 Study Hall     Pop quiz (3), exam (1), or lab (1)
+  4 Report Card    Level, course grades, missed cards, and what's next
 
-0-4 to choose · ↵ today's class · q quit
+0-4 to choose · ↵ Today's Class · q Quit
 ❭

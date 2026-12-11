@@ -98,21 +98,21 @@ function footerChips(text) {
     const lines = text.split("\n").map((line) => line.trim()).filter(Boolean).slice(-8);
     for (const line of lines) {
         for (const part of line.replace(/^[❭>]\s*/, "").split(" · ").map((piece) => piece.trim())) {
-            const range = part.match(/^(\d+)-(\d+) to choose/);
+            const range = part.match(/^(\d+)-(\d+) to choose/i);
             if (range) {
                 for (let n = +range[1]; n <= Math.min(+range[2], +range[1] + 11); n++) add(String(n));
                 continue;
             }
             const enter = part.match(/^↵ (.+)/);
             if (enter) add("", "↵ " + enter[1]);
-            else if (part === "? hint") add("?", "hint");
-            else if (/^q \w+$/.test(part)) add("q", part.slice(2));
-            else if (["skip", "quit", "give up", "next"].includes(part)) add(part);
+            else if (/^\? hint$/i.test(part)) add("?", "Hint");
+            else if (/^q \w+$/i.test(part)) add("q", part.slice(2));
+            else if (["skip", "quit", "give up", "next"].includes(part.toLowerCase())) add(part.toLowerCase(), part);
         }
     }
-    if (/y\/n\s*$/.test(lines.join(" "))) {
-        add("y", "yes");
-        add("n", "no");
+    if (/y\/n\s*$/i.test(lines.join(" "))) {
+        add("y", "Yes");
+        add("n", "No");
     }
     return found;
 }
@@ -122,7 +122,7 @@ function chipsFor(text) {
     const found = footerChips(text);
     if (found.length) lastChips = found;
     else if (text.split("\n").filter((line) => line.trim()).length > 6) lastChips = [];
-    return lastChips.length ? lastChips : [{ value: "", label: "↵ enter" }];
+    return lastChips.length ? lastChips : [{ value: "", label: "↵ Enter" }];
 }
 
 function renderChips(list) {
@@ -152,7 +152,7 @@ function boot() {
         term.write("This browser blocked the page setup Professor Devin needs.\r\nTry reloading, or open it outside private browsing.\r\n");
         return;
     }
-    term.write("\x1b[2mwaking the professor (one-time 12 MB download)…\x1b[0m\r\n");
+    term.write("\x1b[2mWaking the Professor (one-time 12 MB download)…\x1b[0m\r\n");
     const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
     worker.onmessage = ({ data }) => {
         if (data.type === "ready") term.reset();
@@ -165,7 +165,7 @@ function boot() {
             if (!touch) term.focus();
         } else if (data.type === "save") localStorage.setItem(SAVE_KEY, JSON.stringify(data.files));
         else if (data.type === "exit") {
-            term.write("\r\n\x1b[2mclass dismissed. press enter to start again.\x1b[0m\r\n");
+            term.write("\r\n\x1b[2mClass dismissed. Press Enter to start again.\x1b[0m\r\n");
             screen = "";
             lastChips = [];
         } else if (data.type === "error") term.write("\r\nProfessor Devin couldn't start: " + data.message + "\r\n");

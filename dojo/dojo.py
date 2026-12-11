@@ -43,14 +43,14 @@ GRADE_FLOORS = (
     (0, "F"),
 )
 LEVELS = (
-    (0, "Pebble pup"),
-    (20, "Shallows intern"),
-    (40, "River developer"),
-    (60, "Boulder engineer"),
-    (80, "Bedrock architect"),
-    (95, "Deep-sea CTO"),
+    (0, "Pebble Pup"),
+    (20, "Shallows Intern"),
+    (40, "River Developer"),
+    (60, "Boulder Engineer"),
+    (80, "Bedrock Architect"),
+    (95, "Deep-Sea CTO"),
 )
-ACTIVITY_NAMES = {"flash": "Pop quiz", "drill": "Lab", "combo": "Exam"}
+ACTIVITY_NAMES = {"flash": "Pop Quiz", "drill": "Lab", "combo": "Exam"}
 KNOWN_COMMANDS = {
     "devin", "cat", "ls", "jq", "rg", "grep", "env", "echo", "type", "which",
     "command", "bash", "curl", "ps", "lsof", "ss", "strace", "tail", "head",
@@ -60,18 +60,18 @@ KNOWN_COMMANDS = {
 }
 CATEGORIES = COURSE_ORDER = ("start", "sessions", "modes", "models", "account")
 COURSE_TITLES = {
-    "start": "start",
-    "sessions": "sessions",
-    "modes": "modes & plans",
-    "models": "models & context",
-    "account": "repo & account",
+    "start": "Start",
+    "sessions": "Sessions",
+    "modes": "Modes & Plans",
+    "models": "Models & Context",
+    "account": "Repo & Account",
 }
 COURSE_BLURBS = {
-    "start": "open Devin, ask once, find help",
-    "sessions": "come back to earlier work",
-    "modes": "ask, plan, switch modes, undo",
-    "models": "pick models, watch usage and context",
-    "account": "sign in, update, check rules and skills",
+    "start": "Open Devin, ask once, find help",
+    "sessions": "Come back to earlier work",
+    "modes": "Ask, plan, switch modes, undo",
+    "models": "Pick models, watch usage and context",
+    "account": "Sign in, update, check rules and skills",
 }
 LEGACY_COURSES = {
     "launch": "start",
@@ -224,12 +224,8 @@ def configure_output():
         sys.stdout.reconfigure(errors="replace")
 
 
-CHROME_NAMES = {"professor devin": "Professor Devin", "devin cli": "Devin CLI", "cto": "CTO"}
-CHROME_NAME_RE = re.compile(r"\b(?:%s)\b" % "|".join(map(re.escape, CHROME_NAMES)))
-
-
 def chrome(text):
-    return CHROME_NAME_RE.sub(lambda match: CHROME_NAMES[match[0]], str(text).lower())
+    return str(text)
 
 
 def _style(text, code):
@@ -1594,7 +1590,7 @@ def parse_choice(value, choices, displayed_choices=None):
 
 
 def plan_description(plan):
-    plurals = {"Pop quiz": "Pop quizzes", "Lab": "Labs", "Exam": "Exams"}
+    plurals = {"Pop Quiz": "Pop Quizzes", "Lab": "Labs", "Exam": "Exams"}
     groups = []
     for category in plan:
         label = ACTIVITY_NAMES[category]
@@ -1761,7 +1757,7 @@ class Dojo:
             glyph("separator"),
             course_title(item["category"]),
             glyph("separator"),
-            form,
+            form.capitalize(),
         ))
         self.print_round_header(left, round_number)
 
@@ -1952,10 +1948,10 @@ class Dojo:
         tips[key] = tips.get(key, 0) + 1
 
     COMMAND_FOOTERS = {
-        "recognize": ("1-4 to choose", "? hint", "skip", "quit"),
-        "fill in": ("type the missing part or the whole command", "? hint", "skip", "quit"),
-        "fix": ("type the corrected command", "? hint", "skip", "quit"),
-        "recall": ("? hint", "skip", "quit"),
+        "recognize": ("1-4 to choose", "? Hint", "Skip", "Quit"),
+        "fill in": ("Type the missing part or the whole command", "? Hint", "Skip", "Quit"),
+        "fix": ("Type the corrected command", "? Hint", "Skip", "Quit"),
+        "recall": ("? Hint", "Skip", "Quit"),
     }
 
     def handle_command_special_input(self, card, form, choices, response, hint_used):
@@ -2287,9 +2283,9 @@ class Dojo:
         quit_game = False
         try:
             started = self.prepare_drill(drill, arena)
-            action = "%s check work" % glyph("enter") if drill["kind"] == "check" else "type your answer"
+            action = "%s Check work" % glyph("enter") if drill["kind"] == "check" else "Type your answer"
             gap()
-            footer(action, "!command runs in the arena", "give up", "quit")
+            footer(action, "!command runs in the arena", "Give up", "Quit")
             print(rule())
             while True:
                 answer = read_answer()
@@ -2329,7 +2325,7 @@ class Dojo:
         print_answer_reveal(answer, item.get("explain"), item.get("confidence"))
 
     def ask_flash_answer(self, item, displayed_choices):
-        hints = ("? hint", "skip", "quit")
+        hints = ("? Hint", "Skip", "Quit")
         if displayed_choices:
             hints = ("1-4 to choose",) + hints
         gap()
@@ -2465,11 +2461,11 @@ class Dojo:
         )))
         gap()
         footer(
-            "type a shell command",
+            "Type a shell command",
             "problem shows the brief again",
-            "hint",
+            "Hint",
             "solve starts the questions",
-            "quit",
+            "Quit",
         )
         print(rule())
 
@@ -2539,7 +2535,7 @@ class Dojo:
         question("What would you do next?")
         say(strong(scenario["fix"]["q"]))
         gap()
-        footer("type the command")
+        footer("Type the command")
         print(rule())
         while True:
             response = read_answer()
@@ -2909,7 +2905,7 @@ def print_level_line(state, content=None):
     next_level = LEVELS[band + 1] if band + 1 < len(LEVELS) else None
     progress_label = "%d%%" % round(progress)
     if next_level:
-        progress_label += " %s next: %s at %d%%" % (
+        progress_label += " %s Next: %s at %d%%" % (
             glyph("separator"),
             next_level[1],
             next_level[0],
@@ -2926,9 +2922,10 @@ def show_stats(state, content=None):
     print(rule(is_strong=True))
     print_level_line(state, content)
     print(kv("Streak", state.get("streak", 0)))
-    print(kv("Mode", normalize_profile(state.get("profile")) or "not set"))
+    profile = normalize_profile(state.get("profile"))
+    print(kv("Mode", profile.capitalize() if profile else "Not set"))
     grade = overall_grade(content, state)
-    print(kv("Overall grade", grade or "not graded"))
+    print(kv("Overall grade", grade or "Not graded"))
     items = state.get("items", {})
     correct, seen, percent = stats_accuracy(items)
     if not seen:
@@ -2937,11 +2934,11 @@ def show_stats(state, content=None):
         print(kv("Accuracy", "%d/%d  %.1f%%" % (correct, seen, percent)))
     counts = stats_item_counts(items, content)
     print(muted(chrome("Card status")))
-    statuses = ("new", "missed", "seen", "done")
+    statuses = ("New", "Missed", "Seen", "Done")
     cell = min(8, max(6, (terminal_width() - 6) // 4))
     print(muted("  ".join(chrome(name).rjust(cell) for name in statuses)))
     print(rule(is_strong=True))
-    print("  ".join(str(counts[name]).rjust(cell) for name in statuses))
+    print("  ".join(str(counts[name.lower()]).rjust(cell) for name in statuses))
     topics = stats_topic_totals(items, content)
     if topics:
         print_topic_table("Accuracy by course", topics)
@@ -3071,11 +3068,11 @@ PROF_DEVIN_UNICODE = (
 )
 
 MENU_OPTIONS = (
-    ("Orientation", "how it works; toggle tips on or off"),
-    ("Today's class", "4 commands across courses"),
+    ("Orientation", "How it works; toggle tips on or off"),
+    ("Today's Class", "4 commands across courses"),
     ("Courses", "3 commands and a quiz, one course at a time"),
-    ("Study hall", "pop quiz (3), exam (1), or lab (1)"),
-    ("Report card", "level, course grades, missed cards, and what's next"),
+    ("Study Hall", "Pop quiz (3), exam (1), or lab (1)"),
+    ("Report Card", "Level, course grades, missed cards, and what's next"),
 )
 STUDY_HALL_OPTIONS = (
     ("flash", "3 quick flashcard questions"),
@@ -3107,7 +3104,7 @@ def print_orientation(state):
     question("Want tips toggled on?", spoken=True)
     print_menu_options(SETUP_OPTIONS, default=2 if tips_disabled(state) else 1)
     print()
-    footer("1-2 to choose", "%s back" % glyph("enter"), "q quit")
+    footer("1-2 to choose", "%s Back" % glyph("enter"), "q Quit")
 
 
 def menu_progress_line(state, content=None):
@@ -3144,7 +3141,7 @@ def print_home_menu(state, content=None, *, splash=False, caption=None):
     question("What shall we practice today?", spoken=True)
     print_menu_options(MENU_OPTIONS, start=0, default=1)
     print()
-    footer("0-4 to choose", "%s today's class" % glyph("enter"), "q quit")
+    footer("0-4 to choose", "%s Today's Class" % glyph("enter"), "q Quit")
 
 
 def course_progress(content, state):
@@ -3192,27 +3189,27 @@ def next_course(courses):
 
 def print_courses(content, state):
     print_screen_heading("Courses")
+    print(rule(is_strong=True))
     courses = course_progress(content, state)
     upcoming = next_course(courses)
-    blurb_column = min(24, max(4, terminal_width() - 16))
-    for index, (topic, (total, mastered, _, attempts, _)) in enumerate(courses.items(), 1):
-        status_label = "done" if mastered == total else "in progress" if attempts else "not started"
-        title = chrome(course_title(topic).ljust(18))
-        blurb = muted(COURSE_BLURBS[topic])
-        say("  %s %s %s" % (muted("%2d" % index), title, blurb), hang=blurb_column)
-        status = []
+    title_width = max(len(course_title(topic)) for topic in courses)
+    bar_width = min(10, max(4, terminal_width() - 4 - title_width - 10))
+    for index, (topic, (total, mastered, _, _, _)) in enumerate(courses.items(), 1):
+        if index > 1:
+            print()
+        padded = course_title(topic).ljust(title_width)
         if topic == upcoming:
-            status.append(strong(chrome("next")))
-            status.append(muted("%s %s" % (glyph("separator"), chrome(status_label))))
+            marker = accent(glyph("prompt"))
+            title_text = strong(padded)
         else:
-            status.append(muted(chrome(status_label)))
-        status.append(muted("%s %d/%d mastered" % (glyph("separator"), mastered, total)))
-        say(" " * blurb_column + " ".join(status), hang=blurb_column)
+            marker = " "
+            title_text = padded
+        bar = score_bar(mastered / total if total else 0, cells=bar_width)
+        done = "  " + success("%s Done" % glyph("found")) if total and mastered == total else ""
+        say("%s %s %s  %s%s" % (marker, muted(str(index)), title_text, bar, done), hang=4)
+        say("    %s" % muted(COURSE_BLURBS[topic]), hang=4)
     print()
-    footer(
-        "number or course name to choose",
-        "%s back" % glyph("enter"),
-    )
+    footer("1-%d to choose" % len(courses), "%s Back" % glyph("enter"))
 
 
 def choose_course(content, state):
@@ -3231,18 +3228,19 @@ def choose_course(content, state):
                 return title_to_course[response]
             suggestion = _suggestion(response, list(CATEGORIES) + list(title_to_course), cutoff=0.7)
             if not suggestion:
-                suggestion = "enter a number from 1 to %d or a course name" % len(COURSE_ORDER)
+                suggestion = "Enter a number from 1 to %d or a course name" % len(COURSE_ORDER)
             else:
                 course = title_to_course.get(suggestion, suggestion)
-                suggestion = "did you mean %s? type it to select that course" % course_title(course)
+                suggestion = "Did you mean %s? Type it to select that course." % course_title(course)
             say(muted(chrome(suggestion)))
 
 
 def print_study_hall():
-    print_screen_heading("Study hall")
+    print_screen_heading("Study Hall")
+    print(rule(is_strong=True))
     print_menu_options([(ACTIVITY_NAMES[mode], description) for mode, description in STUDY_HALL_OPTIONS])
     print()
-    footer("1-3 to choose", "%s back" % glyph("enter"))
+    footer("1-3 to choose", "%s Back" % glyph("enter"))
 
 
 def choose_study_activity():
@@ -3257,7 +3255,7 @@ def choose_study_activity():
 
 def course_grade(attempts, percent):
     if not attempts:
-        return "not started"
+        return "Not started"
     return grade_for_percent(percent)
 
 
@@ -3266,7 +3264,7 @@ def report_card_meta_line(content, state):
     parts = []
     mode = normalize_profile(state.get("profile"))
     if mode:
-        parts.append(chrome(mode))
+        parts.append(chrome(mode.capitalize()))
     if counts["new"]:
         parts.append("%d new" % counts["new"])
     if counts["missed"]:
@@ -3286,7 +3284,7 @@ def grade_badge(grade):
 
 
 def print_report_card(content, state):
-    print_screen_heading("Report card")
+    print_screen_heading("Report Card")
     print(rule(is_strong=True))
     print_level_line(state, content)
     grade, started, average = overall_grade_details(content, state)
@@ -3308,7 +3306,7 @@ def print_report_card(content, state):
     else:
         say(
             strong(chrome("Overall"))
-            + muted(" %s not graded; no started courses" % glyph("separator"))
+            + muted(" %s Not graded; no started courses" % glyph("separator"))
         )
     meta = report_card_meta_line(content, state)
     if meta:
@@ -3317,10 +3315,10 @@ def print_report_card(content, state):
     courses = course_progress(content, state)
     cells = bar_cells(45)
     if cells:
-        score_header = "score".ljust(cells) if cells >= 5 else " " * cells
-        header = "  %-18s %-5s  %s  %s" % ("course", "grade", score_header, "result")
+        score_header = "Score".ljust(cells) if cells >= 5 else " " * cells
+        header = "  %-18s %-5s  %s  %s" % ("Course", "Grade", score_header, "Result")
     else:
-        header = "  %-18s %-5s  %s" % ("course", "grade", "result")
+        header = "  %-18s %-5s  %s" % ("Course", "Grade", "Result")
     print(muted(chrome(header)))
     for topic, (_, _, right, attempts, percent) in courses.items():
         grade = course_grade(attempts, percent)
@@ -3348,8 +3346,8 @@ def print_report_card(content, state):
 
 
 SETUP_OPTIONS = (
-    ("With tips", "choices, fill-ins, and tips"),
-    ("No tips", "type full commands, no tips"),
+    ("With tips", "Choices, fill-ins, and tips"),
+    ("No tips", "Type full commands, no tips"),
 )
 
 
@@ -3365,11 +3363,11 @@ def banner_menu(render, lead, *args, splash=False):
 def banner_caption(lead, installed):
     separator = " %s " % glyph("separator")
     lead_line = lead + separator if lead else ""
-    version_line = "%spractice for Devin CLI %s" % (lead_line, content_cli_version())
+    version_line = "%sPractice for Devin CLI %s" % (lead_line, content_cli_version())
     if installed:
-        version_line += separator + "installed %s" % installed
+        version_line += separator + "Installed %s" % installed
     elif not in_browser():
-        version_line += separator + "no local Devin CLI"
+        version_line += separator + "No local Devin CLI"
     return (
         strong("PROFESSOR DEVIN"),
         muted(chrome("Learn the Devin CLI")),
@@ -3380,10 +3378,10 @@ def banner_caption(lead, installed):
 def splash_caption(installed):
     version_line = "Lessons from %s" % content_cli_version()
     if installed:
-        version_line += " %s your version %s" % (glyph("separator"), installed)
+        version_line += " %s Your version %s" % (glyph("separator"), installed)
     elif not in_browser():
-        version_line += " %s no local Devin CLI" % glyph("separator")
-    return "teaches Devin using CLI", chrome(version_line)
+        version_line += " %s No local Devin CLI" % glyph("separator")
+    return "Teaches Devin using CLI", chrome(version_line)
 
 
 def print_banner(lead, *, splash=False, caption=None):
@@ -3420,9 +3418,9 @@ def orientation(home, state):
 
 
 def menu_return(allow_quit=False):
-    hints = ["%s menu" % glyph("enter")]
+    hints = ["%s Menu" % glyph("enter")]
     if allow_quit:
-        hints.append("q quit")
+        hints.append("q Quit")
     prompt = (" %s " % glyph("separator")).join(hints)
     return read_answer(prompt, transient=True).strip().lower()
 

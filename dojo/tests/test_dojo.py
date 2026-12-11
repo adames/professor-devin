@@ -295,7 +295,7 @@ class FlashSessionTests(unittest.TestCase):
             self.assertTrue(self.game.play_flash(item))
         self.assertEqual(read.call_count, 2)
         self.assertIn(
-            "does your answer mean the same thing? y/n",
+            "Does your answer mean the same thing? y/n",
             read.call_args_list[1].args[0],
         )
         self.assertEqual(self.game.round_attempts, 1)
@@ -322,7 +322,7 @@ class FlashSessionTests(unittest.TestCase):
             with redirect_stdout(output):
                 self.assertFalse(self.game.play_flash(item))
         self.assertEqual(mocked_input.call_count, 1)
-        self.assertIn("answer  the answer", output.getvalue())
+        self.assertIn("Answer  the answer", output.getvalue())
         self.assertIn("The explanation.", output.getvalue())
         self.assertNotIn("Does your answer mean the same thing?", output.getvalue())
 
@@ -332,7 +332,7 @@ class FlashSessionTests(unittest.TestCase):
         with patch("builtins.input", side_effect=["", item["answers"][0]]) as read, redirect_stdout(output):
             self.assertTrue(self.game.play_flash(item))
         self.assertEqual(read.call_count, 2)
-        self.assertIn("enter an answer", output.getvalue())
+        self.assertIn("Enter an answer", output.getvalue())
         self.assertEqual(self.game.round_attempts, 1)
 
     def test_missed_reveal_suppresses_duplicate_explanation(self):
@@ -366,14 +366,14 @@ class SummaryTests(unittest.TestCase):
             with redirect_stdout(output):
                 game.print_summary()
             summary = output.getvalue()
-            self.assertIn("weakest courses  weak, partial", summary)
-            self.assertNotIn("perfect", summary.split("weakest courses", 1)[1])
+            self.assertIn("Weakest courses  weak, partial", summary)
+            self.assertNotIn("perfect", summary.split("Weakest courses", 1)[1])
 
             game.topic_totals = {"perfect": [1, 1]}
             output = io.StringIO()
             with redirect_stdout(output):
                 game.print_summary()
-            self.assertIn("weakest courses  none", output.getvalue())
+            self.assertIn("Weakest courses  None", output.getvalue())
 
     def test_missed_summary_deduplicates_and_suppresses_duplicate_explanation(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -415,7 +415,7 @@ class ScenarioTests(unittest.TestCase):
             self.game.show_combo_intro(scenario)
             self.assertTrue(self.game.run_combo_turns(scenario, engine))
         self.assertIn("%d investigation turns" % scenario["turns"], output.getvalue())
-        self.assertIn("enter a shell command", output.getvalue())
+        self.assertIn("Enter a shell command", output.getvalue())
         self.assertIn("problem shows the brief again", output.getvalue())
         self.assertIn("type problem, hint, solve, or quit", output.getvalue())
         self.assertNotIn("ticket", output.getvalue())
@@ -509,7 +509,7 @@ class ScenarioTests(unittest.TestCase):
             ]):
                 with redirect_stdout(output):
                     self.game.play_combo(scenario)
-        self.assertIn("confidence  hypothesis", output.getvalue())
+        self.assertIn("Confidence  hypothesis", output.getvalue())
         self.assertIn("What does the evidence tell you?", output.getvalue())
         self.assertIn("What would you do next?", output.getvalue())
 
@@ -523,7 +523,7 @@ class ScenarioTests(unittest.TestCase):
             root_correct, fix_correct = self.game.ask_combo_questions(scenario)
         self.assertTrue(root_correct)
         self.assertTrue(fix_correct)
-        self.assertIn("next step accepted", output.getvalue())
+        self.assertIn("Next step accepted", output.getvalue())
 
     def test_typed_exam_fix_rejects_continue_and_reveals_resume_command(self):
         scenario = next(item for item in self.content["combo"] if item["id"] == "pset-resume-review")
@@ -536,9 +536,9 @@ class ScenarioTests(unittest.TestCase):
             self.game.show_combo_reveal(scenario, self.game.new_combo_state())
         self.assertTrue(root_correct)
         self.assertFalse(fix_correct)
-        self.assertIn("not quite", output.getvalue())
+        self.assertIn("Not quite", output.getvalue())
         self.assertIn(
-            "recommended next step    devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1",
+            "Recommended next step    devin -r 09c29269-2be4-45ab-9155-712ceddfc3b1",
             output.getvalue(),
         )
 
@@ -553,9 +553,9 @@ class ScenarioTests(unittest.TestCase):
             root_correct, fix_correct = self.game.ask_combo_questions(scenario)
         self.assertTrue(root_correct)
         self.assertTrue(fix_correct)
-        self.assertIn("type a command", output.getvalue())
-        self.assertEqual(output.getvalue().count("next step accepted"), 1)
-        self.assertNotIn("not quite", output.getvalue())
+        self.assertIn("Type a command", output.getvalue())
+        self.assertEqual(output.getvalue().count("Next step accepted"), 1)
+        self.assertNotIn("Not quite", output.getvalue())
 
     def test_exam_best_persists_and_lower_score_does_not_replace_it(self):
         scenario = next(item for item in self.content["combo"] if item["id"] == "pset-resume-review")
@@ -569,7 +569,7 @@ class ScenarioTests(unittest.TestCase):
             self.game.record_combo_result(scenario, first_state, True, True)
         best = 230
         self.assertEqual(self.game.state["exam_best"][scenario["id"]], best)
-        self.assertIn("new best %d" % best, output.getvalue())
+        self.assertIn("New best %d" % best, output.getvalue())
         dojo.save_state(self.home, self.game.state)
         self.assertEqual(dojo.load_state(self.home)["exam_best"][scenario["id"]], best)
 
@@ -581,7 +581,7 @@ class ScenarioTests(unittest.TestCase):
         output = io.StringIO()
         with redirect_stdout(output):
             self.game.record_combo_result(scenario, second_state, False, False)
-        self.assertIn("best %d · fewer turns or more evidence beats it" % best, output.getvalue())
+        self.assertIn("Best %d · fewer turns or more evidence beats it" % best, output.getvalue())
         self.assertEqual(self.game.state["exam_best"][scenario["id"]], best)
 
     def test_developer_problem_sets_have_solvable_evidence_paths(self):
@@ -743,7 +743,7 @@ class ContentTests(unittest.TestCase):
                 with patch("builtins.input", return_value="skip"):
                     with redirect_stdout(output):
                         game.play_flash(item)
-        self.assertIn("confidence  hypothesis", output.getvalue())
+        self.assertIn("Confidence  hypothesis", output.getvalue())
 
 
 class EndToEndTests(unittest.TestCase):
@@ -777,8 +777,8 @@ class EndToEndTests(unittest.TestCase):
                 timeout=20,
             )
             self.assertEqual(result.returncode, 0, result.stdout)
-            self.assertIn("round 1/3", result.stdout)
-            self.assertNotIn("pebble pup", result.stdout)
+            self.assertIn("Round 1/3", result.stdout)
+            self.assertNotIn("Pebble Pup", result.stdout)
             state_path = Path(env["DOJO_HOME"]) / "state.json"
             self.assertTrue(state_path.exists())
             state = json.loads(state_path.read_text())
@@ -865,7 +865,7 @@ class PresentationTests(unittest.TestCase):
         lines = plain.splitlines()
         budget_index = next(
             index for index, line in enumerate(lines)
-            if line.startswith("you have 6 investigation turns")
+            if line.startswith("You have 6 investigation turns")
         )
         self.assertEqual(lines[budget_index - 1], "")
         self.assertTrue(lines[budget_index - 2])
@@ -876,7 +876,7 @@ class PresentationTests(unittest.TestCase):
 
         headers = [
             index for index, line in enumerate(lines)
-            if re.match(r"^round \d+/\d+", line)
+            if re.match(r"^Round \d+/\d+", line)
         ]
         self.assertEqual(len(headers), 4)
         self.assertEqual(lines[headers[0] - 2:headers[0]], ["", ""])
@@ -896,10 +896,10 @@ class PresentationTests(unittest.TestCase):
 
         evidence_index = next(
             index for index, line in enumerate(lines)
-            if line.startswith("evidence ") and " · turns " not in line
+            if line.startswith("Evidence ") and " · Turns " not in line
         )
-        self.assertEqual(lines[evidence_index + 1], "● new best 230")
-        self.assertTrue(lines[evidence_index + 2].startswith("● level up:"))
+        self.assertEqual(lines[evidence_index + 1], "● New best 230")
+        self.assertTrue(lines[evidence_index + 2].startswith("● Level up:"))
 
         self.assertFalse(any(
             first and first == second
@@ -944,10 +944,10 @@ class PresentationTests(unittest.TestCase):
             )
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("\x1b", result.stdout)
-        self.assertIn("[✕ not quite]", result.stdout)
-        self.assertIn("Professor Devin %s play" % dojo.glyph("separator"), result.stdout)
-        self.assertRegex(result.stdout, r"round \d+/\d+")
-        self.assertRegex(result.stdout, r"\n\n━+\n\nround 2/")
+        self.assertIn("[✕ Not quite]", result.stdout)
+        self.assertIn("Professor Devin %s Play" % dojo.glyph("separator"), result.stdout)
+        self.assertRegex(result.stdout, r"Round \d+/\d+")
+        self.assertRegex(result.stdout, r"\n\n━+\n\nRound 2/")
 
     def test_color_flash_distinguishes_question_hint_and_feedback(self):
         item = {
@@ -969,10 +969,10 @@ class PresentationTests(unittest.TestCase):
                     game.play_flash(item)
         text = output.getvalue()
         self.assertIn("\x1b[1m✱ Where is the PATH?\x1b[0m", text)
-        self.assertIn("\x1b[1;33mhint\x1b[0m  Think of the environment.", text)
-        self.assertIn("\x1b[1;31m✕ not quite\x1b[0m", text)
-        self.assertIn("answer  \x1b[1mthe answer\x1b[0m", text)
-        self.assertIn("\x1b[1;32m● well recalled\x1b[0m", text)
+        self.assertIn("\x1b[1;33mHint\x1b[0m  Think of the environment.", text)
+        self.assertIn("\x1b[1;31m✕ Not quite\x1b[0m", text)
+        self.assertIn("Answer  \x1b[1mthe answer\x1b[0m", text)
+        self.assertIn("\x1b[1;32m● Well recalled\x1b[0m", text)
         self.assertIn("\nThe explanation.\n", text)
         accent_sequence = "\x1b[33m"
         accent_positions = [
@@ -980,7 +980,7 @@ class PresentationTests(unittest.TestCase):
         ]
         self.assertTrue(accent_positions)
         self.assertTrue(all(text[position:].startswith("❭") for position in accent_positions))
-        self.assertEqual(dojo.chrome("Session summary"), "session summary")
+        self.assertEqual(dojo.chrome("Session summary"), "Session summary")
 
     def test_ascii_fallback_omits_all_unicode_glyphs(self):
         output = TerminalCapture(encoding="ascii")
@@ -998,10 +998,10 @@ class PresentationTests(unittest.TestCase):
         for character in "❭✱●○·✕━─↵":
             self.assertNotIn(character, text)
 
-    def test_chrome_preserves_proper_names_only(self):
+    def test_chrome_preserves_proper_capitalization(self):
         self.assertEqual(
-            dojo.chrome("PROFESSOR DEVIN: Practice For dEvIn cLi With professor-devin"),
-            "Professor Devin: practice for Devin CLI with professor-devin",
+            dojo.chrome("Professor Devin: Practice for Devin CLI with professor-devin"),
+            "Professor Devin: Practice for Devin CLI with professor-devin",
         )
 
     def test_plain_banner_fits_narrow_terminals(self):
@@ -1050,7 +1050,7 @@ class PresentationTests(unittest.TestCase):
                 text.encode(encoding)
                 title = "PROFESSOR DEVIN"
                 if splash:
-                    title = "\n".join(dojo.PROF_DEVIN_UNICODE) + "\n\n" + " " * 2 + "teaches Devin using CLI"
+                    title = "\n".join(dojo.PROF_DEVIN_UNICODE) + "\n\n" + " " * 2 + "Teaches Devin using CLI"
                     self.assertNotIn("\nPROFESSOR DEVIN\n", text)
                 self.assertTrue(text.startswith((enter if alternate else "") + title), text)
                 self.assertEqual(text.count(enter), int(alternate))
@@ -1061,8 +1061,8 @@ class PresentationTests(unittest.TestCase):
 
     def test_splash_centers_both_caption_lines_and_reports_version(self):
         for installed, browser, suffix in (
-            ("3000.17.2", False, " · your version 3000.17.2"),
-            (None, False, " · no local Devin CLI"),
+            ("3000.17.2", False, " · Your version 3000.17.2"),
+            (None, False, " · No local Devin CLI"),
             (None, True, ""),
         ):
             with self.subTest(installed=installed, browser=browser):
@@ -1076,9 +1076,9 @@ class PresentationTests(unittest.TestCase):
                 lines = output.getvalue().splitlines()
                 self.assertEqual(lines[:9], list(dojo.PROF_DEVIN_UNICODE))
                 self.assertEqual(lines[9], "")
-                version = "lessons from %s%s" % (dojo.content_cli_version(), suffix)
+                version = "Lessons from %s%s" % (dojo.content_cli_version(), suffix)
                 self.assertEqual(lines[10:], [" " * max(0, (28 - len(line)) // 2) + line for line in (
-                    "teaches Devin using CLI", version
+                    "Teaches Devin using CLI", version
                 )])
                 detect.assert_called_once_with()
 
@@ -1091,11 +1091,11 @@ class PresentationTests(unittest.TestCase):
             run.assert_not_called()
             self.assertEqual(
                 dojo.banner_caption(None, None)[2],
-                "practice for Devin CLI %s" % dojo.content_cli_version(),
+                "Practice for Devin CLI %s" % dojo.content_cli_version(),
             )
             self.assertEqual(
                 dojo.splash_caption(None)[1],
-                "lessons from %s" % dojo.content_cli_version(),
+                "Lessons from %s" % dojo.content_cli_version(),
             )
 
     def test_first_menu_shows_splash_and_setup_stays_plain(self):
@@ -1117,7 +1117,7 @@ class PresentationTests(unittest.TestCase):
                     self.assertEqual(text.count("\n".join(dojo.PROF_DEVIN_UNICODE)), 1)
                     self.assertEqual(text.count(dojo.PROF_DEVIN_UNICODE[0]), 1)
                 else:
-                    self.assertIn("orientation", text)
+                    self.assertIn("Orientation", text)
                     self.assertNotIn(dojo.PROF_DEVIN_UNICODE[0], text)
 
     def test_menu_pages_restore_the_study_buffer_on_navigation_and_quit(self):
@@ -1137,7 +1137,7 @@ class PresentationTests(unittest.TestCase):
         text = output.getvalue()
         self.assertEqual(text.count("\n".join(dojo.PROF_DEVIN_UNICODE)), 5)
         for label in ("Professor Devin: What shall we practice today?",
-                      "courses", "report card", "orientation", "study hall"):
+                      "Courses", "Report Card", "Orientation", "Study Hall"):
             self.assertTrue(any(label in page.split(leave)[0] for page in text.split(enter)[1:]), label)
         self.assertEqual(text.count(enter), text.count(leave))
         self.assertIn(leave + "study log", text)
