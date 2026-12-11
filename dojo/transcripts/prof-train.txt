@@ -1,94 +1,94 @@
-Professor Devin · train · 3 command rounds · 1 pop quiz
+Professor Devin · Train · 3 command rounds · 1 pop quiz
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 
-round 1/4 · sessions · recall
+Round 1/4 · Sessions · Recall
 
 ✱ Reopen the last session in this folder.
 
-? hint · skip · quit
+? Hint · Skip · Quit
 ──────────────────────────────────────────────────────────────────────────────────────────
 ❭ devin -c
 ──────────────────────────────────────────────────────────────────────────────────────────
 
-● well reasoned
+● Well reasoned
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-round 2/4 · sessions · fill in
+Round 2/4 · Sessions · Fill in
 
 ✱ Reopen a session when you know its ID.
-command  devin ___ <session>
+Command  devin ___ <session>
 
-type the missing part or the whole command · ? hint · skip · quit
+Type the missing part or the whole command · ? Hint · Skip · Quit
 ──────────────────────────────────────────────────────────────────────────────────────────
 ❭
-enter an answer, or type skip to move on
+Enter an answer, or type skip to move on
 ❭ -r
 ──────────────────────────────────────────────────────────────────────────────────────────
 
-● well reasoned · 2 in a row
+● Well reasoned · 2 in a row
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-round 3/4 · sessions · recognize
+Round 3/4 · Sessions · Recognize
 
 ✱ What would you expect this command to do?
-command  /handoff
+Command  /handoff
 
   1 Move your work from this computer to Devin Cloud, or back again.
   2 Copy Devin's last answer so you can paste it elsewhere.
   3 From inside Devin, choose a saved session or reopen one by ID.
 
-1-4 to choose · ? hint · skip · quit
+1-4 to choose · ? Hint · Skip · Quit
 ──────────────────────────────────────────────────────────────────────────────────────────
 ❭ ?
-hint  Look for the command that passes your work to another session.
+Hint  Look for the command that passes your work to another session.
 ❭ 2
 ──────────────────────────────────────────────────────────────────────────────────────────
 
-✕ not quite
+✕ Not quite
 
-answer   Move your work from this computer to Devin Cloud, or back again.
-command  /handoff
+Answer   Move your work from this computer to Devin Cloud, or back again.
+Command  /handoff
 
 -> Use it when you want to change where Devin works without starting over. You can replace
    <task> with a new task.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-round 4/4 · pop quiz · sessions
+Round 4/4 · Pop Quiz · Sessions
 
 ✱ How do you reopen the last session in this folder?
 
-? hint · skip · quit
+? Hint · Skip · Quit
 ──────────────────────────────────────────────────────────────────────────────────────────
 ❭ devin -c
 ──────────────────────────────────────────────────────────────────────────────────────────
 
-● well recalled
+● Well recalled
 
 
-lesson notes
+Lesson notes
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-accuracy  3/4  75.0%
+Accuracy  3/4  75.0%
 
-course performance
-course             correct  seen acc  accuracy
+Course performance
+Course             Correct  Seen Acc  Accuracy
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-sessions                 2     3  66.7%  ━━━━━━━───
+Sessions                 2     3  66.7%  ━━━━━━━───
 
-weakest courses  sessions
+Weakest courses  Sessions
 
-missed items
+Missed items
 
 ○ Move your work from this computer to Devin Cloud, or back again.
 
-answer  /handoff
+Answer  /handoff
 
-missed to review  1
-best streak       2 in a row
+Missed to review  1
+Best streak       2 in a row
 
-next up: 1 new tier-1 cards in sessions
+Next up: 1 new tier-1 cards in Sessions
 
 Professor Devin

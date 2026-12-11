@@ -1,17 +1,17 @@
-stats                                                                      Professor Devin
+Stats                                                                      Professor Devin
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-shallows intern  ━━━━━━━━──  36% · next: river developer at 40%
-streak                    4
-mode              with tips
-overall grade             C
-accuracy       36/48  75.0%
-card status
-     new    missed      seen      done
+Shallows Intern  ━━━━━━━━──  36% · Next: River Developer at 40%
+Streak                    4
+Mode              With tips
+Overall grade             C
+Accuracy       36/48  75.0%
+Card status
+     New    Missed      Seen      Done
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
       36         4         4        12
-accuracy by course
-course             right seen acc
+Accuracy by course
+Course             Right Seen Acc
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-start                  9   12 75.0% ━━━━━━━━──
-sessions              13   17 76.5% ━━━━━━━━──
-modes & plans         14   19 73.7% ━━━━━━━───
+Start                  9   12 75.0% ━━━━━━━━──
+Sessions              13   17 76.5% ━━━━━━━━──
+Modes & Plans         14   19 73.7% ━━━━━━━───

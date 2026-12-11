@@ -261,8 +261,8 @@ class ProfessorContentTests(unittest.TestCase):
         output = io.StringIO()
         with redirect_stdout(output):
             dojo.show_stats({"xp": 0, "items": items}, self.content)
-        self.assertIn("accuracy by course", output.getvalue())
-        self.assertIn("models & context", output.getvalue())
+        self.assertIn("Accuracy by course", output.getvalue())
+        self.assertIn("Models & Context", output.getvalue())
         self.assertNotIn("slash", output.getvalue())
 
     def test_deck_tasks_hints_explanations_and_removed_help_subcommands(self):
@@ -432,7 +432,7 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(self.game.round_correct, 1)
         self.assertEqual(read.call_count, 2)
         self.assertTrue(all(dojo.SGR_PATTERN.sub("", call.args[0]) in ("❭ ", "> ") for call in read.call_args_list))
-        self.assertIn("enter an answer, or type skip", output.getvalue())
+        self.assertIn("Enter an answer, or type skip", output.getvalue())
 
     def test_live_drill_reports_progress_only_in_a_terminal(self):
         command = "devin --version"
@@ -447,7 +447,7 @@ class ProfessorEngineTests(unittest.TestCase):
                 self.assertEqual(action, ("continue", False))
                 shell.assert_called_once_with(command, self.home)
                 self.assertEqual(output.getvalue(), "3000.15.14\n")
-                self.assertEqual(status.getvalue(), "running in the drill arena...\n" if tty else "")
+                self.assertEqual(status.getvalue(), "Running in the drill arena...\n" if tty else "")
 
     def test_drills_do_not_advance_curriculum_level(self):
         self.game.state["xp"] = 5000
@@ -468,8 +468,8 @@ class ProfessorEngineTests(unittest.TestCase):
                 with patch.object(dojo.time, "monotonic", side_effect=[0, 0]):
                     with redirect_stdout(output):
                         self.assertEqual(self.game.run_drill(drill), (True, False))
-        self.assertIn("drill passed: full marks", output.getvalue())
-        self.assertNotIn("level up:", output.getvalue())
+        self.assertIn("Drill passed: full marks", output.getvalue())
+        self.assertNotIn("Level up:", output.getvalue())
 
     def test_command_reveal_displays_confidence(self):
         card = next(
@@ -479,7 +479,7 @@ class ProfessorEngineTests(unittest.TestCase):
         with patch.object(dojo, "use_color", return_value=False):
             with patch("builtins.input", return_value="skip"), redirect_stdout(output):
                 self.game.ask_command_card(card, [card], "recall")
-        self.assertIn("confidence  confirmed", output.getvalue())
+        self.assertIn("Confidence  confirmed", output.getvalue())
 
     def test_fill_in_shows_task_before_command_template(self):
         card = next(
@@ -496,7 +496,7 @@ class ProfessorEngineTests(unittest.TestCase):
             output.getvalue().splitlines()[:2],
             [
                 "%s %s" % (marker, card["task"]),
-                "command  " + card["answers"][0].replace(dojo.command_blank(card), "___", 1),
+                "Command  " + card["answers"][0].replace(dojo.command_blank(card), "___", 1),
             ],
         )
 
@@ -562,7 +562,7 @@ class ProfessorEngineTests(unittest.TestCase):
             empty_glyph = dojo.glyph("empty")
             self.game.print_summary(training=True)
         summary = output.getvalue()
-        expected = "%s %s\n\nanswer  %s" % (
+        expected = "%s %s\n\nAnswer  %s" % (
             empty_glyph,
             card["task"],
             card["answers"][0],
@@ -578,7 +578,7 @@ class ProfessorEngineTests(unittest.TestCase):
         text = output.getvalue()
         self.assertNotIn("xp gained", text)
         self.assertNotIn("best combo", text)
-        self.assertRegex(text, r"missed to review\s+0")
+        self.assertRegex(text, r"Missed to review\s+0")
 
     def test_terminal_width_tracks_terminal_within_bounds(self):
         for columns, expected in (
@@ -613,8 +613,8 @@ class ProfessorEngineTests(unittest.TestCase):
                 self.assertTrue(lines)
                 for line in lines:
                     self.assertLessEqual(dojo.visible_length(line), columns)
-                self.assertIn("round ", text)
-                self.assertNotIn("pebble pup", text)
+                self.assertIn("Round ", text)
+                self.assertNotIn("Pebble Pup", text)
                 self.assertNotIn("xp", text)
                 self.assertNotIn("x1.00", text)
 
@@ -649,12 +649,12 @@ class ProfessorEngineTests(unittest.TestCase):
                 dojo.print_orientation(dict(dojo.default_state(), profile="no tips"))
         lines = output.getvalue().splitlines()
         heading = dojo.SGR_PATTERN.sub("", lines[0])
-        self.assertIn("orientation", heading)
+        self.assertIn("Orientation", heading)
         self.assertTrue(heading.endswith("Professor Devin"))
         self.assertLessEqual(max(map(len, dojo.ORIENTATION)), 32)
         prompt = "Professor Devin: Want tips toggled on?"
         self.assertTrue(any(line.endswith(prompt) for line in lines))
-        self.assertTrue(any(line[:1] in "❭>" and line.endswith(" 2 no tips    type full commands, no tips")
+        self.assertTrue(any(line[:1] in "❭>" and line.endswith(" 2 No tips    Type full commands, no tips")
                             for line in lines))
 
     def test_recognize_choices_wrap_inside_rules(self):
@@ -692,8 +692,8 @@ class ProfessorEngineTests(unittest.TestCase):
         plain = dojo.SGR_PATTERN.sub("", text)
         self.assertIn("\n\n-> Use it when you want one answer and no follow-up prompts.", plain)
         self.assertNotIn("Usage:", plain)
-        self.assertLess(plain.index("hint  "), plain.index("not quite"))
-        self.assertRegex(plain, r"\n\n[━=]+\n\nround 2/2")
+        self.assertLess(plain.index("Hint  "), plain.index("Not quite"))
+        self.assertRegex(plain, r"\n\n[━=]+\n\nRound 2/2")
 
     def test_training_session_output_fits_width(self):
         for profile in ("beginner", "veteran"):
@@ -719,19 +719,19 @@ class ProfessorEngineTests(unittest.TestCase):
                     dojo.SGR_PATTERN.sub("", line)
                     for line in output.getvalue().splitlines()
                 ]
-                rounds = [line for line in lines if line.startswith("round ")]
+                rounds = [line for line in lines if line.startswith("Round ")]
                 self.assertGreaterEqual(len(rounds), 8, profile)
                 for line in output.getvalue().splitlines():
                     self.assertLessEqual(
                         dojo.visible_length(line), 60, "%s: %r" % (profile, line)
                     )
-                tips = [line for line in lines if line.startswith("tip  ")]
+                tips = [line for line in lines if line.startswith("Tip  ")]
                 if profile == "beginner":
                     self.assertTrue(tips, profile)
                 else:
                     self.assertFalse(tips, profile)
                     self.assertTrue(any(
-                        line.startswith("round ") and " recall" in line
+                        line.startswith("Round ") and " Recall" in line
                         for line in lines
                     ))
 
@@ -769,7 +769,7 @@ class ProfessorEngineTests(unittest.TestCase):
         lines = capture(49, lambda: dojo.print_category_table("x", categories))
         for line in lines:
             self.assertLessEqual(dojo.visible_length(line), 49)
-        self.assertTrue(any("accuracy" in line for line in lines))
+        self.assertTrue(any("Accuracy" in line for line in lines))
         rows = [line for line in lines if re.search(r"\d\s", line)]
         for row in rows:
             self.assertEqual(bar_len(row), 8)
@@ -778,14 +778,14 @@ class ProfessorEngineTests(unittest.TestCase):
         rows = [line for line in lines if re.search(r"\d\s", line)]
         for row in rows:
             self.assertEqual(bar_len(row), 7)
-        self.assertFalse(any("accuracy" in line for line in lines))
+        self.assertFalse(any("Accuracy" in line for line in lines))
 
         lines = capture(44, lambda: dojo.print_category_table("x", categories))
         rows = [line for line in lines if re.search(r"\d\s", line)]
         self.assertEqual(len(rows), 2)
         for row in rows:
             self.assertEqual(dojo.visible_length(row), 39)
-        self.assertFalse(any("accuracy" in line for line in lines))
+        self.assertFalse(any("Accuracy" in line for line in lines))
 
         lines = capture(
             50, lambda: dojo.show_categories(self.content, dojo.default_state())
@@ -824,7 +824,7 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertEqual(dojo.visible_length(rows[0]), 35)
 
         lines = capture(40, lambda: dojo.show_stats(dojo.default_state()))
-        status_rows = [line for line in lines if "missed" in line or "card status" in line]
+        status_rows = [line for line in lines if "Missed" in line or "Card status" in line]
         self.assertEqual(len(status_rows), 2)
         for row in status_rows:
             self.assertLessEqual(dojo.visible_length(row), 40)
@@ -851,7 +851,7 @@ class ProfessorEngineTests(unittest.TestCase):
                         self.game.show_command_reveal(cards[card_id], "skip", "recognize")
                     rendered = output.getvalue()
                     lines = rendered.splitlines()
-                    self.assertIn("command  " + command, lines)
+                    self.assertIn("Command  " + command, lines)
                     self.assertEqual(rendered.count("-> "), 1)
                     self.assertIn("-> " + explanation, " ".join(rendered.split()))
                     for raw_help in ("Usage:", "content/help/", "[<SESSION_ID>]", "\t", "\033"):
@@ -901,9 +901,9 @@ class ProfessorEngineTests(unittest.TestCase):
         with redirect_stdout(output):
             dojo.show_categories(self.content, dojo.default_state())
         for category in dojo.CATEGORIES:
-            self.assertIn(category, output.getvalue())
-        self.assertIn("models & context", output.getvalue())
-        self.assertIn("repo & account", output.getvalue())
+            self.assertIn(dojo.course_title(category), output.getvalue())
+        self.assertIn("Models & Context", output.getvalue())
+        self.assertIn("Repo & Account", output.getvalue())
 
     def test_course_lesson_defaults_to_three_commands_and_one_pop_quiz(self):
         output = io.StringIO()
@@ -920,8 +920,8 @@ class ProfessorEngineTests(unittest.TestCase):
         self.assertIn("3 command rounds", text.splitlines()[0])
         self.assertIn("1 pop quiz", text.splitlines()[0])
         self.assertNotIn("exam", text.splitlines()[0])
-        self.assertEqual(len(re.findall(r"round \d/4", text)), 4)
-        self.assertIn("repo & account", text)
+        self.assertEqual(len(re.findall(r"Round \d/4", text)), 4)
+        self.assertIn("Repo & Account", text)
 
     def test_todays_class_defaults_to_four_command_rounds_without_exam(self):
         output = io.StringIO()
@@ -936,7 +936,7 @@ class ProfessorEngineTests(unittest.TestCase):
         text = output.getvalue()
         self.assertIn("4 command rounds", text.splitlines()[0])
         self.assertNotIn("exam", text.splitlines()[0])
-        self.assertEqual(len(re.findall(r"round \d/4", text)), 4)
+        self.assertEqual(len(re.findall(r"Round \d/4", text)), 4)
 
     def test_play_plan_sizes_are_bite_size_and_proportional(self):
         self.assertEqual(self.game.play_plan("flash", None), ["flash", "flash", "flash"])
@@ -1009,7 +1009,7 @@ class ProfessorEngineTests(unittest.TestCase):
             )
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("\x1b", result.stdout)
-        self.assertIn("courses", result.stdout)
+        self.assertIn("Courses", result.stdout)
         self.assertNotIn("integration", result.stdout)
 
     def test_no_subcommand_defaults_to_short_train(self):
@@ -1118,15 +1118,15 @@ class ProfessorEngineTests(unittest.TestCase):
 
     def test_curriculum_level_bands_and_cto_casing(self):
         for percent, title in (
-            (0, "Pebble pup"),
-            (19, "Pebble pup"),
-            (20, "Shallows intern"),
-            (94, "Bedrock architect"),
-            (95, "Deep-sea CTO"),
+            (0, "Pebble Pup"),
+            (19, "Pebble Pup"),
+            (20, "Shallows Intern"),
+            (94, "Bedrock Architect"),
+            (95, "Deep-Sea CTO"),
         ):
             with self.subTest(percent=percent):
                 self.assertEqual(dojo.title_for_progress(percent), title)
-        self.assertEqual(dojo.chrome(dojo.title_for_progress(95)), "deep-sea CTO")
+        self.assertEqual(dojo.chrome(dojo.title_for_progress(95)), "Deep-Sea CTO")
         content = {
             "commands": [{"id": "command"}],
             "flash": [{"id": "flash"}],
@@ -1144,11 +1144,11 @@ class ProfessorEngineTests(unittest.TestCase):
     def test_old_save_with_xp_and_no_correct_items_is_pebble_pup(self):
         state = {"xp": 5000, "items": {}}
         self.assertEqual(dojo.curriculum_progress(state, self.content), 0)
-        self.assertEqual(dojo.title_for_progress(dojo.curriculum_progress(state, self.content)), "Pebble pup")
+        self.assertEqual(dojo.title_for_progress(dojo.curriculum_progress(state, self.content)), "Pebble Pup")
         self.assertIsNone(dojo.overall_grade(self.content, state))
         line = dojo.menu_progress_line(state, self.content)
         self.assertTrue(line.endswith("  0%"))
-        self.assertNotIn("pebble pup", line)
+        self.assertNotIn("Pebble Pup", line)
         self.assertNotIn("5000", line)
         self.assertNotIn("B+", line)
 
@@ -1182,19 +1182,19 @@ class ProfessorEngineTests(unittest.TestCase):
             dojo.show_stats(state, content)
             dojo.print_report_card(content, state)
         self.assertTrue(line.endswith("  12%"))
-        self.assertNotIn("pebble pup", line)
-        self.assertNotIn("no tips", line)
+        self.assertNotIn("Pebble Pup", line)
+        self.assertNotIn("No tips", line)
         self.assertNotIn("B+", line)
         self.assertNotIn("21 new", line)
         text = output.getvalue()
         self.assertIn(line, text)
-        self.assertRegex(text, r"overall grade\s+B\+")
-        self.assertIn("pebble pup", text)
-        self.assertIn("12%% %s next: shallows intern at 20%%" % separator, text)
-        self.assertIn("no tips %s 21 new" % separator, text)
-        self.assertRegex(text, r"overall\s+B\+\s+.*87%.*3 started courses")
-        self.assertRegex(text, r"start\s+B\+\s+.*7/8 correct")
-        self.assertRegex(text, r"sessions\s+B\+\s+.*7/8 correct")
+        self.assertRegex(text, r"Overall grade\s+B\+")
+        self.assertIn("Pebble Pup", text)
+        self.assertIn("12%% %s Next: Shallows Intern at 20%%" % separator, text)
+        self.assertIn("No tips %s 21 new" % separator, text)
+        self.assertRegex(text, r"Overall\s+B\+\s+.*87%.*3 started courses")
+        self.assertRegex(text, r"Start\s+B\+\s+.*7/8 correct")
+        self.assertRegex(text, r"Sessions\s+B\+\s+.*7/8 correct")
 
     def test_level_up_prints_only_when_a_round_crosses_a_band(self):
         target = next(item for item in self.content["flash"] if item["id"] == "card-01")
@@ -1217,7 +1217,7 @@ class ProfessorEngineTests(unittest.TestCase):
         options = {"flash": [target], "drill": [], "combo": []}
         with patch("builtins.input", return_value=target["answers"][0]), redirect_stdout(out):
             self.assertTrue(self.game.play_requested_round(1, 1, "flash", options))
-        self.assertIn("level up: shallows intern", out.getvalue())
+        self.assertIn("Level up: Shallows Intern", out.getvalue())
         self.assertIn(
             "%d%%" % round(dojo.curriculum_progress(self.game.state, self.content)),
             out.getvalue(),
@@ -1231,13 +1231,13 @@ class ProfessorEngineTests(unittest.TestCase):
         out = io.StringIO()
         with redirect_stdout(out):
             dojo.show_stats({"xp": 5000, "items": {}}, self.content)
-        self.assertIn("pebble pup", out.getvalue())
-        self.assertIn("overall grade", out.getvalue())
-        self.assertIn("not graded", out.getvalue())
+        self.assertIn("Pebble Pup", out.getvalue())
+        self.assertIn("Overall grade", out.getvalue())
+        self.assertIn("Not graded", out.getvalue())
         out = io.StringIO()
         with redirect_stdout(out):
             dojo.show_stats({"xp": 4100, "items": {}}, self.content)
-        self.assertIn("pebble pup", out.getvalue())
+        self.assertIn("Pebble Pup", out.getvalue())
         self.assertNotIn("4100", out.getvalue())
         self.assertNotIn("xp", out.getvalue().lower())
 
@@ -1254,7 +1254,7 @@ class ProfessorEngineTests(unittest.TestCase):
         wide = heading(90)
         self.assertTrue(wide.endswith("Professor Devin"))
         self.assertEqual(dojo.visible_length(wide), 90)
-        self.assertEqual(heading(30), "stats")
+        self.assertEqual(heading(30), "Stats")
 
     def test_summary_ends_with_one_muted_brand_line(self):
         output = io.StringIO()
@@ -1291,9 +1291,9 @@ class MenuAndCliTests(unittest.TestCase):
             result, text = self.run_main(["q"])
         self.assertEqual(result, 0)
         self.assertIn("Professor Devin: What shall we practice today?", text)
-        self.assertIn("learn the Devin CLI", text)
-        self.assertIn("today's class", text)
-        self.assertLess(text.index("0 orientation"), text.index("1 today's class"))
+        self.assertIn("Learn the Devin CLI", text)
+        self.assertIn("Today's Class", text)
+        self.assertLess(text.index("0 Orientation"), text.index("1 Today's Class"))
         train.assert_not_called()
 
     def test_menu_quick_start_runs_default_train(self):
@@ -1319,9 +1319,9 @@ class MenuAndCliTests(unittest.TestCase):
             result, text = self.run_main(["invalid", "2", "sessons", "sessions", "q"])
         self.assertEqual(result, 0)
         self.assertEqual(text.count("What shall we practice today?"), 1)
-        self.assertEqual(text.count("number or course name to choose"), 1)
-        self.assertIn("choose a lesson from 0 to 4", text)
-        self.assertIn("did you mean sessions?", text)
+        self.assertEqual(text.count("1-5 to choose"), 1)
+        self.assertIn("Choose a lesson from 0 to 4", text)
+        self.assertIn("Did you mean Sessions?", text)
         train.assert_called_once_with(["sessions"], None, 3, None)
 
     def test_study_hall_keeps_the_three_existing_practice_modes(self):
@@ -1329,7 +1329,7 @@ class MenuAndCliTests(unittest.TestCase):
             with self.subTest(choice=choice), patch.object(dojo.Dojo, "play") as play:
                 result, text = self.run_main(["3", choice, "q"])
                 self.assertEqual(result, 0)
-                self.assertIn("study hall", text)
+                self.assertIn("Study Hall", text)
                 play.assert_called_once_with(mode=mode)
 
     def test_courses_and_report_card_use_saved_progress(self):
@@ -1347,36 +1347,35 @@ class MenuAndCliTests(unittest.TestCase):
             dojo.print_courses(content, state)
             dojo.print_report_card(content, state)
         text = out.getvalue()
-        self.assertIn("models & context", text)
-        self.assertIn("repo & account", text)
-        self.assertIn("open Devin, ask once, find help", text)
-        self.assertIn("done", text)
-        self.assertIn("in progress", text)
-        self.assertRegex(text, r"repo & account\s+F\s+.*1/2 correct")
-        self.assertIn("sessions", text)
-        self.assertIn("Next to study: sessions", text)
+        self.assertIn("Models & Context", text)
+        self.assertIn("Repo & Account", text)
+        self.assertIn("Open Devin, ask once, find help", text)
+        self.assertIn("Done", text)
+        self.assertNotIn("in progress", text.lower())
+        self.assertRegex(text, r"Repo & Account\s+F\s+.*1/2 correct")
+        self.assertIn("Sessions", text)
+        self.assertIn("Next to study: Sessions", text)
 
     def test_courses_screen_uses_two_lines_without_parentheses(self):
         content = dojo.load_content(self.home)
         output = io.StringIO()
         with patch("dojo.terminal_width", return_value=120), redirect_stdout(output):
             dojo.print_courses(content, dojo.default_state())
-            separator = dojo.glyph("separator")
+            prompt = dojo.glyph("prompt")
+            bar = dojo.score_bar(0, cells=10)
         lines = output.getvalue().splitlines()
-        self.assertEqual(lines[1], "   1 start              open Devin, ask once, find help")
-        self.assertEqual(
-            lines[2],
-            " " * 24 + "next %s not started %s 0/5 mastered" % (separator, separator),
-        )
-        self.assertEqual(lines[3], "   2 sessions           come back to earlier work")
-        self.assertEqual(
-            lines[4],
-            " " * 24 + "not started %s 0/7 mastered" % separator,
-        )
-        course_lines = lines[1:11]
-        self.assertFalse(any(not line for line in course_lines))
-        self.assertNotIn("(", "\n".join(course_lines))
-        self.assertNotIn(")", "\n".join(course_lines))
+        self.assertRegex(lines[1], r"^[━=]{20,}$")
+        self.assertEqual(lines[2], "%s 1 Start             %s" % (prompt, bar))
+        self.assertEqual(lines[3], "    Open Devin, ask once, find help")
+        self.assertEqual(lines[4], "")
+        self.assertEqual(lines[5], "  2 Sessions          %s" % bar)
+        self.assertEqual(lines[6], "    Come back to earlier work")
+        body = "\n".join(lines[2:-1])
+        self.assertNotIn("(", body)
+        self.assertNotIn(")", body)
+        self.assertNotIn("0/5", body)
+        self.assertNotIn("in progress", body.lower())
+        self.assertNotIn("not started", body.lower())
 
     def test_courses_screen_uses_append_mode_when_it_does_not_fit(self):
         content = dojo.load_content(self.home)
@@ -1459,13 +1458,13 @@ class MenuAndCliTests(unittest.TestCase):
     def test_train_round_layout_no_color(self):
         result = self.run_cli(["train"], stdin="quit\n")
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertIn("round 1/4", result.stdout)
+        self.assertIn("Round 1/4", result.stdout)
         self.assertIn("✱ ", result.stdout)
-        self.assertIn("? hint · skip · quit", result.stdout)
+        self.assertIn("? Hint · Skip · Quit", result.stdout)
         self.assertIn("❭", result.stdout)
-        self.assertIn("lesson ended", result.stdout)
-        self.assertIn("lesson notes", result.stdout)
-        self.assertIn("no rounds graded this lesson", result.stdout)
+        self.assertIn("Lesson ended", result.stdout)
+        self.assertIn("Lesson notes", result.stdout)
+        self.assertIn("No rounds graded this lesson", result.stdout)
         self.assertNotIn("0/0", result.stdout)
 
     def test_first_run_opens_home_menu_with_tips(self):
@@ -1501,7 +1500,7 @@ class MenuAndCliTests(unittest.TestCase):
                 with redirect_stdout(output):
                     self.assertEqual(dojo.main(["setup"]), 0)
         self.assertEqual(read.call_count, 1)
-        self.assertIn("start a lesson with professor-devin train", output.getvalue())
+        self.assertIn("Start a lesson with professor-devin train", output.getvalue())
         state = json.loads((self.home / "state.json").read_text())
         self.assertEqual(state["profile"], "with tips")
 
@@ -1568,16 +1567,16 @@ class MenuAndCliTests(unittest.TestCase):
                 with redirect_stdout(output):
                     game.ask_command_card(card, [card], "recognize")
             if round_number < 2:
-                self.assertIn("tip  ", output.getvalue())
+                self.assertIn("Tip  ", output.getvalue())
             else:
-                self.assertNotIn("tip  ", output.getvalue())
+                self.assertNotIn("Tip  ", output.getvalue())
         veteran = dojo.Dojo(self.home, content)
         veteran.state["profile"] = "veteran"
         output = io.StringIO()
         with patch("builtins.input", return_value="skip"):
             with redirect_stdout(output):
                 veteran.ask_command_card(card, [card], "recognize")
-        self.assertNotIn("tip  ", output.getvalue())
+        self.assertNotIn("Tip  ", output.getvalue())
 
     def test_force_color_enables_and_zero_disables(self):
         class NonTty(io.StringIO):

@@ -1,4 +1,4 @@
-orientation                                                                Professor Devin
+Orientation                                                                Professor Devin
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Each round gives you a task.
 Type the command and press ↵.
@@ -7,8 +7,8 @@ Nothing runs, except in labs.
 Missed cards come back first.
 
 ✱ Professor Devin: Want tips toggled on?
-❭ 1 with tips  choices, fill-ins, and tips
-  2 no tips    type full commands, no tips
+❭ 1 With tips  Choices, fill-ins, and tips
+  2 No tips    Type full commands, no tips
 
-1-2 to choose · ↵ back · q quit
+1-2 to choose · ↵ Back · q Quit
 ❭

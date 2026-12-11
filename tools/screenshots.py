@@ -360,7 +360,7 @@ def shot_ticket():
             lambda: game.play(mode="combo", rounds=1, seed=3, no_live=True),
             answers,
         )
-    return drop_at_line(text, r"^lesson notes$"), "professor-devin play --mode combo"
+    return drop_at_line(text, r"^Lesson notes$"), "professor-devin play --mode combo"
 
 
 def shot_stats():
